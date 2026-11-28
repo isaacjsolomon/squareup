@@ -7776,7 +7776,7 @@ function iconNode(key){
  if(art){const img=document.createElement('img');img.className='sq-brand-logo';img.alt='';img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(art);img.dataset.localVector='true';img.onerror=()=>{img.remove();span.textContent=spec[2]};span.append(img)}else span.textContent=spec[2];
  return span;
 }
-function inferIcon(name){const n=String(name||'').toLowerCase().replace(/[^a-z0-9]+/g,' ');const aliases=[['applemusic',/apple music/],['icloud',/icloud/],['microsoft365',/microsoft 365|office 365/],['att',/\\bat t\\b|\\batt\\b/],['tmobile',/t mobile|tmobile/],['drive',/google drive/],['chatgpt',/chatgpt|openai/],['prime',/amazon prime|prime video/],['max',/\\bhbo\\b|\\bmax\\b/],['power',/electric|energy/],['gym',/gym|fitness/],['insurance',/insurance/],['phone',/phone bill|mobile bill/],['internet',/internet|wifi/]];
+function inferIcon(name){const n=String(name||'').toLowerCase().replace(/[^a-z0-9]+/g,' ');const aliases=[['applemusic',/apple music/],['icloud',/icloud/],['microsoft365',/microsoft 365|office 365/],['att',/\bat t\b|\batt\b/],['tmobile',/t mobile|tmobile/],['drive',/google drive/],['chatgpt',/chatgpt|openai/],['prime',/amazon prime|prime video/],['max',/\bhbo\b|\bmax\b/],['power',/electric|energy/],['gym',/gym|fitness/],['insurance',/insurance/],['phone',/phone bill|mobile bill/],['internet',/internet|wifi/]];
  for(const [key,pattern] of aliases)if(pattern.test(n))return key;
  return services.filter(x=>x[0]!=='other').sort((a,b)=>b[1].length-a[1].length).find(x=>n.includes(x[1].toLowerCase().replace(/[^a-z0-9]+/g,' ').trim())||n.split(' ').includes(x[0]))?.[0]||'other';
 }
