@@ -8532,7 +8532,8 @@ async function drawWorkspace(){
       <p class="sq-ng-workspace-note">Each space uses an existing DoWeo tracker. Opening a tracker here does not change the balances or expenses in other trackers.</p>
      </section>`;
 
-    let tripPhoto='';
+    let tripPhoto='',tripDialog=null,tripFeedback=null;
+    function createMessage(message){status.textContent=message;if(tripFeedback)tripFeedback.textContent=message}
     if(isTrip){
       const directory=content.querySelector('.sq-ng-workspace-directory');
       directory.classList.add('dw-trips-directory');
@@ -8543,7 +8544,16 @@ async function drawWorkspace(){
       head.querySelector('#sq-ng-workspace-new').textContent='+ Create Trip';
       const form=directory.querySelector('#sq-ng-workspace-create-form');
       form.classList.add('dw-trip-create');
-      form.innerHTML='<header><h2>Create New Trip</h2><button type="button" id="sq-ng-workspace-cancel" aria-label="Close create trip">✕</button></header><p>Plan, organize, and track group expenses.</p><label>Trip name<input name="name" required maxlength="90" placeholder="e.g. Italy Summer Trip" autocomplete="off"></label><label>Trip photo (optional)</label><div class="dw-trip-photo-actions"><label class="dw-trip-photo-button">Add Photo<input type="file" accept="image/*" id="dw-trip-upload"></label><label class="dw-trip-photo-button">Take Photo<input type="file" accept="image/*" capture="environment" id="dw-trip-camera"></label><img id="dw-trip-photo-preview" alt="Selected trip photo" hidden><button type="button" id="dw-trip-photo-remove" hidden>Remove</button></div><div class="dw-trip-form-row"><label>Start date<input type="date" name="start" required></label><label>End date<input type="date" name="end" required></label></div><div class="dw-trip-form-row"><label>Travelers<input type="number" name="travelers" min="1" max="999" value="1" required></label><label>Trip type<select name="trip_type"><option>Vacation</option><option>Weekend trip</option><option>Business</option><option>Family</option><option>Other</option></select></label></div><details class="dw-trip-extra"><summary><strong>More Details</strong><small>Country, city, itinerary, notes, and more</small></summary><div class="dw-trip-form-row"><label>Country<input name="country" maxlength="60" placeholder="Italy" autocomplete="country-name"></label><label>City<input name="city" maxlength="60" placeholder="Positano" autocomplete="address-level2"></label></div><div class="dw-trip-form-row"><label>Currency<select name="currency"><option>USD</option><option>EUR</option><option>GBP</option><option>CAD</option><option>AUD</option><option>JPY</option><option>CHF</option><option>ILS</option><option>MXN</option><option>ZAR</option><option>INR</option></select></label><label>Budget (optional)<input name="budget" type="number" min="0" max="99999999" step=".01" placeholder="0.00"></label></div><label>Itinerary (optional)<textarea name="itinerary" maxlength="500" rows="2" placeholder="Flights, hotels, activities…"></textarea></label><label>Trip notes (optional)<textarea name="notes" maxlength="500" rows="2" placeholder="Anything important…"></textarea></label></details><button type="submit" class="dw-trip-submit">Create Trip</button><small class="dw-trip-form-note">Creates a linked tracker. Invite members from Trackers. Photos stay on this device.</small>';
+      // A native modal is placed in the top layer, above the mobile and desktop shells.
+      tripDialog=document.createElement('dialog');
+      tripDialog.id='dw-trip-create-dialog';
+      tripDialog.setAttribute('aria-labelledby','dw-trip-create-title');
+      form.before(tripDialog);tripDialog.append(form);
+      head.querySelector('#sq-ng-workspace-new').setAttribute('aria-haspopup','dialog');
+      head.querySelector('#sq-ng-workspace-new').setAttribute('aria-controls',tripDialog.id);
+      form.innerHTML='<header><h2 id="dw-trip-create-title">Create New Trip</h2><button type="button" id="sq-ng-workspace-cancel" aria-label="Close create trip">✕</button></header><p>Plan, organize, and track group expenses.</p><label>Trip name<input name="name" required maxlength="90" placeholder="e.g. Italy Summer Trip" autocomplete="off"></label><label>Trip photo (optional)</label><div class="dw-trip-photo-actions"><label class="dw-trip-photo-button">Add Photo<input type="file" accept="image/*" id="dw-trip-upload"></label><label class="dw-trip-photo-button">Take Photo<input type="file" accept="image/*" capture="environment" id="dw-trip-camera"></label><img id="dw-trip-photo-preview" alt="Selected trip photo" hidden><button type="button" id="dw-trip-photo-remove" hidden>Remove</button></div><div class="dw-trip-form-row"><label>Start date<input type="date" name="start" required></label><label>End date<input type="date" name="end" required></label></div><div class="dw-trip-form-row"><label>Travelers<input type="number" name="travelers" min="1" max="999" value="1" required></label><label>Trip type<select name="trip_type"><option>Vacation</option><option>Weekend trip</option><option>Business</option><option>Family</option><option>Other</option></select></label></div><details class="dw-trip-extra"><summary><strong>More Details</strong><small>Country, city, itinerary, notes, and more</small></summary><div class="dw-trip-form-row"><label>Country<input name="country" maxlength="60" placeholder="Italy" autocomplete="country-name"></label><label>City<input name="city" maxlength="60" placeholder="Positano" autocomplete="address-level2"></label></div><div class="dw-trip-form-row"><label>Currency<select name="currency"><option>USD</option><option>EUR</option><option>GBP</option><option>CAD</option><option>AUD</option><option>JPY</option><option>CHF</option><option>ILS</option><option>MXN</option><option>ZAR</option><option>INR</option></select></label><label>Budget (optional)<input name="budget" type="number" min="0" max="99999999" step=".01" placeholder="0.00"></label></div><label>Itinerary (optional)<textarea name="itinerary" maxlength="500" rows="2" placeholder="Flights, hotels, activities…"></textarea></label><label>Trip notes (optional)<textarea name="notes" maxlength="500" rows="2" placeholder="Anything important…"></textarea></label></details><button type="submit" class="dw-trip-submit">Create Trip</button><small class="dw-trip-form-note">Creates a linked tracker. Invite members from Trackers. Photos stay on this device.</small>';
+      tripFeedback=document.createElement('p');tripFeedback.className='dw-trip-create-feedback';tripFeedback.setAttribute('role','status');tripFeedback.setAttribute('aria-live','polite');
+      form.querySelector('[type=submit]').before(tripFeedback);
       const currency=document.getElementById('new-currency')?.value;
       if([...form.elements.currency.options].some(o=>o.value===currency))form.elements.currency.value=currency;
       const start=form.elements.start,end=form.elements.end;
@@ -8553,7 +8563,7 @@ async function drawWorkspace(){
       async function choosePhoto(file){
         if(!file)return;
         const ticket=++photoRequest;
-        if(!file.type.startsWith('image/')||file.size>20*1024*1024){status.textContent='Choose an image under 20 MB.';return}
+        if(!file.type.startsWith('image/')||file.size>20*1024*1024){createMessage('Choose an image under 20 MB.');return}
         const url=URL.createObjectURL(file);
         try{
           const image=new Image();image.src=url;await image.decode();
@@ -8562,7 +8572,7 @@ async function drawWorkspace(){
           canvas.width=Math.max(1,Math.round(image.width*ratio));canvas.height=Math.max(1,Math.round(image.height*ratio));
           const ctx=canvas.getContext('2d');ctx.fillStyle='#102B40';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);
           tripPhoto=canvas.toDataURL('image/jpeg',.72);preview.src=tripPhoto;preview.hidden=false;removePhoto.hidden=false;
-        }catch(_){status.textContent='Could not read this image. Try a JPEG or PNG.'}finally{URL.revokeObjectURL(url)}
+        }catch(_){createMessage('Could not read this image. Try a JPEG or PNG.')}finally{URL.revokeObjectURL(url)}
       }
       form.querySelectorAll('input[type=file]').forEach(input=>input.addEventListener('change',()=>{choosePhoto(input.files[0]);input.value=''}));
       removePhoto.onclick=()=>{photoRequest++;tripPhoto='';preview.removeAttribute('src');preview.hidden=true;removePhoto.hidden=true};
@@ -8625,7 +8635,12 @@ async function drawWorkspace(){
         '#sq-nextgen .dw-trip-list-cover img{width:100%;height:100%;object-fit:cover}'+
         '#sq-nextgen .dw-trip-list-body{display:grid;gap:5px;min-width:0;overflow-wrap:anywhere}'+
         '#sq-nextgen .dw-trip-list-body strong{color:#F3F8FC;font-size:16px}#sq-nextgen .dw-trip-list-body small,#sq-nextgen .dw-trip-empty{color:#ABC6D7;font-size:13px}'+
-        '#sq-nextgen .dw-trip-create:not([hidden]){display:grid!important;grid-template-columns:1fr!important;gap:14px;background:#102B40!important;border:1px solid #355E72;border-radius:18px;padding:18px!important;margin:10px 0 18px;max-width:650px}'+
+        'html body #dw-trip-create-dialog:not([open]){display:none!important}'+
+        'html body #dw-trip-create-dialog[open]{display:block!important;position:fixed!important;inset:0!important;margin:auto!important;width:min(560px,calc(100vw - 28px))!important;max-width:calc(100vw - 28px)!important;min-width:0!important;height:fit-content!important;min-height:0!important;max-height:calc(100dvh - 28px)!important;box-sizing:border-box!important;padding:0!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;background:#102B40!important;color:#F3F8FC!important;border:1px solid #355E72!important;border-radius:20px!important;box-shadow:0 16px 55px rgba(0,0,0,.35)!important;transform:none!important;color-scheme:dark}'+
+        'html body #dw-trip-create-dialog::backdrop{background:rgba(10,27,46,.72);backdrop-filter:blur(3px)}'+
+        'html body #dw-trip-create-dialog .dw-trip-create:not([hidden]){display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:14px;background:#102B40!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:20px!important;margin:0!important;max-width:none!important;width:100%!important;box-sizing:border-box!important}'+
+        'html body #dw-trip-create-dialog .dw-trip-create-feedback{margin:0;color:#ABC6D7;font-size:13px}#dw-trip-create-dialog .dw-trip-create-feedback:empty{display:none!important}'+
+        '#dw-trip-create-dialog .dw-trip-submit{width:100%;min-height:48px}#dw-trip-create-dialog .dw-trip-submit:disabled{opacity:.65;cursor:wait}'+
         '#sq-nextgen .dw-trip-create header{display:flex;justify-content:space-between;align-items:center;gap:12px}'+
         '#sq-nextgen .dw-trip-create header h2{font-size:23px;color:#F3F8FC;margin:0}'+
         '#sq-nextgen .dw-trip-create label{display:grid;gap:6px;color:#F3F8FC;font-weight:600;min-width:0}'+
@@ -8656,7 +8671,7 @@ async function drawWorkspace(){
     const linkForm=document.getElementById('sq-ng-workspace-link-form');
     linkButton.addEventListener('click',()=>{
       linkForm.hidden=!linkForm.hidden;
-      if(!linkForm.hidden){createForm.hidden=true;linkForm.elements.tracker_id.focus();}
+      if(!linkForm.hidden){if(tripDialog?.open)tripDialog.close();else createForm.hidden=true;linkForm.elements.tracker_id.focus();}
     });
     document.getElementById('sq-ng-workspace-link-cancel').addEventListener('click',()=>{linkForm.hidden=true;linkButton.focus();});
     linkForm.addEventListener('submit',async e=>{
@@ -8671,17 +8686,33 @@ async function drawWorkspace(){
         status.textContent='Existing tracker linked. It will also appear on your other devices.';
       }catch(err){status.textContent='Could not link tracker: '+(err.message||err);btn.disabled=false;}
     });
-    createButton.addEventListener('click',()=>{createForm.hidden=!createForm.hidden;if(!createForm.hidden){linkForm.hidden=true;createForm.elements.name.focus()}});
-    document.getElementById('sq-ng-workspace-cancel').addEventListener('click',()=>{createForm.hidden=true});
+    const closeCreate=document.getElementById('sq-ng-workspace-cancel');
+    const submitting=()=>createForm.querySelector('[type="submit"]').disabled;
+    if(tripDialog){
+      tripDialog.addEventListener('cancel',event=>{if(submitting())event.preventDefault()});
+      tripDialog.addEventListener('close',()=>{createForm.hidden=true;if(createButton.isConnected)createButton.focus({preventScroll:true})});
+    }
+    createButton.addEventListener('click',()=>{
+      if(tripDialog){
+        if(tripDialog.open)return;
+        linkForm.hidden=true;createForm.hidden=false;createMessage('');
+        try{tripDialog.showModal();createForm.elements.name.focus({preventScroll:true})}
+        catch(error){createForm.hidden=true;createMessage('Could not open Create Trip. Please try again.')}
+      }else{createForm.hidden=!createForm.hidden;if(!createForm.hidden){linkForm.hidden=true;createForm.elements.name.focus()}}
+    });
+    closeCreate.addEventListener('click',()=>{
+      if(submitting())return;
+      if(tripDialog?.open)tripDialog.close();else createForm.hidden=true;
+    });
     createForm.addEventListener('submit',async e=>{
       e.preventDefault();
       const name=createForm.elements.name.value.trim();
-      if(!name){status.textContent='Enter a name first.';return}
-      const btn=createForm.querySelector('[type="submit"]');btn.disabled=true;status.textContent='Creating your '+workspaceName+'…';
+      if(!name){createMessage('Enter a name first.');return}
+      const btn=createForm.querySelector('[type="submit"]');if(btn.disabled)return;btn.disabled=true;createMessage('Creating your '+workspaceName+'…');
       const tripData=isTrip?Object.fromEntries(new FormData(createForm)):null;
-      if(tripData&&(!tripData.start||!tripData.end||tripData.end<tripData.start)){status.textContent='Select a valid start and end date.';btn.disabled=false;return}
+      if(tripData&&(!tripData.start||!tripData.end||tripData.end<tripData.start)){createMessage('Select a valid start and end date.');btn.disabled=false;return}
       const profile=tripData?JSON.stringify({start:tripData.start,end:tripData.end,country:tripData.country.trim(),city:tripData.city.trim(),travelers:Number(tripData.travelers),trip_type:tripData.trip_type}):'';
-      if(profile.length>500){status.textContent='Shorten your country or city name.';btn.disabled=false;return}
+      if(profile.length>500){createMessage('Shorten your country or city name.');btn.disabled=false;return}
       try{
         const detail=await api('trackers','POST',{name:name.slice(0,90),currency:tripData?.currency||document.getElementById('new-currency')?.value||'USD',entries:[]});
         if(!detail?.id)throw Error('Tracker creation did not return an ID. Check Trackers before trying again.');
@@ -8701,9 +8732,10 @@ async function drawWorkspace(){
         try{await api('finance/workspace-links','POST',{workspace_type:type,tracker_id:detail.id});}
         catch(linkError){linked=false;console.warn('Created tracker; workspace link was not saved',linkError);}
         openedWorkspaces[type]=detail.id;
+        if(tripDialog?.open)tripDialog.close();
         await render();
         status.textContent=linked?(detailsSaved?'Your new '+workspaceName+' is ready. Use Trackers to invite members.':'Tracker created, but some trip details or photo could not be saved. Do not create a duplicate.'):'Tracker created, but cross-device linking failed. You can link it from this directory later.';
-      }catch(err){status.textContent='Could not create '+workspaceName+': '+(err.message||err);btn.disabled=false}
+      }catch(err){createMessage('Could not create '+workspaceName+': '+(err.message||err));btn.disabled=false}
     });
     return;
   }
