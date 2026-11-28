@@ -10111,21 +10111,30 @@ document.getElementById('ac-log').addEventListener('click',function(){
  const media=window.matchMedia('(min-width:901px)'),legacy=window.sqLoadChatPolls;
  const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const workspace=document.createElement('div');workspace.id='dw-poll-workspace';
- workspace.innerHTML='<div class="dw-poll-toolbar"><div class="dw-poll-filters" role="group" aria-label="Filter polls">'+['all','open','closed','archived'].map((key,i)=>'<button type="button" data-poll-filter="'+key+'" aria-pressed="'+(i===0)+'">'+key[0].toUpperCase()+key.slice(1)+'</button>').join('')+'</div><span id="dw-poll-count" aria-live="polite"></span></div><p id="dw-poll-feedback" role="status"></p><div id="dw-poll-cards"></div>';
+ workspace.innerHTML='<div class="dw-poll-toolbar"><div class="dw-poll-filters" role="group" aria-label="Filter polls">'+['all','open','closed','archived'].map((key,i)=>'<button type="button" data-poll-filter="'+key+'" aria-pressed="'+(i===0)+'">'+key[0].toUpperCase()+key.slice(1)+'</button>').join('')+'</div><div class="dw-poll-toolbar-extra"><button type="button" data-poll-filter="needs" aria-pressed="false">Needs your vote</button><span id="dw-poll-count" aria-live="polite"></span></div></div><p id="dw-poll-feedback" role="status"></p><div id="dw-poll-cards"></div>';
  page.append(workspace);
  const create=document.createElement('button');create.id='dw-poll-new';create.type='button';create.textContent='+ New poll';create.className='dw-poll-primary';page.querySelector('.dw-polls-heading').append(create);
  const dialog=document.createElement('dialog');dialog.id='dw-poll-editor';dialog.setAttribute('aria-labelledby','dw-poll-editor-title');
- dialog.innerHTML='<form id="dw-poll-form"><div class="dw-poll-editor-head"><h2 id="dw-poll-editor-title">New poll</h2><button type="button" data-editor-close aria-label="Close poll editor">×</button></div><label>Question<input name="question" maxlength="160" required></label><fieldset><legend>Options</legend>'+[1,2,3,4].map(n=>'<label>Option '+n+(n>2?' (optional)':'')+'<input name="option'+n+'" maxlength="100" '+(n<3?'required':'')+'></label>').join('')+'</fieldset><label>Voting deadline (optional)<input name="deadline" type="datetime-local"></label><p class="dw-poll-muted">Deadline uses your local time. Voting closes automatically.</p><p id="dw-poll-editor-error" role="alert"></p><div class="dw-poll-editor-actions"><button type="button" data-editor-close>Cancel</button><button type="submit" class="dw-poll-primary">Create poll</button></div></form>';
+ dialog.innerHTML='<form id="dw-poll-form"><div class="dw-poll-editor-head"><h2 id="dw-poll-editor-title">New poll</h2><button type="button" data-editor-close aria-label="Close poll editor">×</button></div><div class="dw-poll-template"><label>Poll template <select name="template"><option value="">Blank poll</option><option value="restaurant">Restaurant</option><option value="activity">Activity</option><option value="date">Date or time</option><option value="purchase">Group purchase</option></select></label><button type="button" data-poll-template>Apply template</button></div><label>Question<input name="question" maxlength="160" required></label><fieldset><legend>Options</legend>'+[1,2,3,4].map(n=>'<label>Option '+n+(n>2?' (optional)':'')+'<input name="option'+n+'" maxlength="100" '+(n<3?'required':'')+'></label>').join('')+'</fieldset><label>Voting deadline (optional)<input name="deadline" type="datetime-local"></label><p class="dw-poll-muted">Deadline uses your local time. Voting closes automatically.</p><p id="dw-poll-editor-error" role="alert"></p><div class="dw-poll-editor-actions"><button type="button" data-editor-close>Cancel</button><button type="submit" class="dw-poll-primary">Create poll</button></div></form>';
  document.body.append(dialog);
  const cards=workspace.querySelector('#dw-poll-cards'),feedback=workspace.querySelector('#dw-poll-feedback'),form=dialog.querySelector('form');
  let rows=[],filter='all',requestId=0,editing=null,loadedTracker=null;
  const active=()=>window.sqLastOpenedTrackerDetail;
  const api=(suffix='',method='GET',body)=>{const tracker=active();if(!tracker?.id||tracker.id==='local')throw Error('Open a shared tracker from Home first.');return window.squareUpApi('trackers/'+encodeURIComponent(tracker.id)+'/polls'+suffix,method,body);};
  const isClosed=p=>Boolean(p.closed||(p.endsAt&&Date.parse(p.endsAt)<=Date.now()));
+ const needsVote=p=>!p.archived&&!isClosed(p)&&!(p.options||[]).some(o=>o.mine);
+ const pinKey=()=>{const user=window.dwSearchAccess?.snapshot?.()?.userId;const tracker=active()?.id;return user&&tracker?'doweo.poll.pins.'+user+'.'+tracker:null;};
+ function pinned(){try{const key=pinKey();return new Set(key?JSON.parse(localStorage.getItem(key)||'[]'):[])}catch{return new Set()}}
+ function togglePin(id){const key=pinKey();if(!key){feedback.textContent='Sign in to pin polls.';return;}try{const pins=pinned();if(pins.has(id))pins.delete(id);else pins.add(id);localStorage.setItem(key,JSON.stringify([...pins]));render();}catch{feedback.textContent='Could not save this pin on this device.';}}
+ const reminderTimes=new Map();
+ const templates={restaurant:['Where should we eat?','Restaurant 1','Restaurant 2'],activity:['What should we do together?','Option 1','Option 2'],date:['When should we meet?','Date or time 1','Date or time 2'],purchase:['Should we make this group purchase?','Yes','No']};
+ form.querySelector('[data-poll-template]').addEventListener('click',()=>{const preset=templates[form.elements.template.value];if(!preset)return;if(form.elements.question.value.trim()&&!window.confirm('Replace the current question and options with this template?'))return;form.elements.question.value=preset[0];[1,2,3,4].forEach((n,i)=>form.elements['option'+n].value=preset[i+1]||'');form.elements.question.focus();});
  const date=value=>new Date(value).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
- function deadlineText(p){if(!p.endsAt)return '';const ms=Date.parse(p.endsAt)-Date.now();if(ms<=0)return 'Deadline reached · '+date(p.endsAt);const minutes=Math.ceil(ms/60000);return (minutes<60?'Ends in '+minutes+' min':minutes<1440?'Ends in '+Math.ceil(minutes/60)+' hr':'Ends '+date(p.endsAt));}
+ function deadlineText(p){if(!p.endsAt)return '';const ms=Date.parse(p.endsAt)-Date.now();if(ms<=0)return 'Deadline reached · '+date(p.endsAt);const minutes=Math.ceil(ms/60000);return (minutes<60?'Ends in '+minutes+' min':minutes<1440?'Ends in '+Math.ceil(minutes/60)+' hr':'Ends in '+Math.ceil(minutes/1440)+' days · '+date(p.endsAt));}
  function render(){
-  const shown=rows.filter(p=>filter==='archived'?p.archived:!p.archived&&(filter==='all'||(filter==='closed'?isClosed(p):!isClosed(p))));
+  const pins=pinned();
+  const shown=rows.filter(p=>filter==='needs'?needsVote(p):filter==='archived'?p.archived:!p.archived&&(filter==='all'||(filter==='closed'?isClosed(p):!isClosed(p)))).sort((a,b)=>Number(pins.has(String(b.id)))-Number(pins.has(String(a.id))));
+  const needs=workspace.querySelector('[data-poll-filter="needs"]');needs.textContent='Needs your vote ('+rows.filter(needsVote).length+')';
   workspace.querySelector('#dw-poll-count').textContent=shown.length+' poll'+(shown.length===1?'':'s');
   cards.innerHTML=shown.map(p=>{
    const closed=isClosed(p),total=Number(p.totalVotes)||0,maximum=Math.max(0,...p.options.map(o=>Number(o.votes)||0));
@@ -10135,11 +10144,13 @@ document.getElementById('ac-log').addEventListener('click',function(){
    const menu=manageable?'<details class="dw-poll-menu"><summary aria-label="Manage poll: '+escape(p.question)+'">•••</summary><div role="group" aria-label="Poll actions">'+(!p.archived?'<button type="button" data-manage="'+(closed?'reopen':'close')+'" data-id="'+escape(p.id)+'">'+(closed?'Reopen':'Close')+' poll</button><button type="button" data-manage="edit" data-id="'+escape(p.id)+'" '+(total||closed?'disabled title="Duplicate this poll to change it after voting"':'')+'>Edit poll</button>':'')+'<button type="button" data-manage="duplicate" data-id="'+escape(p.id)+'">Duplicate poll</button><button type="button" data-manage="'+(p.archived?'restore':'archive')+'" data-id="'+escape(p.id)+'">'+(p.archived?'Restore':'Archive')+' poll</button></div></details>':'';
    const eligible=Number(p.totalMembers)||0,voted=Number(p.votedMembers??total);
    const progress=eligible?'<span>'+voted+' of '+eligible+' members voted</span>':'<span>'+total+' vote'+(total===1?'':'s')+'</span>';
-   const pending=p.pendingNames?.length?'<details class="dw-poll-pending"><summary>Waiting for '+p.pendingNames.length+'</summary><span>'+p.pendingNames.map(escape).join(', ')+'</span></details>':'';
+   const pending=!closed&&!p.archived&&p.pendingNames?.length?'<details class="dw-poll-pending"><summary>Waiting for '+p.pendingNames.length+'</summary><span>'+p.pendingNames.map(escape).join(', ')+'</span></details>':'';
+   const pid=escape(p.id),isPinned=pins.has(String(p.id));
+   const actions='<div class="dw-poll-extra-actions"><button type="button" data-poll-extra="pin" data-id="'+pid+'" aria-pressed="'+isPinned+'">'+(isPinned?'Unpin poll':'Pin poll')+'</button>'+(!closed&&!p.archived&&manageable&&eligible>voted?'<button type="button" data-poll-extra="remind" data-id="'+pid+'">Remind voters</button>':'')+(closed&&!p.archived&&winners.length===1?'<button type="button" data-poll-extra="event" data-id="'+pid+'">Create event</button>':'')+'</div>';
    return '<article class="dw-poll-card" data-poll-card-id="'+escape(p.id)+'"><div class="dw-poll-card-head"><div><span class="dw-poll-badge">'+(p.archived?'Archived':closed?'Closed':'Open')+'</span><h3>'+escape(p.question)+'</h3><p class="dw-poll-muted">'+escape(p.creatorName||'Member')+(p.createdAt?' · '+escape(date(p.createdAt)):'')+'</p></div>'+menu+'</div><div class="dw-poll-options">'+p.options.map(o=>{
     const percent=total?Math.round(Number(o.votes||0)/total*100):0;
     return '<button type="button" class="dw-poll-option" data-vote="'+escape(p.id)+'" data-option="'+escape(o.id)+'" aria-pressed="'+Boolean(o.mine)+'" '+(closed||p.archived?'disabled':'')+'><span class="dw-poll-fill" style="width:'+percent+'%" aria-hidden="true"></span><span class="dw-poll-option-text">'+escape(o.label)+(o.mine?'<span class="dw-poll-your-vote">Your vote</span>':'')+'</span><span class="dw-poll-tally">'+percent+'% · '+Number(o.votes||0)+' vote'+(Number(o.votes)===1?'':'s')+'</span></button>';
-   }).join('')+'</div><div class="dw-poll-participation">'+progress+pending+'</div>'+(p.endsAt?'<p class="dw-poll-deadline">'+escape(deadlineText(p))+'</p>':'')+(result?'<p class="dw-poll-result">'+escape(result)+'</p>':'')+'</article>';
+   }).join('')+'</div><div class="dw-poll-participation">'+progress+pending+'</div>'+(p.endsAt?'<p class="dw-poll-deadline">'+escape(deadlineText(p))+'</p>':'')+(result?'<p class="dw-poll-result">'+escape(result)+'</p>':'')+actions+'</article>';
   }).join('')||'<div class="dw-poll-empty"><h3>'+(!active()?.id?'Choose a tracker to get started':'No '+(filter==='all'?'':filter+' ')+'polls yet')+'</h3><p>'+(!active()?.id?'Open a shared tracker from Home to create and vote on group polls.':filter==='all'?'Create a poll to make your next group decision.':'Try another filter or start a new poll.')+'</p></div>';
   window.dwPollsDashboard?.render({polls:rows,filter});
  }
@@ -10173,7 +10184,29 @@ document.getElementById('ac-log').addEventListener('click',function(){
  });
  workspace.addEventListener('click',async event=>{
   const f=event.target.closest('[data-poll-filter]');if(f){filter=f.dataset.pollFilter;workspace.querySelectorAll('[data-poll-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b===f)));render();return;}
-  const button=event.target.closest('[data-vote],[data-manage]');if(!button)return;
+  const extra=event.target.closest('[data-poll-extra]');
+   if(extra){
+    const p=rows.find(row=>String(row.id)===extra.dataset.id),tracker=active();if(!p||!tracker?.id||tracker.id==='local')return;
+    const action=extra.dataset.pollExtra;
+    if(action==='pin'){togglePin(String(p.id));return;}
+    if(action==='remind'){
+     if(isClosed(p)||p.archived||!(p.canManage??p.canClose)||Number(p.votedMembers??p.totalVotes)>=Number(p.totalMembers))return;
+     const key=tracker.id+':'+p.id;
+     if(Date.now()-(reminderTimes.get(key)||0)<60000){feedback.textContent='A reminder was sent recently.';return;}
+     if(!window.confirm('Post a reminder in tracker chat? All tracker members may receive a notification.'))return;
+     extra.disabled=true;reminderTimes.set(key,Date.now());
+     try{await window.squareUpApi('trackers/'+encodeURIComponent(tracker.id)+'/chat','POST',{message:'Reminder: Please vote in our group poll, "'+String(p.question).slice(0,150)+'", on DoWeo.'});if(active()?.id===tracker.id)feedback.textContent='Voting reminder posted in tracker chat.';}catch(error){reminderTimes.delete(key);if(active()?.id===tracker.id)feedback.textContent=error.message||'Could not send reminder.';}finally{extra.disabled=false;}
+     return;
+    }
+    if(action==='event'){
+     const max=Math.max(0,...p.options.map(o=>Number(o.votes)||0)),winners=p.options.filter(o=>max>0&&Number(o.votes)===max);
+     if(!isClosed(p)||p.archived||winners.length!==1)return;
+     if(typeof window.dwCreateEventFromPoll!=='function'){feedback.textContent='Events is not ready. Try again shortly.';return;}
+     try{await window.dwCreateEventFromPoll({trackerId:tracker.id,title:winners[0].label,question:p.question});}catch(error){feedback.textContent=error.message||'Could not open event editor.';}
+     return;
+    }
+   }
+   const button=event.target.closest('[data-vote],[data-manage]');if(!button)return;
   const id=button.dataset.vote||button.dataset.id,p=rows.find(p=>p.id===id);if(!p)return;
   const action=button.dataset.manage||'vote';
   if(action==='edit'||action==='duplicate'){button.closest('details')?.removeAttribute('open');edit(p,action==='duplicate');return;}
@@ -10183,7 +10216,7 @@ document.getElementById('ac-log').addEventListener('click',function(){
  });
  document.addEventListener('click',event=>{if(event.target.closest('.sq-nav-link')&&!event.target.closest('#nav-group-polls'))dialog.close();},true);
  media.addEventListener('change',()=>{if(!media.matches)dialog.close();});
- setInterval(()=>{if(!page.hidden&&!dialog.open&&!workspace.querySelector('.dw-poll-menu[open]'))render();},30000);
+ setInterval(()=>{if(!page.hidden&&!dialog.open&&!workspace.querySelector('.dw-poll-menu[open],.dw-poll-pending[open],button[data-poll-extra]:disabled'))render();},30000);
 })();
 </script>
 
@@ -14382,6 +14415,22 @@ document.getElementById('dw-bills-add-desktop').addEventListener('click',()=>doc
 toggle.addEventListener('click',()=>{const expanded=page.classList.toggle('dw-bills-recurring-expanded');toggle.setAttribute('aria-expanded',String(expanded));document.getElementById('dw-bills-recurring-label').textContent=expanded?'Hide ↑':'View All →';if(expanded)document.getElementById('dw-bills-recurring-lists')?.scrollIntoView({block:'nearest',behavior:'auto'});});
 })();
 </script>
+
+<style id="dw-poll-extra-features-v1">
+/* UI_RELEASE: doweo-poll-extra-features-20261128-v1 */
+html body #dw-poll-workspace .dw-poll-toolbar-extra{display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap!important;gap:10px!important}
+html body #dw-poll-workspace .dw-poll-toolbar-extra button{background:#102B40!important;color:#F3F8FC!important;border:1px solid #355E72!important;border-radius:10px!important;padding:9px 12px!important;font-size:13px!important;min-height:40px!important;cursor:pointer}
+html body #dw-poll-workspace .dw-poll-toolbar-extra button[aria-pressed=true]{background:#60F1AD!important;color:#0A1B2E!important;-webkit-text-fill-color:#0A1B2E!important}
+html body #dw-poll-workspace .dw-poll-extra-actions{display:flex!important;flex-wrap:wrap!important;gap:8px!important;margin:12px 0 0!important}
+html body #dw-poll-workspace .dw-poll-extra-actions button{min-height:40px!important;flex:1 1 auto!important;background:#204158!important;color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important;border:1px solid #355E72!important;border-radius:9px!important;padding:8px 10px!important;font-size:12px!important;font-weight:650!important;cursor:pointer}
+html body #dw-poll-workspace .dw-poll-extra-actions button[aria-pressed=true],html body #dw-poll-workspace .dw-poll-extra-actions button[data-poll-extra=event]{background:#60F1AD!important;color:#102B40!important;-webkit-text-fill-color:#102B40!important}
+html body #dw-polls-page #dw-poll-workspace .dw-poll-card .dw-poll-result{border:1px solid #355E72!important;border-radius:10px!important;padding:10px!important;background:#173750!important;color:#60F1AD!important;-webkit-text-fill-color:#60F1AD!important;font-weight:700!important}
+html body #dw-poll-editor .dw-poll-template{display:flex!important;gap:8px!important;align-items:end!important}
+html body #dw-poll-editor .dw-poll-template label{flex:1;min-width:0}
+html body #dw-poll-editor .dw-poll-template select{min-width:0;width:100%;min-height:44px;background:#173750!important;color:#F3F8FC!important;border:1px solid #355E72!important;border-radius:8px;padding:8px;font-size:16px}
+html body #dw-poll-editor .dw-poll-template button{min-height:44px;align-self:end;margin-bottom:10px}
+</style>
+
 </body>
 </html>
 

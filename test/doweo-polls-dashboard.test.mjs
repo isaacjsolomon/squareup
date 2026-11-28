@@ -65,3 +65,13 @@ test('approved mobile poll card has readable contrasting content and retains nat
  assert.ok(mobile.includes('background:#F3F8FC!important'));
  assert.ok(mobile.includes('background:#60F1AD!important'));
 });
+
+
+test('new poll features reuse real vote state, guarded chat reminders, and the existing event form',()=>{
+ const source=html.split('<script id="dw-poll-workspace-script">')[1].split('</script>')[0];
+ assert.doesNotThrow(()=>new Function(source));
+ for(const key of ['needsVote','reminderTimes','togglePin','data-poll-template','dwCreateEventFromPoll','winners.length!==1'])assert.ok(source.includes(key),key);
+ assert.ok(source.includes('All tracker members may receive a notification'));
+ assert.ok(source.includes('doweo.poll.pins.'));
+ const events=read('squareup-events.js');assert.ok(events.includes('window.dwCreateEventFromPoll=async'));assert.ok(events.includes('fields.tracker_id.value=String(trackerId);openEventForm()'));
+});

@@ -648,6 +648,17 @@ export function initEvents({api,getTrackers,getUser}){
   dialog.querySelector('.sqev-form-body').scrollTop=0;
   $('sqev-cancel-create').focus({preventScroll:true});
  }
+ // UI_RELEASE: doweo-poll-event-draft-20261128-v1
+ window.dwCreateEventFromPoll=async ({trackerId,title,question})=>{
+  if(creating||dialog.open)throw Error('Close the current event editor first.');
+  if(!(getTrackers()||[]).some(t=>String(t.id)===String(trackerId)))throw Error('This tracker is no longer available.');
+  await openEvents();
+  if(!Array.from(fields.tracker_id.options).some(o=>o.value===String(trackerId)))throw Error('The event tracker is unavailable.');
+  fields.tracker_id.value=String(trackerId);openEventForm();
+  fields.title.value=String(title||'').slice(0,120);
+  fields.description.value=('From group poll: '+String(question||'')).slice(0,500);
+  fields.title.focus({preventScroll:true});
+ };
  $('sqev-create-toggle').onclick=()=>{if($('sqev-dashboard').hidden)backToEvents();openEventForm()};
  $('sqev-cancel-create').onclick=closeCreate;
  $('sqev-form-cancel').onclick=closeCreate;
