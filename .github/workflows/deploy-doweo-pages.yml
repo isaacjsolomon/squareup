@@ -64,6 +64,9 @@ jobs:
           # Invalidate cached Events module imports without editing the large source HTML.
           html, events_imports = re.subn(r"(squareup-events\.js)(?:\?[^'\"\s]*)?", r"\1?v=20261128-events-v3", html)
           assert events_imports, "Events module reference missing"
+          # Cache-bust the desktop Smart Settle-Up visual repair.
+          html, settle_styles = re.subn(r'(doweo-reference-home\.css)(?:\?[^"\']*)?', r'\1?v=20261128-smart-settle-v1', html)
+          assert settle_styles, "Desktop overview stylesheet reference missing"
           page.write_text(html)
           PY
           cp -R icons images beta privacy terms .pages-output/
