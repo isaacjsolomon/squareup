@@ -2260,7 +2260,13 @@ if (
             String(me.id).toLowerCase()
             ? 'owner'
             : rolesByTracker.get(t.id) || 'member',
-          memberCount: countsByTracker.get(t.id) || 0
+          memberCount: countsByTracker.get(t.id) || 0,
+          ...(new URL(request.url).searchParams.get('includeBackdrop') === '1' ? {
+            backdrop: {
+              preset: t.backdrop || 'indigo',
+              photo: t.backdrop === 'photo' && t.backdrop_image ? t.backdrop_image.split('/').pop() : null
+            }
+          } : {})
         })));
       }
 

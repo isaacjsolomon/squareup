@@ -2696,6 +2696,48 @@ function sqBannerApply(banner,value){
 }
 // Read-only mobile carousel artwork, restricted to the signed-in user's accessible trackers.
 window.dwMobileTrackerBanner=async function(id,element){if(!currentUser||!trackers.some(t=>String(t.id)===String(id))||!element)return;var account=currentUser.id,record=trackers.find(t=>String(t.id)===String(id));var value=await sqBannerGet(id);if(!element.isConnected||currentUser?.id!==account||!trackers.some(t=>String(t.id)===String(id)))return;if(value){sqBannerApply(element,value);return;}var isActive=String(current?.id)===String(id);var selected=isActive?document.getElementById('backdrop')?.style.backgroundImage:null;var preset=(isActive?current?.backdrop:record?.backdrop)?.preset;var art=selected||(preset&&PRESETS[preset]?.css);if(art){element.style.setProperty('background-image',art,'important');element.style.setProperty('background-size','cover','important');element.style.setProperty('background-position','center','important');}else{element.style.setProperty('background-image','linear-gradient(135deg,#204158,#102B40)','important');}};
+// Desktop Overview uses actual shared tracker wallpaper, not device-only banners.
+// Own photo URLs independently so switching trackers cannot revoke a carousel image.
+var dwOverviewPhotoCache = new Map(), dwOverviewPhotoAccount = null;
+window.dwOverviewTrackerArtwork = async function(id,element){
+ if(!currentUser||!element||!element.isConnected)return;
+ var account=currentUser.id;
+ if(dwOverviewPhotoAccount!==account){
+  for(const item of dwOverviewPhotoCache.values())if(item.url)URL.revokeObjectURL(item.url);
+  dwOverviewPhotoCache.clear();dwOverviewPhotoAccount=account;
+ }
+ function recordFor(trackerId){return trackers.find(t=>String(t.id)===String(trackerId))}
+ function artworkFor(trackerId){return String(current?.id)===String(trackerId)?current.backdrop:recordFor(trackerId)?.backdrop}
+ function allowed(){return currentUser?.id===account&&element.isConnected&&!!recordFor(id)}
+ function paint(image){if(!allowed()||!image)return; element.style.setProperty('background-image',image,'important');element.style.setProperty('background-size','cover','important');element.style.setProperty('background-position','center','important')}
+ if(!allowed())return;
+ for(const [key,item] of dwOverviewPhotoCache){
+  const latest=artworkFor(key);
+  if(!recordFor(key)||latest?.preset!=='photo'||latest.photo!==item.photo){if(item.url)URL.revokeObjectURL(item.url);dwOverviewPhotoCache.delete(key)}
+ }
+ var selected=artworkFor(id);
+ if(!selected?.preset){await window.dwMobileTrackerBanner?.(id,element);return;}
+ if(selected.preset!=='photo'){paint(PRESETS[selected.preset]?.css||PRESETS.indigo.css);return;}
+ if(!selected.photo)return;
+ let cached=dwOverviewPhotoCache.get(id);
+ if(!cached){
+  cached={photo:selected.photo,url:null,promise:null};
+  const entry=cached;
+  cached.promise=(async()=>{
+   try{
+    const response=await fetch('/api/trackers/'+encodeURIComponent(id)+'/backdrop?v='+encodeURIComponent(entry.photo),{credentials:'same-origin',headers:await authHeaders()});
+    if(!response.ok)return null;
+    const blob=await response.blob();
+    if(currentUser?.id!==account||!recordFor(id)||artworkFor(id)?.photo!==entry.photo||dwOverviewPhotoCache.get(id)!==entry)return null;
+    entry.url=URL.createObjectURL(blob);return entry.url;
+   }catch(_){return null}
+   finally{if(!entry.url&&dwOverviewPhotoCache.get(id)===entry)dwOverviewPhotoCache.delete(id)}
+  })();
+  dwOverviewPhotoCache.set(id,cached);
+ }
+ const url=cached.url||await cached.promise;
+ if(url&&allowed()&&artworkFor(id)?.photo===cached.photo&&dwOverviewPhotoCache.get(id)===cached)paint('url('+JSON.stringify(url)+')');
+};
 async function sqBannerEdit(trackerId,trackerName,banner){
  var existing=document.getElementById('sq-banner-editor');if(existing)existing.remove();
  var overlay=document.createElement('div');overlay.id='sq-banner-editor';overlay.className='tracker-banner-editor';overlay.style.zIndex='2147482000';
@@ -2974,7 +3016,7 @@ async function renderTrackerGallery(){
   var createRow=gallery.querySelector('.sq-create-tracker-row');
   if(createRow)createRow.after(loading);else gallery.prepend(loading);
   try{
-    var list=await api('trackers');
+    var list=await api('trackers?includeBackdrop=1');
     if(serial!==trackerGallerySerial)return;
     trackers=list;
     if(document.body.classList.contains('notifications-view')){try{window.dispatchEvent(new Event('sq-trackers-updated'));}catch(_){}}
@@ -3962,7 +4004,7 @@ function applyDetail(detail,rememberSelection=false) {
   if(document.body.classList.contains("analytics-view"))renderSquareUpAnalytics();
   refreshInbox();
   var t = trackers.find(function (x) { return x.id === detail.id; });
-  if (t) { t.name = detail.name; t.role = detail.role; t.memberCount = detail.members.length; }
+  if (t) { t.name = detail.name; t.role = detail.role; t.memberCount = detail.members.length; t.backdrop = detail.backdrop; }
   if (snapshot !== lastSnapshot) {
     lastSnapshot = snapshot;
     renderPicker();
@@ -4033,7 +4075,7 @@ async function loadTrackers(preferId) {
   sqSetTrackerLoading(true);
   try {
     var accountAtRequest = sessionUserId;
-    var accessible = await api("trackers");
+    var accessible = await api("trackers?includeBackdrop=1");
     if (accountAtRequest !== sessionUserId) return;
     trackers = accessible;
   } catch (err) {
@@ -10758,8 +10800,9 @@ const h=Math.ceil(sidebar.getBoundingClientRect().height);if(h>0)workspace.style
  const section=document.createElement('section');section.id='dw-ref-trackers';section.setAttribute('aria-labelledby','dw-ref-trackers-title');
  section.innerHTML='<div class="dw-ref-trackers-head"><h2 id="dw-ref-trackers-title">My Trackers</h2><button type="button" class="dw-ref-trackers-all">See all trackers <span aria-hidden="true">›</span></button></div><div class="dw-ref-trackers-scroll"><button type="button" class="dw-ref-trackers-arrow" data-step="-1" aria-label="Previous trackers">‹</button><div class="dw-ref-trackers-rail" role="group" aria-label="Your saved trackers" tabindex="0"></div><button type="button" class="dw-ref-trackers-arrow" data-step="1" aria-label="Next trackers">›</button></div><p class="dw-ref-trackers-status" role="status" aria-live="polite" hidden></p>';
  const rail=section.querySelector('.dw-ref-trackers-rail'),status=section.querySelector('.dw-ref-trackers-status'),arrows=[...section.querySelectorAll('[data-step]')];
+ const shade=document.createElement('div');shade.id='dw-desktop-overview-shade';shade.setAttribute('aria-hidden','true');document.getElementById('backdrop')?.append(shade);
  const native=id=>document.getElementById(id);
- let queued=false,signature='',opening=false;
+ let queued=false,signature='',opening=false,previousActive='';
  section.querySelector('.dw-ref-trackers-all').onclick=()=>native('nav-trackers')?.click();
  function syncArrows(){
   const overflow=rail.scrollWidth>rail.clientWidth+3;
@@ -10790,9 +10833,9 @@ const h=Math.ceil(sidebar.getBoundingClientRect().height);if(h>0)workspace.style
   if(!dashboard.classList.contains('sq-tab-overview')||dashboard.classList.contains('dw-template-original'))return;
   const snapshot=window.dwSearchAccess?.snapshot?.(),active=snapshot?.active||window.sqLastOpenedTrackerDetail;
   const items=snapshot?.userId&&Array.isArray(snapshot.trackers)?snapshot.trackers:[];
-  const key=JSON.stringify([snapshot?.userId,active?.id,active?.backdrop?.preset,items.map(t=>[t.id,t.name,t.memberCount,t.backdrop?.preset,kind(t)]),active?.members?.length]);
+  const key=JSON.stringify([snapshot?.userId,active?.id,active?.backdrop,items.map(t=>[t.id,t.name,t.memberCount,t.backdrop,kind(t)]),active?.members?.length]);
   if(key===signature&&rail.childElementCount){syncArrows();return}
-  signature=key;const previous=rail.scrollLeft;rail.replaceChildren();setStatus('');
+  signature=key;const activeKey=String(active?.id||'');const previous=activeKey===previousActive?rail.scrollLeft:0;previousActive=activeKey;rail.replaceChildren();setStatus('');
   if(!snapshot?.userId){const empty=document.createElement('p');empty.className='dw-ref-trackers-empty';empty.textContent='Loading your trackers…';rail.append(empty);syncArrows();return}
   if(!items.length){
    const empty=document.createElement('button');empty.type='button';empty.className='dw-ref-tracker-tile dw-ref-trackers-empty';empty.textContent='＋ Create a tracker';empty.onclick=()=>native('tb-new')?.click();rail.append(empty);syncArrows();return;
@@ -10809,7 +10852,7 @@ const h=Math.ceil(sidebar.getBoundingClientRect().height);if(h>0)workspace.style
    const label=Number.isFinite(Number(count))&&count!=null?Number(count)+' '+(Number(count)===1?'member':'members'):'Shared tracker';
    meta.textContent=label+(selected?' · Current':kind(t)?' · '+kind(t):'');
    copy.append(name,meta);tile.append(art,copy);rail.append(tile);
-   Promise.resolve(window.dwMobileTrackerBanner?.(id,art)).catch(()=>{});
+   Promise.resolve(window.dwOverviewTrackerArtwork?.(id,art)).catch(()=>{});
    tile.onclick=async()=>{
     if(opening)return;
     if(typeof window.sqOpenTrackerForWeo!=='function'){setStatus('Trackers are still loading. Try again.');return}
@@ -13585,22 +13628,27 @@ html body :is(#dw-chats,#analytics-page,#sq-bills-page,#settings-page,#trackers-
 }
 
 
-/* Desktop Overview: my trackers carousel (20261128). */
-#dw-ref-trackers{display:none}
+/* Desktop Overview: my trackers carousel refinement (20261128). */
+#dw-ref-trackers,#dw-desktop-overview-shade{display:none}
 @media(min-width:901px){
- html body #dw-ref-home>#dw-ref-trackers{display:block!important;width:100%;min-width:0;box-sizing:border-box;margin:20px 0 22px;padding:0;color:#F3F8FC}
- html body #dw-ref-home #dw-ref-trackers .dw-ref-trackers-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 2px 12px}
+ html body:not(.sq-auth-guest):not(.sq-auth-loading):not(.trackers-view):not(.analytics-view):not(.settings-view):not(.friends-view):not(.notifications-view):not(.about-view):not(.split-view):not(.sq-bills-open):not(.sq-finance-open):not(.dw-chats-open):not(.chat-view):not(.dw-polls-open):not(.sqev-page-open):has(#tracker-dashboard.sq-tab-overview:not(.dw-template-original)) #backdrop>#dw-desktop-overview-shade{display:block!important;position:absolute!important;inset:0!important;pointer-events:none!important;background:linear-gradient(180deg,rgba(10,27,46,.38),rgba(10,27,46,.64) 55%,rgba(10,27,46,.58))!important;z-index:1!important}
+
+ html body #dw-ref-home>#dw-ref-trackers{display:block!important;width:100%;min-width:0;box-sizing:border-box;margin:17px 0 18px;padding:0;color:#F3F8FC}
+ html body #dw-ref-home #dw-ref-trackers .dw-ref-trackers-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 12px}
  html body #dw-ref-home #dw-ref-trackers h2{font-size:clamp(23px,2.1vw,30px)!important;font-weight:700!important;line-height:1.2!important;color:#F3F8FC!important;text-shadow:0 1px 3px #0A1B2E;margin:0!important}
- html body #dw-ref-home #dw-ref-trackers button.dw-ref-trackers-all{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;background:transparent!important;border:0!important;color:#60F1AD!important;font:inherit;font-size:15px;font-weight:700;padding:5px 0;cursor:pointer;box-shadow:none!important}
- html body #dw-ref-home #dw-ref-trackers .dw-ref-trackers-scroll{display:grid;grid-template-columns:30px minmax(0,1fr) 30px;align-items:center;gap:10px;min-width:0}
- html body #dw-ref-home #dw-ref-trackers .dw-ref-trackers-rail{display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#355E72 transparent;min-width:0;padding:3px 2px 5px}
- html body #dw-ref-home #dw-ref-trackers button.dw-ref-trackers-arrow{display:grid!important;place-items:center;width:30px;height:30px;min-width:0;min-height:0;border-radius:50%!important;background:#355E72!important;border:1px solid #ABC6D74D!important;color:#F3F8FC!important;font:inherit;font-size:26px;line-height:1;padding:0;box-shadow:none!important;cursor:pointer}
- html body #dw-ref-home #dw-ref-trackers button.dw-ref-trackers-arrow:disabled{opacity:.28;cursor:default}
- html body #dw-ref-home #dw-ref-trackers button.dw-ref-tracker-tile{position:relative!important;isolation:isolate;display:flex!important;flex-direction:column;align-items:flex-start!important;justify-content:flex-end!important;flex:0 0 max(215px,calc((100% - 42px)/4));min-width:0;max-width:none;height:clamp(125px,11vw,158px);box-sizing:border-box;scroll-snap-align:start;overflow:hidden;border-radius:17px!important;border:1px solid #355E72!important;background:#102B40!important;color:#F3F8FC!important;box-shadow:none!important;padding:15px 17px!important;cursor:pointer;text-align:start!important}
- html body #dw-ref-home #dw-ref-trackers button.dw-ref-tracker-tile[aria-current="true"]{border:2px solid #60F1AD!important}
+ html body #dw-ref-home #dw-ref-trackers button.dw-ref-trackers-all{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;background:#102B40!important;border:1px solid #355E72!important;border-radius:9px!important;color:#60F1AD!important;font:inherit;font-size:15px;font-weight:700;padding:6px 10px;cursor:pointer;box-shadow:none!important}
+ html body #dw-ref-home #dw-ref-trackers .dw-ref-trackers-scroll{position:relative;display:block;min-width:0}
+ html body #dw-ref-home #dw-ref-trackers .dw-ref-trackers-rail{display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#355E72 transparent;min-width:0;padding:3px 0 5px}
+ html body #dw-ref-home #dw-ref-trackers button.dw-ref-trackers-arrow{position:absolute!important;z-index:4!important;top:50%;transform:translateY(-50%);display:grid!important;place-items:center;width:34px!important;height:34px!important;min-width:0;min-height:0;border-radius:50%!important;background:#102B40!important;border:1px solid #ABC6D7!important;color:#F3F8FC!important;font:inherit;font-size:27px;line-height:1;padding:0;box-shadow:0 2px 7px #0A1B2E88!important;cursor:pointer}
+ html body #dw-ref-home #dw-ref-trackers button.dw-ref-trackers-arrow:disabled{opacity:.78!important;cursor:default}
+ html body #dw-ref-home #dw-ref-trackers button.dw-ref-trackers-arrow[data-step="-1"]{left:-13px}
+ html body #dw-ref-home #dw-ref-trackers button.dw-ref-trackers-arrow[data-step="1"]{right:-13px}
+ html body #dw-ref-home #dw-ref-trackers button.dw-ref-trackers-arrow:not(:disabled):hover{background:#355E72!important}
+ html body #dw-ref-home #dw-ref-trackers button.dw-ref-tracker-tile{position:relative!important;isolation:isolate;display:flex!important;flex-direction:column;align-items:flex-start!important;justify-content:flex-end!important;flex:0 0 max(215px,calc((100% - 42px)/4));min-width:0;max-width:none;height:clamp(115px,10vw,145px);box-sizing:border-box;scroll-snap-align:start;overflow:hidden;border-radius:17px!important;border:1px solid #355E72!important;background:#102B40!important;color:#F3F8FC!important;box-shadow:none!important;padding:15px 17px!important;cursor:pointer;text-align:start!important}
+ html body #dw-ref-home #dw-ref-trackers button.dw-ref-tracker-tile[aria-current="true"]{border:3px solid #60F1AD!important}
  html body #dw-ref-home #dw-ref-trackers .dw-ref-tracker-art{position:absolute;inset:0;z-index:-2;background:linear-gradient(135deg,#204158,#102B40);background-size:cover;background-position:center;pointer-events:none}
- html body #dw-ref-home #dw-ref-trackers button.dw-ref-tracker-tile:not(.dw-ref-trackers-empty)::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,transparent 10%,rgba(10,27,46,.2) 42%,rgba(10,27,46,.94) 100%);pointer-events:none}
- html body #dw-ref-home #dw-ref-trackers .dw-ref-tracker-copy{display:grid;gap:4px;max-width:100%;min-width:0;position:relative;color:#F3F8FC!important}
+ html body #dw-ref-home #dw-ref-trackers button.dw-ref-tracker-tile:not(.dw-ref-trackers-empty)::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,transparent 10%,rgba(10,27,46,.10) 40%,rgba(10,27,46,.91) 100%);pointer-events:none}
+ html body #dw-ref-home #dw-ref-trackers .dw-ref-tracker-copy{display:grid;gap:6px;max-width:100%;min-width:0;position:relative;color:#F3F8FC!important}
  html body #dw-ref-home #dw-ref-trackers .dw-ref-tracker-copy strong{font-size:clamp(17px,1.5vw,21px)!important;font-weight:700!important;line-height:1.2;color:#F3F8FC!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  html body #dw-ref-home #dw-ref-trackers .dw-ref-tracker-copy small{font-size:14px!important;line-height:1.3;color:#ABC6D7!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  html body #dw-ref-home #dw-ref-trackers button:focus-visible,html body #dw-ref-home #dw-ref-trackers .dw-ref-trackers-rail:focus-visible{outline:2px solid #60F1AD!important;outline-offset:2px}

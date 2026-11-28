@@ -14,8 +14,8 @@ const entryId = '66666666-6666-4666-8666-666666666666';
 
 function fixture({dueRecurring = false} = {}) {
   const trackers = [
-    {id:legacy,owner_id:me,name:'Legacy Owner',currency:'USD',created_at:'2026-01-01'},
-    {id:shared,owner_id:outside,name:'Shared Trip',currency:'EUR',created_at:'2026-01-02'}
+    {id:legacy,owner_id:me,name:'Legacy Owner',currency:'USD',created_at:'2026-01-01',backdrop:'ocean'},
+    {id:shared,owner_id:outside,name:'Shared Trip',currency:'EUR',created_at:'2026-01-02',backdrop:'photo',backdrop_image:'private/tracker/photo.jpg'}
   ];
   // Owner lacks the legacy membership row; both people have shared memberships.
   const members = [
@@ -75,9 +75,9 @@ function fixture({dueRecurring = false} = {}) {
   return {
     requests,entries,get maxActive(){return maxActive},
     restore(){globalThis.fetch=original},
-    async call(parts=['trackers']){
+    async call(parts=['trackers'],query=''){
       return onRequest({
-        request:new Request('https://doweo.app/api/'+parts.join('/'),{headers:{authorization:'Bearer fixture'}}),
+        request:new Request('https://doweo.app/api/'+parts.join('/')+query,{headers:{authorization:'Bearer fixture'}}),
         env:{SUPABASE_SERVICE_ROLE_KEY:'fixture-service-role'},
         params:{path:parts}
       });
@@ -146,5 +146,20 @@ test('tracker with a newly due recurring expense refreshes its detail and shows 
     assert.equal(h.requests.filter(r=>r.table==='squareup_recurring_expenses'&&r.method==='PATCH').length,1);
     assert.equal(h.requests.filter(r=>r.table==='tracker_entries'&&r.method==='GET'&&!r.filters.recurring_id).length,2,
       'only an actual new entry should cause a second full detail read');
+  }finally{h.restore()}
+});
+
+test('opt-in tracker artwork metadata includes only preset and photo revision, without extra database reads',async()=>{
+  const h=fixture();
+  try{
+    const result=await h.call(['trackers'],'?includeBackdrop=1');
+    assert.equal(result.status,200);
+    const rows=await result.json();
+    assert.deepEqual(rows.map(row=>row.backdrop),[
+      {preset:'ocean',photo:null},{preset:'photo',photo:'photo.jpg'}
+    ]);
+    assert.equal(h.requests.filter(r=>r.table==='trackers').length,2);
+    assert.equal(h.requests.filter(r=>r.table==='tracker_members').length,2);
+    assert.ok(h.requests.every(r=>r.method==='GET'));
   }finally{h.restore()}
 });
