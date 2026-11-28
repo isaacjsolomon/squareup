@@ -29,17 +29,24 @@ export async function onRequest({request,env,params}){
    if(m==='GET'){
     const id=new URL(request.url).searchParams.get('tracker_id');
     if(!await access(id))return out({error:'Access denied'},403);
-    return out(await db('squareup_events','GET',{tracker_id:'eq.'+id}));
+    const events=await db('squareup_events','GET',{tracker_id:'eq.'+id});
+    const ids=events.map(e=>e.id),rsvps=[];
+    for(let i=0;i<ids.length;i+=100)rsvps.push(...await db('squareup_event_rsvps','GET',{event_id:'in.('+ids.slice(i,i+100).join(',')+')'}));
+    const summaries=new Map();
+    for(const r of rsvps){const summary=summaries.get(r.event_id)||{going_count:0,my_rsvp:null};if(r.status==='going')summary.going_count++;if(r.user_id===me.id)summary.my_rsvp=r.status;summaries.set(r.event_id,summary)}
+    return out(events.map(e=>({...e,...(summaries.get(e.id)||{going_count:0,my_rsvp:null})})));
    }
    if(m==='POST'){
     if(!await access(b.tracker_id))return out({error:'Access denied'},403);
     if(!String(b.title||'').trim())return out({error:'Enter an event name.'},400);
     if(!Date.parse(b.starts_at)||!Date.parse(b.ends_at))return out({error:'Choose valid start and end dates.'},400);
     if(Date.parse(b.starts_at)>=Date.parse(b.ends_at))return out({error:'The event must end after it starts. Change the end date or time.'},400);
+    const cover=String(b.cover_url||'').trim();
+    if(cover){try{if(new URL(cover).protocol!=='https:'||cover.length>1000)throw Error('Invalid cover')}catch{return out({error:'Use a valid HTTPS cover image URL'},400)}}
     const e=(await db('squareup_events','POST',{},{
      tracker_id:b.tracker_id,created_by:me.id,title:String(b.title).trim().slice(0,120),
      description:String(b.description||'').slice(0,2000),location:String(b.location||'').slice(0,300),
-     starts_at:b.starts_at,ends_at:b.ends_at
+     starts_at:b.starts_at,ends_at:b.ends_at,...(cover?{cover_url:cover}:{})
     }))[0];
     await db('squareup_event_rsvps','POST',{},{
      event_id:e.id,user_id:me.id,status:'going'

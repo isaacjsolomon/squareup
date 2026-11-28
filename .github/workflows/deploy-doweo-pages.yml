@@ -61,6 +61,9 @@ jobs:
           marker = marker_match.group(0)
           # Keep the consolidated sheet after all legacy external component CSS.
           html = html.replace(marker, css + marker, 1).replace('</body>', js + '</body>', 1)
+          # Invalidate cached Events module imports without editing the large source HTML.
+          html, events_imports = re.subn(r"(squareup-events\.js)(?:\?[^'\"\s]*)?", r"\1?v=20261128-events-v1", html)
+          assert events_imports, "Events module reference missing"
           page.write_text(html)
           PY
           cp -R icons images beta privacy terms .pages-output/
@@ -146,6 +149,9 @@ jobs:
           node --check .pages-output/doweo-backdrop-catalog.js
           grep -Fq 'doweo-backdrop-catalog.js?v=' .pages-output/index.html
           grep -Fq 'doweo-backdrop-catalog.css?v=' .pages-output/index.html
+          node --input-type=module --check < .pages-output/squareup-events.js
+          node --input-type=module --check < 'functions/api/events/[[path]].js'
+          node --test test/doweo-events-redesign.test.mjs
           node scripts/verify-pages-assets.mjs .pages-output
           node scripts/verify-backdrop-presets.mjs .pages-output
           node --check scripts/verify-live-mobile-backdrop-previews.mjs
@@ -159,6 +165,22 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy .pages-output --project-name=doweo --branch=main
+
+      - name: Verify redesigned Events assets on DoWeo production
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in {1..12}; do
+            page="$(curl --connect-timeout 8 --max-time 15 -fsSL -H 'Cache-Control: no-cache' 'https://doweo.app/?release=events-20261128-v1' || true)"
+            module="$(curl --connect-timeout 8 --max-time 15 -fsSL -H 'Cache-Control: no-cache' 'https://doweo.app/squareup-events.js?v=20261128-events-v1' || true)"
+            if [[ "$page" == *'squareup-events.js?v=20261128-events-v1'* ]] && [[ "$module" == *'doweo-events-20261128-v1'* ]]; then
+              echo "Production serves the redesigned Events module."
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::DoWeo production Events module is not the expected release."
+          exit 1
 
       # A passing build does not prove the public site serves the new release.
       # Fetch the production origin and validate the release marker and palette.
