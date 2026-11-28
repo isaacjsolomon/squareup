@@ -8152,10 +8152,10 @@ function syncSectionTabs(){
  }
 }
 desktopSections.addEventListener('change',()=>{if(!root.hidden){if(!desktopDestination(tab))render()}});
-function open(which,source='wallet'){
+function open(which,source='wallet',selectedTrackerId=null){
  if(which==='finance')financeOpenSource=source==='cashflow'?'cashflow':'wallet';
  if(desktopDestination(which))return;
- previousFinanceTabs=[];openedWorkspaces.trip=null;openedWorkspaces.household=null;
+ previousFinanceTabs=[];openedWorkspaces.trip=which==='trip'?selectedTrackerId:null;openedWorkspaces.household=which==='home'?selectedTrackerId:null;
  root.style.removeProperty('display');root.hidden=false;root.removeAttribute('aria-hidden');
  document.body.classList.add('sq-finance-open');
  syncFinanceSidebar();document.body.style.overflow='hidden';tab=which;render();
@@ -8959,6 +8959,7 @@ function trackerLinks(trackers){return trackers.length?trackers.map(t=>`<div cla
 function bindTrackerLinks(){content.querySelectorAll('[data-open-tracker]').forEach(b=>b.onclick=()=>{const id=b.dataset.openTracker;close();document.getElementById('nav-trackers')?.click();if(typeof window.openTracker==='function'){window.openTracker(id)}else{const el=[...document.querySelectorAll('[data-tracker-id]')].find(e=>e.dataset.trackerId===id);el?.click()}})}
 
 window.squareUpOpenFinanceHub=open;
+window.dwOpenSelectedTrackerWorkspace=(kind,id)=>open(kind==='household'?'home':'trip','wallet',id);
 })();
 </script>
 
@@ -10545,11 +10546,17 @@ document.getElementById('ac-log').addEventListener('click',function(){
  window.dwSyncTemplateHome=function(){
   const tracker=window.sqLastOpenedTrackerDetail;let template=false;
   if(tracker?.id){try{const raw=localStorage.getItem('sq_tracker_template_'+tracker.id),index=Number(raw);template=raw!==null&&Number.isInteger(index)&&index>=0&&index<7;}catch(_){}}
-  document.getElementById('tracker-dashboard')?.classList.toggle('dw-template-original',template);
+  const dashboard=document.getElementById('tracker-dashboard');
+  let index=-1;try{const raw=tracker?.id&&localStorage.getItem('sq_tracker_template_'+tracker.id);if(raw!==null&&raw!==false&&raw!=='')index=Number(raw)}catch(_){}
+  const specialized=matchMedia('(min-width:901px)').matches&&dashboard?.classList.contains('sq-tab-overview')&&([0,1,2,3,4,5].includes(index)||Boolean(window.dwTrackerOverviewKind?.(tracker)));
+  if(specialized)template=false;
+  if(dashboard&&dashboard.classList.contains('dw-template-original')!==template)dashboard.classList.toggle('dw-template-original',template);
   for(const id of styles){const sheet=document.getElementById(id)?.sheet;if(sheet)sheet.disabled=template;}
  };
  window.dwSyncTemplateHome();
  window.addEventListener('squareup:tracker-detail',window.dwSyncTemplateHome,true);
+ matchMedia('(min-width:901px)').addEventListener('change',window.dwSyncTemplateHome);
+ const dashboard=document.getElementById('tracker-dashboard');if(dashboard)new MutationObserver(window.dwSyncTemplateHome).observe(dashboard,{attributes:true,attributeFilter:['class']});
 })();</script>
 
 
@@ -10964,8 +10971,8 @@ const h=Math.ceil(sidebar.getBoundingClientRect().height);if(h>0)workspace.style
 <link rel="stylesheet" href="/doweo-beta-nudge.css?v=20261122-backdrop-colors-v1">
 <script defer src="/doweo-beta-nudge.js?v=20261122-backdrop-colors-v1"></script>
 <!-- Screenshot-matched layout, preserving existing DoWeo data and controls. -->
-<link rel="stylesheet" href="/doweo-reference-home.css?v=20261124-deploy-trigger-v6">
-<script defer src="/doweo-reference-home.js?v=20261123-time-greeting-wide-v2-owed-v1"></script>
+<link rel="stylesheet" href="/doweo-reference-home.css?v=20261124-deploy-trigger-v6-template-overview-v1">
+<script defer src="/doweo-reference-home.js?v=20261123-time-greeting-wide-v2-template-overview-v1"></script>
 
 <!-- Unified desktop shell and reviewed offline labels for every supported language. -->
 <link rel="stylesheet" href="/doweo-unified-shell.css?v=20261123-cashflow-visible-v4">

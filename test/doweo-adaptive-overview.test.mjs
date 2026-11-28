@@ -1,0 +1,50 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {chromium} from 'playwright';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const html=read('index.html'),js=read('doweo-reference-home.js'),css=read('doweo-reference-home.css');
+const guard=html.match(/<script id="dw-template-home-layout-guard">([\s\S]*?)<\/script>/)[1];
+test('selected tracker changes desktop Overview and never uses personal totals in special layouts',async()=>{
+ const browser=await chromium.launch({headless:true});
+ try{
+ const page=await browser.newPage({viewport:{width:1440,height:900}});
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.route('https://overview.test/**',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><body><div id="tracker-dashboard" class="sq-tab-overview"><div class="sq-workspace-tabs"><button data-sq-tab="overview">Overview</button><button data-sq-tab="expenses">Expenses</button><button data-sq-tab="bills">Bills</button><button data-sq-tab="members">Members</button></div><div><div id="sq-return-activity"></div><div id="sq-return-smart-host"></div></div><div id="sq-clean-net">$0.00</div><div id="sq-return-greeting">Welcome back</div></div></body>'}));
+ await page.goto('https://overview.test/');
+ await page.evaluate(()=>{
+  localStorage.setItem('sq_tracker_template_trip1','1');localStorage.setItem('sq_tracker_template_home1','4');
+  const today=new Date().toISOString().slice(0,10);
+  window.fixtures={trip1:{id:'trip1',name:'Australia 2027',currency:'USD',members:[{},{}],entries:[{type:'debt',amount:200,note:'[Category: Flights] tickets',date:today},{type:'payment',amount:1000},{type:'debt',amount:999,paymentStatus:'rejected'}]},home1:{id:'home1',name:'Apartment',currency:'USD',members:[{}],entries:[{type:'debt',amount:300,note:'Rent',date:today}]},normal:{id:'normal',name:'Friends',currency:'USD',members:[],entries:[]}};
+  window.sqLastOpenedTrackerDetail=fixtures.trip1;
+  window.dwSearchAccess={snapshot:()=>({userId:'test-account',active:window.sqLastOpenedTrackerDetail})};
+  window.squareUpApi=async path=>path==='finance/workspace?type=trip'?[{tracker_id:'trip1',title:'Trip budget',item_type:'Trip budget',amount:5500},{tracker_id:'trip1',title:'Trip profile',item_type:'Trip details',notes:'{"city":"Sydney","country":"Australia","start":"2027-02-24","end":"2027-02-26"}'},{tracker_id:'trip1',title:'Hotel booking',item_type:'Reservation',amount:800}]:path==='finance/workspace?type=household'?[{tracker_id:'home1',title:'Household budget',item_type:'Household budget',amount:1800}]:path==='trackers/home1/bills'?[{name:'Internet',amount:60,due:'2027-01-01'}]:[];
+  window.dwOpenSelectedTrackerWorkspace=(kind,id)=>{window.opened={kind,id}};
+  window.switchTracker=id=>{window.sqLastOpenedTrackerDetail=fixtures[id];window.dispatchEvent(new CustomEvent('squareup:tracker-detail',{detail:{id}}))};
+ });
+ await page.addStyleTag({content:css});await page.addScriptTag({content:guard});await page.addScriptTag({content:js});
+ await page.locator('.dw-template-overview-head h1').waitFor({state:'visible'});
+ assert.equal(await page.locator('.dw-template-overview-head h1').textContent(),'Australia 2027');
+ await page.waitForFunction(()=>document.querySelector('#dw-ref-template-overview').textContent.includes('$5,500.00'));
+ assert.match(await page.locator('#dw-ref-template-overview').textContent(),/\$200\.00/);
+ assert.match(await page.locator('#dw-ref-template-overview').textContent(),/Hotel booking/);
+ assert.equal(await page.locator('.dw-ref-stats').isVisible(),false);
+ await page.locator('.dw-to-open').click();
+ assert.deepEqual(await page.evaluate(()=>window.opened),{kind:'trip',id:'trip1'});
+ await page.evaluate(()=>switchTracker('home1'));
+ await page.waitForFunction(()=>document.querySelector('#dw-ref-template-overview').textContent.includes('Internet'));
+ assert.match(await page.locator('#dw-ref-template-overview').textContent(),/\$300\.00/);
+ assert.match(await page.locator('#dw-ref-template-overview').textContent(),/\$1,800\.00/);
+ assert.doesNotMatch(await page.locator('#dw-ref-template-overview').textContent(),/Hotel booking/);
+ await page.evaluate(()=>switchTracker('normal'));
+ await page.locator('#dw-ref-template-overview').waitFor({state:'hidden'});
+ assert.equal(await page.locator('.dw-ref-stats').isVisible(),true);
+ await page.evaluate(()=>switchTracker('trip1'));
+ await page.locator('#dw-ref-template-overview').waitFor({state:'visible'});
+ await page.setViewportSize({width:390,height:800});
+ await page.locator('#dw-ref-template-overview').waitFor({state:'hidden'});
+ assert.equal(await page.locator('#tracker-dashboard').evaluate(el=>el.classList.contains('dw-template-original')),true);
+ assert.deepEqual(errors,[]);
+ await page.close();
+ }finally{await browser.close()}
+});

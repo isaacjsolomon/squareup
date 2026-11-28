@@ -167,6 +167,8 @@ jobs:
         run: node --test test/doweo-events-form-browser.test.mjs
       - name: Browser-test Trips workspace before production deployment
         run: node --test test/doweo-trip-workspace-redesign.test.mjs
+      - name: Browser-test adaptive template Overview
+        run: node --test test/doweo-adaptive-overview.test.mjs
 
       # Run Wrangler from the repository root so it discovers ./functions.
       # Uploading through the dashboard would not compile Pages Functions.
@@ -177,6 +179,20 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy .pages-output --project-name=doweo --branch=main
+
+      - name: Verify adaptive template Overview on DoWeo production
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in {1..12}; do
+            if curl --connect-timeout 8 --max-time 15 -fsSL -H 'Cache-Control: no-cache' "https://doweo.app/?release=template-overview-v1-$attempt" -o /tmp/dw-template-overview.html && grep -Fq 'time-greeting-wide-v2-template-overview-v1' /tmp/dw-template-overview.html && curl --connect-timeout 8 --max-time 15 -fsSL "https://doweo.app/doweo-reference-home.js?v=20261123-time-greeting-wide-v2-template-overview-v1" -o /tmp/dw-template-overview.js && grep -Fq 'UI_RELEASE: doweo-template-overview-20261128-v1' /tmp/dw-template-overview.js; then
+              echo "Production serves adaptive tracker Overview."
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Adaptive Overview release not found on doweo.app"
+          exit 1
 
       - name: Verify Trips redesign is served on DoWeo production
         shell: bash
