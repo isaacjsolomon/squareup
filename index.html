@@ -11704,7 +11704,7 @@ html body #backdrop-modal #backdrop-swatches .swatch > .dw-backdrop-preview-titl
 }
 </style>
 <!-- Mobile overview redesign; loaded after legacy CSS so mobile alone receives these styles. -->
-<link rel="stylesheet" href="/doweo-mobile-app-theme.css?v=20261124-mobile-chat-navy-v2" media="(max-width:900px)">
+<link rel="stylesheet" href="/doweo-mobile-app-theme.css?v=20261128-polls-navy-contrast-v2" media="(max-width:900px)">
 <link rel="stylesheet" href="/doweo-mobile-overview.css?v=continuous-navy-v3">
 <!-- Category styling loads after legacy overrides, including mobile popup styles. -->
 <link rel="stylesheet" href="/doweo-backdrop-catalog.css?v=20261126-navy-preview-v5">
@@ -14273,7 +14273,7 @@ mobile.addEventListener('change',queue);document.addEventListener('DOMContentLoa
 </style>
 
 <style id="dw-mobile-polls-approved-v1">
-/* UI_RELEASE: doweo-mobile-polls-approved-20261128-v1 */
+/* UI_RELEASE: doweo-mobile-polls-approved-20261128-v1; dw-mobile-polls-navy-contrast-v2 */
 @media(max-width:900px){
  html body.dw-polls-open #dw-polls-page:not([hidden]){padding:8px 16px calc(100px + env(safe-area-inset-bottom,0px))!important;background:transparent!important;border:0!important;box-shadow:none!important;min-width:0!important}
  html body.dw-polls-open #dw-polls-page #dw-polls-mobile-back{margin:0 0 8px!important;padding:8px 2px!important;color:#ABC6D7!important;min-height:36px!important}
@@ -14288,16 +14288,16 @@ mobile.addEventListener('change',queue);document.addEventListener('DOMContentLoa
  html body.dw-polls-open #dw-polls-page #dw-poll-workspace .dw-poll-filters button[aria-pressed=true]{background:#60F1AD!important;color:#0A1B2E!important;-webkit-text-fill-color:#0A1B2E!important;font-weight:750!important}
  html body.dw-polls-open #dw-polls-page #dw-poll-count{font-size:14px!important;color:#ABC6D7!important}
  html body.dw-polls-open #dw-polls-page #dw-poll-cards{gap:14px!important}
- html body.dw-polls-open #dw-polls-page #dw-poll-cards .dw-poll-card{box-sizing:border-box!important;width:100%!important;min-width:0!important;padding:16px!important;border-radius:21px!important;border:1px solid #ABC6D7!important;background:#F3F8FC!important;background-image:none!important;color:#0A1B2E!important;box-shadow:none!important;overflow:visible!important}
+ html body.dw-polls-open #dw-polls-page #dw-poll-cards .dw-poll-card{box-sizing:border-box!important;width:100%!important;min-width:0!important;padding:16px!important;border-radius:21px!important;border:1px solid #355E72!important;background:#102B40!important;background-image:none!important;color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important;box-shadow:none!important;overflow:visible!important}
  html body.dw-polls-open #dw-polls-page #dw-poll-cards .dw-poll-card[hidden]{display:none!important}
  html body.dw-polls-open #dw-polls-page .dw-poll-card-head>div{min-width:0!important}
- html body.dw-polls-open #dw-polls-page .dw-poll-card h3{font-size:clamp(19px,5vw,25px)!important;line-height:1.2!important;font-weight:800!important;letter-spacing:-.025em!important;color:#0A1B2E!important;-webkit-text-fill-color:#0A1B2E!important;margin:10px 0 8px!important}
- html body.dw-polls-open #dw-polls-page .dw-poll-card .dw-poll-badge{display:inline-flex!important;padding:6px 12px!important;border-radius:8px!important;background:#102B40!important;color:#60F1AD!important;-webkit-text-fill-color:#60F1AD!important;font-weight:700!important;font-size:13px!important}
- html body.dw-polls-open #dw-polls-page .dw-poll-card .dw-poll-muted{margin:0!important;color:#355E72!important;-webkit-text-fill-color:#355E72!important;font-size:13px!important;line-height:1.45!important;overflow-wrap:anywhere!important}
- html body.dw-polls-open #dw-polls-page .dw-poll-card .dw-poll-menu summary{width:36px!important;height:36px!important;min-height:36px!important;border:1px solid #355E72!important;border-radius:10px!important;background:#F3F8FC!important;color:#102B40!important;-webkit-text-fill-color:#102B40!important;cursor:pointer!important}
+ html body.dw-polls-open #dw-polls-page .dw-poll-card h3{font-size:clamp(19px,5vw,25px)!important;line-height:1.2!important;font-weight:800!important;letter-spacing:-.025em!important;color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important;margin:10px 0 8px!important}
+ html body.dw-polls-open #dw-polls-page .dw-poll-card .dw-poll-badge{display:inline-flex!important;padding:6px 12px!important;border-radius:8px!important;background:#173750!important;border:1px solid #ABC6D7!important;color:#60F1AD!important;-webkit-text-fill-color:#60F1AD!important;font-weight:700!important;font-size:13px!important}
+ html body.dw-polls-open #dw-polls-page .dw-poll-card .dw-poll-muted{margin:0!important;color:#ABC6D7!important;-webkit-text-fill-color:#ABC6D7!important;font-size:13px!important;line-height:1.45!important;overflow-wrap:anywhere!important}
+ html body.dw-polls-open #dw-polls-page .dw-poll-card .dw-poll-menu summary{width:36px!important;height:36px!important;min-height:36px!important;border:1px solid #ABC6D7!important;border-radius:10px!important;background:#173750!important;color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important;cursor:pointer!important}
  html body.dw-polls-open #dw-polls-page .dw-poll-card .dw-poll-menu>div{z-index:40!important}
  html body.dw-polls-open #dw-polls-page .dw-poll-card .dw-poll-options{gap:8px!important;margin:20px 0 18px!important}
- html body.dw-polls-open #dw-polls-page .dw-poll-card .dw-poll-option{box-sizing:border-box!important;display:flex!important;gap:8px!important;min-height:48px!important;padding:11px 12px!important;border-radius:11px!important;border:1px solid #355E72!important;background:#102B40!important;color:#F3F8FC!important;box-shadow:none!important;text-align:start!important}
+ html body.dw-polls-open #dw-polls-page .dw-poll-card .dw-poll-option{box-sizing:border-box!important;display:flex!important;gap:8px!important;min-height:48px!important;padding:11px 12px!important;border-radius:11px!important;border:1px solid #ABC6D7!important;background:#173750!important;color:#F3F8FC!important;box-shadow:none!important;text-align:start!important}
  html body.dw-polls-open #dw-polls-page .dw-poll-card .dw-poll-option .dw-poll-fill{background:#355E72!important;opacity:.9!important}
  html body.dw-polls-open #dw-polls-page .dw-poll-card .dw-poll-option[aria-pressed=true]{background:#60F1AD!important;border-color:#60F1AD!important;color:#0A1B2E!important}
  html body.dw-polls-open #dw-polls-page .dw-poll-card .dw-poll-option[aria-pressed=true] .dw-poll-fill{background:#60F1AD!important;opacity:1!important}
@@ -14314,13 +14314,17 @@ mobile.addEventListener('change',queue);document.addEventListener('DOMContentLoa
  html body.dw-polls-open #dw-polls-page .dw-poll-card .dw-poll-option-text{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:5px!important;min-width:0!important;font-size:16px!important;font-weight:750!important;color:inherit!important;-webkit-text-fill-color:currentColor!important}
  html body.dw-polls-open #dw-polls-page .dw-poll-card .dw-poll-tally{white-space:nowrap!important;flex:none!important;font-size:13px!important;font-weight:650!important;color:inherit!important;-webkit-text-fill-color:currentColor!important}
  html body.dw-polls-open #dw-polls-page .dw-poll-card .dw-poll-your-vote{font-size:10px!important;font-weight:600!important;color:#102B40!important;-webkit-text-fill-color:#102B40!important}
- html body.dw-polls-open #dw-polls-page .dw-poll-card .dw-poll-participation{display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap!important;gap:9px!important;padding-top:14px!important;margin:0!important;border-top:1px solid #ABC6D7!important;color:#102B40!important;-webkit-text-fill-color:#102B40!important;font-size:12px!important;font-weight:700!important}
- html body.dw-polls-open #dw-polls-page .dw-poll-card .dw-poll-participation>span{color:#102B40!important;-webkit-text-fill-color:#102B40!important}
+ html body.dw-polls-open #dw-polls-page .dw-poll-card .dw-poll-participation{display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap!important;gap:9px!important;padding-top:14px!important;margin:0!important;border-top:1px solid #355E72!important;color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important;font-size:12px!important;font-weight:700!important}
+ html body.dw-polls-open #dw-polls-page .dw-poll-card .dw-poll-participation>span{color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important}
  html body.dw-polls-open #dw-polls-page .dw-poll-card .dw-poll-pending{max-width:100%!important;min-width:0!important;margin:0!important}
- html body.dw-polls-open #dw-polls-page .dw-poll-card .dw-poll-pending summary{padding:7px 9px!important;border-radius:9px!important;background:color-mix(in srgb,#60F1AD 27%,#F3F8FC)!important;color:#102B40!important;-webkit-text-fill-color:#102B40!important;cursor:pointer!important;font-weight:650!important}
- html body.dw-polls-open #dw-polls-page .dw-poll-card .dw-poll-pending>span{display:block!important;margin-top:5px!important;color:#355E72!important;-webkit-text-fill-color:#355E72!important;overflow-wrap:anywhere!important}
+ html body.dw-polls-open #dw-polls-page .dw-poll-card .dw-poll-pending summary{padding:7px 9px!important;border-radius:9px!important;background:#173750!important;border:1px solid #ABC6D7!important;color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important;cursor:pointer!important;font-weight:650!important}
+ html body.dw-polls-open #dw-polls-page .dw-poll-card .dw-poll-pending>span{display:block!important;margin-top:5px!important;color:#ABC6D7!important;-webkit-text-fill-color:#ABC6D7!important;overflow-wrap:anywhere!important}
  html body.dw-polls-open #dw-polls-page .dw-poll-card .dw-poll-pending:not([open])>span{display:none!important}
- html body.dw-polls-open #dw-polls-page .dw-poll-card :is(.dw-poll-deadline,.dw-poll-result){color:#355E72!important;-webkit-text-fill-color:#355E72!important;font-size:13px!important;margin:12px 0 0!important}
+ html body.dw-polls-open #dw-polls-page .dw-poll-card :is(.dw-poll-deadline,.dw-poll-result){color:#ABC6D7!important;-webkit-text-fill-color:#ABC6D7!important;font-size:13px!important;margin:12px 0 0!important}
+ html body.dw-polls-open #dw-polls-page #dw-poll-cards .dw-poll-card .dw-poll-extra-actions button{background:#173750!important;border:1px solid #ABC6D7!important;color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important}
+ html body.dw-polls-open #dw-polls-page #dw-poll-cards .dw-poll-card .dw-poll-extra-actions button[aria-pressed=true],html body.dw-polls-open #dw-polls-page #dw-poll-cards .dw-poll-card .dw-poll-extra-actions button[data-poll-extra=event]{background:#60F1AD!important;border-color:#60F1AD!important;color:#0A1B2E!important;-webkit-text-fill-color:#0A1B2E!important}
+ html body.dw-polls-open #dw-polls-page #dw-poll-cards .dw-poll-card .dw-poll-menu>div{background:#173750!important;border:1px solid #ABC6D7!important;color:#F3F8FC!important}
+ html body.dw-polls-open #dw-polls-page #dw-poll-cards .dw-poll-card .dw-poll-menu button{color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important}
 }
 </style>
 
