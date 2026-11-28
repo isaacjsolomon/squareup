@@ -8461,6 +8461,16 @@ async function drawWorkspace(){
   if(!Array.isArray(items)||!Array.isArray(trackers)||!Array.isArray(links))throw Error('Could not load workspace');
   const linkedIds=new Set(links.map(item=>item.tracker_id));
   const isTrip=type==='trip';
+
+  // DoWeo Trips directory: metadata is saved as a private, tracker-linked workspace record.
+  const tripMetadata=id=>{
+    const record=items.find(x=>x.tracker_id===id&&x.item_type==='Trip details'&&x.title==='Trip profile');
+    try{return JSON.parse(record?.notes||'{}')||{}}catch(_){return {}}
+  };
+  const localTripPhoto=id=>{try{const p=localStorage.getItem('dw_trip_photo_'+id)||'';return /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p)?p:''}catch(_){return ''}};
+  const tripDate=d=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(d||''))return '';const value=new Date(d+'T12:00:00');return Number.isNaN(+value)?'':value.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})};
+  const today=new Date();const localDay=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+
   const types=isTrip?['Itinerary','Reservation','Trip note','Trip budget']:['Chore','Grocery','Household note','Household budget'];
   // A tracker can power a separate trip or household workspace. The directory lists
   // every accessible tracker so a user's trips are not lost if templates were selected on another device.
@@ -8509,7 +8519,121 @@ async function drawWorkspace(){
       ${ordered.length?`<div class="sq-ng-workspace-directory-grid">${ordered.map(t=>`<article class="sq-ng-workspace-directory-card"><div class="sq-ng-workspace-cover"><span aria-hidden="true">${isTrip?'✈':'⌂'}</span><small>${linkedIds.has(t.id)?'LINKED '+workspaceName.toUpperCase():workspaceName.toUpperCase()+' TRACKER'}</small></div><div class="sq-ng-workspace-card-body"><h3>${esc(t.name||'Untitled tracker')}</h3><div class="sq-ng-workspace-card-meta"><span>${Number(t.memberCount)||1} ${Number(t.memberCount)===1?'member':'members'}</span><span>${itemCount(t.id)} saved ${itemCount(t.id)===1?'item':'items'}</span></div><button type="button" class="sq-ng-workspace-open" data-ng-workspace-open="${esc(t.id)}">Open ${workspaceName} <span aria-hidden="true">→</span></button></div></article>`).join('')}</div>`:`<div class="sq-ng-workspace-empty"><h3>No ${workspacePlural} linked yet</h3><p>If you already have a ${workspaceName} tracker, choose Link existing tracker above. Otherwise, create your first ${workspaceName} here.</p></div>`}
       <p class="sq-ng-workspace-note">Each space uses an existing DoWeo tracker. Opening a tracker here does not change the balances or expenses in other trackers.</p>
      </section>`;
-    content.querySelectorAll('[data-ng-workspace-open]').forEach(button=>button.addEventListener('click',()=>{
+
+    let tripPhoto='';
+    if(isTrip){
+      const directory=content.querySelector('.sq-ng-workspace-directory');
+      directory.classList.add('dw-trips-directory');
+      document.getElementById('sq-ng-title').textContent='Trips';
+      document.getElementById('sq-ng-subtitle').textContent='Plan, track, and split expenses for your next trip.';
+      const head=directory.querySelector('.sq-ng-workspace-directory-head');
+      head.querySelector('div:first-child').innerHTML='<h2>Trips</h2><p>Plan, track, and split expenses for your next trip.</p>';
+      head.querySelector('#sq-ng-workspace-new').textContent='+ Create Trip';
+      const form=directory.querySelector('#sq-ng-workspace-create-form');
+      form.classList.add('dw-trip-create');
+      form.innerHTML='<header><h2>Create New Trip</h2><button type="button" id="sq-ng-workspace-cancel" aria-label="Close create trip">✕</button></header><p>Plan, organize, and track group expenses.</p><label>Trip name<input name="name" required maxlength="90" placeholder="e.g. Italy Summer Trip" autocomplete="off"></label><label>Trip photo (optional)</label><div class="dw-trip-photo-actions"><label class="dw-trip-photo-button">Add Photo<input type="file" accept="image/*" id="dw-trip-upload"></label><label class="dw-trip-photo-button">Take Photo<input type="file" accept="image/*" capture="environment" id="dw-trip-camera"></label><img id="dw-trip-photo-preview" alt="Selected trip photo" hidden><button type="button" id="dw-trip-photo-remove" hidden>Remove</button></div><div class="dw-trip-form-row"><label>Start date<input type="date" name="start" required></label><label>End date<input type="date" name="end" required></label></div><div class="dw-trip-form-row"><label>Travelers<input type="number" name="travelers" min="1" max="999" value="1" required></label><label>Trip type<select name="trip_type"><option>Vacation</option><option>Weekend trip</option><option>Business</option><option>Family</option><option>Other</option></select></label></div><details class="dw-trip-extra"><summary><strong>More Details</strong><small>Country, city, itinerary, notes, and more</small></summary><div class="dw-trip-form-row"><label>Country<input name="country" maxlength="60" placeholder="Italy" autocomplete="country-name"></label><label>City<input name="city" maxlength="60" placeholder="Positano" autocomplete="address-level2"></label></div><div class="dw-trip-form-row"><label>Currency<select name="currency"><option>USD</option><option>EUR</option><option>GBP</option><option>CAD</option><option>AUD</option><option>JPY</option><option>CHF</option><option>ILS</option><option>MXN</option><option>ZAR</option><option>INR</option></select></label><label>Budget (optional)<input name="budget" type="number" min="0" max="99999999" step=".01" placeholder="0.00"></label></div><label>Itinerary (optional)<textarea name="itinerary" maxlength="500" rows="2" placeholder="Flights, hotels, activities…"></textarea></label><label>Trip notes (optional)<textarea name="notes" maxlength="500" rows="2" placeholder="Anything important…"></textarea></label></details><button type="submit" class="dw-trip-submit">Create Trip</button><small class="dw-trip-form-note">Creates a linked tracker. Invite members from Trackers. Photos stay on this device.</small>';
+      const currency=document.getElementById('new-currency')?.value;
+      if([...form.elements.currency.options].some(o=>o.value===currency))form.elements.currency.value=currency;
+      const start=form.elements.start,end=form.elements.end;
+      start.addEventListener('change',()=>{end.min=start.value;if(end.value&&end.value<start.value)end.value=start.value});
+      const preview=form.querySelector('#dw-trip-photo-preview'),removePhoto=form.querySelector('#dw-trip-photo-remove');
+      let photoRequest=0;
+      async function choosePhoto(file){
+        if(!file)return;
+        const ticket=++photoRequest;
+        if(!file.type.startsWith('image/')||file.size>20*1024*1024){status.textContent='Choose an image under 20 MB.';return}
+        const url=URL.createObjectURL(file);
+        try{
+          const image=new Image();image.src=url;await image.decode();
+          if(ticket!==photoRequest)return;
+          const canvas=document.createElement('canvas'),ratio=Math.min(1,640/Math.max(image.width,image.height));
+          canvas.width=Math.max(1,Math.round(image.width*ratio));canvas.height=Math.max(1,Math.round(image.height*ratio));
+          const ctx=canvas.getContext('2d');ctx.fillStyle='#102B40';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);
+          tripPhoto=canvas.toDataURL('image/jpeg',.72);preview.src=tripPhoto;preview.hidden=false;removePhoto.hidden=false;
+        }catch(_){status.textContent='Could not read this image. Try a JPEG or PNG.'}finally{URL.revokeObjectURL(url)}
+      }
+      form.querySelectorAll('input[type=file]').forEach(input=>input.addEventListener('change',()=>{choosePhoto(input.files[0]);input.value=''}));
+      removePhoto.onclick=()=>{photoRequest++;tripPhoto='';preview.removeAttribute('src');preview.hidden=true;removePhoto.hidden=true};
+      const controls=document.createElement('div');controls.className='dw-trip-controls';
+      controls.innerHTML='<nav aria-label="Trip filters"><button type="button" data-trip-filter="all" aria-pressed="true">All Trips</button><button type="button" data-trip-filter="mine" aria-pressed="false">My Trips</button><button type="button" data-trip-filter="going" aria-pressed="false">Going</button><button type="button" data-trip-filter="past" aria-pressed="false">Past</button></nav><div class="dw-trip-search"><input type="search" aria-label="Search trips" placeholder="Search trips…"><select aria-label="Filter by tracker"><option value="">All trackers</option></select></div><div class="dw-trip-calendar"><button type="button" aria-expanded="false">▦ View Calendar</button><label hidden>Show trips in month<input type="month"></label></div>';
+      directory.querySelector('#sq-ng-workspace-link-form').after(controls);
+      const oldGrid=directory.querySelector('.sq-ng-workspace-directory-grid,.sq-ng-workspace-empty');
+      const result=document.createElement('div');result.className='dw-trip-results';oldGrid.replaceWith(result);
+      const search=controls.querySelector('input[type=search]'),trackerFilter=controls.querySelector('select'),month=controls.querySelector('input[type=month]'),calendarButton=controls.querySelector('.dw-trip-calendar button');
+      for(const t of ordered){const opt=document.createElement('option');opt.value=t.id;opt.textContent=t.name||'Untitled tracker';trackerFilter.append(opt)}
+      let filter='all';
+      function renderTripCards(){
+        const q=search.value.trim().toLowerCase(),monthKey=month.value;
+        const shown=ordered.filter(t=>{
+          const m=tripMetadata(t.id),past=Boolean((m.end||m.start)&&(m.end||m.start)<localDay);
+          const startMonth=(m.start||'').slice(0,7),endMonth=(m.end||m.start||'').slice(0,7);
+          return (!trackerFilter.value||t.id===trackerFilter.value)&&(!q||[t.name,m.city,m.country,m.trip_type].join(' ').toLowerCase().includes(q))&&
+            (filter!=='mine'||t.role==='owner')&&(filter!=='going'||(!past&&t.role!=='owner'))&&(filter!=='past'||past)&&(!monthKey||(startMonth&&startMonth<=monthKey&&endMonth>=monthKey));
+        }).sort((a,b)=>(tripMetadata(a.id).start||'9999').localeCompare(tripMetadata(b.id).start||'9999'));
+        result.replaceChildren();
+        const groups=[['Upcoming Trips',shown.filter(t=>{const m=tripMetadata(t.id);return m.start&&(m.end||m.start)>=localDay})],['Dates not set',shown.filter(t=>!tripMetadata(t.id).start)],['Past Trips',shown.filter(t=>{const m=tripMetadata(t.id);return m.start&&(m.end||m.start)<localDay})]];
+        for(const [label,rows] of groups){
+          if(!rows.length)continue;
+          const heading=document.createElement('h3');heading.textContent=label;result.append(heading);
+          for(const t of rows){
+            const m=tripMetadata(t.id),card=document.createElement('button');card.type='button';card.className='dw-trip-list-card';card.dataset.ngWorkspaceOpen=t.id;
+            const cover=document.createElement('span');cover.className='dw-trip-list-cover';const photo=localTripPhoto(t.id);
+            if(photo){const img=document.createElement('img');img.src=photo;img.alt='';cover.append(img)}else{cover.textContent='✈'}
+            const body=document.createElement('span');body.className='dw-trip-list-body';const title=document.createElement('strong');title.textContent=t.name||'Untitled tracker';body.append(title);
+            for(const line of [[m.city,m.country].filter(Boolean).join(', '),m.start?[tripDate(m.start),tripDate(m.end)].filter(Boolean).join(' – '):'Dates not set',(m.travelers||t.memberCount||1)+' '+(m.travelers?'travelers':'members')]){
+              if(line){const small=document.createElement('small');small.textContent=line;body.append(small)}
+            }
+            const arrow=document.createElement('span');arrow.textContent='›';arrow.setAttribute('aria-hidden','true');card.append(cover,body,arrow);result.append(card);
+          }
+        }
+        if(!shown.length){const empty=document.createElement('p');empty.className='dw-trip-empty';empty.textContent='No trips match these filters.';result.append(empty)}
+      }
+      controls.querySelectorAll('[data-trip-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.tripFilter;controls.querySelectorAll('[data-trip-filter]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderTripCards()});
+      [search,trackerFilter,month].forEach(el=>el.addEventListener(el===search?'input':'change',renderTripCards));
+      calendarButton.onclick=()=>{const label=month.parentElement;label.hidden=!label.hidden;calendarButton.setAttribute('aria-expanded',String(!label.hidden));if(label.hidden){month.value='';renderTripCards()}else{month.focus()}};
+      result.addEventListener('click',e=>{const card=e.target.closest('[data-ng-workspace-open]');if(!card)return;openedWorkspaces[type]=card.dataset.ngWorkspaceOpen;try{sessionStorage.setItem('sq-ng-'+type+'-tracker',openedWorkspaces[type])}catch(_){}render();content.scrollIntoView({block:'start'})});
+      renderTripCards();
+      if(!document.getElementById('dw-trip-directory-styles')){
+        const style=document.createElement('style');style.id='dw-trip-directory-styles';style.textContent=
+        '#sq-nextgen .dw-trips-directory{display:block!important;color:#F3F8FC;max-width:100%;padding:0!important;background:transparent!important}'+
+        '#sq-nextgen .dw-trips-directory .sq-ng-workspace-directory-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px}'+
+        '#sq-nextgen .dw-trips-directory .sq-ng-workspace-directory-head h2{font-size:30px;margin:0 0 6px;color:#F3F8FC}'+
+        '#sq-nextgen .dw-trips-directory .sq-ng-workspace-directory-head p{color:#ABC6D7;line-height:1.4}'+
+        '#sq-nextgen .dw-trips-directory button,#sq-nextgen .dw-trips-directory input,#sq-nextgen .dw-trips-directory select,#sq-nextgen .dw-trips-directory textarea{font:inherit;box-sizing:border-box;color:#F3F8FC;background:#102B40;border:1px solid #355E72;border-radius:12px;min-height:44px;padding:10px}'+
+        '#sq-nextgen .dw-trips-directory #sq-ng-workspace-new,#sq-nextgen .dw-trips-directory .dw-trip-submit,#sq-nextgen .dw-trip-controls button[aria-pressed=true]{background:#60F1AD!important;color:#0A1B2E!important;border-color:#60F1AD!important;font-weight:800}'+
+        '#sq-nextgen .dw-trip-controls nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:10px 0}'+
+        '#sq-nextgen .dw-trip-controls nav button{border-radius:24px;background:transparent;border-color:transparent;white-space:nowrap;padding:8px 4px;font-size:13px;font-weight:700}'+
+        '#sq-nextgen .dw-trip-search{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px}'+
+        '#sq-nextgen .dw-trip-search input,#sq-nextgen .dw-trip-search select{width:100%;min-width:0}'+
+        '#sq-nextgen .dw-trip-calendar{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}'+
+        '#sq-nextgen .dw-trip-calendar button{color:#60F1AD;background:transparent;border:0;font-weight:700}'+
+        '#sq-nextgen .dw-trip-results h3{color:#F3F8FC;font-size:19px;margin:18px 0 10px}'+
+        '#sq-nextgen .dw-trip-list-card{display:grid!important;grid-template-columns:104px minmax(0,1fr) 16px;gap:12px;align-items:center;text-align:left;width:100%;margin:0 0 12px;padding:10px!important;background:#102B40!important;border:1px solid #355E72!important;border-radius:16px!important;min-height:122px}'+
+        '#sq-nextgen .dw-trip-list-cover{height:100px;display:grid;place-items:center;overflow:hidden;border-radius:10px;background:#173750;color:#ABC6D7;font-size:30px}'+
+        '#sq-nextgen .dw-trip-list-cover img{width:100%;height:100%;object-fit:cover}'+
+        '#sq-nextgen .dw-trip-list-body{display:grid;gap:5px;min-width:0;overflow-wrap:anywhere}'+
+        '#sq-nextgen .dw-trip-list-body strong{color:#F3F8FC;font-size:16px}#sq-nextgen .dw-trip-list-body small,#sq-nextgen .dw-trip-empty{color:#ABC6D7;font-size:13px}'+
+        '#sq-nextgen .dw-trip-create:not([hidden]){display:grid!important;grid-template-columns:1fr!important;gap:14px;background:#102B40!important;border:1px solid #355E72;border-radius:18px;padding:18px!important;margin:10px 0 18px;max-width:650px}'+
+        '#sq-nextgen .dw-trip-create header{display:flex;justify-content:space-between;align-items:center;gap:12px}'+
+        '#sq-nextgen .dw-trip-create header h2{font-size:23px;color:#F3F8FC;margin:0}'+
+        '#sq-nextgen .dw-trip-create label{display:grid;gap:6px;color:#F3F8FC;font-weight:600;min-width:0}'+
+        '#sq-nextgen .dw-trip-create :is(input,select,textarea){width:100%;min-width:0;background:#173750!important}'+
+        '#sq-nextgen .dw-trip-create .dw-trip-form-row{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}'+
+        '#sq-nextgen .dw-trip-photo-actions{display:flex!important;gap:10px;align-items:center;flex-wrap:wrap}'+
+        '#sq-nextgen .dw-trip-photo-button{position:relative;border:1px solid #355E72;border-radius:10px;padding:12px;cursor:pointer}'+
+        '#sq-nextgen .dw-trip-photo-button input{position:absolute;inset:0;opacity:0;cursor:pointer}'+
+        '#sq-nextgen .dw-trip-photo-actions img{width:95px;height:65px;border-radius:8px;object-fit:cover}'+
+        '#sq-nextgen .dw-trip-extra{border:1px solid #355E72;border-radius:12px;padding:12px}'+
+        '#sq-nextgen .dw-trip-extra summary{cursor:pointer;color:#F3F8FC}#sq-nextgen .dw-trip-extra summary small{display:block;color:#ABC6D7;margin:5px 0 0 15px}'+
+        '#sq-nextgen .dw-trip-extra[open] > :not(summary){margin-top:12px}'+
+        '#sq-nextgen .dw-trip-form-note{color:#ABC6D7;font-size:12px}'+
+        '#sq-nextgen .dw-trips-directory [hidden]{display:none!important}'+
+        '@media(max-width:700px){#sq-nextgen .dw-trips-directory .sq-ng-workspace-directory-head h2{font-size:28px}#sq-nextgen .dw-trip-list-card{grid-template-columns:86px minmax(0,1fr) 12px}#sq-nextgen .dw-trip-list-cover{height:88px}#sq-nextgen .dw-trip-create:not([hidden]){padding:13px!important}#sq-nextgen .dw-trips-directory .sq-ng-workspace-directory-actions{display:grid;gap:6px}#sq-nextgen .dw-trips-directory .sq-ng-workspace-directory-actions button{font-size:12px;white-space:nowrap}}';
+        document.head.append(style);
+      }
+    }
+
+    if(!isTrip)content.querySelectorAll('[data-ng-workspace-open]').forEach(button=>button.addEventListener('click',()=>{
       openedWorkspaces[type]=button.dataset.ngWorkspaceOpen;
       try{sessionStorage.setItem('sq-ng-'+type+'-tracker',button.dataset.ngWorkspaceOpen)}catch(_){}
       render();content.scrollIntoView({block:'start'});
@@ -8542,22 +8666,37 @@ async function drawWorkspace(){
       const name=createForm.elements.name.value.trim();
       if(!name){status.textContent='Enter a name first.';return}
       const btn=createForm.querySelector('[type="submit"]');btn.disabled=true;status.textContent='Creating your '+workspaceName+'…';
+      const tripData=isTrip?Object.fromEntries(new FormData(createForm)):null;
+      if(tripData&&(!tripData.start||!tripData.end||tripData.end<tripData.start)){status.textContent='Select a valid start and end date.';btn.disabled=false;return}
+      const profile=tripData?JSON.stringify({start:tripData.start,end:tripData.end,country:tripData.country.trim(),city:tripData.city.trim(),travelers:Number(tripData.travelers),trip_type:tripData.trip_type}):'';
+      if(profile.length>500){status.textContent='Shorten your country or city name.';btn.disabled=false;return}
       try{
-        const detail=await api('trackers','POST',{name:name.slice(0,90),currency:document.getElementById('new-currency')?.value||'USD',entries:[]});
+        const detail=await api('trackers','POST',{name:name.slice(0,90),currency:tripData?.currency||document.getElementById('new-currency')?.value||'USD',entries:[]});
         if(!detail?.id)throw Error('Tracker creation did not return an ID. Check Trackers before trying again.');
         try{localStorage.setItem('sq_tracker_template_'+detail.id,String(isTrip?1:4));sessionStorage.setItem('sq-ng-'+type+'-tracker',detail.id)}catch(_){}
         let linked=true;
+        let detailsSaved=true;
+        if(tripData){
+          try{
+            const save=(title,item_type,notes,amount=null)=>api('finance/workspace','POST',{workspace_type:type,tracker_id:detail.id,title,item_type,notes,amount});
+            await save('Trip profile','Trip details',profile);
+            if(tripData.itinerary.trim())await save('Itinerary','Itinerary',tripData.itinerary.trim());
+            if(tripData.notes.trim())await save('Trip notes','Trip note',tripData.notes.trim());
+            if(tripData.budget!=='')await save('Trip budget','Trip budget','',Number(tripData.budget));
+          }catch(err){detailsSaved=false;console.warn('Trip created; some details could not be saved',err)}
+          if(tripPhoto){try{localStorage.setItem('dw_trip_photo_'+detail.id,tripPhoto)}catch(_){detailsSaved=false}}
+        }
         try{await api('finance/workspace-links','POST',{workspace_type:type,tracker_id:detail.id});}
         catch(linkError){linked=false;console.warn('Created tracker; workspace link was not saved',linkError);}
         openedWorkspaces[type]=detail.id;
         await render();
-        status.textContent=linked?'Your new '+workspaceName+' is ready. Use Trackers to invite members.':'Tracker created, but cross-device linking failed. You can link it from this directory later.';
+        status.textContent=linked?(detailsSaved?'Your new '+workspaceName+' is ready. Use Trackers to invite members.':'Tracker created, but some trip details or photo could not be saved. Do not create a duplicate.'):'Tracker created, but cross-device linking failed. You can link it from this directory later.';
       }catch(err){status.textContent='Could not create '+workspaceName+': '+(err.message||err);btn.disabled=false}
     });
     return;
   }
   const activeTracker=trackers.find(t=>t.id===activeId);
-  const visibleItems=items.filter(x=>x.tracker_id===activeId);
+  const visibleItems=items.filter(x=>x.tracker_id===activeId&&!(isTrip&&x.item_type==='Trip details'&&x.title==='Trip profile'));
   const tripCategories=['Flights','Hotels','Food & Dining','Activities'];
   const categoryOf=x=>/flight|airline|airport/i.test(x.title+' '+x.notes)?'Flights':/hotel|stay|lodging|room|reservation/i.test(x.title+' '+x.notes)?'Hotels':/food|restaurant|dinner|lunch|breakfast|meal/i.test(x.title+' '+x.notes)?'Food & Dining':'Activities';
   const amounts=Object.fromEntries(tripCategories.map(c=>[c,visibleItems.filter(x=>x.amount!=null&&x.item_type!=='Trip budget'&&categoryOf(x)===c).reduce((a,x)=>a+Number(x.amount),0)]));
@@ -8570,6 +8709,16 @@ async function drawWorkspace(){
   const householdBudget=visibleItems.filter(x=>x.item_type==='Household budget').reduce((a,x)=>a+Number(x.amount||0),0);
   const householdTop=!isTrip?`<section class="sq-ng-trip-hero sq-ng-household-hero"><div class="sq-ng-trip-eyebrow">SHARED HOUSEHOLD · ${esc(activeTracker?.name||'Choose a tracker')}</div><h2>Everyday household purchases</h2><p>Supplies, groceries and household essentials · linked to your existing tracker</p><span class="sq-ng-trip-plane" aria-hidden="true">♟</span></section><div class="sq-ng-trip-metrics">${[ ['Household plans',String(visibleItems.length)],['Planned costs',money(Object.values(householdAmounts).reduce((a,b)=>a+b,0))],['Completed items',String(visibleItems.filter(x=>x.completed).length)] ].map(([label,value])=>`<article><small>${esc(label)}</small><strong>${esc(value)}</strong></article>`).join('')}</div><section class="sq-ng-card sq-ng-trip-breakdown"><h2>Household planning breakdown</h2>${householdCategories.map(c=>`<div class="sq-ng-trip-line"><span>${esc(c)}</span><strong>${esc(money(householdAmounts[c]))}</strong></div>`).join('')}${householdBudget?`<div class="sq-ng-trip-line"><span>Household budget</span><strong>${esc(money(householdBudget))}</strong></div>`:''}<p class="sq-ng-note">These are saved household planning costs, not actual tracker expenses. Shared debts and payments remain in the tracker ledger.</p></section>`:'';
   content.innerHTML=`<div class="sq-ng-tracker-toolbar">${trackerSelect}<div class="sq-ng-trip-actions"><button type="button" data-ng-trip-action="expense">${isTrip?'Add travel expense':'Add purchase'}</button><button type="button" data-ng-trip-action="receipt">Scan receipt</button><button type="button" data-ng-trip-action="budget">${isTrip?'Trip budget / plans':'Household budget / plans'}</button></div></div>${tripTop}${householdTop}<div class="sq-ng-grid">${card(isTrip?'Trip plans':'Household items',String(visibleItems.length),true)}${card('Connected trackers',String(trackers.length))}${card('Completed items',String(visibleItems.filter(x=>x.completed).length))}</div><section class="sq-ng-card" id="sq-ng-trip-plan-editor" hidden><h2>${isTrip?'Add travel plans or a budget':'Add a household task, item, or budget'}</h2><p>Save details linked to the selected tracker. Actual money owed between members continues to use the existing tracker expense and payment flows.</p><form id="sq-ng-workform" class="sq-ng-form"><label>Type<select name="item_type">${types.map(t=>`<option>${esc(t)}</option>`).join('')}</select></label><label>Title<input name="title" maxlength="120" required placeholder="${isTrip?'Hotel booking':'Buy groceries'}"></label><input type="hidden" name="tracker_id" value="${esc(activeId)}"><label>Budget / cost (optional)<input name="amount" type="number" min="0" max="99999999" step="0.01" placeholder="0.00"></label><button class="sq-ng-primary">Save</button><label class="sq-ng-notes">Notes / location / date details<input name="notes" maxlength="500" placeholder="Optional details"></label></form></section><section class="sq-ng-card sq-ng-section"><h2>${isTrip?'Trip plans':'Household workspace'}</h2><div class="sq-ng-list">${visibleItems.length?visibleItems.map(x=>`<div class="sq-ng-item"><div><b>${esc(x.title)}</b><small>${esc(x.item_type)} · ${esc(activeTracker?.name||'Tracker')} ${x.amount!=null?' · '+esc(money(x.amount)):''}</small><small>${esc(x.notes||'')}</small></div><div style="display:flex;flex-wrap:wrap;gap:6px"><button type="button" data-edit="${esc(x.id)}">Edit</button><button type="button" data-complete="${esc(x.id)}">${x.completed?'Reopen':'Complete'}</button><button type="button" data-remove="${esc(x.id)}">Delete</button></div></div>`).join(''):'<div class="sq-ng-empty">Nothing saved yet for this tracker. Add your first item above.</div>'}</div></section>`;
+  if(isTrip){
+    const m=tripMetadata(activeId),p=localTripPhoto(activeId);
+    if(m.start||m.city||p){
+      const summary=document.createElement('section');summary.className='sq-ng-card';
+      const title=document.createElement('h2');title.textContent='Trip details';summary.append(title);
+      if(p){const img=document.createElement('img');img.src=p;img.alt='Trip cover';img.style.cssText='width:100%;max-height:180px;object-fit:cover;border-radius:12px';summary.append(img)}
+      const info=document.createElement('p');info.textContent=[[m.city,m.country].filter(Boolean).join(', '),[tripDate(m.start),tripDate(m.end)].filter(Boolean).join(' – '),m.travelers?m.travelers+' travelers':'',m.trip_type].filter(Boolean).join(' · ');summary.append(info);
+      content.querySelector('.sq-ng-tracker-toolbar')?.after(summary);
+    }
+  }
   const form=document.getElementById('sq-ng-workform');form.onsubmit=async e=>{e.preventDefault();const data=Object.fromEntries(new FormData(form));if(!data.amount)data.amount=null;const btn=form.querySelector('button');btn.disabled=true;try{await api('finance/workspace','POST',{...data,workspace_type:type});await render()}catch(err){status.textContent=err.message;btn.disabled=false}};
   for(const x of visibleItems){const id=x.id;content.querySelector(`[data-remove="${id}"]`).onclick=async()=>{if(!confirm('Delete this item?'))return;try{await api('finance/workspace/'+id,'DELETE');await render()}catch(e){status.textContent=e.message}};content.querySelector(`[data-complete="${id}"]`).onclick=async()=>{try{await api('finance/workspace/'+id,'PATCH',{completed:!x.completed});await render()}catch(e){status.textContent=e.message}};content.querySelector(`[data-edit="${id}"]`).onclick=async()=>{const title=prompt('Title',x.title);if(title===null)return;const notes=prompt('Notes',x.notes||'');if(notes===null)return;const amount=prompt('Budget / cost (leave blank for none)',x.amount??'');if(amount===null)return;try{await api('finance/workspace/'+id,'PATCH',{title,notes,amount:amount===''?null:Number(amount)});await render()}catch(e){status.textContent=e.message}};}
   {
