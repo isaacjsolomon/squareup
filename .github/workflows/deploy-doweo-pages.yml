@@ -165,6 +165,8 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Browser-test Events form before production deployment
         run: node --test test/doweo-events-form-browser.test.mjs
+      - name: Browser-test Trips workspace before production deployment
+        run: node --test test/doweo-trip-workspace-redesign.test.mjs
 
       # Run Wrangler from the repository root so it discovers ./functions.
       # Uploading through the dashboard would not compile Pages Functions.
@@ -175,6 +177,20 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy .pages-output --project-name=doweo --branch=main
+
+      - name: Verify Trips redesign is served on DoWeo production
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in {1..12}; do
+            if curl --connect-timeout 8 --max-time 15 -fsSL -H 'Cache-Control: no-cache' "https://doweo.app/?release=trips-20261128-v3-$attempt" -o /tmp/doweo-trips-release.html && grep -Fq 'UI_RELEASE: doweo-trips-20261128-v3' /tmp/doweo-trips-release.html; then
+              echo "Production serves the new Trips workspace."
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Trips release marker not found on doweo.app"
+          exit 1
 
       - name: Verify redesigned Events assets on DoWeo production
         shell: bash
