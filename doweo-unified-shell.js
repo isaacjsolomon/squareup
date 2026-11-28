@@ -119,6 +119,39 @@
     }
     return 'default';
   };
+  // UI_RELEASE: doweo-wallet-bills-20261128-v1
+  // The desktop flyout adds a shortcut, not a second Bills screen.
+  function syncWalletBills(){
+    const panel=document.getElementById('dw-my-wallet-flyout');
+    if(!panel)return;
+    let button=panel.querySelector('#dw-wallet-bills');
+    if(!desktop.matches){button?.remove();return;}
+    const original=document.getElementById('sq-bills-open');
+    if(!original)return;
+    if(!button){
+      button=document.createElement('button');
+      button.type='button';button.id='dw-wallet-bills';button.className='sq-nav-link';
+      const icon=document.createElement('span');icon.className='sq-nav-icon';
+      icon.setAttribute('aria-hidden','true');icon.innerHTML=svg(icons.events);
+      const label=document.createElement('span');label.className='sq-nav-label';
+      label.dataset.dwShellKey='bills';label.textContent='Bills';
+      button.append(icon,label);
+      button.addEventListener('click',event=>{
+        event.preventDefault();event.stopPropagation();
+        // Dispatch the real Bills action so tracker selection, routing and data
+        // all remain shared with the existing sidebar entry.
+        document.getElementById('sq-bills-open')?.click();
+        schedule();
+      });
+      panel.append(button);
+    }
+    const source=original.querySelector('.sq-nav-label');
+    const label=button.querySelector('.sq-nav-label');
+    if(source?.textContent?.trim()&&label.textContent!==source.textContent)label.textContent=source.textContent;
+    const active=body.classList.contains('sq-bills-open');
+    button.classList.toggle('active',active);
+    if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
+  }
   const originalSidebarStyles=new Map();
   function repairSidebar(){
     if(!desktop.matches){
@@ -265,6 +298,7 @@
     }))tabs.style.setProperty(name,val,'important');
   }
   function sync(){
+    syncWalletBills();
     isolateStandaloneViews();
     keepMatchingTabGeometry();
     const legacyView=pageStates.some(key=>body.classList.contains(key));

@@ -67,6 +67,9 @@ jobs:
           # Cache-bust the desktop Smart Settle-Up visual repair.
           html, settle_styles = re.subn(r'(doweo-reference-home\.css)(?:\?[^"\']*)?', r'\1?v=20261128-smart-settle-v1', html)
           assert settle_styles, "Desktop overview stylesheet reference missing"
+          # Refresh the shared desktop navigation script for the new Bills shortcut.
+          html, wallet_scripts = re.subn(r'(doweo-unified-shell\.js)(?:\?[^"\']*)?', r'\1?v=20261128-wallet-bills-v1', html)
+          assert wallet_scripts, "Desktop shell script reference missing"
           page.write_text(html)
           PY
           cp -R icons images beta privacy terms .pages-output/

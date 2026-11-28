@@ -116,8 +116,8 @@ test('desktop Home remains full width after navigation and shows only four track
     await page.waitForFunction(value=>document.querySelector('#dw-ref-balance-pill')?.textContent===value,status,{timeout:5000});
   }
   await page.locator('#sq-clean-net').evaluate((node,value)=>{node.textContent=value;},originalNet);
-  // Desktop My Wallet must contain only the real destination buttons, exactly
-  // one visible icon each. Notifications belongs to the primary sidebar.
+  // Personal Finance includes the Bills shortcut alongside the original destinations.
+  // Each row has exactly one icon; the original Bills opener remains available.
   await page.locator('#dw-personal-finance').waitFor({state:'visible'});
   await page.locator('#dw-personal-finance').click();
   await page.locator('#dw-my-wallet-flyout').waitFor({state:'visible'});
@@ -137,14 +137,22 @@ test('desktop Home remains full width after navigation and shows only four track
       analyticsCount:document.querySelectorAll('#nav-analytics').length
     };
   });
-  assert.deepEqual(walletNav.ids,['nav-analytics','nav-cashflow','sqev-nav'],'wallet contains only Analytics, Cash Flow, Events');
-  assert.deepEqual(walletNav.iconCounts,[1,1,1],'wallet rows contain one visible icon each');
+  assert.deepEqual(walletNav.ids,['nav-analytics','nav-cashflow','sqev-nav','dw-wallet-bills'],'wallet contains Analytics, Cash Flow, Events and Bills');
+  assert.deepEqual(walletNav.iconCounts,[1,1,1,1],'wallet rows contain one visible icon each');
   assert.equal(walletNav.notificationsInSidebar,true,'Notifications remains a direct desktop sidebar button');
   assert.equal(walletNav.notificationInWallet,false,'Notifications is not in My Wallet');
   assert.equal(walletNav.cashFlowCount,1,'Cash Flow is not duplicated');
   assert.equal(walletNav.eventsCount,1,'Events is not duplicated');
   assert.equal(walletNav.analyticsCount,1,'Analytics is not duplicated');
-  await page.locator('#dw-personal-finance').click();
+  assert.equal(await page.locator('#sq-bills-open').count(),1,'original Bills opener remains');
+  await page.locator('#dw-wallet-bills').click();
+  await page.locator('#sq-bills-page').waitFor({state:'visible'});
+  await page.evaluate(()=>document.getElementById('nav-home').click());
+  await verifyHome('return-wallet-bills');
+  await page.evaluate(()=>document.getElementById('sq-bills-open').click());
+  await page.locator('#sq-bills-page').waitFor({state:'visible'});
+  await page.evaluate(()=>document.getElementById('nav-home').click());
+  await verifyHome('return-original-bills');
   assert.ok(await page.locator('#dw-inline-tracker-picker').isVisible(),'switcher visible on Home Overview');
   for(const section of ['expenses','members','bills']){
    await page.evaluate(section=>document.querySelector('#tracker-dashboard [data-sq-tab="'+section+'"]').click(),section);
