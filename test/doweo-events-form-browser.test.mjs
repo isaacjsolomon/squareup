@@ -27,6 +27,8 @@ test('Events mobile and desktop create form stays inside viewport and submits va
       if(window.failNext){window.failNext=false;throw Error('Test save failure')}
       const e={...body,id:'event-1',created_by:'me'};events=[e];return e;
      }
+     if(path==='events/event-1'&&method==='PATCH'){window.submissions.push(body);events=[{...events[0],...body}];return events[0]}
+     if(path==='events/event-1')return {event:events[0],expenses:[],schedule:[],rsvps:[],people:[],tasks:[],invites:[]};
      return {};
     }});
    });
@@ -40,9 +42,12 @@ test('Events mobile and desktop create form stays inside viewport and submits va
    });
    assert.ok(geo.left>=-1&&geo.right<=width+1&&geo.top>=-1&&geo.bottom<=(width===1280?851:741),JSON.stringify(geo));
    assert.ok(geo.footerBottom<=geo.bottom+1&&geo.overflow<=1&&geo.fields,JSON.stringify(geo));
-   assert.equal(geo.background,'rgb(243, 248, 252)');assert.equal(geo.filter,'none');
+   assert.equal(geo.background,'rgb(16, 43, 64)');assert.equal(geo.filter,'none');
    assert.ok(await dialog.locator('[name=start_date]').inputValue());assert.ok(await dialog.locator('[name=start_time]').inputValue());
    await dialog.locator('[name=title]').fill('Dinner');
+   const bytes=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=32;c.height=32;const x=c.getContext('2d');x.fillStyle='blue';x.fillRect(0,0,32,32);return Array.from(Uint8Array.from(atob(c.toDataURL('image/png').split(',')[1]),x=>x.charCodeAt(0)))});
+   await dialog.locator('[name=cover_file]').setInputFiles({name:'test.png',mimeType:'image/png',buffer:Buffer.from(bytes)});
+   await dialog.locator('#sqev-photo-preview').waitFor({state:'visible'});
    await dialog.locator('[name=start_date]').fill('2027-01-10');
    await dialog.locator('[name=start_time]').fill('18:00');
    await dialog.locator('[name=end_date]').fill('2027-01-10');
@@ -53,11 +58,23 @@ test('Events mobile and desktop create form stays inside viewport and submits va
    await dialog.getByRole('button',{name:'Create Event',exact:true}).click();
    await dialog.waitFor({state:'hidden'});
    const payload=await page.evaluate(()=>window.submissions);
-   assert.equal(payload.length,2);assert.equal(payload[1].tracker_id,'tracker-1');assert.ok(Date.parse(payload[1].ends_at)>Date.parse(payload[1].starts_at));
+   assert.equal(payload.length,2);assert.ok(payload[1].cover_url.startsWith('data:image/jpeg;base64,'));assert.equal(payload[1].tracker_id,'tracker-1');assert.ok(Date.parse(payload[1].ends_at)>Date.parse(payload[1].starts_at));
    assert.equal(await page.locator('body').evaluate(el=>el.classList.contains('sqev-creating-event')),false);
    await page.locator('#sqev-create-toggle').click();
    await dialog.getByRole('button',{name:'Close popup'}).click();
    await dialog.waitFor({state:'hidden'});
+   await page.locator('[data-open="event-1"]').click();
+   await page.locator('#sqev-manage-gear').click();
+   await page.locator('[data-edit]').click();
+   await dialog.getByRole('heading',{name:'Edit Event'}).waitFor();
+   assert.equal(await dialog.locator('[name=title]').inputValue(),'Dinner');
+   await dialog.locator('#sqev-remove-photo').click();
+   await dialog.locator('[name=title]').fill('Dinner updated');
+   await dialog.getByRole('button',{name:'Save Changes'}).click();
+   await dialog.waitFor({state:'hidden'});
+   await page.locator('.sqev-hero h2').getByText('Dinner updated',{exact:true}).waitFor();
+   const edits=await page.evaluate(()=>window.submissions);
+   assert.equal(edits[2].cover_url,'');
    assert.deepEqual(errors,[]);
    await page.close();
   }

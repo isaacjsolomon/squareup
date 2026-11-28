@@ -26,6 +26,6 @@ test('Create Event retains linked tracker and validates dates, image URL and rep
   assert.match(source,/tracker_id:f\.tracker_id\.value/);
   assert.match(source,/if\(end<=start\)/);
   assert.match(source,/cover_url:f\.cover_url\.value\.trim\(\)/);
-  assert.match(api,/new URL\(cover\)\.protocol!=='https:'/);
+  assert.match(api,/new URL\(cover\)\.protocol==='https:'/);assert.match(api,/validCover\(cover\)/);
   assert.match(api,/\.\.\.\(cover\?\{cover_url:cover\}:\{\}\)/);
 });

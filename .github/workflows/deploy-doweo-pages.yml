@@ -62,7 +62,7 @@ jobs:
           # Keep the consolidated sheet after all legacy external component CSS.
           html = html.replace(marker, css + marker, 1).replace('</body>', js + '</body>', 1)
           # Invalidate cached Events module imports without editing the large source HTML.
-          html, events_imports = re.subn(r"(squareup-events\.js)(?:\?[^'\"\s]*)?", r"\1?v=20261128-events-v2", html)
+          html, events_imports = re.subn(r"(squareup-events\.js)(?:\?[^'\"\s]*)?", r"\1?v=20261128-events-v3", html)
           assert events_imports, "Events module reference missing"
           page.write_text(html)
           PY
@@ -181,9 +181,9 @@ jobs:
         run: |
           set -euo pipefail
           for attempt in {1..12}; do
-            page="$(curl --connect-timeout 8 --max-time 15 -fsSL -H 'Cache-Control: no-cache' 'https://doweo.app/?release=events-20261128-v2' || true)"
-            module="$(curl --connect-timeout 8 --max-time 15 -fsSL -H 'Cache-Control: no-cache' 'https://doweo.app/squareup-events.js?v=20261128-events-v2' || true)"
-            if [[ "$page" == *'squareup-events.js?v=20261128-events-v2'* ]] && [[ "$module" == *'doweo-events-20261128-v2'* ]]; then
+            page="$(curl --connect-timeout 8 --max-time 15 -fsSL -H 'Cache-Control: no-cache' 'https://doweo.app/?release=events-20261128-v3' || true)"
+            module="$(curl --connect-timeout 8 --max-time 15 -fsSL -H 'Cache-Control: no-cache' 'https://doweo.app/squareup-events.js?v=20261128-events-v3' || true)"
+            if [[ "$page" == *'squareup-events.js?v=20261128-events-v3'* ]] && [[ "$module" == *'doweo-events-20261128-v3'* ]]; then
               echo "Production serves the redesigned Events module."
               exit 0
             fi

@@ -1,5 +1,13 @@
 const base='https://pajrdqarszbnrlstoyly.supabase.co';
-const out=(v,s=200)=>Response.json(v,{status:s});
+const out=(v,s=200)=>Response.json(v,{status:s,headers:{'Cache-Control':'private, no-store'}});
+function validCover(cover){
+ if(!cover)return true;
+ if(cover.startsWith('data:image/jpeg;base64,')){
+  if(cover.length>180000||!/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(cover))return false;
+  try{const bytes=atob(cover.slice(23));return bytes.length>4&&bytes.charCodeAt(0)===255&&bytes.charCodeAt(1)===216&&bytes.charCodeAt(2)===255&&bytes.charCodeAt(bytes.length-2)===255&&bytes.charCodeAt(bytes.length-1)===217}catch{return false}
+ }
+ try{return new URL(cover).protocol==='https:'&&cover.length<=1000}catch{return false}
+}
 export async function onRequest({request,env,params}){
  const key=env.SUPABASE_SERVICE_ROLE_KEY;
  if(!key)return out({error:'Not configured'},503);
@@ -42,7 +50,7 @@ export async function onRequest({request,env,params}){
     if(!Date.parse(b.starts_at)||!Date.parse(b.ends_at))return out({error:'Choose valid start and end dates.'},400);
     if(Date.parse(b.starts_at)>=Date.parse(b.ends_at))return out({error:'The event must end after it starts. Change the end date or time.'},400);
     const cover=String(b.cover_url||'').trim();
-    if(cover){try{if(new URL(cover).protocol!=='https:'||cover.length>1000)throw Error('Invalid cover')}catch{return out({error:'Use a valid HTTPS cover image URL'},400)}}
+    if(!validCover(cover))return out({error:'Invalid or oversized event photo'},400);
     const e=(await db('squareup_events','POST',{},{
      tracker_id:b.tracker_id,created_by:me.id,title:String(b.title).trim().slice(0,120),
      description:String(b.description||'').slice(0,2000),location:String(b.location||'').slice(0,300),
@@ -91,7 +99,7 @@ export async function onRequest({request,env,params}){
    for(const k of ['title','description','location','starts_at','ends_at'])if(b[k]!==undefined)changes[k]=b[k];
    if(b.cover_url!==undefined){
     const cover=String(b.cover_url||'').trim();
-    if(cover && (!/^https:\/\//i.test(cover)||cover.length>1000))return out({error:'Use a valid HTTPS cover image URL'},400);
+    if(!validCover(cover))return out({error:'Invalid or oversized event photo'},400);
     changes.cover_url=cover||null;
    }
    if(changes.title!==undefined)changes.title=String(changes.title).trim().slice(0,120);
