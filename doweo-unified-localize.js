@@ -30,7 +30,7 @@
  function apply(){
    const selectors={
      '#dw-ref-home .dw-ref-greeting p:not(.dw-ref-greeting-date)':'intro',
-     '#dw-ref-stat-net .dw-ref-stat-label':'netBalance',
+     '#dw-ref-stat-net .dw-ref-stat-label:not([data-dw-balance-aware])':'netBalance',
      '#dw-ref-stat-net .dw-ref-stat-detail':'trackerBalance',
      '#dw-ref-stat-income .dw-ref-stat-label':'totalIncome',
      '#dw-ref-stat-income .dw-ref-stat-detail':'privateRecords',

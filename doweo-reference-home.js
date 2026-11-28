@@ -132,6 +132,15 @@
   const number=Number(raw.replace(/[^\d.,−-]/g,'').replace(/,/g,'').replace('−','-'));
   const state=!/[\d]/.test(raw)||!Number.isFinite(number)?'unknown':number>0.005?'positive':number<-.005?'negative':'zero';
   greet.dataset.balanceState=state;
+  // A net receivable and a net payable are different: label the card by sign.
+  const netLabel=root.querySelector('#dw-ref-stat-net .dw-ref-stat-label');
+  if(netLabel){
+   const title=state==='positive'?(lang==='en'?'Net Owed to You':words[4]):
+    state==='negative'?(lang==='en'?'Net You Owe':words[5]):
+    (window.dwUnifiedLocale?.t?.('netBalance')||'Net Balance');
+   netLabel.toggleAttribute('data-dw-balance-aware',state==='positive'||state==='negative');
+   if(netLabel.textContent!==title)netLabel.textContent=title;
+  }
   const labels={positive:words[0],negative:words[1],zero:words[2],unknown:words[3]};
   if(balanceBadge.textContent!==labels[state])balanceBadge.textContent=labels[state];
   balanceBadge.dataset.state=state;
