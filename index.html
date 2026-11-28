@@ -13281,6 +13281,32 @@ html body :is(#dw-chats,#analytics-page,#sq-bills-page,#settings-page,#trackers-
  html body #sq-mobile-more-sheet#sq-mobile-more-sheet .dw-more-category-detail .dw-more-group-body{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
 
+
+/* dw-desktop-trips-households-sidebar-20261128: desktop rail and shared workspace layout */
+
+@media(min-width:901px){
+ html body:not(.sq-auth-guest)>aside.sidebar .squareup-nav>#dw-ref-nav-notifications{display:none!important}
+ html body>aside.sidebar .dw-rail-quick{display:none!important}
+ html body:not(.sq-auth-guest)>aside.sidebar .squareup-nav>:is(#dw-rail-trips,#dw-rail-households){display:flex!important}
+ html body.side-collapsed>aside.sidebar .squareup-nav>:is(#dw-rail-trips,#dw-rail-households,#dw-rail-settings)>.dw-all-nav-icon{justify-self:center!important;translate:6.5px 0}
+ html body.sq-finance-open #sq-nextgen:is([data-section="trip"],[data-section="home"]) :is(.dw-section-tabs,.sq-ng-mobile-picker,.sq-ng-tabs,#sq-finance-mobile-tiles,.sq-ng-kicker,#sq-ng-title,#sq-ng-subtitle){display:none!important}
+ html body.dw-all-secondary-view.sq-finance-open #sq-nextgen:is([data-section="trip"],[data-section="home"]){background:#0A1B2E!important;color:#F3F8FC!important}
+ html body.dw-all-secondary-view.sq-finance-open #sq-nextgen:is([data-section="trip"],[data-section="home"]) .sq-ng-shell{max-width:1320px!important;padding-inline:clamp(22px,3vw,48px)!important;color:#F3F8FC!important}
+ html body.sq-finance-open #sq-nextgen:is([data-section="trip"],[data-section="home"]) .sq-ng-header{margin:0 0 18px!important}
+ html body.sq-finance-open #sq-nextgen:is([data-section="trip"],[data-section="home"]) #sq-ng-back{display:inline-flex!important;align-items:center!important;gap:8px!important}
+ html body.sq-finance-open #sq-nextgen:is([data-section="trip"],[data-section="home"]) .sq-ng-workspace-directory-head{display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap!important;gap:20px!important}
+ html body.sq-finance-open #sq-nextgen[data-section="home"] .sq-ng-workspace-directory-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))!important;gap:18px!important}
+ html body.dw-all-secondary-view.sq-finance-open #sq-nextgen:is([data-section="trip"],[data-section="home"]) :is(.sq-ng-workspace-directory-card,.sq-ng-card,.sq-ng-trip-hero,.sq-ng-trip-metrics article,.sq-ng-workspace-empty,.sq-ng-workspace-create-form,.sq-ng-workspace-link-form){background:#102B40!important;color:#F3F8FC!important;border:1px solid #355E72!important;box-shadow:none!important;border-radius:16px!important}
+ html body.sq-finance-open #sq-nextgen[data-section="home"] .sq-ng-workspace-directory-card{display:flex!important;flex-direction:column!important;min-width:0!important}
+ html body.sq-finance-open #sq-nextgen[data-section="home"] .sq-ng-workspace-cover{width:100%!important;min-width:0!important;height:106px!important;box-sizing:border-box!important;background:#173750!important;justify-content:space-between!important;align-items:flex-start!important;padding:20px!important;border-color:#355E72!important}
+ html body.sq-finance-open #sq-nextgen[data-section="home"] .sq-ng-workspace-cover small{display:block!important;color:#ABC6D7!important}
+ html body.dw-all-secondary-view.sq-finance-open #sq-nextgen:is([data-section="trip"],[data-section="home"]) :is(h1,h2,h3,strong,b,label){color:#F3F8FC!important}
+ html body.dw-all-secondary-view.sq-finance-open #sq-nextgen:is([data-section="trip"],[data-section="home"]) :is(p,small,.sq-ng-note,.sq-ng-workspace-kicker,.sq-ng-workspace-card-meta){color:#ABC6D7!important}
+ html body.dw-all-secondary-view.sq-finance-open #sq-nextgen:is([data-section="trip"],[data-section="home"]) :is(input:not([type=checkbox]),select,textarea){background:#173750!important;color:#F3F8FC!important;border-color:#355E72!important;color-scheme:dark}
+ html body.sq-finance-open #sq-nextgen:is([data-section="trip"],[data-section="home"]) :is(.sq-ng-workspace-create,.sq-ng-workspace-open){background:#60F1AD!important;color:#0A1B2E!important;border:1px solid #60F1AD!important}
+ html body.sq-finance-open #sq-nextgen:is([data-section="trip"],[data-section="home"]) :is(.sq-ng-workspace-create-form,.sq-ng-workspace-link-form)[hidden]{display:none!important}
+}
+
 </style>
 <script id="dw-bills-navy-floating-script-v1">
 (function(){
@@ -13681,30 +13707,6 @@ mobile.addEventListener('change',queue);document.addEventListener('DOMContentLoa
  new MutationObserver(sync).observe(dashboard,{attributes:true,attributeFilter:['class']});media.addEventListener('change',sync);sync();
 })();
 </script>
-<style id="dw-desktop-trips-households-sidebar-20261128">
-@media(min-width:901px){
- html body:not(.sq-auth-guest)>aside.sidebar .squareup-nav>#dw-ref-nav-notifications{display:none!important}
- html body>aside.sidebar .dw-rail-quick{display:none!important}
- html body:not(.sq-auth-guest)>aside.sidebar .squareup-nav>:is(#dw-rail-trips,#dw-rail-households){display:flex!important}
- html body.side-collapsed>aside.sidebar .squareup-nav>:is(#dw-rail-trips,#dw-rail-households,#dw-rail-settings)>.dw-all-nav-icon{justify-self:center!important;translate:6.5px 0}
- html body.sq-finance-open #sq-nextgen:is([data-section="trip"],[data-section="home"]) :is(.dw-section-tabs,.sq-ng-mobile-picker,.sq-ng-tabs,#sq-finance-mobile-tiles,.sq-ng-kicker,#sq-ng-title,#sq-ng-subtitle){display:none!important}
- html body.dw-all-secondary-view.sq-finance-open #sq-nextgen:is([data-section="trip"],[data-section="home"]){background:#0A1B2E!important;color:#F3F8FC!important}
- html body.dw-all-secondary-view.sq-finance-open #sq-nextgen:is([data-section="trip"],[data-section="home"]) .sq-ng-shell{max-width:1320px!important;padding-inline:clamp(22px,3vw,48px)!important;color:#F3F8FC!important}
- html body.sq-finance-open #sq-nextgen:is([data-section="trip"],[data-section="home"]) .sq-ng-header{margin:0 0 18px!important}
- html body.sq-finance-open #sq-nextgen:is([data-section="trip"],[data-section="home"]) #sq-ng-back{display:inline-flex!important;align-items:center!important;gap:8px!important}
- html body.sq-finance-open #sq-nextgen:is([data-section="trip"],[data-section="home"]) .sq-ng-workspace-directory-head{display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap!important;gap:20px!important}
- html body.sq-finance-open #sq-nextgen[data-section="home"] .sq-ng-workspace-directory-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))!important;gap:18px!important}
- html body.dw-all-secondary-view.sq-finance-open #sq-nextgen:is([data-section="trip"],[data-section="home"]) :is(.sq-ng-workspace-directory-card,.sq-ng-card,.sq-ng-trip-hero,.sq-ng-trip-metrics article,.sq-ng-workspace-empty,.sq-ng-workspace-create-form,.sq-ng-workspace-link-form){background:#102B40!important;color:#F3F8FC!important;border:1px solid #355E72!important;box-shadow:none!important;border-radius:16px!important}
- html body.sq-finance-open #sq-nextgen[data-section="home"] .sq-ng-workspace-directory-card{display:flex!important;flex-direction:column!important;min-width:0!important}
- html body.sq-finance-open #sq-nextgen[data-section="home"] .sq-ng-workspace-cover{width:100%!important;min-width:0!important;height:106px!important;box-sizing:border-box!important;background:#173750!important;justify-content:space-between!important;align-items:flex-start!important;padding:20px!important;border-color:#355E72!important}
- html body.sq-finance-open #sq-nextgen[data-section="home"] .sq-ng-workspace-cover small{display:block!important;color:#ABC6D7!important}
- html body.dw-all-secondary-view.sq-finance-open #sq-nextgen:is([data-section="trip"],[data-section="home"]) :is(h1,h2,h3,strong,b,label){color:#F3F8FC!important}
- html body.dw-all-secondary-view.sq-finance-open #sq-nextgen:is([data-section="trip"],[data-section="home"]) :is(p,small,.sq-ng-note,.sq-ng-workspace-kicker,.sq-ng-workspace-card-meta){color:#ABC6D7!important}
- html body.dw-all-secondary-view.sq-finance-open #sq-nextgen:is([data-section="trip"],[data-section="home"]) :is(input:not([type=checkbox]),select,textarea){background:#173750!important;color:#F3F8FC!important;border-color:#355E72!important;color-scheme:dark}
- html body.sq-finance-open #sq-nextgen:is([data-section="trip"],[data-section="home"]) :is(.sq-ng-workspace-create,.sq-ng-workspace-open){background:#60F1AD!important;color:#0A1B2E!important;border:1px solid #60F1AD!important}
- html body.sq-finance-open #sq-nextgen:is([data-section="trip"],[data-section="home"]) :is(.sq-ng-workspace-create-form,.sq-ng-workspace-link-form)[hidden]{display:none!important}
-}
-</style>
 </body>
 </html>
 
