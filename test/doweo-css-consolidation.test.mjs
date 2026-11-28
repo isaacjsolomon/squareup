@@ -34,7 +34,8 @@ const scopedRepairIds=[
  'dw-bills-backdrop-contrast-v1',
  'dw-mobile-polls-approved-v1',
  'dw-bills-desktop-redesign-v2',
- 'dw-poll-extra-features-v1'
+ 'dw-poll-extra-features-v1',
+ 'dw-expanded-bill-icons-v1'
 ];
 
 test('design system retains base surfaces and the mint brand accent',()=>{
