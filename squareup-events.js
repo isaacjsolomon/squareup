@@ -1,6 +1,6 @@
 import {initBetaFeedback} from './beta-feedback.js';
 // DoWeo Events client. Uses the existing signed-in API client.
-// UI_RELEASE: doweo-events-20261128-v1
+// UI_RELEASE: doweo-events-20261128-v2
 export function initEvents({api,getTrackers,getUser}){
  initBetaFeedback({api,getUser});
  const css=document.createElement('style');
@@ -232,6 +232,9 @@ export function initEvents({api,getTrackers,getUser}){
  }
  `
  document.head.append(css);
+ const modalPageStyle=document.createElement('style');
+ modalPageStyle.textContent='body.sqev-creating-event{overflow:hidden!important}body.sqev-creating-event .sq-mobile-nav{visibility:hidden!important}';
+ document.head.append(modalPageStyle);
  const panel=document.createElement('section');
  panel.id='sqev-view';panel.hidden=true;
  panel.innerHTML=`<div class="sqev-shell">
@@ -240,17 +243,19 @@ export function initEvents({api,getTrackers,getUser}){
  <div id="sqev-dashboard">
  <div class="sqev-overview"><div class="sqev-stat"><span>Total events</span><strong id="sqev-total">0</strong></div><div class="sqev-stat"><span>Upcoming</span><strong id="sqev-upcoming">0</strong></div><div class="sqev-stat"><span>Past events</span><strong id="sqev-past">0</strong></div></div>
  <div class="sqev-layout">
- <dialog class="sqev-box" id="sqev-create-box" aria-labelledby="sqev-create-title">
- <div class="sqev-dialog-head"><img src="/images/logo.png" alt=""><div><h3 id="sqev-create-title">Create New Event</h3><p>Bring people together, plan the details, and easily split expenses with DoWeo.</p></div><button type="button" id="sqev-cancel-create" aria-label="Close popup">×</button></div>
- <form id="sqev-form">
+ <dialog id="sqev-create-box" aria-labelledby="sqev-create-title">
+ <div class="sqev-dialog-head"><img src="/images/logo.png" alt=""><div><h3 id="sqev-create-title">Create New Event</h3><p>Bring people together, plan the details, and easily split expenses with DoWeo.</p></div><button type="button" id="sqev-cancel-create" aria-label="Close popup" autofocus>×</button></div>
+ <form id="sqev-form"><div class="sqev-form-body">
  <label>Event title <input name="title" maxlength="120" required placeholder="Brunch with friends"></label>
  <label>Description<textarea name="description" rows="3" maxlength="2000" placeholder="Tell people what this event is about..."></textarea></label>
- <div class="sqev-grid"><label>Date &amp; time<input type="datetime-local" name="starts" required></label><label>Ends<input type="datetime-local" name="ends" required></label></div>
+ <fieldset><legend>Starts</legend><div class="sqev-date-row"><label>Date<input type="date" name="start_date" required></label><label>Time<input type="time" name="start_time" required></label></div></fieldset>
+ <fieldset><legend>Ends</legend><div class="sqev-date-row"><label>Date<input type="date" name="end_date" required></label><label>Time<input type="time" name="end_time" required></label></div></fieldset>
+ <input type="hidden" name="starts"><input type="hidden" name="ends">
  <label>Location<input name="location" maxlength="300" placeholder="The Riverside Bistro, New York"></label>
  <label>Attach to tracker<select name="tracker_id" required></select><small class="sqev-help">Shared expenses and invitations use this tracker.</small></label>
  <label class="sqev-cover-field">Event image (optional)<input name="cover_url" type="url" maxlength="1000" placeholder="https://example.com/photo.jpg"><small>Use an HTTPS image link.</small></label>
- <p id="sqev-form-status" role="alert"></p>
- <div class="sqev-form-actions"><button class="sqev-secondary" type="button" id="sqev-form-cancel">Cancel</button><button class="sqev-primary" type="submit">Create Event</button></div></form></dialog>
+ </div><div class="sqev-form-footer"><p id="sqev-form-status" role="alert"></p>
+ <div class="sqev-form-actions"><button class="sqev-secondary" type="button" id="sqev-form-cancel">Cancel</button><button class="sqev-primary" type="submit">Create Event</button></div></div></form></dialog>
  <div class="sqev-box sqev-feed">
  <div class="sqev-filters" aria-label="Filter events"><button type="button" data-filter="all" aria-pressed="true">All Events</button><button type="button" data-filter="mine" aria-pressed="false">My Events</button><button type="button" data-filter="going" aria-pressed="false">Going</button><button type="button" data-filter="past" aria-pressed="false">Past</button></div>
  <div class="sqev-searchrow"><input id="sqev-search" type="search" aria-label="Search events" placeholder="Search events..."><select id="sqev-tracker-filter" aria-label="Filter by tracker"><option value="">All trackers</option></select></div>
@@ -264,7 +269,62 @@ export function initEvents({api,getTrackers,getUser}){
  </div><p id="sqev-message" role="status" aria-live="polite"></p>
  </div>`;
  (document.querySelector('.wrap')||document.body).append(panel);
- const $=id=>panel.querySelector('#'+id),message=t=>{$('sqev-message').textContent=t;const el=$('sqev-message');el.classList.toggle('sqev-status',!!t);if(t)el.scrollIntoView({block:'nearest'});};
+
+ const modalHost=document.createElement('div');
+ modalHost.id='sqev-create-host';
+ const modalRoot=modalHost.attachShadow({mode:'open'});
+ const modalStyle=document.createElement('style');
+ modalStyle.textContent=`
+ :host{all:initial;display:block}
+ #sqev-create-box{box-sizing:border-box;position:fixed;inset:0;margin:auto;padding:0;border:1px solid #ABC6D7;border-radius:18px;width:min(600px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);background:#F3F8FC;color:#0A1B2E;font:400 14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;box-shadow:0 20px 64px #0A1B2E66;overflow:hidden;isolation:isolate;color-scheme:light}
+ #sqev-create-box[open]{display:flex;flex-direction:column}
+ #sqev-create-box:not([open]){display:none}
+ #sqev-create-box::backdrop{background:#0A1B2Ebb}
+ *,*::before,*::after{box-sizing:border-box}
+ .sqev-dialog-head{flex:none;display:flex;align-items:flex-start;gap:12px;padding:20px 22px 16px;border-bottom:1px solid #ABC6D7;background:#F3F8FC}
+ .sqev-dialog-head img{width:40px;height:40px;object-fit:contain;border-radius:9px;flex:none}
+ .sqev-dialog-head>div{min-width:0;flex:1}
+ h3{font-size:22px;line-height:1.2;letter-spacing:-.025em;margin:0 0 4px;font-weight:750}
+ .sqev-dialog-head p{font-size:13px;line-height:1.4;color:#355E72;margin:0}
+ button{font-family:inherit;font-size:14px;font-weight:650;cursor:pointer;border-radius:9px;min-height:44px;border:1px solid #ABC6D7;padding:10px 14px;color:#0A1B2E;background:#F3F8FC;touch-action:manipulation}
+ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #355E72;outline-offset:2px}
+ button:disabled{opacity:.55;cursor:wait}
+ #sqev-cancel-create{flex:none;padding:0;width:44px;height:44px;border:0;font-size:26px;font-weight:400;line-height:1;background:transparent}
+ #sqev-form{margin:0;padding:0;display:flex;flex-direction:column;flex:1 1 auto;min-height:0;min-width:0;overflow:hidden}
+ .sqev-form-body{flex:1 1 auto;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:16px 22px;display:grid;align-content:start;gap:15px}
+ label{display:grid;gap:6px;min-width:0;margin:0;font-size:13px;font-weight:650;color:#0A1B2E}
+ input,select,textarea{display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;margin:0;padding:10px 12px;min-height:44px;border:1px solid #ABC6D7;border-radius:9px;background:#F3F8FC;color:#0A1B2E;color-scheme:light;font:400 16px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+ input[type=date],input[type=time]{appearance:none;-webkit-appearance:none;min-inline-size:0;max-inline-size:100%;text-align:left;overflow:hidden}
+ input::-webkit-date-and-time-value{text-align:left;min-height:1.3em}
+ input[type=hidden]{display:none}
+ textarea{resize:vertical;min-height:84px}
+ input::placeholder,textarea::placeholder{color:#355E72;opacity:1}
+ fieldset{min-width:0;border:0;margin:0;padding:0}
+ legend{padding:0;margin:0 0 7px;font-size:13px;font-weight:700}
+ .sqev-date-row{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px;min-width:0}
+ .sqev-date-row label{font-size:12px;color:#355E72}
+ small{font-size:12px;font-weight:400;color:#355E72;line-height:1.4}
+ .sqev-cover-field{border:1px dashed #355E72;border-radius:10px;padding:12px}
+ .sqev-form-footer{flex:none;min-width:0;padding:12px 22px 16px;border-top:1px solid #ABC6D7;background:#F3F8FC}
+ .sqev-form-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px}
+ .sqev-form-actions button{width:100%;min-width:0}
+ .sqev-primary{background:#60F1AD;border-color:#60F1AD}
+ #sqev-form-status{color:#0A1B2E;font-size:13px;margin:0 0 8px;overflow-wrap:anywhere}
+ #sqev-form-status:empty{display:none}
+ @media(max-width:900px){
+ #sqev-create-box{inset:0;margin:0;width:100%;max-width:100%;height:100vh;height:100dvh;max-height:none;border:0;border-radius:0;box-shadow:none}
+ .sqev-dialog-head{padding:calc(12px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));gap:10px}
+ .sqev-dialog-head img{width:36px;height:36px}
+ h3{font-size:21px}
+ .sqev-dialog-head p{font-size:12px}
+ .sqev-form-body{padding:16px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
+ .sqev-form-footer{padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+ }
+ @media(max-width:350px){.sqev-date-row{grid-template-columns:minmax(0,1fr)}}
+ `;
+ modalRoot.append(modalStyle,panel.querySelector('#sqev-create-box'));
+ document.body.append(modalHost);
+ const $=id=>panel.querySelector('#'+id)||modalRoot.getElementById(id),message=t=>{$('sqev-message').textContent=t;const el=$('sqev-message');el.classList.toggle('sqev-status',!!t);if(t)el.scrollIntoView({block:'nearest'});};
  const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const date=v=>new Date(v).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'});
  const localDate=v=>{const d=new Date(v);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)};
@@ -449,6 +509,7 @@ export function initEvents({api,getTrackers,getUser}){
  function closeEvents(){
   if(panel.hidden)return;
   if($('sqev-create-box').open)$('sqev-create-box').close();
+  document.body.classList.remove('sqev-creating-event');
   panel.hidden=true;
   document.body.classList.remove('sqev-page-open');
   nav.classList.remove('active');
@@ -474,38 +535,60 @@ export function initEvents({api,getTrackers,getUser}){
  $('sqev-back-home').onclick=()=>{closeEvents();document.getElementById('nav-home')?.click();};
  $('sqev-back-events').onclick=backToEvents;
  const dialog=$('sqev-create-box'),formStatus=t=>{$('sqev-form-status').textContent=t};
+ const eventForm=$('sqev-form'),fields=eventForm.elements;
+ const startField=fields.starts,endField=fields.ends;
+ function setDateParts(prefix,value){
+  const local=localDate(value);
+  fields[prefix+'_date'].value=local.slice(0,10);
+  fields[prefix+'_time'].value=local.slice(11,16);
+ }
+ function syncDateParts(){
+  startField.value=fields.start_date.value&&fields.start_time.value?fields.start_date.value+'T'+fields.start_time.value:'';
+  endField.value=fields.end_date.value&&fields.end_time.value?fields.end_date.value+'T'+fields.end_time.value:'';
+  fields.end_date.min=fields.start_date.value;
+ }
+ function minimumEnd(){
+  syncDateParts();
+  if(!startField.value)return;
+  const start=new Date(startField.value);
+  if(!Number.isFinite(start.getTime()))return;
+  if(!endField.value||new Date(endField.value)<=start){setDateParts('end',new Date(start.getTime()+2*60*60*1000));syncDateParts()}
+ }
+ function seedDates(){
+  if(!fields.start_date.value&&!fields.start_time.value){
+   const next=new Date();next.setMinutes(Math.ceil((next.getMinutes()+1)/15)*15,0,0);
+   setDateParts('start',next);setDateParts('end',new Date(next.getTime()+2*60*60*1000));
+  }
+  syncDateParts();
+ }
  function closeCreate(){if(!creating&&dialog.open)dialog.close()}
- $('sqev-create-toggle').onclick=()=>{if(!$('sqev-dashboard').hidden&&!dialog.open){formStatus('');dialog.showModal();$('sqev-form').elements.title.focus()}else if(!dialog.open){backToEvents();formStatus('');dialog.showModal()}};
+ $('sqev-create-toggle').onclick=()=>{
+  if(dialog.open||creating)return;
+  if($('sqev-dashboard').hidden)backToEvents();
+  seedDates();formStatus('');
+  dialog.showModal();document.body.classList.add('sqev-creating-event');
+  dialog.querySelector('.sqev-form-body').scrollTop=0;
+  $('sqev-cancel-create').focus({preventScroll:true});
+ };
  $('sqev-cancel-create').onclick=closeCreate;
  $('sqev-form-cancel').onclick=closeCreate;
  dialog.addEventListener('cancel',ev=>{if(creating)ev.preventDefault()});
- dialog.addEventListener('close',()=>{formStatus('');if(!panel.hidden)$('sqev-create-toggle').focus()});
- const eventForm=$('sqev-form');
- const startField=eventForm.elements.starts,endField=eventForm.elements.ends;
- const minimumEnd=()=>{
-  if(!startField.value)return;
-  const start=new Date(startField.value);
-  if(Number.isNaN(start.getTime()))return;
-  const next=new Date(start.getTime()+3*60*60*1000);
-  const local=new Date(next.getTime()-next.getTimezoneOffset()*60000).toISOString().slice(0,16);
-  endField.min=startField.value;
-  if(!endField.value || new Date(endField.value)<=start){endField.value=local;formStatus('End time adjusted to three hours after the start.');}
- };
- startField.addEventListener('change',minimumEnd);
- startField.addEventListener('input',minimumEnd);
+ dialog.addEventListener('close',()=>{document.body.classList.remove('sqev-creating-event');formStatus('');if(!panel.hidden)$('sqev-create-toggle').focus({preventScroll:true})});
+ for(const name of ['start_date','start_time'])fields[name].addEventListener('change',minimumEnd);
+ for(const name of ['end_date','end_time'])fields[name].addEventListener('change',syncDateParts);
  $('sqev-form').onsubmit=async ev=>{
-  ev.preventDefault();if(creating)return;const form=ev.currentTarget,f=form.elements;
+  ev.preventDefault();if(creating)return;const form=ev.currentTarget,f=form.elements;syncDateParts();
   const start=new Date(f.starts.value),end=new Date(f.ends.value),title=f.title.value.trim();
   if(!title){formStatus('Enter an event title.');f.title.focus();return}
   if(!f.starts.value||!f.ends.value||!Number.isFinite(start.getTime())||!Number.isFinite(end.getTime())){formStatus('Choose valid start and end dates.');return}
-  if(end<=start){formStatus('The event must end after it starts.');endField.focus();return}
+  if(end<=start){formStatus('The event must end after it starts.');fields.end_time.focus();return}
   if(f.cover_url.value&&!coverUrl(f.cover_url.value)){formStatus('Use a valid HTTPS image link.');f.cover_url.focus();return}
-  const submit=form.querySelector('[type=submit]');creating=true;submit.disabled=true;formStatus('Creating event…');
+  const submit=form.querySelector('[type=submit]');creating=true;submit.disabled=true;$('sqev-cancel-create').disabled=true;$('sqev-form-cancel').disabled=true;formStatus('Creating event…');
   let created;
   try{created=await api('events','POST',{tracker_id:f.tracker_id.value,title,description:f.description.value,location:f.location.value,starts_at:start.toISOString(),ends_at:end.toISOString(),cover_url:f.cover_url.value.trim()})}
   catch(error){formStatus(error.message||'Could not create the event. Please try again.');return}
-  finally{creating=false;submit.disabled=false}
-  form.reset();endField.removeAttribute('min');dialog.close();filter='all';calendarDate='';$('sqev-search').value='';$('sqev-tracker-filter').value='';panel.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter==='all')));
+  finally{creating=false;submit.disabled=false;$('sqev-cancel-create').disabled=false;$('sqev-form-cancel').disabled=false}
+  form.reset();fields.end_date.removeAttribute('min');dialog.close();filter='all';calendarDate='';$('sqev-search').value='';$('sqev-tracker-filter').value='';panel.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter==='all')));
   if(created?.id){allEvents=[...allEvents,{...created,tracker_name:(getTrackers()||[]).find(t=>String(t.id)===String(created.tracker_id))?.name||'',my_rsvp:'going',going_count:1}];renderFeed()}
   try{await load();message('Event created.')}catch(error){message('Event created. Refresh to see the latest events.')}
  };

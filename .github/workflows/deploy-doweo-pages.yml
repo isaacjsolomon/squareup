@@ -62,7 +62,7 @@ jobs:
           # Keep the consolidated sheet after all legacy external component CSS.
           html = html.replace(marker, css + marker, 1).replace('</body>', js + '</body>', 1)
           # Invalidate cached Events module imports without editing the large source HTML.
-          html, events_imports = re.subn(r"(squareup-events\.js)(?:\?[^'\"\s]*)?", r"\1?v=20261128-events-v1", html)
+          html, events_imports = re.subn(r"(squareup-events\.js)(?:\?[^'\"\s]*)?", r"\1?v=20261128-events-v2", html)
           assert events_imports, "Events module reference missing"
           page.write_text(html)
           PY
@@ -156,6 +156,16 @@ jobs:
           node scripts/verify-backdrop-presets.mjs .pages-output
           node --check scripts/verify-live-mobile-backdrop-previews.mjs
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install production verification browser
+        run: |
+          npm install --no-save --package-lock=false playwright@1.65.0
+          npx playwright install --with-deps chromium
+      - name: Browser-test Events form before production deployment
+        run: node --test test/doweo-events-form-browser.test.mjs
+
       # Run Wrangler from the repository root so it discovers ./functions.
       # Uploading through the dashboard would not compile Pages Functions.
       - name: Deploy to doweo.pages.dev
@@ -171,9 +181,9 @@ jobs:
         run: |
           set -euo pipefail
           for attempt in {1..12}; do
-            page="$(curl --connect-timeout 8 --max-time 15 -fsSL -H 'Cache-Control: no-cache' 'https://doweo.app/?release=events-20261128-v1' || true)"
-            module="$(curl --connect-timeout 8 --max-time 15 -fsSL -H 'Cache-Control: no-cache' 'https://doweo.app/squareup-events.js?v=20261128-events-v1' || true)"
-            if [[ "$page" == *'squareup-events.js?v=20261128-events-v1'* ]] && [[ "$module" == *'doweo-events-20261128-v1'* ]]; then
+            page="$(curl --connect-timeout 8 --max-time 15 -fsSL -H 'Cache-Control: no-cache' 'https://doweo.app/?release=events-20261128-v2' || true)"
+            module="$(curl --connect-timeout 8 --max-time 15 -fsSL -H 'Cache-Control: no-cache' 'https://doweo.app/squareup-events.js?v=20261128-events-v2' || true)"
+            if [[ "$page" == *'squareup-events.js?v=20261128-events-v2'* ]] && [[ "$module" == *'doweo-events-20261128-v2'* ]]; then
               echo "Production serves the redesigned Events module."
               exit 0
             fi
@@ -234,13 +244,6 @@ jobs:
           echo "::error::Live site does not yet serve the current mint and backdrop release."
           exit 1
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Install production verification browser
-        run: |
-          npm install --no-save --package-lock=false playwright@1.65.0
-          npx playwright install --with-deps chromium
       - name: Verify tracker settings hub card layout on live DoWeo at mobile and desktop widths
         env:
           HOME_BASE_URL: https://doweo.app
