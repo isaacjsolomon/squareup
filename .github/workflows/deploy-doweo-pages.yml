@@ -126,6 +126,9 @@ jobs:
           grep -Fq 'id="dw-route-visual-enforcer-v6"' .pages-output/index.html
           grep -Fq 'doweo-unified-shell.css?v=20261123-cashflow-visible-v4' .pages-output/index.html
           grep -Fq 'id="dw-bills-exact-reference-v9"' .pages-output/index.html
+          grep -Fq 'id="dw-expanded-bill-icons-v1"' .pages-output/index.html
+          grep -Fq 'id="dw-icon-search"' .pages-output/index.html
+          grep -Fq 'id="dw-icon-upload"' .pages-output/index.html
           grep -Fq -- '--bg: #0A1B2E' .pages-output/styles.css
           grep -Fq -- '--accent: #60F1AD' .pages-output/styles.css
           node --test test/doweo-css-consolidation.test.mjs
@@ -202,7 +205,7 @@ jobs:
           const local=readFileSync('.pages-output/index.html','utf8');
           const release=process.env.GITHUB_SHA;
           const assets=['doweo-reference-home.css','doweo-reference-home.js','doweo-unified-shell.js','squareup-events.js','styles.css','doweo-bills-mobile-dashboard.css','doweo-bills-mobile-dashboard.js','doweo-tracker-settings-hub.css'];
-          const markers=['dw-bills-desktop-redesign-v2','dw-mobile-polls-approved-v1','dw-poll-extra-features-v1','doweo-startup-hide-rail-arrow-20261128-v1'];
+          const markers=['dw-expanded-bill-icons-v1','dw-bills-desktop-redesign-v2','dw-mobile-polls-approved-v1','dw-poll-extra-features-v1','doweo-startup-hide-rail-arrow-20261128-v1'];
           async function get(url){const r=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error(url+' HTTP '+r.status);return r.text();}
           for(let attempt=0;attempt<12;attempt++){
             try{
