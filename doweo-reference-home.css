@@ -857,3 +857,19 @@ html body #dw-ref-home[data-tracker-overview]:not([data-tracker-overview=""]) .d
 html body #dw-ref-home[data-tracker-overview]:not([data-tracker-overview=""]) .dw-ref-lower>.dw-ref-paper :is(h2,h3,p,small,strong,b){color:#F3F8FC!important}
 @media(max-width:1200px){html body #dw-ref-home .dw-to-layout{grid-template-columns:minmax(0,1fr)}html body #dw-ref-home .dw-template-overview-head{flex-wrap:wrap}html body #dw-ref-home .dw-to-open{margin-left:0}}
 }
+
+/* UI_RELEASE: doweo-adaptive-header-fix-20261128-v2 */
+@media(min-width:901px){
+html body #tracker-dashboard #dw-ref-home[data-tracker-overview]:not([data-tracker-overview=""]) .dw-ref-intro{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:14px!important;min-width:0!important;width:100%!important;margin:25px 0 12px!important}
+html body #tracker-dashboard #dw-ref-home[data-tracker-overview]:not([data-tracker-overview=""]) .dw-template-overview-head{display:grid!important;grid-template-columns:48px minmax(0,1fr) auto!important;align-items:center!important;gap:14px!important;width:100%!important;min-width:0!important;min-height:100px!important;height:auto!important;padding:16px 20px!important;box-sizing:border-box!important}
+html body #tracker-dashboard #dw-ref-home .dw-to-heading-copy{min-width:0!important;width:100%!important;overflow-wrap:break-word}
+html body #tracker-dashboard #dw-ref-home .dw-to-heading-copy h1{word-break:normal!important;overflow-wrap:break-word!important;white-space:normal!important}
+html body #tracker-dashboard #dw-ref-home .dw-to-heading-copy p{line-height:1.4!important;white-space:normal!important}
+html body #tracker-dashboard #dw-ref-home .dw-to-open{margin:0!important;white-space:nowrap!important}
+html body #tracker-dashboard #dw-ref-home[data-tracker-overview]:not([data-tracker-overview=""]) #dw-ref-add{width:auto!important;min-width:110px!important;max-width:none!important;flex:none!important}
+html body #tracker-dashboard #dw-ref-home[data-tracker-overview]:not([data-tracker-overview=""]) .dw-ref-greeting{display:none!important}
+@media(max-width:1250px){
+html body #tracker-dashboard #dw-ref-home[data-tracker-overview]:not([data-tracker-overview=""]) .dw-template-overview-head{grid-template-columns:44px minmax(0,1fr)!important;gap:8px 12px!important}
+html body #tracker-dashboard #dw-ref-home .dw-to-open{grid-column:2;justify-self:start}
+}
+}

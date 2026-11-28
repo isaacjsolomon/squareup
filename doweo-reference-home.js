@@ -260,7 +260,7 @@
  // UI_RELEASE: doweo-template-overview-20261128-v1
  const adaptive=document.createElement('section');adaptive.id='dw-ref-template-overview';adaptive.hidden=true;
  const adaptiveHead=document.createElement('div');adaptiveHead.className='dw-template-overview-head';adaptiveHead.hidden=true;
- intro.prepend(adaptiveHead);chart.after(adaptive);
+ chart.after(adaptive);
  const localKind=t=>{try{const raw=localStorage.getItem('sq_tracker_template_'+t.id);if(raw===null||raw==='')return '';const i=Number(raw);return [1,2,3,5].includes(i)?'trip':[0,4].includes(i)?'household':''}catch(_){return ''}};
  let accountKey='',linkedKinds=new Map(),linkedAt=0,linkBusy=false,detailKey='',detailAt=0,detailSeq=0,extra={items:null,bills:null};
  const account=()=>window.dwSearchAccess?.snapshot?.()?.userId||'';
@@ -301,7 +301,9 @@
   if(root.dataset.trackerOverview!==state)root.dataset.trackerOverview=state;
   if(dashboard.dataset.dwAdaptiveOverview!==state)dashboard.dataset.dwAdaptiveOverview=state;
   adaptive.hidden=!on;adaptiveHead.hidden=!on;
-  if(!on){adaptive.replaceChildren();adaptiveHead.replaceChildren();return}
+  // Exactly one header belongs in the intro. Detach the inactive header so late CSS cannot force it visible.
+  if(on){if(greet.parentNode===intro)greet.remove();if(adaptiveHead.parentNode!==intro)intro.insertBefore(adaptiveHead,add);}
+  else{adaptiveHead.remove();if(greet.parentNode!==intro)intro.insertBefore(greet,add);adaptive.replaceChildren();adaptiveHead.replaceChildren();return}
   const key=accountKey+'|'+t.id+'|'+kind;
   if(key!==detailKey)extra={items:null,bills:null};
   const trip=kind==='trip',currency=/^[A-Z]{3}$/.test(t.currency||'')?t.currency:'USD';
@@ -330,7 +332,7 @@
   const location=[meta.city,meta.country].filter(Boolean).join(', '),dates=[fmtDate(meta.start),fmtDate(meta.end)].filter(Boolean).join(' – ');
   const memberCount=Array.isArray(t.members)?t.members.length:0;
   const subtitle=[trip?location:'Shared household finances',trip?dates:'',memberCount+' '+(memberCount===1?'member':'members')].filter(Boolean).join(' · ');
-  adaptiveHead.innerHTML='<div class="dw-to-heading-icon">'+glyph(kind)+'</div><div><div class="dw-to-kicker">'+(trip?'TRIP TRACKER':'HOUSEHOLD TRACKER')+'</div><h1>'+e(t.name||'Tracker')+'</h1><p>'+e(subtitle)+'</p></div><button type="button" class="dw-to-open" data-to-action="workspace">'+(trip?'Trip workspace':'Household workspace')+' ↗</button>';
+  adaptiveHead.innerHTML='<div class="dw-to-heading-icon">'+glyph(kind)+'</div><div class="dw-to-heading-copy"><div class="dw-to-kicker">'+(trip?'TRIP TRACKER':'HOUSEHOLD TRACKER')+'</div><h1>'+e(t.name||'Tracker')+'</h1><p>'+e(subtitle)+'</p></div><button type="button" class="dw-to-open" data-to-action="workspace">'+(trip?'Trip workspace':'Household workspace')+' ↗</button>';
   const stats=trip?[['Total spent',cash(spent)],['Trip budget',budget?cash(budget):'Not set'],['Remaining budget',budget?cash(budget-spent):'—']]:[['This month’s spending',cash(spent)],['Household budget',budget?cash(budget):'Not set'],['Your net balance',netAmount.textContent||'—']];
   const statMarkup=stats.map(([label,value],i)=>'<div class="dw-to-stat"><small>'+e(label)+'</small><strong'+(i===2?' class="dw-to-accent"':'')+'>'+e(value)+'</strong></div>').join('');
   const categoryRows=categories.map((label,i)=>'<div class="dw-to-category"><i style="background:'+palette[i]+'"></i><span>'+e(label)+'</span><strong>'+e(cash(totals[i]))+'</strong><small>'+Math.round(share(totals[i]))+'%</small></div>').join('');

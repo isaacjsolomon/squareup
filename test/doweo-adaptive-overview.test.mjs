@@ -22,13 +22,28 @@ test('selected tracker changes desktop Overview and never uses personal totals i
   window.dwOpenSelectedTrackerWorkspace=(kind,id)=>{window.opened={kind,id}};
   window.switchTracker=id=>{window.sqLastOpenedTrackerDetail=fixtures[id];window.dispatchEvent(new CustomEvent('squareup:tracker-detail',{detail:{id}}))};
  });
- await page.addStyleTag({content:css});await page.addScriptTag({content:guard});await page.addScriptTag({content:js});
+ await page.addStyleTag({content:css});
+ // Reproduce the late production greeting CSS which previously defeated the hide rule.
+ const late=[...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m=>m[1]).filter(s=>s.includes('Authoritative desktop greeting geometry'));
+ assert.equal(late.length,1);
+ await page.addStyleTag({content:late[0]});
+ await page.addStyleTag({content:'#tracker-dashboard{max-width:1180px;margin:auto}'});await page.addScriptTag({content:guard});await page.addScriptTag({content:js});
  await page.locator('.dw-template-overview-head h1').waitFor({state:'visible'});
  assert.equal(await page.locator('.dw-template-overview-head h1').textContent(),'Australia 2027');
  await page.waitForFunction(()=>document.querySelector('#dw-ref-template-overview').textContent.includes('$5,500.00'));
  assert.match(await page.locator('#dw-ref-template-overview').textContent(),/\$200\.00/);
  assert.match(await page.locator('#dw-ref-template-overview').textContent(),/Hotel booking/);
  assert.equal(await page.locator('.dw-ref-stats').isVisible(),false);
+ assert.equal(await page.locator('.dw-ref-intro .dw-ref-greeting').count(),0);
+ for(const width of [1440,1100,960]){
+  await page.setViewportSize({width,height:900});
+  const header=await page.locator('.dw-template-overview-head').boundingBox(),intro=await page.locator('.dw-ref-intro').boundingBox(),title=await page.locator('.dw-template-overview-head h1').boundingBox(),add=await page.locator('#dw-ref-add').boundingBox();
+  assert.ok(header.width>=intro.width*.55,'header must occupy most of the row at '+width);
+  assert.ok(header.height<210,'header must remain compact at '+width);
+  assert.ok(title.width>150,'title must not collapse at '+width);
+  assert.ok(header.x+header.width<=add.x+1,'header must not overlap Add at '+width);
+ }
+ await page.setViewportSize({width:1440,height:900});
  await page.locator('.dw-to-open').click();
  assert.deepEqual(await page.evaluate(()=>window.opened),{kind:'trip',id:'trip1'});
  await page.evaluate(()=>switchTracker('home1'));
@@ -43,6 +58,8 @@ test('selected tracker changes desktop Overview and never uses personal totals i
  await page.evaluate(()=>switchTracker('normal'));
  await page.locator('#dw-ref-template-overview').waitFor({state:'hidden'});
  assert.equal(await page.locator('.dw-ref-stats').isVisible(),true);
+ assert.equal(await page.locator('.dw-ref-intro .dw-ref-greeting').isVisible(),true);
+ assert.equal(await page.locator('.dw-ref-intro .dw-template-overview-head').count(),0);
  await page.evaluate(()=>switchTracker('trip1'));
  await page.locator('#dw-ref-template-overview').waitFor({state:'visible'});
  await page.setViewportSize({width:390,height:800});
