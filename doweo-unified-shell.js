@@ -131,6 +131,8 @@
     if(!button){
       button=document.createElement('button');
       button.type='button';button.id='dw-wallet-bills';button.className='sq-nav-link';
+      // The legacy flyout only allowed its original three children.
+      button.style.setProperty('display','flex','important');
       const icon=document.createElement('span');icon.className='sq-nav-icon';
       icon.setAttribute('aria-hidden','true');icon.innerHTML=svg(icons.events);
       const label=document.createElement('span');label.className='sq-nav-label';
@@ -140,7 +142,8 @@
         event.preventDefault();event.stopPropagation();
         // Dispatch the real Bills action so tracker selection, routing and data
         // all remain shared with the existing sidebar entry.
-        document.getElementById('sq-bills-open')?.click();
+        const native=document.getElementById('dw-rail-bills')||document.getElementById('sq-bills-open');
+        native?.click();
         schedule();
       });
       panel.append(button);

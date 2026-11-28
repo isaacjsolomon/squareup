@@ -18,7 +18,7 @@ const compatibilityIds=[
  'dw-overview-consistent-type',
  'dw-home-heading-alignment'
 ];
-// Recent page repairs retain two separately scoped production-only overrides.
+// Review each scoped repair explicitly; keep rejecting unregistered inline styles.
 const scopedRepairIds=[
  'dw-brand-first-paint',
  'doweo-desktop-v5-navy-analytics',
@@ -30,7 +30,11 @@ const scopedRepairIds=[
  'dw-workspace-critical-v6',
  'dw-creation-popups-v9',
  'dw-creation-popup-top-layer-style-v9',
- 'dw-bills-navy-floating-v1'
+ 'dw-bills-navy-floating-v1',
+ 'dw-bills-backdrop-contrast-v1',
+ 'dw-mobile-polls-approved-v1',
+ 'dw-bills-desktop-redesign-v2',
+ 'dw-poll-extra-features-v1'
 ];
 
 test('design system retains base surfaces and the mint brand accent',()=>{

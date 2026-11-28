@@ -70,6 +70,13 @@ jobs:
           # Refresh the shared desktop navigation script for the new Bills shortcut.
           html, wallet_scripts = re.subn(r'(doweo-unified-shell\.js)(?:\?[^"\']*)?', r'\1?v=20261128-wallet-bills-v1', html)
           assert wallet_scripts, "Desktop shell script reference missing"
+          # Stamp each build with its unique Git commit and cache-bust current UI assets.
+          import os
+          release = os.environ['GITHUB_SHA']
+          html = re.sub(r'<meta name="doweo-release" content="[^"]+">', '', html)
+          html = html.replace('</head>', '<meta name="doweo-release" content="'+release+'"></head>', 1)
+          for asset in ('doweo-reference-home.css','doweo-reference-home.js','doweo-unified-shell.js','squareup-events.js','styles.css','doweo-bills-mobile-dashboard.css','doweo-bills-mobile-dashboard.js','doweo-tracker-settings-hub.css'):
+              html = re.sub(r'('+re.escape(asset)+r'\?v=[^"\'\s<>]+)', lambda match: match.group(1)+'&release='+release, html)
           page.write_text(html)
           PY
           cp -R icons images beta privacy terms .pages-output/
@@ -185,6 +192,41 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy .pages-output --project-name=doweo --branch=main
+
+      - name: Verify exact deployed commit on both DoWeo production origins
+        run: |
+          node --input-type=module <<'JS'
+          import {readFileSync} from 'node:fs';
+          import {createHash} from 'node:crypto';
+          const hash=s=>createHash('sha256').update(s).digest('hex');
+          const local=readFileSync('.pages-output/index.html','utf8');
+          const release=process.env.GITHUB_SHA;
+          const assets=['doweo-reference-home.css','doweo-reference-home.js','doweo-unified-shell.js','squareup-events.js','styles.css','doweo-bills-mobile-dashboard.css','doweo-bills-mobile-dashboard.js','doweo-tracker-settings-hub.css'];
+          const markers=['dw-bills-desktop-redesign-v2','dw-mobile-polls-approved-v1','dw-poll-extra-features-v1','doweo-startup-hide-rail-arrow-20261128-v1'];
+          async function get(url){const r=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error(url+' HTTP '+r.status);return r.text();}
+          for(let attempt=0;attempt<12;attempt++){
+            try{
+              for(const base of ['https://doweo.app','https://doweo.pages.dev']){
+                const html=await get(base+'/?release='+release);
+                if(!html.includes('<meta name="doweo-release" content="'+release+'">')||markers.some(x=>!html.includes(x)))throw Error('Wrong release at '+base);
+                for(const file of assets){
+                  const url=local.match(new RegExp(file.replaceAll('.','\\.')+'\\?v=[^"\\s<>]+'))?.[0];
+                  if(!url||!html.includes(url))throw Error('Missing current asset '+file+' at '+base);
+                  if(hash(await get(base+'/'+url))!==hash(readFileSync('.pages-output/'+file,'utf8')))throw Error('Stale or incorrect '+file+' at '+base);
+                }
+                console.log('Verified exact release '+release+' at '+base);
+              }
+              process.exit(0);
+            }catch(e){if(attempt===11)throw e;console.log(e.message);await new Promise(r=>setTimeout(r,10000));}
+          }
+          JS
+      # Wrangler's install pruned the no-save Playwright dependency in earlier runs.
+      - name: Restore browser verification dependencies after Wrangler
+        if: ${{ !cancelled() && steps.deploy_pages.outcome == 'success' }}
+        run: |
+          npm install --no-save --package-lock=false playwright@1.65.0
+          node --input-type=module -e "import('playwright').then(()=>console.log('Playwright available'))"
+          npx playwright install chromium
 
       - name: Verify adaptive template Overview on DoWeo production
         shell: bash
