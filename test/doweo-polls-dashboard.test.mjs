@@ -62,8 +62,11 @@ test('approved mobile poll card has readable contrasting content and retains nat
  const mobile=html.split('<style id="dw-mobile-polls-approved-v1">')[1]?.split('</style>')[0]||'';
  assert.ok(mobile.includes('@media(max-width:900px)'));
  for(const selector of ['.dw-poll-card','.dw-poll-option[aria-pressed=true]','.dw-poll-menu summary','.dw-poll-participation','.dw-poll-pending summary'])assert.ok(mobile.includes(selector));
- assert.ok(mobile.includes('background:#F3F8FC!important'));
- assert.ok(mobile.includes('background:#60F1AD!important'));
+ assert.match(mobile,/\.dw-poll-card\{[^}]*background:#102B40!important/);
+ assert.match(mobile,/\.dw-poll-option\[aria-pressed=true\]\{[^}]*background:#60F1AD!important/);
+ assert.match(mobile,/\.dw-poll-option\[aria-pressed="true"\] :is\(\.dw-poll-option-text,\.dw-poll-your-vote,\.dw-poll-tally\)\s*\{[^}]*color:#0A1B2E!important;-webkit-text-fill-color:#0A1B2E!important/);
+ assert.match(mobile,/\.dw-poll-option\[aria-pressed="false"\] :is\(\.dw-poll-option-text,\.dw-poll-tally\)\s*\{[^}]*color:#F3F8FC!important/);
+ assert.match(mobile,/\.dw-poll-card \.dw-poll-menu summary\{[^}]*border:1px solid #ABC6D7!important/);
 });
 
 
