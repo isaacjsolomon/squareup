@@ -36,6 +36,10 @@ test('selected tracker changes desktop Overview and never uses personal totals i
  assert.match(await page.locator('#dw-ref-template-overview').textContent(),/\$300\.00/);
  assert.match(await page.locator('#dw-ref-template-overview').textContent(),/\$1,800\.00/);
  assert.doesNotMatch(await page.locator('#dw-ref-template-overview').textContent(),/Hotel booking/);
+ await page.evaluate(()=>{localStorage.setItem('sq_tracker_template_home1','-1');window.dispatchEvent(new CustomEvent('dw:tracker-type-changed',{detail:{id:'home1',index:-1}}));});
+ await page.waitForFunction(()=>document.getElementById('dw-ref-home').dataset.trackerOverview==='');
+ await page.evaluate(()=>{localStorage.setItem('sq_tracker_template_home1','1');window.dispatchEvent(new CustomEvent('dw:tracker-type-changed',{detail:{id:'home1',index:1}}));});
+ await page.waitForFunction(()=>document.getElementById('dw-ref-home').dataset.trackerOverview==='trip');
  await page.evaluate(()=>switchTracker('normal'));
  await page.locator('#dw-ref-template-overview').waitFor({state:'hidden'});
  assert.equal(await page.locator('.dw-ref-stats').isVisible(),true);
@@ -43,8 +47,35 @@ test('selected tracker changes desktop Overview and never uses personal totals i
  await page.locator('#dw-ref-template-overview').waitFor({state:'visible'});
  await page.setViewportSize({width:390,height:800});
  await page.locator('#dw-ref-template-overview').waitFor({state:'hidden'});
- assert.equal(await page.locator('#tracker-dashboard').evaluate(el=>el.classList.contains('dw-template-original')),true);
+ await page.waitForFunction(()=>document.getElementById('tracker-dashboard').classList.contains('dw-template-original'));
  assert.deepEqual(errors,[]);
+ await page.close();
+ }finally{await browser.close()}
+});
+
+test('tracker settings type dialog saves every choice without mutating tracker records',async()=>{
+ const browser=await chromium.launch({headless:true});
+ try{
+ const page=await browser.newPage({viewport:{width:390,height:844}});
+ await page.route('https://type.test/**',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><body></body>'}));
+ await page.goto('https://type.test/');
+ const helper=html.slice(html.indexOf('window.dwTrackerTypeOptions='),html.indexOf('function sqTemplateIndexForTracker(){'));
+ assert.ok(helper.includes('dwOpenTrackerTypeDialog'));
+ await page.addStyleTag({content:read('doweo-tracker-settings-hub.css')});
+ await page.addScriptTag({content:'var current={id:"trip1",entries:[{id:"saved",amount:30}],members:[{id:"member"}]};function sqRenderTemplateDashboard(){};'+helper});
+ await page.evaluate(()=>{localStorage.setItem('sq_tracker_template_trip1','1');window.dwOpenTrackerTypeDialog({id:'trip1',name:'Australia 2027'});});
+ assert.equal(await page.locator('#dw-tracker-type-dialog input[type=radio]').count(),8);
+ assert.equal(await page.locator('#dw-tracker-type-dialog input:checked').inputValue(),'1');
+ await page.locator('#dw-tracker-type-dialog input[value="-1"]').check();
+ await page.locator('.dw-type-save').click();
+ await page.locator('#dw-tracker-type-dialog').waitFor({state:'detached'});
+ assert.equal(await page.evaluate(()=>localStorage.getItem('sq_tracker_template_trip1')),'-1');
+ assert.deepEqual(await page.evaluate(()=>current.entries),[{id:'saved',amount:30}]);
+ await page.evaluate(()=>window.dwOpenTrackerTypeDialog({id:'trip1',name:'Australia 2027'}));
+ assert.equal(await page.locator('#dw-tracker-type-dialog input:checked').inputValue(),'-1');
+ await page.locator('#dw-tracker-type-dialog input[value="4"]').check();
+ await page.locator('.dw-type-cancel').click();
+ assert.equal(await page.evaluate(()=>localStorage.getItem('sq_tracker_template_trip1')),'-1');
  await page.close();
  }finally{await browser.close()}
 });

@@ -3191,6 +3191,7 @@ async function renderTrackerGallery(){
       var trackerSettingsIconPaths={
         'Change banner':'<rect x="2" y="2" width="20" height="20" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m2 18 6-6 4 4 4-5 6 6"/>',
         'View members':'<circle cx="9" cy="7" r="3"/><path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2ZM16 4a3 3 0 0 1 0 6m2 4a5 5 0 0 1 4 5"/>',
+        'Tracker Type':'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
         'Rename tracker':'<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/><path d="m14.5 5.5 4 4"/>',
         'Archive tracker':'<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v12h14V8"/><path d="M10 12h4"/>',
         'Manage permissions':'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><circle cx="12" cy="10" r="2"/><path d="M8.5 16a4 4 0 0 1 7 0"/>',
@@ -3201,6 +3202,7 @@ async function renderTrackerGallery(){
         var detail={
           'Change banner':"Update the tracker's header banner.",
           'Change tracker backdrop':'Set a new backdrop for this tracker.',
+          'Tracker Type':window.dwTrackerTypeLabel?.(t.id)||'Choose tracker type',
           'Rename tracker':'Give your tracker a new name.',
           'Archive tracker':'Hide and store this tracker.',
           'Manage permissions':'Control who can view and edit.',
@@ -3243,6 +3245,7 @@ async function renderTrackerGallery(){
           mobileAction.onclick=btn.onclick;
           mainView.append(mobileAction);
         }
+        if(label==='Tracker Type'){btn.classList.add('dw-ts-type-action');btn.dataset.trackerTypeId=String(t.id);}
         if(label==='Delete tracker'||label==='Leave tracker')btn.classList.add('dw-ts-mobile-only','dw-ts-danger');
       }
       settingsAction('▧','Change banner',async function(){await sqBannerEdit(t.id,t.name,banner);});
@@ -3254,6 +3257,7 @@ async function renderTrackerGallery(){
         } catch (err) { alert('Could not open backdrop settings: '+(err.message||err)); }
       });
 
+      settingsAction('▦','Tracker Type',async function(){closeTrackerMenu();window.dwOpenTrackerTypeDialog(t);});
       if(t.role==='owner'||(d&&d.role==='owner')) settingsAction('✎','Rename tracker',async function(){
         var overlay=document.createElement('div');overlay.className='tracker-banner-editor';
         var dialog=document.createElement('form');dialog.className='tracker-banner-dialog';
@@ -3337,10 +3341,11 @@ async function renderTrackerGallery(){
       });
       var settingsButton=makeMenuButton('⚙','Tracker settings','tracker-settings-entry',function(){
         mainView.hidden=true;settingsView.hidden=false;menuPanel.scrollTop=0;
+        var typeHint=managementActions.querySelector('.dw-ts-type-action .tracker-menu-words small');if(typeHint)typeHint.textContent=window.dwTrackerTypeLabel(t.id);
         settingsQuickLinks.querySelectorAll('.dw-ts-section-link').forEach(function(link,index){link.classList.toggle('dw-ts-section-link-active',index===0);});
         placeTrackerMenu();
         settingsClose.focus({preventScroll:true});
-      },'Banner, backdrop, name, permissions, approvals');
+      },'Banner, backdrop, tracker type, permissions, approvals');
       var arrow=document.createElement('span');arrow.className='tracker-menu-chevron';arrow.textContent='›';settingsButton.append(arrow);mainView.prepend(settingsButton);
       mainView.append(document.createElement('hr'));
       mainView.append(makeMenuButton('↥','Share tracker','',async function(){menu.open=false;await openTracker(t.id);if(current&&current.id===t.id)await openShare();}));
@@ -5498,15 +5503,56 @@ var sqTemplateProfiles=[
  {name:'Camping Trip',icon:'🏕️',accent:'#ABC6D7',soft:'#204158',cats:['Campsite','Firewood','Food & Dining','Gear'],actions:[['Add camping expense','expense','Campsite'],['Split a bill','split'],['Trip budget','budget']]},
  {name:'Food & Dining',icon:'🍴',accent:window.matchMedia("(max-width:900px)").matches?'#ABC6D7':'#ABC6D7',soft:window.matchMedia("(max-width:900px)").matches?'#173750':'#204158',cats:['Meals','Drinks','Tax + tip','Groceries'],actions:[['Split this bill','split'],['Scan receipt','receipt'],['Add meal','expense','Meals']]}
 ];
+
+// Tracker template preference is per device, matching existing template storage.
+// Explicit Regular (-1) overrides legacy workspace-link inference without deleting plans.
+window.dwTrackerTypeOptions=[[-1,'Regular Tracker'],[1,'Trip Tracker (Vacation)'],[4,'Household Tracker (Shared Household)'],[0,'Roommates'],[2,'School Trip'],[3,'Weekend Getaway'],[5,'Camping Trip'],[6,'Food & Dining']];
+window.dwReadTrackerType=function(id){
+ try{var raw=localStorage.getItem('sq_tracker_template_'+id);if(raw===null||raw.trim()==='')return null;var n=Number(raw);return Number.isInteger(n)&&n>=-1&&n<=6?n:null;}catch(_){return null;}
+};
+window.dwTrackerTypeLabel=function(id){var index=window.dwReadTrackerType(id);return window.dwTrackerTypeOptions.find(x=>x[0]===index)?.[1]||'Choose tracker type';};
+window.dwSaveTrackerType=function(id,index){
+ if(!window.dwTrackerTypeOptions.some(x=>x[0]===index))throw Error('Choose a valid tracker type.');
+ localStorage.setItem('sq_tracker_template_'+id,String(index));
+ if(current&&String(current.id)===String(id)){
+  window.dwSyncTemplateHome?.();
+  sqRenderTemplateDashboard();
+  window.dispatchEvent(new CustomEvent('squareup:tracker-detail',{detail:{id:current.id}}));
+ }
+ window.dispatchEvent(new CustomEvent('dw:tracker-type-changed',{detail:{id:String(id),index:index}}));
+};
+window.dwOpenTrackerTypeDialog=function(tracker){
+ var previous=document.getElementById('dw-tracker-type-dialog');if(previous?.open)return;previous?.remove();
+ var dialog=document.createElement('dialog');dialog.id='dw-tracker-type-dialog';dialog.setAttribute('aria-labelledby','dw-tracker-type-title');
+ var form=document.createElement('form');form.innerHTML='<div class="dw-type-head"><div><h2 id="dw-tracker-type-title">Tracker Type</h2><p class="dw-type-name"></p></div><button type="button" class="dw-type-close" aria-label="Close tracker type">×</button></div><p class="dw-type-intro">Choose the Overview and expense categories that fit this tracker.</p><fieldset class="dw-type-options"><legend class="dw-type-sr">Tracker type</legend></fieldset><p class="dw-type-note">Changes the layout on this device. Expenses, bills, members and saved plans are kept.</p><p class="dw-type-feedback" role="status"></p><div class="dw-type-footer"><button type="button" class="dw-type-cancel">Cancel</button><button type="submit" class="dw-type-save">Save type</button></div>';
+ dialog.append(form);document.body.append(dialog);form.querySelector('.dw-type-name').textContent=tracker.name||'Tracker';
+ var descriptions={ '-1':'Standard Overview and expense categories',1:'Travel budget, spending and trip plans',4:'Household spending, bills and shared plans',0:'Rent, utilities and shared living',2:'School travel and group expenses',3:'Short trips and shared stays',5:'Outdoor travel and equipment',6:'Meals, groceries and split bills' };
+ var index=window.dwReadTrackerType(tracker.id),inferred=window.dwTrackerOverviewKind?.(tracker);
+ if(index===null)index=inferred==='trip'?1:inferred==='household'?4:-1;
+ var fieldset=form.querySelector('fieldset');
+ window.dwTrackerTypeOptions.forEach(function(option){
+  var label=document.createElement('label');label.className='dw-type-option';
+  var radio=document.createElement('input');radio.type='radio';radio.name='type';radio.value=String(option[0]);radio.checked=option[0]===index;radio.required=true;
+  var copy=document.createElement('span');var title=document.createElement('strong');title.textContent=option[1];var note=document.createElement('small');note.textContent=descriptions[option[0]];copy.append(title,note);label.append(radio,copy);fieldset.append(label);
+ });
+ var close=()=>dialog.close();
+ form.querySelector('.dw-type-close').onclick=close;form.querySelector('.dw-type-cancel').onclick=close;
+ dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+ form.onsubmit=function(ev){ev.preventDefault();var save=form.querySelector('.dw-type-save');save.disabled=true;
+  try{window.dwSaveTrackerType(tracker.id,Number(new FormData(form).get('type')));dialog.close();window.dwNotify?.('Tracker type updated.','success');}
+  catch(err){form.querySelector('.dw-type-feedback').textContent='Could not save: '+(err.message||err);save.disabled=false;}
+ };
+ dialog.showModal();form.querySelector('.dw-type-close').focus({preventScroll:true});
+};
+
 function sqTemplateIndexForTracker(){
  if(!current||!current.id)return -1;
- try{var raw=localStorage.getItem('sq_tracker_template_'+current.id);if(raw!==null){var n=Number(raw);return Number.isInteger(n)&&n>=0&&n<sqTemplateProfiles.length?n:-1;}}catch(_){}
- return -1;
+ return window.dwReadTrackerType(current.id)??-1;
 }
 function sqTemplateAmount(n){try{return new Intl.NumberFormat('en-US',{style:'currency',currency:current.currency||'USD'}).format(n||0);}catch(_){return '$'+(n||0).toFixed(2);}}
 function sqRenderTemplateDashboard(){
  var el=document.getElementById('sq-template-dashboard');if(!el)return;
- var i=sqTemplateIndexForTracker();window.dwSyncTemplateHome?.();if(i<0){el.hidden=true;el.innerHTML='';return;}var p=sqTemplateProfiles[i];el.hidden=false;
+ var i=sqTemplateIndexForTracker();window.dwSyncTemplateHome?.();if(i<0){el.hidden=true;el.innerHTML='';var category=document.getElementById('sq-category');if(category){var old=category.value;var base=['Food & Dining','Groceries','Transportation','Shopping','Entertainment','Travel','Housing','Utilities','School','Other'];category.replaceChildren(...base.map(c=>{var o=document.createElement('option');o.value=c;o.textContent=c;return o;}));category.value=base.includes(old)?old:base[0];}return;}var p=sqTemplateProfiles[i];el.hidden=false;
  el.style.setProperty('--sq-tint',p.accent);el.style.setProperty('--sq-soft',p.soft);
  var all=(current.entries||[]).filter(e=>e.type==='debt'&&String(e.paymentStatus||'confirmed').toLowerCase()!=='rejected');
  var total=all.reduce((sum,e)=>sum+(Number(e.amount)||0),0);
@@ -10888,6 +10934,7 @@ const h=Math.ceil(sidebar.getBoundingClientRect().height);if(h>0)workspace.style
  new MutationObserver(queue).observe(document.body,{attributes:true,attributeFilter:['class']});
  window.addEventListener('squareup:tracker-detail',refresh);
  window.addEventListener('sq-trackers-updated',refresh);
+ window.addEventListener('dw:tracker-type-changed',refresh);
  window.addEventListener('dw:tracker-banner-saved',refresh);
  window.addEventListener('pageshow',refresh);
  desktop.addEventListener('change',refresh);
@@ -10972,7 +11019,7 @@ const h=Math.ceil(sidebar.getBoundingClientRect().height);if(h>0)workspace.style
 <script defer src="/doweo-beta-nudge.js?v=20261122-backdrop-colors-v1"></script>
 <!-- Screenshot-matched layout, preserving existing DoWeo data and controls. -->
 <link rel="stylesheet" href="/doweo-reference-home.css?v=20261124-deploy-trigger-v6-template-overview-v1">
-<script defer src="/doweo-reference-home.js?v=20261123-time-greeting-wide-v2-template-overview-v1"></script>
+<script defer src="/doweo-reference-home.js?v=20261123-time-greeting-wide-v2-template-overview-v1-type-v1"></script>
 
 <!-- Unified desktop shell and reviewed offline labels for every supported language. -->
 <link rel="stylesheet" href="/doweo-unified-shell.css?v=20261123-cashflow-visible-v4">
@@ -11597,7 +11644,7 @@ html body #backdrop-modal #backdrop-swatches .swatch > .dw-backdrop-preview-titl
 <!-- Category styling loads after legacy overrides, including mobile popup styles. -->
 <link rel="stylesheet" href="/doweo-backdrop-catalog.css?v=20261126-navy-preview-v5">
 <!-- Authenticated tracker settings hub design; both sections remain on one page. -->
-<link rel="stylesheet" href="/doweo-tracker-settings-hub.css?v=20261126-tracker-settings-sheet-v1">
+<link rel="stylesheet" href="/doweo-tracker-settings-hub.css?v=20261126-tracker-settings-sheet-v1-type-v1">
 <style id="dw-mobile-chat-navy-release-20261124">
 @layer mobileApp {
  @media(max-width:900px){
