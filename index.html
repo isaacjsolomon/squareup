@@ -14301,6 +14301,16 @@ mobile.addEventListener('change',queue);document.addEventListener('DOMContentLoa
  html body.dw-polls-open #dw-polls-page .dw-poll-card .dw-poll-option .dw-poll-fill{background:#355E72!important;opacity:.9!important}
  html body.dw-polls-open #dw-polls-page .dw-poll-card .dw-poll-option[aria-pressed=true]{background:#60F1AD!important;border-color:#60F1AD!important;color:#0A1B2E!important}
  html body.dw-polls-open #dw-polls-page .dw-poll-card .dw-poll-option[aria-pressed=true] .dw-poll-fill{background:#60F1AD!important;opacity:1!important}
+ /* Explicit foreground colors defeat shared button/span theme rules, including iOS text fill. */
+ html body.dw-polls-open #dw-polls-page #dw-poll-workspace #dw-poll-cards .dw-poll-card .dw-poll-option[aria-pressed="true"],
+ html body.dw-polls-open #dw-polls-page #dw-poll-workspace #dw-poll-cards .dw-poll-card .dw-poll-option[aria-pressed="true"] :is(.dw-poll-option-text,.dw-poll-your-vote,.dw-poll-tally){
+   color:#0A1B2E!important;-webkit-text-fill-color:#0A1B2E!important;text-shadow:none!important;opacity:1!important;
+ }
+ html body.dw-polls-open #dw-polls-page #dw-poll-workspace #dw-poll-cards .dw-poll-card .dw-poll-option[aria-pressed="false"],
+ html body.dw-polls-open #dw-polls-page #dw-poll-workspace #dw-poll-cards .dw-poll-card .dw-poll-option[aria-pressed="false"] :is(.dw-poll-option-text,.dw-poll-tally){
+   color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important;
+ }
+
  html body.dw-polls-open #dw-polls-page .dw-poll-card .dw-poll-option-text{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:5px!important;min-width:0!important;font-size:16px!important;font-weight:750!important;color:inherit!important;-webkit-text-fill-color:currentColor!important}
  html body.dw-polls-open #dw-polls-page .dw-poll-card .dw-poll-tally{white-space:nowrap!important;flex:none!important;font-size:13px!important;font-weight:650!important;color:inherit!important;-webkit-text-fill-color:currentColor!important}
  html body.dw-polls-open #dw-polls-page .dw-poll-card .dw-poll-your-vote{font-size:10px!important;font-weight:600!important;color:#102B40!important;-webkit-text-fill-color:#102B40!important}
