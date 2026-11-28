@@ -56,3 +56,12 @@ test('Desktop style matches approved navy and teal layout without mobile changes
  assert.match(css,/#355E72/);
  assert.match(css,/#F3F8FC/);
 });
+
+
+test('approved mobile poll card has readable contrasting content and retains native controls',()=>{
+ const mobile=html.match(/<style id="dw-mobile-polls-approved-v1">([\\s\\S]*?)<\\/style>/)?.[1]||'';
+ assert.ok(mobile.includes('@media(max-width:900px)'));
+ for(const selector of ['.dw-poll-card','.dw-poll-option[aria-pressed=true]','.dw-poll-menu summary','.dw-poll-participation','.dw-poll-pending summary'])assert.ok(mobile.includes(selector));
+ assert.ok(mobile.includes('background:#F3F8FC!important'));
+ assert.ok(mobile.includes('background:#60F1AD!important'));
+});
