@@ -773,8 +773,8 @@ window.dwBillDueDate=function(value){
   <button type="button" data-sq-bills-tab="members" role="tab" aria-selected="false">Members</button>
 </nav>
   <button type="button" id="sq-bills-back" class="sq-bills-back">← Back to Home</button>
-  <div class="sq-bills-title dw-page-header"><div><h2>Subscriptions & Bills</h2></div><div class="sq-bills-tracker-compact"><label for="sq-bills-tracker">Select a tracker</label><select id="sq-bills-tracker"><option value="">Loading trackers…</option></select></div></div>
-  <section class="sq-premium-overview" aria-label="Bills overview"><div class="sq-premium-metrics"><article><span>Estimated monthly recurring</span><strong id="sq-premium-monthly">$0.00</strong><small>Based on saved schedules</small></article><article><span>Active subscriptions</span><strong id="sq-premium-active">0</strong><small>In selected tracker</small></article><span id="sq-premium-upcoming" hidden aria-hidden="true">0</span></div><div class="sq-premium-calendar"><div class="sq-premium-calhead"><h3>Billing calendar</h3><div><button type="button" id="sq-premium-prev" aria-label="Previous month">‹</button><strong id="sq-premium-month"></strong><button type="button" id="sq-premium-next" aria-label="Next month">›</button></div></div><div class="sq-premium-days" id="sq-premium-days"></div><div id="sq-premium-selected" class="sq-premium-selected" aria-live="polite">Select a date to view scheduled bills.</div></div>  <div class="sq-bills-card sq-bill-create-card"><div class="sq-bill-create-heading"><div><h3>Add a bill or subscription</h3><p class="sq-bills-help">Set up a recurring expense for your tracker.</p></div><button type="button" id="sq-bill-mobile-toggle" class="sq-bill-mobile-toggle" aria-controls="sq-bills-create" aria-expanded="false" aria-label="Expand add a bill or subscription"><span aria-hidden="true">+</span></button></div>
+  <div class="sq-bills-title dw-page-header"><div><h2>Subscriptions & Bills</h2><p class="dw-bills-desktop-only dw-bills-subtitle">Manage your upcoming bills, subscriptions, and recurring payments.</p></div><div class="sq-bills-tracker-compact"><label for="sq-bills-tracker">Select a tracker</label><select id="sq-bills-tracker"><option value="">Loading trackers…</option></select></div></div>
+  <section class="sq-premium-overview" aria-label="Bills overview"><div class="dw-bills-desktop-only dw-bills-stats" aria-label="Billing summary"><article class="dw-bills-stat"><span class="dw-bills-stat-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg></span><div><span class="dw-bills-stat-label">Upcoming Bills</span><strong id="dw-bills-upcoming-count">—</strong><small>Next 30 days</small></div></article><article class="dw-bills-stat"><span class="dw-bills-stat-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg></span><div><span class="dw-bills-stat-label">Active Subscriptions</span><strong id="dw-bills-active-count">—</strong></div></article><article class="dw-bills-stat"><span class="dw-bills-stat-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20m5-15H9a4 4 0 0 0 0 8h6a3 3 0 0 1 0 6H7"/></svg></span><div><span class="dw-bills-stat-label">Monthly Total</span><strong id="dw-bills-monthly-total">—</strong><small>Estimated recurring</small></div></article><article class="dw-bills-stat"><span class="dw-bills-stat-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M7 16v-5m5 5V4m5 12V8"/></svg></span><div><span class="dw-bills-stat-label">Annual Total</span><strong id="dw-bills-annual-total">—</strong><small>Estimated recurring</small></div></article></div><section class="dw-bills-desktop-only dw-bills-upcoming" aria-label="Upcoming bills"><div class="dw-bills-panel-head"><h3>Upcoming Bills</h3><button type="button" id="dw-bills-add-desktop">+ Add Bill</button></div><div id="dw-bills-upcoming-list" aria-live="polite"><p>Choose a tracker to see scheduled payments.</p></div></section><div class="sq-premium-metrics"><article><span>Estimated monthly recurring</span><strong id="sq-premium-monthly">$0.00</strong><small>Based on saved schedules</small></article><article><span>Active subscriptions</span><strong id="sq-premium-active">0</strong><small>In selected tracker</small></article><span id="sq-premium-upcoming" hidden aria-hidden="true">0</span></div><div class="sq-premium-calendar"><div class="sq-premium-calhead"><h3>Billing calendar</h3><div><button type="button" id="sq-premium-prev" aria-label="Previous month">‹</button><strong id="sq-premium-month"></strong><button type="button" id="sq-premium-next" aria-label="Next month">›</button></div></div><div class="sq-premium-days" id="sq-premium-days"></div><div id="sq-premium-selected" class="sq-premium-selected" aria-live="polite">Select a date to view scheduled bills.</div></div>  <div class="sq-bills-card sq-bill-create-card"><div class="sq-bill-create-heading"><div><h3>Add a bill or subscription</h3><p class="sq-bills-help">Set up a recurring expense for your tracker.</p></div><button type="button" id="sq-bill-mobile-toggle" class="sq-bill-mobile-toggle" aria-controls="sq-bills-create" aria-expanded="false" aria-label="Expand add a bill or subscription"><span aria-hidden="true">+</span></button></div>
 <form id="sq-bills-create" class="sq-bills-form">
 <div class="sq-bill-type-tabs" role="group" aria-label="Choose bill or subscription"><button type="button" class="sq-bill-type-tab" data-kind="subscription" aria-pressed="true">Subscription</button><button type="button" class="sq-bill-type-tab" data-kind="bill" aria-pressed="false">Bill</button></div>
 <div class="sq-bill-section-label"><span class="sq-bill-step">1</span><span id="sq-bill-details-title">Subscription details</span></div>
@@ -788,7 +788,7 @@ window.dwBillDueDate=function(value){
 <div class="sq-bill-assign" id="sq-bill-assign"><label for="sq-bill-paid-by">Paid by</label><select id="sq-bill-paid-by" required><option value="">Choose payer</option></select><label for="sq-bill-split-mode">Split method</label><select id="sq-bill-split-mode"><option value="single">One person owes all</option><option value="equal" selected>Split equally</option><option value="custom">Custom amounts</option></select><div class="sq-bill-people-group"><span class="sq-bill-people-title">Who owes?</span><div id="sq-bill-split-people" class="sq-bill-split-people"></div></div><small>A new expense is recorded on each due date. No automatic payment is charged.</small></div>
 <button type="submit">＋ Add recurring bill</button></form></div>
 </section>
-  <div class="sq-bills-columns"><div class="sq-bills-card sq-bills-column"><div class="sq-bills-list-head"><h3>Bills</h3><span id="sq-bills-bill-count"></span></div><div id="sq-bills-bill-list" aria-live="polite">Select a tracker to see bills.</div></div><div class="sq-bills-card sq-bills-column"><div class="sq-bills-list-head"><h3>Subscriptions</h3><span id="sq-bills-sub-count"></span></div><div id="sq-bills-sub-list" aria-live="polite">Select a tracker to see subscriptions.</div></div></div><div id="sq-bills-list" hidden></div><span id="sq-bills-total" hidden></span>
+  <button type="button" class="dw-bills-desktop-only dw-bills-recurring" id="dw-bills-recurring-toggle" aria-expanded="false" aria-controls="dw-bills-recurring-lists"><span class="dw-bills-stat-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 8H7a4 4 0 0 0-4 4m17-4-4-4m4 4-4 4M4 16h13a4 4 0 0 0 4-4M4 16l4-4m-4 4 4 4"/></svg></span><span class="dw-bills-recurring-copy"><strong>Recurring Payments</strong><small>Your ongoing subscriptions and scheduled bills.</small></span><span id="dw-bills-recurring-label">View All →</span></button><div class="sq-bills-columns" id="dw-bills-recurring-lists"><div class="sq-bills-card sq-bills-column"><div class="sq-bills-list-head"><h3>Bills</h3><span id="sq-bills-bill-count"></span></div><div id="sq-bills-bill-list" aria-live="polite">Select a tracker to see bills.</div></div><div class="sq-bills-card sq-bills-column"><div class="sq-bills-list-head"><h3>Subscriptions</h3><span id="sq-bills-sub-count"></span></div><div id="sq-bills-sub-list" aria-live="polite">Select a tracker to see subscriptions.</div></div></div><div id="sq-bills-list" hidden></div><span id="sq-bills-total" hidden></span>
   <p id="sq-bills-message" role="status" aria-live="polite"></p>
 </section>
 <div id="trackers-gallery" class="trackers-grid" aria-live="polite"><div class="sq-create-tracker-row"><button type="button" id="tracker-gallery-new" class="tracker-create">＋ Create new tracker</button><span>Choose from 7 templates or start with a blank tracker.</span></div></div>
@@ -7835,7 +7835,7 @@ async function openBills(){
   document.body.classList.add('trackers-view','sq-bills-open');
   page.hidden=false;
   page.removeAttribute('aria-hidden');
-  notice('');list.textContent='';$('sq-bills-bill-list').textContent='Select a tracker to see bills.';$('sq-bills-sub-list').textContent='Select a tracker to see subscriptions.';selector.replaceChildren(new Option('Loading trackers…',''));
+  notice('');window.dwBillsDesktopState?.('loading');list.textContent='';$('sq-bills-bill-list').textContent='Select a tracker to see bills.';$('sq-bills-sub-list').textContent='Select a tracker to see subscriptions.';selector.replaceChildren(new Option('Loading trackers…',''));
   const token=++generation;
   try{
     const trackers=await api('trackers');if(token!==generation)return;
@@ -7846,10 +7846,11 @@ async function openBills(){
     else if(selector.options.length===2)selector.selectedIndex=1;
     if(mobileBills&&!selector.value){$('sq-bills-bill-list').textContent='Open a tracker from Trackers to see its bills.';$('sq-bills-sub-list').textContent='Open a tracker from Trackers to see its subscriptions.';notice('Open a tracker from Trackers first.');window.sqPremiumBills=[];window.sqPremiumRender?.();return;}
     await loadBills();await loadBillMembers();
-  }catch(e){selector.replaceChildren(new Option('Could not load trackers',''));notice(e.message||'Could not load trackers.');}
+  }catch(e){selector.replaceChildren(new Option('Could not load trackers',''));notice(e.message||'Could not load trackers.');window.dwBillsDesktopState?.('error');}
 }
 async function loadBills(){
   const id=selector.value,token=++generation;
+  window.dwBillsDesktopState?.(uuid.test(id)?'loading':'empty');
   if(!uuid.test(id)){$('sq-bills-bill-list').textContent='Choose a tracker to see bills.';$('sq-bills-sub-list').textContent='Choose a tracker to see subscriptions.';total.textContent='';return;}
   $('sq-bills-bill-list').textContent='Loading…';$('sq-bills-sub-list').textContent='Loading…';notice('');
   try{
@@ -7857,7 +7858,7 @@ async function loadBills(){
     const items=Array.isArray(rows)?rows:[];const billList=$('sq-bills-bill-list'),subList=$('sq-bills-sub-list');billList.replaceChildren();subList.replaceChildren();const bills=items.filter(x=>getKind(id,x)==='bill'),subs=items.filter(x=>getKind(id,x)==='subscription');$('sq-bills-bill-count').textContent=bills.length+' saved';$('sq-bills-sub-count').textContent=subs.length+' saved';if(!bills.length)billList.textContent='No bills yet.';if(!subs.length)subList.textContent='No subscriptions yet.';
     window.sqPremiumBills=items;window.sqPremiumTracker=id;window.sqPremiumRender?.();
     items.forEach(item=>{
-      const row=document.createElement('div');row.className='sq-bills-row';
+      const row=document.createElement('div');row.className='sq-bills-row';row.dataset.dwBillId=String(item.id);
       const info=document.createElement('div'),title=document.createElement('strong'),detail=document.createElement('small');
       const billName=document.createElement('span');billName.className='sq-bill-name';billName.textContent=item.name||'Bill';
       const price=document.createElement('span');price.className='sq-bill-price';price.textContent='$'+Number(item.amount||0).toFixed(2);title.append(billName,price);
@@ -7878,7 +7879,7 @@ async function loadBills(){
       const actions=document.createElement('div');actions.className='sq-premium-actions';actions.append(details,edit,remove);
       row.append(infoWrap,actions);(getKind(id,item)==='subscription'?subList:billList).append(row);
     });
-  }catch(e){if(token!==generation)return;$('sq-bills-bill-list').textContent='Unable to load bills.';$('sq-bills-sub-list').textContent='Unable to load subscriptions.';notice(e.message||'Please try again.');}
+  }catch(e){if(token!==generation)return;$('sq-bills-bill-list').textContent='Unable to load bills.';$('sq-bills-sub-list').textContent='Unable to load subscriptions.';notice(e.message||'Please try again.');window.dwBillsDesktopState?.('error');}
 }
 $('sq-bills-open').addEventListener('click',openBills);
 $('sq-bills-back').addEventListener('click',()=>{resetView();document.getElementById('nav-home')?.click();});
@@ -8033,7 +8034,7 @@ const mobileCalendar=()=>el('sq-bills-page')?.classList.contains('dw-bills-calen
 const kindOf=item=>window.sqBillPresentation?.getKind(window.sqPremiumTracker,item)||item.kind||'bill';
 const money=n=>'$'+Number(n||0).toFixed(2);
 function schedule(item,year,mon){if(item.active===false||item.recurring_enabled===false)return [];const raw=String(item.due||'').slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(raw))return [];const [y,m,d]=raw.split('-').map(Number);let first=new Date(y,m-1,d),end=new Date(year,mon+1,0);if(first>end)return [];let dates=[];let cursor=new Date(first);for(let i=0;i<1500&&cursor<=end;i++){if(cursor.getFullYear()===year&&cursor.getMonth()===mon)dates.push(cursor.getDate());const before=cursor.getTime();if(item.frequency==='weekly')cursor.setDate(cursor.getDate()+7);else if(item.frequency==='yearly'){const target=cursor.getFullYear()+1;cursor=new Date(target,m-1,Math.min(d,new Date(target,m,0).getDate()))}else{const nextMonth=cursor.getMonth()+1;cursor=new Date(cursor.getFullYear(),nextMonth,Math.min(d,new Date(cursor.getFullYear(),nextMonth+1,0).getDate()))}if(cursor.getTime()<=before)break;}return dates;}
-function render(){const days=el('sq-premium-days');if(!days)return;const items=window.sqPremiumBills||[];el('sq-premium-monthly').textContent=money(items.filter(x=>x.active!==false).reduce((s,x)=>s+Number(x.amount||0)*(x.frequency==='weekly'?52/12:x.frequency==='yearly'?1/12:1),0));el('sq-premium-active').textContent=items.filter(x=>x.active!==false&&(/subscription/i.test(x.kind||'')||/netflix|spotify|disney|hulu|youtube|claude|chatgpt|prime|apple tv/i.test(x.name||''))).length;const now=new Date(),future=new Date(now);future.setDate(now.getDate()+30);let upcoming=0;for(let t=new Date(now.getFullYear(),now.getMonth(),1);t<=future;t.setMonth(t.getMonth()+1)){for(const x of items)for(const day of schedule(x,t.getFullYear(),t.getMonth())){const date=new Date(t.getFullYear(),t.getMonth(),day);if(date>=new Date(now.getFullYear(),now.getMonth(),now.getDate())&&date<=future)upcoming++;}}el('sq-premium-upcoming').textContent=upcoming;el('sq-premium-month').textContent=month.toLocaleDateString(undefined,{month:'long',year:'numeric'});days.replaceChildren();['M','T','W','T','F','S','S'].forEach(x=>{const a=document.createElement('span');a.textContent=x;days.append(a)});const first=(new Date(month.getFullYear(),month.getMonth(),1).getDay()+6)%7;for(let i=0;i<first;i++){const a=document.createElement('span');days.append(a)}const count=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();for(let d=1;d<=count;d++){const hits=items.filter(x=>schedule(x,month.getFullYear(),month.getMonth()).includes(d));const b=document.createElement('button');b.type='button';b.textContent=d;b.dataset.day=String(d);b.setAttribute('aria-label',new Date(month.getFullYear(),month.getMonth(),d).toLocaleDateString(undefined,{dateStyle:'full'})+(hits.length?', '+hits.length+' scheduled':''));b.setAttribute('aria-pressed',String(chosen===d));if(hits.length){b.classList.add('has-bill');if(mobileCalendar()){const dots=document.createElement('span');dots.className='dw-cal-dots';for(const kind of ['bill','subscription'])if(hits.some(x=>kindOf(x)===kind)){const dot=document.createElement('i');dot.className='dw-cal-dot-'+kind;dots.append(dot)}b.append(dots)}else{const dot=document.createElement('i');b.append(dot)}}if(chosen===d)b.classList.add('chosen');b.addEventListener('click',()=>{chosen=d;render()});days.append(b)}const out=el('sq-premium-selected');out.replaceChildren();if(!chosen){out.textContent='Select a day to see scheduled bills and subscriptions.';return}const hits=items.filter(x=>schedule(x,month.getFullYear(),month.getMonth()).includes(chosen));if(mobileCalendar()){
+function render(){const days=el('sq-premium-days');if(!days)return;const items=window.sqPremiumBills||[];el('sq-premium-monthly').textContent=money(items.filter(x=>x.active!==false).reduce((s,x)=>s+Number(x.amount||0)*(x.frequency==='weekly'?52/12:x.frequency==='yearly'?1/12:1),0));el('sq-premium-active').textContent=items.filter(x=>x.active!==false&&(/subscription/i.test(x.kind||'')||/netflix|spotify|disney|hulu|youtube|claude|chatgpt|prime|apple tv/i.test(x.name||''))).length;const now=new Date(),future=new Date(now);future.setDate(now.getDate()+30);let upcoming=0;for(let t=new Date(now.getFullYear(),now.getMonth(),1);t<=future;t.setMonth(t.getMonth()+1)){for(const x of items)for(const day of schedule(x,t.getFullYear(),t.getMonth())){const date=new Date(t.getFullYear(),t.getMonth(),day);if(date>=new Date(now.getFullYear(),now.getMonth(),now.getDate())&&date<=future)upcoming++;}}el('sq-premium-upcoming').textContent=upcoming;window.dwBillsDesktopRender?.(items,schedule,kindOf);el('sq-premium-month').textContent=month.toLocaleDateString(undefined,{month:'long',year:'numeric'});days.replaceChildren();['M','T','W','T','F','S','S'].forEach(x=>{const a=document.createElement('span');a.textContent=x;days.append(a)});const first=(new Date(month.getFullYear(),month.getMonth(),1).getDay()+6)%7;for(let i=0;i<first;i++){const a=document.createElement('span');days.append(a)}const count=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();for(let d=1;d<=count;d++){const hits=items.filter(x=>schedule(x,month.getFullYear(),month.getMonth()).includes(d));const b=document.createElement('button');b.type='button';b.textContent=d;b.dataset.day=String(d);b.setAttribute('aria-label',new Date(month.getFullYear(),month.getMonth(),d).toLocaleDateString(undefined,{dateStyle:'full'})+(hits.length?', '+hits.length+' scheduled':''));b.setAttribute('aria-pressed',String(chosen===d));if(hits.length){b.classList.add('has-bill');if(mobileCalendar()){const dots=document.createElement('span');dots.className='dw-cal-dots';for(const kind of ['bill','subscription'])if(hits.some(x=>kindOf(x)===kind)){const dot=document.createElement('i');dot.className='dw-cal-dot-'+kind;dots.append(dot)}b.append(dots)}else{const dot=document.createElement('i');b.append(dot)}}if(chosen===d)b.classList.add('chosen');b.addEventListener('click',()=>{chosen=d;render()});days.append(b)}const out=el('sq-premium-selected');out.replaceChildren();if(!chosen){out.textContent='Select a day to see scheduled bills and subscriptions.';return}const hits=items.filter(x=>schedule(x,month.getFullYear(),month.getMonth()).includes(chosen));if(mobileCalendar()){
  const date=new Date(month.getFullYear(),month.getMonth(),chosen);const summary=document.createElement('div');summary.className='dw-cal-day-summary';
  const label=document.createElement('div'),dateText=document.createElement('strong'),count=document.createElement('small');dateText.textContent=date.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});count.textContent=hits.length+' scheduled '+(hits.length===1?'payment':'payments');label.append(dateText,count);
  const totals=document.createElement('div'),amount=document.createElement('strong'),due=document.createElement('small');amount.textContent=money(hits.reduce((sum,item)=>sum+Number(item.amount||0),0));due.textContent='due';totals.append(amount,due);summary.append(label,totals);out.append(summary);
@@ -14258,6 +14259,129 @@ mobile.addEventListener('change',queue);document.addEventListener('DOMContentLoa
 }
 </style>
 
+<style id="dw-bills-desktop-redesign-v2">
+.dw-bills-desktop-only{display:none!important}
+@media(min-width:901px){
+html body.sq-bills-open #backdrop>#dw-bills-backdrop-shade{background:linear-gradient(145deg,rgba(10,27,46,.47),rgba(10,27,46,.30) 55%,rgba(10,27,46,.55))!important}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page:not([hidden]){
+ background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;
+ padding:clamp(12px,1.4vw,22px) 0 36px!important;color:#F3F8FC!important;overflow:visible!important;
+}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page .sq-bills-back{
+ position:static!important;inset:auto!important;transform:none!important;display:inline-flex!important;align-items:center!important;width:fit-content!important;
+ margin:0 0 14px!important;padding:8px 14px!important;min-height:36px!important;background:rgba(16,43,64,.88)!important;color:#F3F8FC!important;
+}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page .sq-bills-title{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;gap:16px!important;flex-wrap:wrap!important;
+ margin:0 0 20px!important;padding:0!important;background:transparent!important;border:0!important;
+}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page .sq-bills-title h2{
+ font-size:clamp(25px,2.5vw,38px)!important;margin:0!important;line-height:1.15!important;color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important;text-shadow:0 2px 8px #0A1B2E!important;
+}
+html body.sq-bills-open #sq-bills-page .dw-bills-subtitle{display:block!important;color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important;margin:7px 0 0!important;font-size:14px!important;text-shadow:0 1px 5px #0A1B2E!important}
+html body.sq-bills-open #sq-bills-page#sq-bills-page .sq-bills-tracker-compact{background:rgba(16,43,64,.89)!important;border:1px solid #355E72!important;min-width:min(245px,100%)!important}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page .sq-premium-overview{
+ display:grid!important;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)!important;grid-template-rows:auto auto!important;
+ gap:clamp(12px,1.3vw,20px)!important;align-items:stretch!important;background:transparent!important;border:0!important;padding:0!important;margin:0!important;width:100%!important;min-width:0!important;box-shadow:none!important;
+}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page .sq-premium-overview>.sq-premium-metrics,
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page .sq-premium-overview>.sq-bill-create-card.sq-mobile-collapsed{display:none!important}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page .dw-bills-stats{
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important;grid-column:1/-1!important;grid-row:1!important;min-width:0;
+}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page :is(.dw-bills-stat,.dw-bills-upcoming,.sq-premium-calendar,.dw-bills-recurring){
+ background:rgba(16,43,64,.88)!important;background-image:linear-gradient(145deg,rgba(53,94,114,.40),rgba(10,27,46,.20))!important;
+ border:1px solid rgba(171,198,215,.53)!important;border-radius:17px!important;color:#F3F8FC!important;
+ backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important;box-shadow:0 4px 14px rgba(10,27,46,.19)!important;min-width:0;box-sizing:border-box;
+}
+#sq-bills-page .dw-bills-stat{display:flex;align-items:center;gap:12px;padding:14px;min-height:92px}
+#sq-bills-page .dw-bills-stat-icon{display:grid;place-items:center;flex:0 0 46px;width:46px;height:46px;border-radius:50%;background:rgba(171,198,215,.13);color:#F3F8FC}
+#sq-bills-page .dw-bills-stat>div{min-width:0}
+#sq-bills-page .dw-bills-stat-label,#sq-bills-page .dw-bills-stat small{display:block;color:#F3F8FC!important;font-size:12px;line-height:1.35}
+#sq-bills-page .dw-bills-stat small{color:#ABC6D7!important;font-size:10px;margin-top:2px}
+#sq-bills-page .dw-bills-stat strong{display:block;color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important;font-size:clamp(20px,2.2vw,32px);font-weight:750;line-height:1.2;overflow-wrap:anywhere}
+html body.sq-bills-open #sq-bills-page#sq-bills-page .dw-bills-upcoming{display:flex!important;flex-direction:column;grid-column:1!important;grid-row:2!important;padding:18px;min-height:350px;gap:8px}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page .sq-premium-calendar{display:flex!important;flex-direction:column!important;grid-column:2!important;grid-row:2!important;width:100%!important;height:auto!important;min-height:350px!important;max-height:none!important;margin:0!important;padding:18px!important}
+#sq-bills-page .dw-bills-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid rgba(171,198,215,.34)}
+#sq-bills-page .dw-bills-panel-head h3{font-size:21px!important;color:#F3F8FC!important;margin:0!important}
+html body.sq-bills-open #sq-bills-page#sq-bills-page #dw-bills-add-desktop{background:#60F1AD!important;color:#0A1B2E!important;-webkit-text-fill-color:#0A1B2E!important;border:0!important;border-radius:999px!important;min-height:38px;padding:8px 15px!important;font-weight:750!important;white-space:nowrap}
+#dw-bills-upcoming-list{min-height:180px;max-height:355px;overflow-y:auto;scrollbar-color:#355E72 transparent}
+#dw-bills-upcoming-list>p{padding:22px 3px;color:#ABC6D7!important;font-size:14px}
+#sq-bills-page .dw-bills-due-row{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto 30px;gap:10px;align-items:center;min-height:61px;padding:8px 0;border-bottom:1px solid rgba(171,198,215,.25);color:#F3F8FC}
+#sq-bills-page .dw-bills-due-row:last-child{border-bottom:0}
+#sq-bills-page .dw-bills-due-row .sq-service-icon{width:40px!important;height:40px!important;min-width:40px!important;border-radius:10px!important}
+#sq-bills-page .dw-bills-due-name{min-width:0}
+#sq-bills-page .dw-bills-due-name strong{display:block;overflow-wrap:anywhere;font-size:14px;color:#F3F8FC!important}
+#sq-bills-page .dw-bills-due-name small{display:block;color:#ABC6D7!important;font-size:12px;margin-top:3px}
+#sq-bills-page .dw-bills-due-price{font-size:14px;font-weight:700;color:#F3F8FC!important;white-space:nowrap}
+#sq-bills-page .dw-bills-due-date{font-size:11px;color:#F3F8FC!important;background:rgba(53,94,114,.63);border:1px solid #355E72;border-radius:8px;padding:5px 8px;white-space:nowrap}
+html body.sq-bills-open #sq-bills-page .dw-bills-due-more{width:30px!important;min-width:0!important;height:36px!important;padding:0!important;border:0!important;background:transparent!important;color:#F3F8FC!important;font-weight:bold;font-size:20px;cursor:pointer}
+html body.sq-bills-open #sq-bills-page#sq-bills-page .sq-premium-days{flex:1!important;gap:4px!important;align-content:space-evenly}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page .sq-premium-days button.chosen{background:#60F1AD!important;color:#0A1B2E!important;-webkit-text-fill-color:#0A1B2E!important;border-color:#60F1AD!important}
+html body.sq-bills-open #sq-bills-page#sq-bills-page .dw-bills-recurring{display:flex!important;align-items:center;gap:14px;width:100%;margin:18px 0 0!important;padding:14px 18px!important;text-align:left!important;min-height:74px}
+#sq-bills-page .dw-bills-recurring-copy{flex:1;min-width:0}
+#sq-bills-page .dw-bills-recurring-copy strong{display:block;font-size:18px;color:#F3F8FC!important}
+#sq-bills-page .dw-bills-recurring-copy small{display:block;color:#ABC6D7!important;font-size:12px;margin-top:4px}
+#dw-bills-recurring-label{font-size:14px;font-weight:700;color:#F3F8FC!important;white-space:nowrap}
+html body.sq-bills-open #sq-bills-page#sq-bills-page:not(.dw-bills-recurring-expanded) #dw-bills-recurring-lists{display:none!important}
+html body.sq-bills-open #sq-bills-page#sq-bills-page.dw-bills-recurring-expanded #dw-bills-recurring-lists{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;margin-top:14px!important;gap:14px!important}
+#sq-bills-page :is(.dw-bills-due-more,#dw-bills-add-desktop,#dw-bills-recurring-toggle):focus-visible{outline:2px solid #60F1AD!important;outline-offset:3px}
+}
+@media(min-width:901px) and (max-width:1150px){
+#sq-bills-page .dw-bills-stat{gap:8px;padding:10px}
+#sq-bills-page .dw-bills-stat-icon{flex-basis:34px;width:34px;height:34px}
+#sq-bills-page .dw-bills-stat-icon svg{width:20px;height:20px}
+#sq-bills-page .dw-bills-due-row{grid-template-columns:32px minmax(0,1fr) auto 24px;gap:6px}
+#sq-bills-page .dw-bills-due-row .sq-service-icon{width:32px!important;height:32px!important;min-width:32px!important}
+#sq-bills-page .dw-bills-due-date{grid-column:2;grid-row:2;justify-self:start;margin-top:-6px}
+#sq-bills-page .dw-bills-due-more{grid-column:4;grid-row:1}
+}
+</style>
+<script id="dw-bills-desktop-redesign-script-v2">
+(()=>{
+const page=document.getElementById('sq-bills-page'), selector=document.getElementById('sq-bills-tracker');
+const list=document.getElementById('dw-bills-upcoming-list'), toggle=document.getElementById('dw-bills-recurring-toggle');
+if(!page||!selector||!list||!toggle)return;
+const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n);
+const metrics=['dw-bills-upcoming-count','dw-bills-active-count','dw-bills-monthly-total','dw-bills-annual-total'].map(id=>document.getElementById(id));
+let state='empty';
+function empty(message){list.replaceChildren();const p=document.createElement('p');p.textContent=message;list.append(p)}
+window.dwBillsDesktopState=value=>{state=value;metrics.forEach(x=>x.textContent='—');empty(value==='loading'?'Loading scheduled payments…':value==='error'?'Unable to load payments. Try selecting the tracker again.':'Choose a tracker to see scheduled payments.');};
+window.dwBillsDesktopRender=(items,schedule,kindOf)=>{
+ if(!selector.value||window.sqPremiumTracker!==selector.value)return;
+ if(state==='error')return;
+ state='ready';
+ const active=items.filter(x=>x.active!==false&&x.recurring_enabled!==false);
+ const monthly=active.reduce((sum,x)=>sum+(Number(x.amount)||0)*(x.frequency==='weekly'?52/12:x.frequency==='yearly'?1/12:1),0);
+ const now=new Date();const start=new Date(now.getFullYear(),now.getMonth(),now.getDate());const end=new Date(start);end.setDate(end.getDate()+29);
+ const upcoming=[];
+ for(let month=new Date(start.getFullYear(),start.getMonth(),1);month<=end;month.setMonth(month.getMonth()+1)){
+  for(const item of active)for(const day of schedule(item,month.getFullYear(),month.getMonth())){
+   const date=new Date(month.getFullYear(),month.getMonth(),day);
+   if(date>=start&&date<=end)upcoming.push({item,date});
+  }
+ }
+ upcoming.sort((a,b)=>a.date-b.date||String(a.item.name).localeCompare(String(b.item.name)));
+ [upcoming.length,active.filter(x=>kindOf(x)==='subscription').length,money(monthly),money(monthly*12)].forEach((v,i)=>metrics[i].textContent=String(v));
+ list.replaceChildren();if(!upcoming.length){empty('No bills due in the next 30 days.');return}
+ const tracker=selector.value,presentation=window.sqBillPresentation;
+ for(const {item,date} of upcoming){
+  const row=document.createElement('div');row.className='dw-bills-due-row';
+  let icon;try{const saved=localStorage.getItem(presentation.iconStorageKey(tracker,item.id));icon=presentation.iconNode(item.icon&&item.icon!=='other'?item.icon:(saved||presentation.inferIcon(item.name)))}catch(_){}
+  if(!icon){icon=document.createElement('span');icon.className='dw-bills-stat-icon';icon.textContent='↻'}row.append(icon);
+  const name=document.createElement('div');name.className='dw-bills-due-name';
+  const title=document.createElement('strong');title.textContent=item.name||'Bill';
+  const frequency=document.createElement('small');frequency.textContent=window.dwBillFrequency?.(item.frequency||'Monthly')||item.frequency||'Monthly';name.append(title,frequency);
+  const price=document.createElement('span');price.className='dw-bills-due-price';price.textContent=money(Number(item.amount)||0);
+  const due=document.createElement('span');due.className='dw-bills-due-date';due.textContent='Due '+date.toLocaleDateString(undefined,{month:'short',day:'numeric'});
+  const more=document.createElement('button');more.type='button';more.className='dw-bills-due-more';more.textContent='⋯';more.setAttribute('aria-label','Details for '+title.textContent);more.addEventListener('click',()=>window.sqPremiumDetails?.(item,tracker));
+  row.append(name,price,due,more);list.append(row);
+ }
+};
+document.getElementById('dw-bills-add-desktop').addEventListener('click',()=>document.getElementById('sq-bill-mobile-toggle')?.click());
+toggle.addEventListener('click',()=>{const expanded=page.classList.toggle('dw-bills-recurring-expanded');toggle.setAttribute('aria-expanded',String(expanded));document.getElementById('dw-bills-recurring-label').textContent=expanded?'Hide ↑':'View All →';if(expanded)document.getElementById('dw-bills-recurring-lists')?.scrollIntoView({block:'nearest',behavior:'auto'});});
+})();
+</script>
 </body>
 </html>
 
