@@ -111,8 +111,7 @@ body>aside.sidebar{position:fixed!important;top:0!important;bottom:0!important;h
 .sidebar .squareup-nav>#nav-home{order:-100!important}
 .sidebar .squareup-nav>#dw-ref-nav-notifications{display:none!important}
 .sidebar .squareup-nav>#nav-trackers{order:-70!important}
-.sidebar .squareup-nav>#dw-rail-trips{order:-69!important}
-.sidebar .squareup-nav>#dw-rail-households{order:-68!important}
+.sidebar .squareup-nav>#dw-trackers-menu{order:-70!important}
 .sidebar .squareup-nav>#dw-rail-bills{order:-60!important}
 .sidebar .squareup-nav>#dw-personal-finance{order:-50!important}
 .sidebar .squareup-nav>.dw-nav-social-trigger{order:-40!important}
@@ -138,7 +137,7 @@ body.side-collapsed .sidebar .logo-btn .logo{position:static!important;transform
 body.side-collapsed .sidebar .squareup-nav{width:100%!important;padding-inline:0!important;margin-inline:0!important}
 body.side-collapsed .sidebar .squareup-nav>:is(button,details),body.side-collapsed .sidebar .squareup-nav>details>summary{box-sizing:border-box!important;width:100%!important;min-width:0!important;margin-inline:0!important}
 body.side-collapsed .sidebar .squareup-nav>button,body.side-collapsed .sidebar .squareup-nav>details>summary{position:relative!important;padding-inline:0!important}
-body.side-collapsed .sidebar .squareup-nav>button:is(#nav-home,#nav-trackers,#dw-sidebar-chat,#dw-personal-finance,.dw-nav-social-trigger,#dw-rail-bills,#dw-rail-friends,#dw-rail-settings,#dw-rail-trips,#dw-rail-households),body.side-collapsed .sidebar .squareup-nav>details>summary{display:grid!important;grid-template-columns:1fr 27px 1fr!important;column-gap:0!important}
+body.side-collapsed .sidebar .squareup-nav>button:is(#nav-home,#nav-trackers,#dw-trackers-menu,#dw-sidebar-chat,#dw-personal-finance,.dw-nav-social-trigger,#dw-rail-bills,#dw-rail-friends,#dw-rail-settings),body.side-collapsed .sidebar .squareup-nav>details>summary{display:grid!important;grid-template-columns:1fr 27px 1fr!important;column-gap:0!important}
 body.side-collapsed .sidebar .squareup-nav :is(.dw-all-nav-icon,.dw-my-wallet-icon){grid-column:2!important;grid-row:1!important}
 body.side-collapsed .sidebar .squareup-nav :is(.sq-nav-label,.dw-nav-group-name,.dw-social-label,.dw-flyout-caret,.dw-ref-static-icon){position:absolute!important;clip-path:inset(50%)!important;width:1px!important;height:1px!important;overflow:hidden!important}
 body.side-collapsed .sidebar :is(.dw-rail-quick,.dw-rail-add,.dw-rail-short-label){display:none!important}
@@ -8093,9 +8092,13 @@ function syncSectionTabs(){
  if(desktopSections.matches&&['trip','home'].includes(tab)){
   const id=tab==='trip'?'dw-rail-trips':'dw-rail-households';
   document.querySelectorAll('.sidebar .squareup-nav .sq-nav-link').forEach(button=>{
-   const selected=button.id===id;button.classList.toggle('active',selected);
+   const selected=button.id==='dw-trackers-menu';button.classList.toggle('active',selected);
    if(selected)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
   });
+  for(const button of document.querySelectorAll('#dw-trackers-flyout .sq-nav-link')){
+   const selected=button.id===id;button.classList.toggle('active',selected);
+   if(selected)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
+  }
  }
  const group=['trip','home'].includes(tab)?'Tracker sections':'Analytics sections';
  for(const nav of root.querySelectorAll('.dw-section-tabs')){
@@ -8117,7 +8120,7 @@ function open(which,source='wallet'){
 }
 function close(){
  document.body.classList.remove('dw-mobile-cashflow');
- for(const id of ['dw-rail-trips','dw-rail-households']){
+ for(const id of ['dw-rail-trips','dw-rail-households','dw-trackers-menu']){
   const button=document.getElementById(id);button?.classList.remove('active');button?.removeAttribute('aria-current');
  }
  root.querySelector(':scope > .cf-nav')?.remove();
@@ -11998,12 +12001,47 @@ html body.dw-chats-open #sq-startup-overlay[hidden]{display:none!important}
  const add=document.createElement('details');add.className='dw-rail-only dw-rail-add';add.innerHTML='<summary>＋ Add</summary>';
  for(const [label,key,target] of [...actions,['Split Bill','expense','#quick-receipt']])add.append(button(label,key,target));
  nav.before(add);
+ // The native Trackers button remains available to the mobile and internal routers.
+ const nativeTrackers=document.getElementById('nav-trackers');
+ const menu=button('Trackers','tracker','#nav-trackers');
+ menu.id='dw-trackers-menu';menu.className='dw-rail-only sq-nav-link';
+ menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-controls','dw-trackers-flyout');
+ const menuIcon=document.createElement('span');menuIcon.className='dw-all-nav-icon';menuIcon.setAttribute('aria-hidden','true');
+ const glyph=menu.querySelector('svg');glyph.innerHTML='<path d="m12 3 9 5-9 5-9-5 9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/>';menuIcon.append(glyph);menu.prepend(menuIcon);
+ menu.lastElementChild.classList.add('sq-nav-label');
+ const caret=document.createElement('span');caret.className='dw-flyout-caret';caret.setAttribute('aria-hidden','true');caret.textContent='›';menu.append(caret);
+ nativeTrackers.after(menu);
+ const panel=document.createElement('div');panel.id='dw-trackers-flyout';panel.className='dw-desktop-side-flyout';panel.hidden=true;panel.setAttribute('role','group');panel.setAttribute('aria-label','Tracker navigation');document.body.append(panel);
+ const all=button('All Trackers','tracker','#nav-trackers');all.id='dw-all-trackers';all.className='sq-nav-link';
+ const allIcon=document.createElement('span');allIcon.className='sq-nav-icon';allIcon.append(all.querySelector('svg'));all.prepend(allIcon);all.lastElementChild.classList.add('sq-nav-label');panel.append(all);
+ function closeTrackers(){panel.hidden=true;menu.setAttribute('aria-expanded','false')}
+ menu.onclick=()=>{if(!desktop.matches)return;if(!panel.hidden){closeTrackers();return}panel.hidden=false;menu.setAttribute('aria-expanded','true');const rect=menu.getBoundingClientRect(),w=panel.offsetWidth||230,h=panel.offsetHeight||160;panel.style.left=Math.round(rect.right+w+10>innerWidth?Math.max(10,rect.left-w-10):rect.right+10)+'px';panel.style.top=Math.round(Math.max(10,Math.min(rect.top,innerHeight-h-10)))+'px'};
+ panel.addEventListener('click',event=>{if(event.target.closest('button'))closeTrackers()});
+ document.addEventListener('pointerdown',event=>{if(!panel.contains(event.target)&&!menu.contains(event.target))closeTrackers()},true);
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!panel.hidden){closeTrackers();menu.focus()}});
+ window.addEventListener('resize',closeTrackers);sidebar.addEventListener('scroll',closeTrackers,{passive:true});
+ function syncTrackerMenu(){
+  const hub=document.getElementById('sq-nextgen');
+  const spaceOpen=document.body.classList.contains('sq-finance-open')&&['trip','home'].includes(hub?.dataset.section);
+  const nativeActive=nativeTrackers.classList.contains('active')||nativeTrackers.getAttribute('aria-current')==='page';
+  const active=desktop.matches&&(spaceOpen||nativeActive);
+  menu.classList.toggle('active',active);all.classList.toggle('active',nativeActive&&!spaceOpen);
+  if(active){if(menu.getAttribute('aria-current')!=='page')menu.setAttribute('aria-current','page')}else menu.removeAttribute('aria-current');
+  if(nativeActive&&!spaceOpen){if(all.getAttribute('aria-current')!=='page')all.setAttribute('aria-current','page')}else all.removeAttribute('aria-current');
+ }
+ new MutationObserver(syncTrackerMenu).observe(nativeTrackers,{attributes:true,attributeFilter:['class','aria-current']});
+ new MutationObserver(syncTrackerMenu).observe(document.body,{attributes:true,attributeFilter:['class']});
+ new MutationObserver(syncTrackerMenu).observe(document.getElementById('sq-nextgen'),{attributes:true,attributeFilter:['data-section']});
+ desktop.addEventListener('change',syncTrackerMenu);syncTrackerMenu();
  for(const [id,label,key,target] of [['bills','Bills','bills','[data-dw-all-tab="bills"]'],['friends','Friends','friends','#nav-friends'],['settings','Settings','settings','#nav-profile'],['trips','Trips','trip',null],['households','Households','household',null]]){
   const b=button(label,key,target);b.id='dw-rail-'+id;b.className='dw-rail-only sq-nav-link';
   const icon=document.createElement('span');icon.className='dw-all-nav-icon';icon.setAttribute('aria-hidden','true');
   const glyph=b.querySelector('svg');glyph.setAttribute('stroke-width','1.9');icon.append(glyph);b.prepend(icon);
-  b.lastElementChild.classList.add('sq-nav-label');nav.append(b);
-  if(id==='trips'||id==='households')b.onclick=()=>{if(!desktop.matches)return;add.open=false;document.getElementById('nav-home')?.click();window.squareUpOpenFinanceHub?.(id==='trips'?'trip':'home');};
+  b.lastElementChild.classList.add('sq-nav-label');
+  if(id==='trips'||id==='households'){
+   b.classList.remove('dw-rail-only');icon.className='sq-nav-icon';panel.append(b);
+   b.onclick=()=>{if(!desktop.matches)return;add.open=false;document.getElementById('nav-home')?.click();window.squareUpOpenFinanceHub?.(id==='trips'?'trip':'home');};
+  }else nav.append(b);
  }
  // Keep + Add as the single sidebar shortcut for creation.
  const edge=document.createElement('button');edge.type='button';edge.className='dw-rail-only dw-rail-edge';const toggle=document.getElementById('side-toggle');edge.onclick=()=>toggle.click();document.body.append(edge);
@@ -13319,8 +13357,12 @@ html body :is(#dw-chats,#analytics-page,#sq-bills-page,#settings-page,#trackers-
 @media(min-width:901px){
  html body:not(.sq-auth-guest)>aside.sidebar .squareup-nav>#dw-ref-nav-notifications{display:none!important}
  html body>aside.sidebar .dw-rail-quick{display:none!important}
- html body:not(.sq-auth-guest)>aside.sidebar .squareup-nav>:is(#dw-rail-trips,#dw-rail-households){display:flex!important}
- html body.side-collapsed>aside.sidebar .squareup-nav>:is(#dw-rail-trips,#dw-rail-households,#dw-rail-settings)>.dw-all-nav-icon{justify-self:center!important;translate:6.5px 0}
+ html body:not(.sq-auth-guest)>aside.sidebar .squareup-nav:has(>#dw-trackers-menu)>#nav-trackers{display:none!important}
+ html body:not(.sq-auth-guest)>aside.sidebar .squareup-nav>#dw-trackers-menu{display:flex!important}
+ html body.side-collapsed:not(.sq-auth-guest)>aside.sidebar .squareup-nav>#dw-trackers-menu{display:grid!important;grid-template-columns:1fr 27px 1fr!important;padding-inline:0!important}
+ html body.side-collapsed>aside.sidebar .squareup-nav>:is(#dw-trackers-menu,#dw-rail-settings)>.dw-all-nav-icon{justify-self:center!important;translate:6.5px 0}
+ html body #dw-trackers-flyout .sq-nav-icon{display:inline-flex!important;align-items:center;justify-content:center}
+ html body #dw-trackers-flyout .sq-nav-icon svg{width:21px;height:21px}
  html body.sq-finance-open #sq-nextgen:is([data-section="trip"],[data-section="home"]) :is(.dw-section-tabs,.sq-ng-mobile-picker,.sq-ng-tabs,#sq-finance-mobile-tiles,.sq-ng-kicker,#sq-ng-title,#sq-ng-subtitle){display:none!important}
  html body.dw-all-secondary-view.sq-finance-open #sq-nextgen:is([data-section="trip"],[data-section="home"]){background:#0A1B2E!important;color:#F3F8FC!important}
  html body.dw-all-secondary-view.sq-finance-open #sq-nextgen:is([data-section="trip"],[data-section="home"]) .sq-ng-shell{max-width:1320px!important;padding-inline:clamp(22px,3vw,48px)!important;color:#F3F8FC!important}
