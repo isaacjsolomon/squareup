@@ -366,7 +366,7 @@ window.dwBillDueDate=function(value){
 })();
 </script>
 <button type="button" id="guest-auth-button" hidden>Log in or create account</button>
-<div id="backdrop" aria-hidden="true"></div>
+<div id="backdrop" aria-hidden="true"><div id="dw-bills-backdrop-shade" hidden></div></div>
 <aside class="sidebar" aria-label="Account and trackers">
   <!-- ACCOUNT -->
   <div class="side-section side-account">
@@ -11245,9 +11245,9 @@ const h=Math.ceil(sidebar.getBoundingClientRect().height);if(h>0)workspace.style
   }
   html body #sq-bills-page#sq-bills-page#sq-bills-page
   .sq-bills-tracker-compact label {color:#F3F8FC!important;opacity:1!important}
-  /* Headline and outside wallpaper intentionally stay untouched. */
+  /* Headline uses light text over the tracker wallpaper. */
   html body #sq-bills-page#sq-bills-page#sq-bills-page
-  .sq-bills-title h2 {color:#102B40!important}
+  .sq-bills-title h2 {color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important}
 }
 </style>
 <!-- Release v6: route-based desktop visual repair. Uses inline important styles to
@@ -14182,6 +14182,39 @@ mobile.addEventListener('change',queue);document.addEventListener('DOMContentLoa
  new MutationObserver(sync).observe(dashboard,{attributes:true,attributeFilter:['class']});media.addEventListener('change',sync);sync();
 })();
 </script>
+<style id="dw-bills-backdrop-contrast-v1">
+@media (min-width:901px) {
+  /* Preserve the chosen wallpaper; only dim it while the Bills route is active. */
+  #dw-bills-backdrop-shade{display:none}
+  html body.sq-bills-open:not(.sq-auth-guest):not(.sq-auth-loading) #backdrop > #dw-bills-backdrop-shade{
+    display:block!important;position:absolute;inset:0;pointer-events:none;z-index:2;
+    background:linear-gradient(145deg,rgba(10,27,46,.78),rgba(10,27,46,.52) 65%,rgba(10,27,46,.72));
+  }
+  html body.sq-bills-open #sq-bills-page#sq-bills-page:not([hidden]){
+    box-sizing:border-box!important;
+    background:linear-gradient(145deg,rgba(32,65,88,.82),rgba(16,43,64,.80))!important;
+    border:1px solid rgba(171,198,215,.30)!important;
+    border-radius:22px!important;
+    padding:clamp(18px,2vw,28px)!important;
+    color:#F3F8FC!important;
+    box-shadow:0 12px 34px rgba(10,27,46,.22)!important;
+  }
+  html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page .sq-bills-title h2{
+    color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important;
+    opacity:1!important;text-shadow:0 1px 4px rgba(10,27,46,.45)!important;
+  }
+  html body.sq-bills-open #sq-bills-page#sq-bills-page :is(.sq-bills-back,.sq-bills-tracker-compact){
+    background:#102B40!important;color:#F3F8FC!important;
+    border:1px solid #355E72!important;border-radius:12px!important;
+  }
+  html body.sq-bills-open #sq-bills-page#sq-bills-page .sq-bills-tracker-compact select{
+    background:#F3F8FC!important;color:#102B40!important;-webkit-text-fill-color:#102B40!important;
+  }
+  html body.sq-bills-open #sq-bills-page#sq-bills-page :is(.sq-bills-tracker-compact label,#sq-bills-message){
+    color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important;
+  }
+}
+</style>
 </body>
 </html>
 
