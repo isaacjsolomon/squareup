@@ -75,7 +75,7 @@ jobs:
           release = os.environ['GITHUB_SHA']
           html = re.sub(r'<meta name="doweo-release" content="[^"]+">', '', html)
           html = html.replace('</head>', '<meta name="doweo-release" content="'+release+'"></head>', 1)
-          for asset in ('doweo-reference-home.css','doweo-reference-home.js','doweo-unified-shell.js','squareup-events.js','styles.css','doweo-bills-mobile-dashboard.css','doweo-bills-mobile-dashboard.js','doweo-tracker-settings-hub.css'):
+          for asset in ('doweo-reference-home.css','doweo-reference-home.js','doweo-unified-shell.js','squareup-events.js','styles.css','doweo-bills-mobile-dashboard.css','doweo-bills-mobile-dashboard.js','doweo-tracker-settings-hub.css','doweo-mobile-app-theme.css'):
               html = re.sub(r'('+re.escape(asset)+r'\?v=[^"\'\s<>]+)', lambda match: match.group(1)+'&release='+release, html)
           page.write_text(html)
           PY
@@ -204,8 +204,8 @@ jobs:
           const hash=s=>createHash('sha256').update(s).digest('hex');
           const local=readFileSync('.pages-output/index.html','utf8');
           const release=process.env.GITHUB_SHA;
-          const assets=['doweo-reference-home.css','doweo-reference-home.js','doweo-unified-shell.js','squareup-events.js','styles.css','doweo-bills-mobile-dashboard.css','doweo-bills-mobile-dashboard.js','doweo-tracker-settings-hub.css'];
-          const markers=['dw-expanded-bill-icons-v1','dw-bills-desktop-redesign-v2','dw-mobile-polls-approved-v1','dw-poll-extra-features-v1','doweo-startup-hide-rail-arrow-20261128-v1'];
+          const assets=['doweo-reference-home.css','doweo-reference-home.js','doweo-unified-shell.js','squareup-events.js','styles.css','doweo-bills-mobile-dashboard.css','doweo-bills-mobile-dashboard.js','doweo-tracker-settings-hub.css','doweo-mobile-app-theme.css'];
+          const markers=['dw-mobile-polls-navy-contrast-v2','dw-expanded-bill-icons-v1','dw-bills-desktop-redesign-v2','dw-mobile-polls-approved-v1','dw-poll-extra-features-v1','doweo-startup-hide-rail-arrow-20261128-v1'];
           async function get(url){const r=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error(url+' HTTP '+r.status);return r.text();}
           for(let attempt=0;attempt<12;attempt++){
             try{
