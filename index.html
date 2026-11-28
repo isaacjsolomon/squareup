@@ -2683,7 +2683,7 @@ async function sqBannerGet(id){
  try{var db=await sqBannerDB();return await new Promise(function(resolve,reject){var r=db.transaction('banners','readonly').objectStore('banners').get(id);r.onsuccess=function(){resolve(r.result||null)};r.onerror=function(){reject(r.error)};});}catch(e){return null;}
 }
 async function sqBannerSet(id,value){
- var db=await sqBannerDB();return new Promise(function(resolve,reject){var r=db.transaction('banners','readwrite').objectStore('banners').put(value,id);r.onsuccess=function(){resolve()};r.onerror=function(){reject(r.error)};});
+ var db=await sqBannerDB();return new Promise(function(resolve,reject){var r=db.transaction('banners','readwrite').objectStore('banners').put(value,id);r.onsuccess=function(){resolve();window.dispatchEvent(new Event('dw:tracker-banner-saved'))};r.onerror=function(){reject(r.error)};});
 }
 function sqBannerApply(banner,value){
  if(!banner)return;
@@ -10657,6 +10657,97 @@ const h=Math.ceil(sidebar.getBoundingClientRect().height);if(h>0)workspace.style
 })();</script>
 
 
+<script id="dw-desktop-my-trackers-20261128">
+(function(){
+ 'use strict';
+ const desktop=matchMedia('(min-width:901px)'),dashboard=document.getElementById('tracker-dashboard');
+ if(!dashboard)return;
+ const section=document.createElement('section');section.id='dw-ref-trackers';section.setAttribute('aria-labelledby','dw-ref-trackers-title');
+ section.innerHTML='<div class="dw-ref-trackers-head"><h2 id="dw-ref-trackers-title">My Trackers</h2><button type="button" class="dw-ref-trackers-all">See all trackers <span aria-hidden="true">›</span></button></div><div class="dw-ref-trackers-scroll"><button type="button" class="dw-ref-trackers-arrow" data-step="-1" aria-label="Previous trackers">‹</button><div class="dw-ref-trackers-rail" role="group" aria-label="Your saved trackers" tabindex="0"></div><button type="button" class="dw-ref-trackers-arrow" data-step="1" aria-label="Next trackers">›</button></div><p class="dw-ref-trackers-status" role="status" aria-live="polite" hidden></p>';
+ const rail=section.querySelector('.dw-ref-trackers-rail'),status=section.querySelector('.dw-ref-trackers-status'),arrows=[...section.querySelectorAll('[data-step]')];
+ const native=id=>document.getElementById(id);
+ let queued=false,signature='',opening=false;
+ section.querySelector('.dw-ref-trackers-all').onclick=()=>native('nav-trackers')?.click();
+ function syncArrows(){
+  const overflow=rail.scrollWidth>rail.clientWidth+3;
+  for(const arrow of arrows){
+   arrow.disabled=!overflow||(Number(arrow.dataset.step)<0?rail.scrollLeft<=2:rail.scrollLeft+rail.clientWidth>=rail.scrollWidth-2);
+  }
+ }
+ for(const arrow of arrows)arrow.onclick=()=>{
+  const first=rail.querySelector('.dw-ref-tracker-tile');
+  const step=first?first.getBoundingClientRect().width+14:rail.clientWidth;
+  rail.scrollBy({left:Number(arrow.dataset.step)*step,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
+ };
+ rail.addEventListener('scroll',syncArrows,{passive:true});
+ if(typeof ResizeObserver==='function')new ResizeObserver(syncArrows).observe(rail);
+ function kind(t){
+  let stored=null;try{stored=localStorage.getItem('sq_tracker_template_'+t.id)}catch(_){}
+  if(stored===null||stored==='')return '';
+  const template=Number(stored);
+  return [1,2,3,5].includes(template)?'Trip':[0,4].includes(template)?'Household':'';
+ }
+ function setStatus(value){status.textContent=value;status.hidden=!value}
+ function render(){
+  queued=false;
+  if(!desktop.matches)return;
+  const root=native('dw-ref-home'),stats=root?.querySelector('.dw-ref-stats');
+  if(!stats)return;
+  if(section.parentNode!==root)stats.after(section);
+  if(!dashboard.classList.contains('sq-tab-overview')||dashboard.classList.contains('dw-template-original'))return;
+  const snapshot=window.dwSearchAccess?.snapshot?.(),active=snapshot?.active||window.sqLastOpenedTrackerDetail;
+  const items=snapshot?.userId&&Array.isArray(snapshot.trackers)?snapshot.trackers:[];
+  const key=JSON.stringify([snapshot?.userId,active?.id,active?.backdrop?.preset,items.map(t=>[t.id,t.name,t.memberCount,t.backdrop?.preset,kind(t)]),active?.members?.length]);
+  if(key===signature&&rail.childElementCount){syncArrows();return}
+  signature=key;const previous=rail.scrollLeft;rail.replaceChildren();setStatus('');
+  if(!snapshot?.userId){const empty=document.createElement('p');empty.className='dw-ref-trackers-empty';empty.textContent='Loading your trackers…';rail.append(empty);syncArrows();return}
+  if(!items.length){
+   const empty=document.createElement('button');empty.type='button';empty.className='dw-ref-tracker-tile dw-ref-trackers-empty';empty.textContent='＋ Create a tracker';empty.onclick=()=>native('tb-new')?.click();rail.append(empty);syncArrows();return;
+  }
+  const ordered=items.slice().sort((a,b)=>Number(String(b.id)===String(active?.id))-Number(String(a.id)===String(active?.id)));
+  for(const t of ordered){
+   const id=String(t.id),selected=id===String(active?.id);
+   const tile=document.createElement('button');tile.type='button';tile.className='dw-ref-tracker-tile';tile.dataset.trackerId=id;tile.setAttribute('aria-label','Open tracker '+(t.name||'Tracker'));
+   if(selected)tile.setAttribute('aria-current','true');
+   const art=document.createElement('span');art.className='dw-ref-tracker-art';art.setAttribute('aria-hidden','true');
+   const copy=document.createElement('span');copy.className='dw-ref-tracker-copy';
+   const name=document.createElement('strong');name.textContent=t.name||'Tracker';
+   const meta=document.createElement('small');const count=selected&&Array.isArray(active?.members)?active.members.length:t.memberCount;
+   const label=Number.isFinite(Number(count))&&count!=null?Number(count)+' '+(Number(count)===1?'member':'members'):'Shared tracker';
+   meta.textContent=label+(selected?' · Current':kind(t)?' · '+kind(t):'');
+   copy.append(name,meta);tile.append(art,copy);rail.append(tile);
+   Promise.resolve(window.dwMobileTrackerBanner?.(id,art)).catch(()=>{});
+   tile.onclick=async()=>{
+    if(opening)return;
+    if(typeof window.sqOpenTrackerForWeo!=='function'){setStatus('Trackers are still loading. Try again.');return}
+    opening=true;tile.disabled=true;setStatus('');
+    try{
+     await window.sqOpenTrackerForWeo(id);
+     if(String(window.sqLastOpenedTrackerDetail?.id)!==id)throw Error('Tracker did not open');
+     native('nav-home')?.click();dashboard.querySelector('[data-sq-tab="overview"]')?.click();queue();
+    }catch(_){setStatus('Could not open tracker. Try again.')}
+    finally{opening=false;tile.disabled=false}
+   };
+  }
+  rail.scrollLeft=previous;requestAnimationFrame(syncArrows);
+ }
+ function queue(){if(!queued){queued=true;requestAnimationFrame(render)}}
+ function refresh(){signature='';queue()}
+ new MutationObserver(queue).observe(dashboard,{childList:true,attributes:true,attributeFilter:['class']});
+ const picker=native('tracker-select');if(picker)new MutationObserver(queue).observe(picker,{childList:true,subtree:true});
+ const gallery=native('trackers-gallery');if(gallery)new MutationObserver(queue).observe(gallery,{childList:true});
+ const backdrop=native('backdrop');if(backdrop)new MutationObserver(refresh).observe(backdrop,{attributes:true,attributeFilter:['style','class']});
+ new MutationObserver(queue).observe(document.body,{attributes:true,attributeFilter:['class']});
+ window.addEventListener('squareup:tracker-detail',refresh);
+ window.addEventListener('sq-trackers-updated',refresh);
+ window.addEventListener('dw:tracker-banner-saved',refresh);
+ window.addEventListener('pageshow',refresh);
+ desktop.addEventListener('change',refresh);
+ document.addEventListener('DOMContentLoaded',queue,{once:true});
+ queue();
+})();
+</script>
+
 <script id="dw-mobile-trackers-collection-script">(function(){
  const gallery=document.getElementById('trackers-gallery');if(!gallery)return;const media=matchMedia('(max-width:900px)');let filter='all',queued=false;
  const toolbar=document.createElement('section');toolbar.id='dw-trackers-toolbar';toolbar.innerHTML='<div class="dw-trackers-title"><h2>Trackers</h2><button type="button" id="dw-trackers-new">＋ New Tracker</button></div><div class="dw-trackers-search-field"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="dw-trackers-search" type="search" placeholder="Search trackers…" aria-label="Search trackers"></div>';gallery.before(toolbar);
@@ -13398,6 +13489,34 @@ html body :is(#dw-chats,#analytics-page,#sq-bills-page,#settings-page,#trackers-
  html body.dw-all-secondary-view.sq-finance-open #sq-nextgen:is([data-section="trip"],[data-section="home"]) :is(input:not([type=checkbox]),select,textarea){background:#173750!important;color:#F3F8FC!important;border-color:#355E72!important;color-scheme:dark}
  html body.sq-finance-open #sq-nextgen:is([data-section="trip"],[data-section="home"]) :is(.sq-ng-workspace-create,.sq-ng-workspace-open){background:#60F1AD!important;color:#0A1B2E!important;border:1px solid #60F1AD!important}
  html body.sq-finance-open #sq-nextgen:is([data-section="trip"],[data-section="home"]) :is(.sq-ng-workspace-create-form,.sq-ng-workspace-link-form)[hidden]{display:none!important}
+}
+
+
+/* Desktop Overview: my trackers carousel (20261128). */
+#dw-ref-trackers{display:none}
+@media(min-width:901px){
+ html body #dw-ref-home>#dw-ref-trackers{display:block!important;width:100%;min-width:0;box-sizing:border-box;margin:20px 0 22px;padding:0;color:#F3F8FC}
+ html body #dw-ref-home #dw-ref-trackers .dw-ref-trackers-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 2px 12px}
+ html body #dw-ref-home #dw-ref-trackers h2{font-size:clamp(23px,2.1vw,30px)!important;font-weight:700!important;line-height:1.2!important;color:#F3F8FC!important;text-shadow:0 1px 3px #0A1B2E;margin:0!important}
+ html body #dw-ref-home #dw-ref-trackers button.dw-ref-trackers-all{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;background:transparent!important;border:0!important;color:#60F1AD!important;font:inherit;font-size:15px;font-weight:700;padding:5px 0;cursor:pointer;box-shadow:none!important}
+ html body #dw-ref-home #dw-ref-trackers .dw-ref-trackers-scroll{display:grid;grid-template-columns:30px minmax(0,1fr) 30px;align-items:center;gap:10px;min-width:0}
+ html body #dw-ref-home #dw-ref-trackers .dw-ref-trackers-rail{display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#355E72 transparent;min-width:0;padding:3px 2px 5px}
+ html body #dw-ref-home #dw-ref-trackers button.dw-ref-trackers-arrow{display:grid!important;place-items:center;width:30px;height:30px;min-width:0;min-height:0;border-radius:50%!important;background:#355E72!important;border:1px solid #ABC6D74D!important;color:#F3F8FC!important;font:inherit;font-size:26px;line-height:1;padding:0;box-shadow:none!important;cursor:pointer}
+ html body #dw-ref-home #dw-ref-trackers button.dw-ref-trackers-arrow:disabled{opacity:.28;cursor:default}
+ html body #dw-ref-home #dw-ref-trackers button.dw-ref-tracker-tile{position:relative!important;isolation:isolate;display:flex!important;flex-direction:column;align-items:flex-start!important;justify-content:flex-end!important;flex:0 0 max(215px,calc((100% - 42px)/4));min-width:0;max-width:none;height:clamp(125px,11vw,158px);box-sizing:border-box;scroll-snap-align:start;overflow:hidden;border-radius:17px!important;border:1px solid #355E72!important;background:#102B40!important;color:#F3F8FC!important;box-shadow:none!important;padding:15px 17px!important;cursor:pointer;text-align:start!important}
+ html body #dw-ref-home #dw-ref-trackers button.dw-ref-tracker-tile[aria-current="true"]{border:2px solid #60F1AD!important}
+ html body #dw-ref-home #dw-ref-trackers .dw-ref-tracker-art{position:absolute;inset:0;z-index:-2;background:linear-gradient(135deg,#204158,#102B40);background-size:cover;background-position:center;pointer-events:none}
+ html body #dw-ref-home #dw-ref-trackers button.dw-ref-tracker-tile:not(.dw-ref-trackers-empty)::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,transparent 10%,rgba(10,27,46,.2) 42%,rgba(10,27,46,.94) 100%);pointer-events:none}
+ html body #dw-ref-home #dw-ref-trackers .dw-ref-tracker-copy{display:grid;gap:4px;max-width:100%;min-width:0;position:relative;color:#F3F8FC!important}
+ html body #dw-ref-home #dw-ref-trackers .dw-ref-tracker-copy strong{font-size:clamp(17px,1.5vw,21px)!important;font-weight:700!important;line-height:1.2;color:#F3F8FC!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ html body #dw-ref-home #dw-ref-trackers .dw-ref-tracker-copy small{font-size:14px!important;line-height:1.3;color:#ABC6D7!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ html body #dw-ref-home #dw-ref-trackers button:focus-visible,html body #dw-ref-home #dw-ref-trackers .dw-ref-trackers-rail:focus-visible{outline:2px solid #60F1AD!important;outline-offset:2px}
+ html body #dw-ref-home #dw-ref-trackers .dw-ref-trackers-status{color:#F3F8FC!important;font-size:14px;margin:5px 40px 0}
+ html body #dw-ref-home #dw-ref-trackers .dw-ref-trackers-status[hidden]{display:none!important}
+ html body #dw-ref-home #dw-ref-trackers .dw-ref-trackers-empty{color:#ABC6D7!important;font-size:15px;justify-content:center!important}
+}
+@media(min-width:901px) and (max-width:1200px){
+ html body #dw-ref-home #dw-ref-trackers button.dw-ref-tracker-tile{flex-basis:max(205px,calc((100% - 28px)/3))}
 }
 
 </style>
