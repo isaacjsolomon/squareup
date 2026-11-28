@@ -70,3 +70,9 @@ test('startup timing shows the logo on fast launches without slowing later track
   assert.equal(accessible.screen.hidden,true,'reduced motion must not incur artificial loading delay');
   assert.equal(accessible.timers.size,0);
 });
+
+
+test('desktop collapse arrow is hidden for the entire visible startup overlay lifecycle',()=>{
+  assert.ok(html.includes('html.sq-auth-loading body>.dw-rail-edge,body:has(>#sq-startup-overlay:not([hidden]))>.dw-rail-edge{display:none!important;visibility:hidden!important;pointer-events:none!important}'));
+  assert.ok(html.includes('body>.dw-rail-edge{display:flex!important;'),'the normal sidebar arrow must remain available when loading is finished');
+});
