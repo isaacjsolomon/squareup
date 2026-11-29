@@ -27,6 +27,32 @@
 
 <style id="dw-brand-first-paint">
 @layer dwDeclutter;
+@layer dwDeclutter {
+
+/* UI_RELEASE: doweo-mobile-more-tabbed-launcher-20261128-v1 */
+@media(max-width:900px){
+ html body #sq-mobile-more-sheet #dw-more-tabbed-launcher[hidden]{display:none!important}
+ html body #sq-mobile-more-sheet #dw-more-tabbed-launcher:not([hidden]){display:flex!important;flex-direction:column!important;gap:20px!important;width:100%!important;min-width:0!important;flex-shrink:0!important}
+ html body #sq-mobile-more-sheet #dw-more-tabbed-launcher .dw-launch-tabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;border:1px solid #355E72!important;border-radius:999px!important;padding:2px!important;background:#102B40!important;gap:0!important}
+ html body #sq-mobile-more-sheet #dw-more-tabbed-launcher .dw-launch-tabs>button{min-width:0!important;width:100%!important;min-height:40px!important;height:auto!important;border:0!important;border-radius:999px!important;padding:6px 2px!important;margin:0!important;background:transparent!important;box-shadow:none!important;color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important;font-size:clamp(12px,3.2vw,14px)!important;font-weight:650!important;white-space:normal!important;overflow-wrap:anywhere!important}
+ html body #sq-mobile-more-sheet #dw-more-tabbed-launcher .dw-launch-tabs>button[aria-selected="true"]{background:#60F1AD!important;color:#0A1B2E!important;-webkit-text-fill-color:#0A1B2E!important}
+ html body #sq-mobile-more-sheet #dw-more-tabbed-launcher .dw-launch-tiles{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;min-width:0!important}
+ html body #sq-mobile-more-sheet #dw-more-tabbed-launcher .dw-launch-tile{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:9px!important;width:100%!important;min-width:0!important;min-height:96px!important;height:auto!important;margin:0!important;padding:12px 6px!important;border:1px solid #355E7233!important;border-radius:14px!important;background:#102B40!important;background-image:none!important;box-shadow:none!important;color:#F3F8FC!important}
+ html body #sq-mobile-more-sheet #dw-more-tabbed-launcher .dw-launch-icon{display:grid!important;place-items:center!important;width:30px!important;height:30px!important;flex:0 0 30px!important;background:transparent!important;border:0!important;color:#F3F8FC!important}
+ html body #sq-mobile-more-sheet #dw-more-tabbed-launcher .dw-launch-icon svg{display:block!important;width:30px!important;height:30px!important;stroke:#F3F8FC!important}
+ html body #sq-mobile-more-sheet #dw-more-tabbed-launcher strong{font-size:14px!important;line-height:1.25!important;font-weight:650!important;color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important;white-space:normal!important;overflow-wrap:anywhere!important;text-align:center!important}
+ html body #sq-mobile-more-sheet #dw-more-tabbed-launcher .dw-launch-footer{display:flex!important;flex-direction:column!important;border:1px solid #355E7255!important;border-radius:14px!important;background:#102B40!important;overflow:hidden!important}
+ html body #sq-mobile-more-sheet #dw-more-tabbed-launcher .dw-launch-row{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;width:100%!important;min-height:46px!important;margin:0!important;padding:9px 12px!important;border:0!important;border-radius:0!important;background:#102B40!important;background-image:none!important;box-shadow:none!important}
+ html body #sq-mobile-more-sheet #dw-more-tabbed-launcher .dw-launch-row+.dw-launch-row{border-top:1px solid #355E7255!important}
+ html body #sq-mobile-more-sheet #dw-more-tabbed-launcher .dw-launch-row strong{flex:1!important;text-align:start!important}
+ html body #sq-mobile-more-sheet #dw-more-tabbed-launcher .dw-launch-row .dw-launch-icon{width:22px!important;height:22px!important;flex:0 0 22px!important}
+ html body #sq-mobile-more-sheet #dw-more-tabbed-launcher .dw-launch-row .dw-launch-icon svg{width:22px!important;height:22px!important}
+ html body #sq-mobile-more-sheet #dw-more-tabbed-launcher button:focus-visible{outline:2px solid #60F1AD!important;outline-offset:-2px!important}
+}
+@media(min-width:901px){#dw-more-tabbed-launcher{display:none!important}}
+
+}
+
 /* UI_RELEASE: doweo-sidebar-wordmark-20261128-v1 */
 @layer dwDeclutter {
  html body>aside.sidebar .dw-sidebar-wordmark{display:none!important}
@@ -14032,142 +14058,76 @@ if(!panel||!grid||!head)return;
 const saved=new Map();
 function paint(el,props){if(!el)return;if(!saved.has(el))saved.set(el,new Map());const values=saved.get(el);for(const [key,value] of Object.entries(props)){if(!values.has(key))values.set(key,[el.style.getPropertyValue(key),el.style.getPropertyPriority(key)]);if(el.style.getPropertyValue(key)!==value||el.style.getPropertyPriority(key)!=='important')el.style.setProperty(key,value,'important')}}
 function restore(){for(const [el,props] of saved)for(const [key,[value,priority]] of props){if(value)el.style.setProperty(key,value,priority);else el.style.removeProperty(key)}saved.clear()}
-const paths={tracker:'<rect x="3" y="5" width="18" height="15" rx="3"/><path d="M3 10h18M16 15h2"/>',finance:'<path d="M5 19v-7m7 7V5m7 14V9"/>',social:'<circle cx="9" cy="7" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M17 4a3 3 0 0 1 0 6m1 4a6 6 0 0 1 3 5"/>',support:'<circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2-3 4m0 3h.01"/>',chevron:'<path d="m6 9 6 6 6-6"/>'};
-const svg=(key)=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[key]+'</svg>';
-const groups=[['tracker','Tracker Tools',['[data-dw-mobile-section="expenses"]','[data-dw-mobile-section="bills"]','[data-dw-mobile-section="members"]']],['finance','Personal Finance',['[data-sq-destination="nav-analytics"]','[data-sq-destination="nav-cashflow"]','[data-sq-destination="sqev-nav"]','[data-sq-destination="dw-mobile-trips"]','[data-sq-destination="dw-mobile-households"]']],['social','Social',[]],['support','About & Support',['[data-sq-destination="nav-about"]','[data-sq-destination="nav-privacy-terms"]']]];
-const descriptions={tracker:'Expenses, Bills, Members',finance:'Analytics, Cash Flow, Events, Trips, Households',social:'Friends, Chat, Polls',support:'About, Privacy, Beta Feedback'};
-let selectedGroup=null;const expanded=new Set();const sections=new Map();let built=false,frame=0,wasOpen=false,installAnchor=null,betaAnchor=null,betaButton=null,settingsAnchor=null,settingsButton=null;
-const originalSocial=more.querySelector('#sq-mobile-social-options');
-const brand=document.createElement('div');brand.className='dw-more-brand';brand.innerHTML='<img src="/images/logo.png?v=doweo-mobile-brand-v3" alt=""><span>DoWeo</span>';
-// UI_RELEASE: doweo-mobile-more-explore-20261128-v1
-const copy={
- home:['Quick access to tools and settings.','Make DoWeo yours','Tools, insights, and support in one place.','Explore features','tracker'],
- tracker:['Manage your core tracker features in one place.','Keep your trackers in control','Track expenses, manage bills, and stay aligned with members.','Manage trackers','tracker'],
- finance:['See your money tools and insights at a glance.','Take control of your money','Track, plan, and understand your finances.','Explore finance tools','finance'],
- social:['Stay connected with your people and conversations.','Bring your people together','Chat, run polls, and stay in sync.','Explore social tools','social'],
- support:['Get help, learn more, and manage policies.','Need help or have a question?','Get support, share feedback, and learn more about DoWeo.','Get support','support']
-};
-const notes={'Expenses':'Track and manage your spending.','Bills':'Keep bills organized and on time.','Members':'Manage your tracker members.','Analytics':'Get insights, trends, and reports.','Cash Flow':'See what is coming in and going out.','Events':'Plan events and important dates.','Trips':'Plan and track travel spending.','Households':'Manage shared household finances.','Friends':'Manage your friends and connections.','Chat':'Start conversations and keep in touch.','Polls':'Create polls, vote, and see results.','About':'Learn more about DoWeo.','Privacy Policy':'How your data is handled.','Terms & Legal':'Review the terms of service.','Help Center':'Find answers and troubleshooting tips.','Beta Feedback':'Share your experience and help improve DoWeo.'};
-const hero=document.createElement('section');hero.className='dw-explore-hero';
-hero.innerHTML='<div class="dw-explore-copy"><h3></h3><p></p><button type="button" class="dw-explore-cta"></button></div><div class="dw-explore-art" aria-hidden="true"></div>';
-const label=document.createElement('h3');label.className='dw-explore-heading';label.textContent='Explore DoWeo';
-const quick=document.createElement('section');quick.className='dw-explore-quick';quick.hidden=true;
-const accounts=document.createElement('div');accounts.className='dw-explore-accounts';
-let logoutAnchor=null;
-Object.assign(paths,{plus:'<path d="M12 5v14M5 12h14"/>',split:'<path d="M12 21v-7m0 0L5 7m7 7 7-7M5 11V7h4m6 0h4v4"/>',chat:'<path d="M21 12a9 9 0 0 1-9 9 9 9 0 0 1-4-.9L3 21l1.2-4A9 9 0 1 1 21 12Z"/><path d="M8 12h.01m4 0h.01m4 0h.01"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'});
-function go(id){more.querySelector('[data-sq-close]')?.click();document.getElementById(id)?.click()}
-function waitFor(selector,callback,remaining=35){const el=document.querySelector(selector);if(el&&el.getClientRects().length&&!el.disabled){callback(el);return}if(remaining>0)setTimeout(()=>waitFor(selector,callback,remaining-1),70)}
-function route(id,selector,callback=el=>el.click()){go(id);waitFor(selector,callback)}
-function personal(kind){route('nav-cashflow','#sq-ng-open-transaction',el=>{el.click();waitFor('#sq-ng-txn-tab-'+kind,b=>b.click())})}
-function poll(){const target=sections.get('social')?.body.querySelector('[data-dw-mobile-polls]');if(target){target.click();waitFor('#dw-poll-new',el=>el.click())}}
-function feedback(){const target=document.getElementById('dw-beta-more-action');if(target)target.click();else go('nav-help-center')}
-function support(){location.href='mailto:help.doweo@gmail.com'}
-const shortcuts={
- tracker:[['Split Bill','Divide expenses.','split',()=>go('quick-split')],['Pay Now','Record a payment.','tracker',()=>go('quick-pay-now')],['Create Tracker','Start a new tracker.','plus',()=>route('nav-trackers','#tracker-gallery-new')]],
- finance:[['Add Expense','Record spending.','tracker',()=>personal('expense')],['Add Income','Log personal income.','plus',()=>personal('income')],['Plan Event','Create a new event.','calendar',()=>route('sqev-nav','#sqev-create-toggle')]],
- social:[['New Chat','Start a conversation.','chat',()=>route('nav-chat','#dw-chat-compose')],['Add Friend','Find someone on DoWeo.','social',()=>route('nav-friends','[data-friends-tab="find"]',el=>{el.click();document.getElementById('sq-friend-query')?.focus()})],['Create Poll','Ask a question and vote.','finance',poll]],
- support:[['Contact Support','Get in touch.','mail',support],['Send Feedback','Share your ideas.','chat',feedback],['Report a Bug','Report an issue.','support',feedback]]
-};
-function updateHero(key){
- const c=copy[key||'home'];hero.querySelector('h3').textContent=c[1];hero.querySelector('p').textContent=c[2];const cta=hero.querySelector('button');cta.textContent=c[3]+' →';
- cta.onclick=()=>{if(key==='tracker')go('nav-trackers');else if(key==='support')support();else grid.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
- hero.querySelector('.dw-explore-art').innerHTML='<div class="dw-explore-device">'+(key?svg(c[4]):'<img src="/images/logo.png?v=doweo-mobile-brand-v3" alt="">')+'</div><span class="dw-explore-float a">'+svg(key==='support'?'mail':'finance')+'</span><span class="dw-explore-float b">'+svg(key==='finance'?'calendar':'tracker')+'</span><span class="dw-explore-float c">'+svg(key==='social'?'chat':'social')+'</span>';
- label.hidden=!!key;quick.hidden=!key;accounts.hidden=!!key;paint(accounts,{display:key?'none':'grid'});paint(logout,{display:key?'none':'flex'});
- quick.replaceChildren();if(key){const heading=document.createElement('h3');heading.className='dw-explore-heading';heading.textContent='Quick Actions';const row=document.createElement('div');row.className='dw-explore-shortcuts';for(const [name,desc,icon,handler] of shortcuts[key]){const b=document.createElement('button');b.type='button';b.className='dw-explore-shortcut';b.innerHTML='<span>'+svg(icon)+'</span><strong>'+name+'</strong><small>'+desc+'</small>';b.onclick=handler;row.append(b)}quick.append(heading,row)}
-}
-function rowStyle(body){
- paint(body,{'grid-template-columns':'minmax(0,1fr)',gap:'8px',padding:'0'});
- for(const tile of body.children){
-  if(tile.matches('[data-sq-destination="nav-privacy-terms"]')){paint(tile,{display:'none'});continue}
-  const strong=tile.querySelector('strong');if(strong&&notes[strong.textContent.trim()])strong.dataset.dwExploreNote=notes[strong.textContent.trim()];
-  paint(tile,{'display':'flex','flex-direction':'row','align-items':'center','justify-content':'flex-start',gap:'11px','min-height':'66px',width:'100%','min-width':'0',height:'auto',padding:'10px 12px',margin:'0',background:'#102B40','background-image':'radial-gradient(ellipse at 110% 135%, #60F1AD60 0%, #173750 30%, #102B40 58%)',border:'1px solid #355E72','border-radius':'14px','box-shadow':'none','text-align':'start',color:'#F3F8FC','white-space':'normal'});
-  const icon=tile.querySelector('.sq-balanced-icon');if(icon)paint(icon,{display:'grid','place-items':'center',width:'40px',height:'40px','flex-basis':'40px','min-width':'40px',background:'#173750','border-radius':'11px',color:'#60F1AD'});
+
+ // UI_RELEASE: doweo-mobile-more-tabbed-launcher-20261128-v1
+ const groups=[
+ ['tracker','Tracker',[['Trackers','nav-trackers'],['Trips','[data-sq-destination="dw-mobile-trips"]'],['Households','[data-sq-destination="dw-mobile-households"]'],['Members','[data-dw-mobile-section="members"]'],['Overview','[data-dw-mobile-section="overview"]']]],
+ ['finance','Finance',[['Expenses','[data-dw-mobile-section="expenses"]'],['Bills','[data-dw-mobile-section="bills"]'],['Cash Flow','[data-sq-destination="nav-cashflow"]'],['Analytics','[data-sq-destination="nav-analytics"]'],['Events','[data-sq-destination="sqev-nav"]'],['Subscriptions','subscriptions']]],
+ ['social','Social',[['Friends','[data-sq-destination="nav-friends"]'],['Chat','[data-sq-destination="nav-chat"]'],['Polls','[data-dw-mobile-polls]'],['Members','[data-dw-social-members]'],['Instagram','.sq-social-instagram']]],
+ ['support','Support',[['Help Center','nav-help-center'],['Beta Feedback','dw-beta-more-action'],['Add to Home Screen','dw-mobile-home-screen-install-native']]]
+ ];
+ const paths={Trackers:'<path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/>',Trips:'<rect x="5" y="6" width="14" height="16" rx="2"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M9 10v8m6-8v8"/>',Households:'<path d="m3 11 9-8 9 8v10H3zM9 21v-8h6v8"/>',Overview:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',Expenses:'<path d="M5 3h14v18l-3-2-4 2-4-2-3 2zM9 8h6m-6 4h6m-6 4h3"/>',Bills:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>',Events:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M9 15h6m-3-3v6"/>','Cash Flow':'<path d="m3 18 6-6 4 4 8-9m-6 0h6v6"/>',Analytics:'<path d="M3 21h18M6 18V10h3v8m3 0V3h3v15m3 0v-6h3v6"/>',Subscriptions:'<rect x="3" y="4" width="18" height="14" rx="3"/><path d="M3 9h18M15 19a4 4 0 1 0 5-4m0-2v3h-3"/>',Members:'<circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M17 4a3 3 0 0 1 0 6m1 4a5 5 0 0 1 3 5"/>',Friends:'<circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3m4-12v6m-3-3h6"/>',Chat:'<path d="M21 12a9 9 0 0 1-13 8l-5 1 1-5A9 9 0 1 1 21 12Z"/>',Polls:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 17v-5m5 5V7m5 10v-3"/>',Instagram:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01"/>','Help Center':'<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 0 1 6 0c0 2-3 2-3 5m0 3h.01"/>','Beta Feedback':'<path d="m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z"/>','Add to Home Screen':'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M9 12h6m-3-3v6"/>',Settings:'<circle cx="12" cy="12" r="3"/><path d="M10 2h4l1 3 3 1 3-1 2 4-2 2v2l2 2-2 4-3-1-3 1-1 3h-4l-1-3-3-1-3 1-2-4 2-2v-2L1 9l2-4 3 1 3-1Z"/>','About & Support':'<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>','Privacy & Terms':'<path d="m12 2 8 4v6c0 5-4 8-8 10-4-2-8-5-8-10V6z"/>',Chevron:'<path d="m9 18 6-6-6-6"/>'};
+ function icon(name){const span=document.createElement('span');span.className='dw-launch-icon';span.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[name]||paths['Help Center'])+'</svg>';return span}
+ const host=document.createElement('div');host.id='dw-more-tabbed-launcher';
+ const tabbar=document.createElement('div');tabbar.className='dw-launch-tabs';tabbar.setAttribute('role','tablist');tabbar.setAttribute('aria-label','More categories');
+ const tiles=document.createElement('div');tiles.className='dw-launch-tiles';tiles.id='dw-launch-panel';tiles.setAttribute('role','tabpanel');
+ const footer=document.createElement('div');footer.className='dw-launch-footer';
+ const buttons=new Map();let active='finance',frame=0,wasOpen=false;
+ function source(target){return /^[#.\[]/.test(target)?more.querySelector(target):document.getElementById(target)}
+ function close(){more.querySelector('[data-sq-close]')?.click()}
+ function waitForBillFilter(attempt=0){const filter=document.querySelector('.dw-bills-filter');const button=filter?.querySelectorAll('button')[1];if(button&&document.body.classList.contains('sq-bills-open')&&button.getClientRects().length){button.click();return}if(attempt<40)setTimeout(()=>waitForBillFilter(attempt+1),75)}
+ function navigate(target){
+  if(target==='subscriptions'){const bill=source('[data-dw-mobile-section="bills"]');if(bill){bill.click();requestAnimationFrame(()=>waitForBillFilter())}return}
+  if(target==='bills-only'){const bill=source('[data-dw-mobile-section="bills"]');bill?.click();return}
+  const control=source(target);
+  if(target==='dw-mobile-home-screen-install-native'){control?.click();return}
+  if(target==='dw-beta-more-action'){if(control)control.click();else {close();document.getElementById('nav-help-center')?.click()}return}
+  if(control){if(!more.contains(control))close();control.click()}
  }
-}
-function supportLink(name,icon,url){const a=document.createElement('a');a.href=url;a.innerHTML='<span class="sq-balanced-icon">'+svg(icon)+'</span><strong>'+name+'</strong>';return a}
-const back=document.createElement('button');back.type='button';back.className='dw-more-category-back';back.textContent='‹  More';back.hidden=true;
-function showCategory(key,focus=true){
- selectedGroup=key;panel.classList.toggle('dw-more-category-detail',Boolean(key));
- expanded.clear();if(key)expanded.add(key);
- const title=head.querySelector('h2');if(title)title.textContent=key?groups.find(g=>g[0]===key)?.[1]||'More':'More';
- const desc=panel.querySelector(':scope > p');if(desc)desc.textContent=copy[key||'home'][0];updateHero(key);
- back.hidden=!key;back.style.setProperty('display',key?'flex':'none','important');
- for(const [id] of groups)renderGroup(id);
- if(settingsButton)paint(settingsButton,{display:key?'none':'flex'});
- paint(grid,{display:'grid','grid-template-columns':key?'minmax(0,1fr)':'repeat(2,minmax(0,1fr))'});
- if(focus){panel.scrollTop=0;requestAnimationFrame(()=>{if(!more.hidden)(key?back:sections.get('tracker')?.header)?.focus({preventScroll:true})})}
-}
-back.onclick=()=>showCategory(null);
-function renderGroup(key){const g=sections.get(key);if(!g)return;const open=selectedGroup===key,visible=!selectedGroup||open;g.header.setAttribute('aria-expanded',String(open));g.body.hidden=!open;g.body.style.setProperty('display',open?'grid':'none','important');g.section.hidden=!visible;paint(g.section,{display:visible?'flex':'none','flex-direction':'column',padding:'0',background:'transparent',border:'0','border-radius':'14px','min-width':'0','box-shadow':'none',gap:'8px'});paint(g.header,{display:open?'none':'flex','flex-direction':'column','align-items':'flex-start','justify-content':'flex-start',gap:'7px',width:'100%','min-height':'116px',height:'100%',padding:'14px 12px',margin:'0',background:'#102B40','background-image':'radial-gradient(ellipse at 110% 120%, #60F1AD65 0%, #173750 38%, #102B40 65%)',border:'1px solid #355E72','border-radius':'15px','box-shadow':'none','text-align':'left',color:'#F3F8FC'});g.section.classList.toggle('dw-more-expanded',open);if(open)rowStyle(g.body)}
-function createGroup(key,label){const section=document.createElement('section');section.className='dw-more-group';section.dataset.dwMoreSection=key;const header=document.createElement('button');header.type='button';header.className='dw-more-group-toggle';header.innerHTML='<span class="dw-more-group-icon">'+svg(key)+'</span><strong>'+label+'</strong><small class="dw-more-category-description">'+descriptions[key]+'</small><span class="dw-more-chevron" aria-hidden="true">›</span>';const body=document.createElement('div');body.className='dw-more-group-body';body.id='dw-more-group-'+key;header.setAttribute('aria-controls',body.id);header.onclick=()=>showCategory(key);section.append(header,body);sections.set(key,{section,header,body});return section}
-function organize(){
- if(!built){
-  built=true;panel.classList.add('dw-more-compact-v4','dw-more-category-v6');panel.prepend(brand);head.after(back);panel.querySelector(':scope > p')?.after(hero,label);grid.after(quick);if(logout){logoutAnchor=document.createComment('more-logout-original');logout.before(logoutAnchor);logoutAnchor.after(accounts);accounts.append(logout)}selectedGroup=null;
-  grid.querySelectorAll(':scope > .dw-more-group-title').forEach(e=>e.remove());
-  for(const [key,label] of groups)grid.append(createGroup(key,label));
-  // Social links are cloned from the existing accessible navigation buttons.
-  // Original controls remain available to the legacy menu's close/reset logic.
-  for(const selector of ['[data-sq-destination="nav-friends"]','[data-sq-destination="nav-chat"]','[data-dw-mobile-polls]','.sq-social-instagram']){
-   const item=originalSocial?.querySelector(selector);if(item){const clone=item.cloneNode(true);sections.get('social').body.append(clone)}
-  }
-  const supportBody=sections.get('support').body;
-  supportBody.append(supportLink('Privacy Policy','support','/privacy/'),supportLink('Terms & Legal','tracker','/terms/'));
-  const help=document.createElement('button');help.type='button';help.innerHTML='<span class="sq-balanced-icon">'+svg('support')+'</span><strong>Help Center</strong>';help.onclick=()=>go('nav-help-center');supportBody.append(help);
-  if(install){installAnchor=document.createComment('more-install-home');install.before(installAnchor);sections.get('support').body.append(install)}
+ function makeTile(name,target,footerRow=false){
+  const b=document.createElement('button');b.type='button';b.className=footerRow?'dw-launch-row':'dw-launch-tile';b.dataset.launchDestination=target;
+  const label=document.createElement('strong');label.textContent=name;
+  b.append(icon(name),label);if(footerRow)b.append(icon('Chevron'));
+  b.addEventListener('click',()=>navigate(target));return b
  }
- for(const [key,,selectors] of groups){const body=sections.get(key).body;for(const selector of selectors){const tile=grid.querySelector(selector);if(tile&&tile.parentElement!==body)body.append(tile)}renderGroup(key)}
- const settings=grid.querySelector('[data-sq-destination="nav-profile"]');
- if(settings&&logout){settingsAnchor=document.createComment('more-settings-original');settings.before(settingsAnchor);settingsButton=settings;settings.classList.add('dw-more-settings-row');accounts.prepend(settings);}
- if(settingsButton){
-  paint(settingsButton,{display:selectedGroup?'none':'flex','align-items':'center','justify-content':'center','flex-direction':'row',gap:'9px',width:'100%','min-width':'0','min-height':'46px',height:'auto',margin:'0',padding:'8px 12px',background:'#102B40','background-image':'none',border:'1px solid #355E72','border-radius':'12px','box-shadow':'none',color:'#F3F8FC','font-size':'15px','font-weight':'650','flex-shrink':'0'});
+ const footRows=[['Settings','[data-sq-destination="nav-profile"]'],['About & Support','[data-sq-destination="nav-about"]'],['Privacy & Terms','[data-sq-destination="nav-privacy-terms"]']];
+ for(const [name,target] of footRows)footer.append(makeTile(name,target,true));
+ for(const [key,label] of groups){
+  const b=document.createElement('button');b.type='button';b.id='dw-launch-tab-'+key;b.setAttribute('role','tab');b.setAttribute('aria-controls',tiles.id);b.textContent=label;b.onclick=()=>select(key);buttons.set(key,b);tabbar.append(b)
  }
- const supportBody=sections.get('support').body;
- const beta=document.getElementById('dw-beta-more-action');
- if(beta&&beta.parentElement!==supportBody){
-  if(betaAnchor?.parentNode)betaAnchor.remove();
-  betaAnchor=document.createComment('more-beta-original');beta.before(betaAnchor);betaButton=beta;
-  supportBody.append(beta);
+ tabbar.addEventListener('keydown',e=>{const keys=[...buttons.keys()];let index=keys.indexOf(active);if(e.key==='ArrowRight')index=(index+1)%keys.length;else if(e.key==='ArrowLeft')index=(index+keys.length-1)%keys.length;else if(e.key==='Home')index=0;else if(e.key==='End')index=keys.length-1;else return;e.preventDefault();select(keys[index]);buttons.get(keys[index]).focus()});
+ function select(key){
+  active=key;
+  for(const [id,b] of buttons){b.setAttribute('aria-selected',String(id===key));b.tabIndex=id===key?0:-1}
+  tiles.setAttribute('aria-labelledby','dw-launch-tab-'+key);
+  tiles.replaceChildren(...groups.find(group=>group[0]===key)[2].map(([name,target])=>makeTile(name,target)));
+  document.dispatchEvent(new Event('doweo:uiupdated'));
  }
- if(beta&&beta.parentElement===supportBody){
-  paint(beta,{'display':'flex','align-items':'center','justify-content':'flex-start','gap':'8px','width':'100%','min-width':'0','min-height':'47px','height':'auto','padding':'8px 9px','margin':'0','grid-column':'auto','background':'#173750','background-image':'none','border':'1px solid #355E7255','border-radius':'10px','box-shadow':'none','font-size':'13px','font-weight':'650','line-height':'1.25','color':'#F3F8FC','white-space':'normal','text-align':'left'});
+ host.append(tabbar,tiles,footer);
+ head.after(host);
+ function sync(){
+  frame=0;
+  if(!media.matches||more.hidden){restore();host.hidden=true;panel.classList.remove('dw-more-tabbed');wasOpen=false;return}
+  host.hidden=false;panel.classList.add('dw-more-tabbed');
+  const vh=window.visualViewport?.height||innerHeight,d=dock?.getBoundingClientRect(),dockY=d&&d.height>0?d.top:vh-76,bottom=Math.max(0,Math.ceil(vh-dockY));
+  paint(more,{display:'flex',position:'fixed',top:'0',right:'0',bottom:bottom+'px',left:'0',width:'100%','max-width':'none',height:'auto','max-height':'none',padding:'0',margin:'0','box-sizing':'border-box','align-items':'stretch','justify-content':'center',background:'#0A1B2E','background-image':'none','backdrop-filter':'none','-webkit-backdrop-filter':'none','z-index':'2147483000',overflow:'hidden'});
+  paint(panel,{display:'flex','flex-direction':'column','align-items':'stretch',gap:'16px',width:'100%','max-width':'540px','min-width':'0','max-height':'none',height:'100%',margin:'0',padding:'max(20px, env(safe-area-inset-top, 0px)) 18px 24px','box-sizing':'border-box',background:'#0A1B2E','background-image':'none',border:'0','border-radius':'0','box-shadow':'none','backdrop-filter':'none','-webkit-backdrop-filter':'none','overflow-y':'auto','overflow-x':'hidden','overscroll-behavior':'contain','scrollbar-width':'none',color:'#F3F8FC'});
+  paint(head,{display:'flex','justify-content':'space-between','align-items':'center',margin:'0',padding:'0','flex-shrink':'0',background:'transparent',border:'0'});
+  paint(head.querySelector('h2'),{'font-size':'30px','font-weight':'750','line-height':'1.1',margin:'0',color:'#F3F8FC'});
+  paint(head.querySelector('[data-sq-close]'),{display:'grid','place-items':'center',width:'40px',height:'40px','min-height':'40px',padding:'0',background:'#173750',border:'0','border-radius':'10px',color:'#F3F8FC'});
+  // Keep canonical buttons and handlers mounted; the launcher proxies them.
+  paint(grid,{display:'none'});paint(install,{display:'none'});paint(panel.querySelector(':scope > p'),{display:'none'});paint(panel.querySelector('#sq-mobile-social-options'),{display:'none'});
+  paint(document.getElementById('dw-beta-more-action'),{display:'none'});
+  paint(logout,{display:'flex','align-items':'center','justify-content':'center',gap:'9px',width:'100%','min-height':'48px',height:'auto',margin:'0',padding:'8px 12px',background:'#102B40','background-image':'none',border:'1px solid #355E72','border-radius':'12px','box-shadow':'none',color:'#F3F8FC','font-size':'15px','font-weight':'650','flex-shrink':'0'});
+  if(dock)paint(dock,{'z-index':'2147483001'});
+  if(!wasOpen){select(active);panel.scrollTop=0;wasOpen=true}
  }
- // Keep the old Overview and Social launcher for existing handlers, not as redundant tiles.
- if(selectedGroup)rowStyle(sections.get(selectedGroup).body);
- for(const selector of ['[data-dw-mobile-section="overview"]','[data-sq-social-open]','[data-sq-destination="sq-mobile-notifications"]','[data-sq-destination="sq-finance-nav"]']){const tile=grid.querySelector(selector);if(tile)paint(tile,{display:'none'})}
-}
-function teardown(){
- if(!built)return;
- for(const [key,,selectors] of groups){const body=sections.get(key)?.body;if(!body)continue;for(const selector of selectors){const tile=body.querySelector(selector);if(tile)grid.append(tile)}}
- if(settingsAnchor?.parentNode&&settingsButton){settingsAnchor.after(settingsButton);settingsAnchor.remove();settingsButton.classList.remove('dw-more-settings-row')}settingsAnchor=null;settingsButton=null;
- if(betaAnchor?.parentNode&&betaButton){betaAnchor.after(betaButton);betaAnchor.remove()}betaAnchor=null;betaButton=null;
- if(installAnchor?.parentNode&&install){installAnchor.after(install);installAnchor.remove()}installAnchor=null;if(logoutAnchor?.parentNode&&logout){logoutAnchor.after(logout);logoutAnchor.remove()}logoutAnchor=null;accounts.remove();hero.remove();label.remove();quick.remove();
- for(const g of sections.values())g.section.remove();sections.clear();brand.remove();back.remove();selectedGroup=null;expanded.clear();head.querySelector('h2').textContent='More';const desc=panel.querySelector(':scope > p');if(desc)desc.textContent='All your DoWeo tools in one place.';panel.classList.remove('dw-more-compact-v4','dw-more-category-v6','dw-more-category-detail');grid.querySelector('.dw-more-settings-row')?.classList.remove('dw-more-settings-row');built=false;
-}
-function sync(){
- frame=0;
- if(!media.matches||more.hidden){teardown();restore();wasOpen=false;return}
- organize();
- const vh=window.visualViewport?.height||innerHeight;const d=dock?.getBoundingClientRect();
- const dockY=d&&d.height>0?d.top:vh-76;const bottom=Math.max(0,Math.ceil(vh-dockY));
- paint(more,{display:'flex',position:'fixed',top:'0',right:'0',bottom:bottom+'px',left:'0',width:'100%','max-width':'none',height:'auto','max-height':'none',padding:'0',margin:'0','box-sizing':'border-box','align-items':'stretch','justify-content':'center',background:'#0A1B2E','background-image':'none','backdrop-filter':'none','-webkit-backdrop-filter':'none','z-index':'2147483000',overflow:'hidden'});
- paint(panel,{display:'flex','flex-direction':'column','align-items':'stretch',gap:'10px',width:'100%','max-width':'540px','min-width':'0','max-height':'none',height:'100%',margin:'0',padding:'max(14px, env(safe-area-inset-top, 0px)) 16px 24px','box-sizing':'border-box',background:'#0A1B2E','background-image':'none',border:'0','border-radius':'0','box-shadow':'none','backdrop-filter':'none','-webkit-backdrop-filter':'none','overflow-y':'auto','overflow-x':'hidden','overscroll-behavior':'contain','scrollbar-width':'none',color:'#F3F8FC'});
- paint(grid,{display:'grid','grid-template-columns':selectedGroup?'minmax(0,1fr)':'repeat(2,minmax(0,1fr))','align-items':'stretch',gap:'10px',margin:'0',padding:'0',background:'transparent','flex-shrink':'0','max-height':'none',overflow:'visible'});
- paint(head,{display:'flex','justify-content':'space-between','align-items':'center',margin:'0',padding:'0','flex-shrink':'0',background:'transparent',border:'0'});
- paint(head.querySelector('h2'),{'font-size':'30px','font-weight':'750','line-height':'1.1',margin:'0',color:'#F3F8FC'});
- paint(head.querySelector('[data-sq-close]'),{display:'grid','place-items':'center',width:'40px',height:'40px','min-height':'40px',padding:'0',background:'#173750',border:'0','border-radius':'10px',color:'#F3F8FC'});
- paint(panel.querySelector(':scope > p'),{'font-size':'13px','line-height':'1.3',margin:'-5px 0 2px',color:'#ABC6D7','flex-shrink':'0'});
- paint(logout,{display:selectedGroup?'none':'flex','align-items':'center','justify-content':'center',gap:'9px',width:'100%','min-height':'46px',height:'auto',margin:'0',padding:'8px 12px',background:'transparent',border:'1px solid #60F1AD','border-radius':'12px','box-shadow':'none',color:'#60F1AD','font-size':'15px','font-weight':'650','flex-shrink':'0'});
- // Keep the actual dock above this page and preserve its original geometry.
- if(dock)paint(dock,{'z-index':'2147483001'});
- if(!wasOpen){showCategory(null,false);panel.scrollTop=0;wasOpen=true;requestAnimationFrame(()=>{if(!more.hidden)panel.scrollTop=0})}
-}
-function queue(){if(!frame)frame=requestAnimationFrame(sync)}
-new MutationObserver(queue).observe(more,{attributes:true,attributeFilter:['hidden']});
-new MutationObserver(queue).observe(grid,{childList:true});
-new MutationObserver(queue).observe(panel,{childList:true});
-window.addEventListener('resize',queue,{passive:true});window.visualViewport?.addEventListener('resize',queue);media.addEventListener('change',queue);
-dock?.addEventListener('click',e=>{if(!media.matches||more.hidden)return;const b=e.target.closest('button');if(!b)return;if(b.id==='sq-mobile-more'){e.preventDefault();e.stopImmediatePropagation();more.querySelector('[data-sq-close]')?.click()}else more.querySelector('[data-sq-close]')?.click()},true);
-queue();
+ function queue(){if(!frame)frame=requestAnimationFrame(sync)}
+ new MutationObserver(queue).observe(more,{attributes:true,attributeFilter:['hidden']});
+ new MutationObserver(queue).observe(panel,{childList:true});
+ window.addEventListener('resize',queue,{passive:true});window.visualViewport?.addEventListener('resize',queue);media.addEventListener('change',queue);
+ dock?.addEventListener('click',e=>{if(!media.matches||more.hidden)return;const b=e.target.closest('button');if(!b)return;if(b.id==='sq-mobile-more'){e.preventDefault();e.stopImmediatePropagation();close()}else close()},true);
+ host.hidden=true;select(active);queue();
 })();
 </script>
 <script id="dw-mobile-trackers-palette-v1">
