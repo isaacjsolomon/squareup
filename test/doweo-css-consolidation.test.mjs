@@ -36,7 +36,8 @@ const scopedRepairIds=[
  'dw-bills-desktop-redesign-v2',
  'dw-poll-extra-features-v1',
  'dw-expanded-bill-icons-v1',
- 'dw-bill-editor-desktop-size-v1'
+ 'dw-bill-editor-desktop-size-v1',
+ 'dw-mobile-page-isolation-20261128'
 ];
 
 test('design system retains base surfaces and the mint brand accent',()=>{
@@ -153,4 +154,17 @@ test('legacy theme colors and unsupported simple font values are gone from migra
 test('desktop bill editor and icon picker use responsive viewport bounds',()=>{
  const sheet=html.split('<style id="dw-bill-editor-desktop-size-v1">')[1]?.split('</style>')[0]||'';
  for(const rule of ['width:min(1280px,calc(100vw - 48px))','width:min(880px,calc(100vw - 64px))','position:fixed!important','font-size:17px!important','max-height:calc(100dvh - 64px)','overflow-y:auto!important','sq-bill-dialog-active>.dw-rail-edge'])assert.ok(sheet.includes(rule),rule);
+});
+
+
+test('mobile standalone routes isolate the tracker gallery and preserve Bills',()=>{
+ const sheet=html.split('<style id="dw-mobile-page-isolation-20261128">')[1]?.split('</style>')[0]||'';
+ assert.match(sheet,/@media\(max-width:900px\)/);
+ assert.ok(sheet.includes('html body:not(.sq-bills-open):not(.trackers-view) #trackers-page#trackers-page'));
+ assert.ok(sheet.includes('display:none!important;visibility:hidden!important;pointer-events:none!important'));
+ assert.ok(sheet.includes('html body.sq-bills-open #trackers-page#trackers-page > :not(#sq-bills-page)'));
+ assert.ok(sheet.includes('html body.sq-finance-open #sq-nextgen#sq-nextgen:not([hidden])'));
+ assert.ok(sheet.includes('background:#0A1B2E!important;background-image:none!important;opacity:1!important'));
+ assert.ok(html.includes("const trackerPageActive=document.body.classList.contains('trackers-view');"));
+ assert.ok(html.includes("if(!desktopSections.matches&&document.body.classList.contains('trackers-view')&&typeof settingsRoute==='function')settingsRoute('dashboard');"));
 });
