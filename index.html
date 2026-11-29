@@ -425,7 +425,7 @@ body.side-collapsed .sidebar :is(.dw-rail-quick,.dw-rail-add,.dw-rail-short-labe
 
 <script id="dw-bill-display-formatters">
 window.dwBillFrequency=function(value){
- const text=String(value||'Recurring');return window.matchMedia('(min-width:901px)').matches?text.charAt(0).toUpperCase()+text.slice(1).toLowerCase():text;
+ const text=String(value||'Recurring');if(text==='once')return 'One-time';return window.matchMedia('(min-width:901px)').matches?text.charAt(0).toUpperCase()+text.slice(1).toLowerCase():text;
 };
 window.dwBillDueDate=function(value){
  const text=String(value||'Not scheduled');
@@ -902,7 +902,7 @@ window.dwBillDueDate=function(value){
 <div class="sq-bill-name-field"><label for="sq-bill-name">Name</label><input id="sq-bill-name" name="name" placeholder="e.g. Netflix, rent, electricity" maxlength="90" required></div>
 <div class="sq-bill-amount-field"><label for="sq-bill-amount">Amount</label><input id="sq-bill-amount" name="amount" type="number" min="0" max="1000000000" step="0.01" placeholder="$0.00" required></div>
 <div class="sq-bill-date-field"><label for="sq-bill-date">First due date</label><input id="sq-bill-date" name="due" type="date" required></div>
-<div class="sq-bill-frequency-field"><label for="sq-bill-frequency">Repeats</label><select id="sq-bill-frequency" name="frequency"><option value="monthly">Monthly</option><option value="weekly">Weekly</option><option value="yearly">Yearly</option></select></div>
+<div class="sq-bill-frequency-field"><label for="sq-bill-frequency">Repeats</label><select id="sq-bill-frequency" name="frequency"><option value="monthly">Monthly</option><option value="weekly">Weekly</option><option value="yearly">Yearly</option><option value="once">One-time</option></select></div>
 <div class="sq-bill-section-label sq-bill-section-label-second"><span class="sq-bill-step">2</span><span>Payment &amp; splitting</span></div>
 <div class="sq-bill-assign" id="sq-bill-assign"><label for="sq-bill-paid-by">Paid by</label><select id="sq-bill-paid-by" required><option value="">Choose payer</option></select><label for="sq-bill-split-mode">Split method</label><select id="sq-bill-split-mode"><option value="single">One person owes all</option><option value="equal" selected>Split equally</option><option value="custom">Custom amounts</option></select><div class="sq-bill-people-group"><span class="sq-bill-people-title">Who owes?</span><div id="sq-bill-split-people" class="sq-bill-split-people"></div></div><small>A new expense is recorded on each due date. No automatic payment is charged.</small></div>
 <button type="submit">＋ Add recurring bill</button></form></div>
@@ -8034,6 +8034,7 @@ async function openBills(){
 }
 async function loadBills(){
   const id=selector.value,token=++generation;
+  window.dwBillPaymentUI?.clear(id);
   window.dwBillsDesktopState?.(uuid.test(id)?'loading':'empty');
   if(!uuid.test(id)){$('sq-bills-bill-list').textContent='Choose a tracker to see bills.';$('sq-bills-sub-list').textContent='Choose a tracker to see subscriptions.';total.textContent='';return;}
   $('sq-bills-bill-list').textContent='Loading…';$('sq-bills-sub-list').textContent='Loading…';notice('');
@@ -8047,7 +8048,7 @@ async function loadBills(){
       const billName=document.createElement('span');billName.className='sq-bill-name';billName.textContent=item.name||'Bill';
       const price=document.createElement('span');price.className='sq-bill-price';price.textContent='$'+Number(item.amount||0).toFixed(2);title.append(billName,price);
       detail.textContent=window.dwBillFrequency(item.frequency||'Recurring')+' · Next due '+window.dwBillDueDate(item.due||'not set');
-      if(item.recurring_enabled){const state=item.active===false?'Paused':'Automatic';detail.textContent+=' · '+state;}
+      if(item.recurring_enabled&&item.frequency!=='once'){const state=item.active===false?'Paused':'Automatic';detail.textContent+=' · '+state;}
 
       info.append(title,detail);const infoWrap=document.createElement('div');infoWrap.className='sq-bill-info';let savedIcon=null;try{savedIcon=localStorage.getItem(iconStorageKey(id,item.id))}catch(_){}infoWrap.append(iconNode(item.icon&&item.icon!=='other'?item.icon:(savedIcon||inferIcon(item.name))),info);
       const remove=document.createElement('button');remove.type='button';remove.textContent='Remove';
@@ -8060,9 +8061,10 @@ async function loadBills(){
       // Recurring status remains managed by the backend; no Pause/Resume control is shown.
       const details=document.createElement('button');details.type='button';details.textContent='Details';details.addEventListener('click',()=>window.sqPremiumDetails?.(item,id));
       const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';edit.addEventListener('click',()=>window.sqPremiumEdit?.(item,id));
-      const actions=document.createElement('div');actions.className='sq-premium-actions';actions.append(details,edit,remove);
+      const actions=document.createElement('div');actions.className='sq-premium-actions';actions.append(details,edit,remove);const pay=window.dwBillPaymentUI?.button(item,id);if(pay){actions.append(pay);window.dwBillPaymentUI?.swipe(row);}
       row.append(infoWrap,actions);(getKind(id,item)==='subscription'?subList:billList).append(row);
     });
+    window.dwBillPaymentUI?.load(id);
   }catch(e){if(token!==generation)return;$('sq-bills-bill-list').textContent='Unable to load bills.';$('sq-bills-sub-list').textContent='Unable to load subscriptions.';notice(e.message||'Please try again.');window.dwBillsDesktopState?.('error');}
 }
 $('sq-bills-open').addEventListener('click',openBills);
@@ -8126,7 +8128,7 @@ document.querySelectorAll('#nav-home,#nav-chat,#nav-settings,#nav-about').forEac
 const form=document.getElementById('sq-bills-create');if(!form)return;
 const kind=form.querySelector('#sq-bills-kind');const tabs=Array.from(form.querySelectorAll('.sq-bill-type-tab'));
 const heading=document.getElementById('sq-bill-details-title');const name=form.querySelector('input[name="name"]');const submit=form.querySelector('button[type="submit"]');
-function setKind(value){if(!['bill','subscription'].includes(value))return;kind.value=value;tabs.forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.kind===value)));heading.textContent=value==='bill'?'Bill details':'Subscription details';name.placeholder=value==='bill'?'e.g. Rent, electricity':'e.g. Netflix, Spotify';submit.textContent=value==='bill'?'＋ Add recurring bill':'＋ Add subscription';}
+function setKind(value){if(!['bill','subscription'].includes(value))return;kind.value=value;const freq=form.querySelector('#sq-bill-frequency'),once=freq?.querySelector('option[value=once]');if(once){once.disabled=value==='subscription';if(once.disabled&&freq.value==='once')freq.value='monthly';}tabs.forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.kind===value)));heading.textContent=value==='bill'?'Bill details':'Subscription details';name.placeholder=value==='bill'?'e.g. Rent, electricity':'e.g. Netflix, Spotify';submit.textContent=value==='bill'?'＋ Add recurring bill':'＋ Add subscription';}
 tabs.forEach(tab=>tab.addEventListener('click',()=>setKind(tab.dataset.kind)));
 setKind('subscription');
 form.addEventListener('reset',()=>queueMicrotask(()=>setKind(tabs.find(t=>t.getAttribute('aria-pressed')==='true')?.dataset.kind||'subscription')));
@@ -8217,8 +8219,8 @@ const el=id=>document.getElementById(id)||document.getElementById('dw-calendar-f
 const mobileCalendar=()=>el('sq-bills-page')?.classList.contains('dw-bills-calendar-open')&&matchMedia('(max-width:760px)').matches;
 const kindOf=item=>window.sqBillPresentation?.getKind(window.sqPremiumTracker,item)||item.kind||'bill';
 const money=n=>'$'+Number(n||0).toFixed(2);
-function schedule(item,year,mon){if(item.active===false||item.recurring_enabled===false)return [];const raw=String(item.due||'').slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(raw))return [];const [y,m,d]=raw.split('-').map(Number);let first=new Date(y,m-1,d),end=new Date(year,mon+1,0);if(first>end)return [];let dates=[];let cursor=new Date(first);for(let i=0;i<1500&&cursor<=end;i++){if(cursor.getFullYear()===year&&cursor.getMonth()===mon)dates.push(cursor.getDate());const before=cursor.getTime();if(item.frequency==='weekly')cursor.setDate(cursor.getDate()+7);else if(item.frequency==='yearly'){const target=cursor.getFullYear()+1;cursor=new Date(target,m-1,Math.min(d,new Date(target,m,0).getDate()))}else{const nextMonth=cursor.getMonth()+1;cursor=new Date(cursor.getFullYear(),nextMonth,Math.min(d,new Date(cursor.getFullYear(),nextMonth+1,0).getDate()))}if(cursor.getTime()<=before)break;}return dates;}
-function render(){const days=el('sq-premium-days');if(!days)return;const items=window.sqPremiumBills||[];el('sq-premium-monthly').textContent=money(items.filter(x=>x.active!==false).reduce((s,x)=>s+Number(x.amount||0)*(x.frequency==='weekly'?52/12:x.frequency==='yearly'?1/12:1),0));el('sq-premium-active').textContent=items.filter(x=>x.active!==false&&(/subscription/i.test(x.kind||'')||/netflix|spotify|disney|hulu|youtube|claude|chatgpt|prime|apple tv/i.test(x.name||''))).length;const now=new Date(),future=new Date(now);future.setDate(now.getDate()+30);let upcoming=0;for(let t=new Date(now.getFullYear(),now.getMonth(),1);t<=future;t.setMonth(t.getMonth()+1)){for(const x of items)for(const day of schedule(x,t.getFullYear(),t.getMonth())){const date=new Date(t.getFullYear(),t.getMonth(),day);if(date>=new Date(now.getFullYear(),now.getMonth(),now.getDate())&&date<=future)upcoming++;}}el('sq-premium-upcoming').textContent=upcoming;window.dwBillsDesktopRender?.(items,schedule,kindOf);el('sq-premium-month').textContent=month.toLocaleDateString(undefined,{month:'long',year:'numeric'});days.replaceChildren();['M','T','W','T','F','S','S'].forEach(x=>{const a=document.createElement('span');a.textContent=x;days.append(a)});const first=(new Date(month.getFullYear(),month.getMonth(),1).getDay()+6)%7;for(let i=0;i<first;i++){const a=document.createElement('span');days.append(a)}const count=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();for(let d=1;d<=count;d++){const hits=items.filter(x=>schedule(x,month.getFullYear(),month.getMonth()).includes(d));const b=document.createElement('button');b.type='button';b.textContent=d;b.dataset.day=String(d);b.setAttribute('aria-label',new Date(month.getFullYear(),month.getMonth(),d).toLocaleDateString(undefined,{dateStyle:'full'})+(hits.length?', '+hits.length+' scheduled':''));b.setAttribute('aria-pressed',String(chosen===d));if(hits.length){b.classList.add('has-bill');if(mobileCalendar()){const dots=document.createElement('span');dots.className='dw-cal-dots';for(const kind of ['bill','subscription'])if(hits.some(x=>kindOf(x)===kind)){const dot=document.createElement('i');dot.className='dw-cal-dot-'+kind;dots.append(dot)}b.append(dots)}else{const dot=document.createElement('i');b.append(dot)}}if(chosen===d)b.classList.add('chosen');b.addEventListener('click',()=>{chosen=d;render()});days.append(b)}const out=el('sq-premium-selected');out.replaceChildren();if(!chosen){out.textContent='Select a day to see scheduled bills and subscriptions.';return}const hits=items.filter(x=>schedule(x,month.getFullYear(),month.getMonth()).includes(chosen));if(mobileCalendar()){
+function schedule(item,year,mon){if(item.active===false||item.recurring_enabled===false)return [];const raw=String(item.due||'').slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(raw))return [];const [y,m,d]=raw.split('-').map(Number);let first=new Date(y,m-1,d),end=new Date(year,mon+1,0);if(item.frequency==='once')return y===year&&m===mon+1?[d]:[];if(first>end)return [];let dates=[];let cursor=new Date(first);for(let i=0;i<1500&&cursor<=end;i++){if(cursor.getFullYear()===year&&cursor.getMonth()===mon)dates.push(cursor.getDate());const before=cursor.getTime();if(item.frequency==='weekly')cursor.setDate(cursor.getDate()+7);else if(item.frequency==='yearly'){const target=cursor.getFullYear()+1;cursor=new Date(target,m-1,Math.min(d,new Date(target,m,0).getDate()))}else{const nextMonth=cursor.getMonth()+1;cursor=new Date(cursor.getFullYear(),nextMonth,Math.min(d,new Date(cursor.getFullYear(),nextMonth+1,0).getDate()))}if(cursor.getTime()<=before)break;}return dates;}
+function render(){const days=el('sq-premium-days');if(!days)return;const items=window.sqPremiumBills||[];el('sq-premium-monthly').textContent=money(items.filter(x=>x.active!==false&&x.frequency!=='once').reduce((s,x)=>s+Number(x.amount||0)*(x.frequency==='weekly'?52/12:x.frequency==='yearly'?1/12:1),0));el('sq-premium-active').textContent=items.filter(x=>x.active!==false&&(/subscription/i.test(x.kind||'')||/netflix|spotify|disney|hulu|youtube|claude|chatgpt|prime|apple tv/i.test(x.name||''))).length;const now=new Date(),future=new Date(now);future.setDate(now.getDate()+30);let upcoming=0;for(let t=new Date(now.getFullYear(),now.getMonth(),1);t<=future;t.setMonth(t.getMonth()+1)){for(const x of items)for(const day of schedule(x,t.getFullYear(),t.getMonth())){const date=new Date(t.getFullYear(),t.getMonth(),day);if(date>=new Date(now.getFullYear(),now.getMonth(),now.getDate())&&date<=future)upcoming++;}}el('sq-premium-upcoming').textContent=upcoming;window.dwBillsDesktopRender?.(items,schedule,kindOf);el('sq-premium-month').textContent=month.toLocaleDateString(undefined,{month:'long',year:'numeric'});days.replaceChildren();['M','T','W','T','F','S','S'].forEach(x=>{const a=document.createElement('span');a.textContent=x;days.append(a)});const first=(new Date(month.getFullYear(),month.getMonth(),1).getDay()+6)%7;for(let i=0;i<first;i++){const a=document.createElement('span');days.append(a)}const count=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();for(let d=1;d<=count;d++){const hits=items.filter(x=>schedule(x,month.getFullYear(),month.getMonth()).includes(d));const b=document.createElement('button');b.type='button';b.textContent=d;b.dataset.day=String(d);b.setAttribute('aria-label',new Date(month.getFullYear(),month.getMonth(),d).toLocaleDateString(undefined,{dateStyle:'full'})+(hits.length?', '+hits.length+' scheduled':''));b.setAttribute('aria-pressed',String(chosen===d));if(hits.length){b.classList.add('has-bill');if(mobileCalendar()){const dots=document.createElement('span');dots.className='dw-cal-dots';for(const kind of ['bill','subscription'])if(hits.some(x=>kindOf(x)===kind)){const dot=document.createElement('i');dot.className='dw-cal-dot-'+kind;dots.append(dot)}b.append(dots)}else{const dot=document.createElement('i');b.append(dot)}}if(chosen===d)b.classList.add('chosen');b.addEventListener('click',()=>{chosen=d;render()});days.append(b)}const out=el('sq-premium-selected');out.replaceChildren();if(!chosen){out.textContent='Select a day to see scheduled bills and subscriptions.';return}const hits=items.filter(x=>schedule(x,month.getFullYear(),month.getMonth()).includes(chosen));if(mobileCalendar()){
  const date=new Date(month.getFullYear(),month.getMonth(),chosen);const summary=document.createElement('div');summary.className='dw-cal-day-summary';
  const label=document.createElement('div'),dateText=document.createElement('strong'),count=document.createElement('small');dateText.textContent=date.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});count.textContent=hits.length+' scheduled '+(hits.length===1?'payment':'payments');label.append(dateText,count);
  const totals=document.createElement('div'),amount=document.createElement('strong'),due=document.createElement('small');amount.textContent=money(hits.reduce((sum,item)=>sum+Number(item.amount||0),0));due.textContent='due';totals.append(amount,due);summary.append(label,totals);out.append(summary);
@@ -8226,7 +8228,7 @@ function render(){const days=el('sq-premium-days');if(!days)return;const items=w
  for(const item of hits){const row=document.createElement('button');row.type='button';row.className='dw-cal-payment';const presentation=window.sqBillPresentation;const icon=presentation?.iconNode(item.icon&&item.icon!=='other'?item.icon:presentation.inferIcon(item.name));if(icon)row.append(icon);const copy=document.createElement('span'),name=document.createElement('strong'),type=document.createElement('small'),price=document.createElement('strong'),arrow=document.createElement('span');name.textContent=item.name||'Bill';type.textContent=kindOf(item)==='subscription'?'Subscription':'Bill';copy.append(name,type);price.textContent=money(item.amount);arrow.textContent='›';arrow.setAttribute('aria-hidden','true');row.append(copy,price,arrow);row.onclick=()=>window.sqPremiumDetails?.(item,window.sqPremiumTracker);list.append(row)}out.append(list);return;
 }const title=document.createElement('strong');title.textContent=new Date(month.getFullYear(),month.getMonth(),chosen).toLocaleDateString(undefined,{month:'long',day:'numeric'})+' · '+hits.length+' scheduled';out.append(title);if(!hits.length){const p=document.createElement('p');p.textContent='No scheduled charges for this day.';out.append(p)}hits.forEach(x=>{const line=document.createElement('div'),name=document.createElement('span'),amount=document.createElement('strong');name.textContent=x.name||'Bill';amount.textContent=money(x.amount);line.append(name,amount);out.append(line)})}
 window.sqPremiumRender=render;window.sqPremiumCalendarToday=()=>{const today=new Date();month=new Date(today.getFullYear(),today.getMonth(),1);chosen=today.getDate();render()};el('sq-premium-prev')?.addEventListener('click',()=>{month.setMonth(month.getMonth()-1);chosen=mobileCalendar()?1:null;render()});el('sq-premium-next')?.addEventListener('click',()=>{month.setMonth(month.getMonth()+1);chosen=mobileCalendar()?1:null;render()});
-window.sqPremiumDetails=function(item,trackerId){document.querySelector('.sq-premium-modal')?.remove();const overlay=document.createElement('div');overlay.className='sq-premium-modal';const card=document.createElement('section');card.className='sq-premium-dialog';card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');const h=document.createElement('h2');h.textContent=item.name||'Recurring bill';const price=document.createElement('div');price.className='sq-premium-price';price.textContent=money(item.amount);const dl=document.createElement('dl');[['Frequency',window.dwBillFrequency(item.frequency||'Monthly')],['Next due',window.dwBillDueDate(item.due||'Not scheduled')],['Status',item.active===false?'Inactive':'Scheduled'],['Payment','Not charged automatically']].forEach(([a,b])=>{const wrap=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=a;dd.textContent=b;wrap.append(dt,dd);dl.append(wrap)});const note=document.createElement('p');note.textContent='DoWeo records scheduled shared expenses. This is not a payment or bank transaction.';const close=document.createElement('button');close.classList.add('doweo-close-control');close.textContent='Close';const dismiss=()=>{overlay.remove();document.removeEventListener('keydown',esc)};const esc=e=>{if(e.key==='Escape')dismiss()};close.addEventListener('click',dismiss);overlay.addEventListener('click',e=>{if(e.target===overlay)dismiss()});document.addEventListener('keydown',esc);const edit=document.createElement('button');edit.type='button';edit.textContent=item.kind==='subscription'?'Edit subscription':'Edit bill';edit.addEventListener('click',()=>{dismiss();window.sqPremiumEdit?.(item,trackerId||window.sqPremiumTracker)});card.append(h,price,dl,note,edit,close);overlay.append(card);document.body.append(overlay);close.focus()};
+window.sqPremiumDetails=function(item,trackerId){document.querySelector('.sq-premium-modal')?.remove();const overlay=document.createElement('div');overlay.className='sq-premium-modal';const card=document.createElement('section');card.className='sq-premium-dialog';card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');const h=document.createElement('h2');h.textContent=item.name||'Recurring bill';const price=document.createElement('div');price.className='sq-premium-price';price.textContent=money(item.amount);const dl=document.createElement('dl');[['Frequency',window.dwBillFrequency(item.frequency||'Monthly')],['Next due',window.dwBillDueDate(item.due||'Not scheduled')],['Status',item.active===false?'Inactive':'Scheduled'],['Payment','Not charged automatically']].forEach(([a,b])=>{const wrap=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=a;dd.textContent=b;wrap.append(dt,dd);dl.append(wrap)});const note=document.createElement('p');note.textContent='DoWeo records scheduled shared expenses. This is not a payment or bank transaction.';const close=document.createElement('button');close.classList.add('doweo-close-control');close.textContent='Close';const dismiss=()=>{overlay.remove();document.removeEventListener('keydown',esc)};const esc=e=>{if(e.key==='Escape')dismiss()};close.addEventListener('click',dismiss);overlay.addEventListener('click',e=>{if(e.target===overlay)dismiss()});document.addEventListener('keydown',esc);const edit=document.createElement('button');edit.type='button';edit.textContent=item.kind==='subscription'?'Edit subscription':'Edit bill';edit.addEventListener('click',()=>{dismiss();window.sqPremiumEdit?.(item,trackerId||window.sqPremiumTracker)});card.append(h,price,dl,note);const mark=window.dwBillPaymentUI?.button(item,trackerId||window.sqPremiumTracker);if(mark){mark.addEventListener('click',dismiss,{capture:true});card.append(mark);}card.append(edit,close);overlay.append(card);document.body.append(overlay);close.focus()};
 window.sqPremiumEdit=function(item,trackerId){
  const previous=document.querySelector('.sq-bill-edit-overlay');previous?.remove();
  const overlay=document.createElement('div');overlay.className='sq-premium-modal sq-bill-edit-overlay';
@@ -8238,8 +8240,9 @@ window.sqPremiumEdit=function(item,trackerId){
  const amount=field('Amount','number',item.amount);amount.min='.01';amount.max='1000000000';amount.step='.01';
  const due=field('Next due date','date',item.due);
  const select=(labelText,choices,current)=>{const label=document.createElement('label');label.textContent=labelText;const el=document.createElement('select');el.style.cssText='display:block;width:100%;min-height:42px;margin-top:6px;box-sizing:border-box;border-radius:10px;padding:9px;background:#102B40;color:#F3F8FC;border:1px solid #355E72';for(const [value,text] of choices){const o=document.createElement('option');o.value=value;o.textContent=text;el.append(o)}el.value=current;label.append(el);form.append(label);return el};
- const frequency=select('Repeats',[['weekly','Weekly'],['monthly','Monthly'],['yearly','Yearly']],item.frequency||'monthly');
+ const frequency=select('Repeats',[['weekly','Weekly'],['monthly','Monthly'],['yearly','Yearly'],['once','One-time']],item.frequency||'monthly');
  const kind=select('Type',[['bill','Bill'],['subscription','Subscription']],item.kind||'bill');
+ const syncFrequency=()=>{const once=frequency.querySelector('option[value=once]');once.disabled=kind.value==='subscription';if(once.disabled&&frequency.value==='once')frequency.value='monthly';};kind.addEventListener('change',syncFrequency);syncFrequency();
  const note=document.createElement('p');note.textContent='Changes apply to future scheduled expenses, not payments already recorded. Changing the amount adjusts existing split proportions.';
  const message=document.createElement('p');message.setAttribute('role','status');message.setAttribute('aria-live','polite');
  const actions=document.createElement('div');actions.style.cssText='display:flex;flex-wrap:wrap;gap:12px;margin-top:18px';
@@ -10622,12 +10625,13 @@ document.getElementById('ac-log').addEventListener('click',function(){
   if(presentation){let saved;try{saved=localStorage.getItem(presentation.iconStorageKey(id,item.id))}catch(_){}info.append(presentation.iconNode(item.icon&&item.icon!=='other'?item.icon:(saved||presentation.inferIcon(item.name))));}
   info.append(copy);
   const actions=document.createElement('div');actions.className='dw-home-bill-actions';
-  for(const label of ['Details','Edit','Remove']){
+  for(const label of ['Details','Edit','Remove','Mark as Paid']){
    const button=document.createElement('button');button.type='button';button.textContent=label;actions.append(button);
    button.addEventListener('click',async()=>{
     if(active()?.id!==id)return;
     if(label==='Details'){window.sqPremiumDetails?.(item,id);return;}
     if(label==='Edit'){window.sqPremiumEdit?.(item,id);return;}
+    if(label==='Mark as Paid'){window.dwBillPaymentUI?.open(item,id);return;}
     if(!confirm('Remove this '+(item.kind==='subscription'?'subscription':'bill')+'?'))return;
     button.disabled=true;
     try{await window.squareUpApi('trackers/'+encodeURIComponent(id)+'/bills/'+encodeURIComponent(item.id),'DELETE');await load(true);}
@@ -14121,7 +14125,7 @@ const buttons=entries.map(([key,label])=>{const b=document.createElement('button
 function sync(){
  const mobile=media.matches;
  if(mobile&&filter.parentNode!==columns.parentNode)columns.before(filter);
- if(mobile&&paid.previousElementSibling!==columns)columns.after(paid);
+ if(paid.previousElementSibling!==columns)columns.after(paid);
  if(!mobile){delete columns.dataset.dwBillFilter;for(const {title,original} of listHeads)if(title&&title.textContent!==original)title.textContent=original;return;}
  const counts=entries.map(([, ,id])=>document.getElementById(id).querySelectorAll('.sq-bills-row').length);
  if(!manual){selected=counts[1]||!counts[0]?'subscription':'bill'}
@@ -14130,7 +14134,7 @@ function sync(){
  buttons.forEach((b,i)=>{const label=entries[i][1]+' ('+counts[i]+')';if(b.textContent!==label)b.textContent=label;b.setAttribute('aria-pressed',String(entries[i][0]===selected))});
  add.disabled=!selector.value;
  for(const row of columns.querySelectorAll('.sq-bills-row')){
-  if(!row.querySelector('.dw-bills-mobile-status')){const item=(window.sqPremiumBills||[]).find(x=>String(x.id)===row.dataset.dwBillId);const status=document.createElement('span');status.className='dw-bills-mobile-status';const today=new Date();const localDate=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');status.textContent=item?.active===false?'Paused':item?.due&&String(item.due).slice(0,10)>=localDate?'Upcoming':'Scheduled';row.querySelector('.sq-bill-price')?.after(status)}
+  if(!row.querySelector('.dw-bills-mobile-status')){const item=(window.sqPremiumBills||[]).find(x=>String(x.id)===row.dataset.dwBillId);const status=document.createElement('span');status.className='dw-bills-mobile-status';const today=new Date();const localDate=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');status.textContent=item?.active===false?'Paused':item?.due&&String(item.due).slice(0,10)<localDate?'Overdue':'Upcoming';row.querySelector('.sq-bill-price')?.after(status)}
   if(row.querySelector('.dw-bills-row-more'))continue;
   const more=document.createElement('button');more.type='button';more.className='dw-bills-row-more';more.textContent='›';more.setAttribute('aria-label','Show bill actions');more.setAttribute('aria-expanded','false');
   more.onclick=()=>{const expanded=row.dataset.dwExpanded!=='true';row.dataset.dwExpanded=String(expanded);more.setAttribute('aria-expanded',String(expanded));more.setAttribute('aria-label',expanded?'Hide bill actions':'Show bill actions');more.textContent=expanded?'⌄':'›'};
@@ -14721,7 +14725,7 @@ window.dwBillsDesktopRender=(items,schedule,kindOf)=>{
  if(state==='error')return;
  state='ready';
  const active=items.filter(x=>x.active!==false&&x.recurring_enabled!==false);
- const monthly=active.reduce((sum,x)=>sum+(Number(x.amount)||0)*(x.frequency==='weekly'?52/12:x.frequency==='yearly'?1/12:1),0);
+ const monthly=active.filter(x=>x.frequency!=='once').reduce((sum,x)=>sum+(Number(x.amount)||0)*(x.frequency==='weekly'?52/12:x.frequency==='yearly'?1/12:1),0);
  const now=new Date();const start=new Date(now.getFullYear(),now.getMonth(),now.getDate());const end=new Date(start);end.setDate(end.getDate()+29);
  const upcoming=[];
  for(let month=new Date(start.getFullYear(),start.getMonth(),1);month<=end;month.setMonth(month.getMonth()+1)){
@@ -14955,6 +14959,117 @@ html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page
 html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page.dw-bills-compact.dw-bills-calendar-open .dw-bills-paid-history{display:none!important}
 }
 </style>
+<style id="dw-bill-payment-style">
+/* UI_RELEASE: doweo-confirmed-bill-payments-20261129-v1 */
+html body.sq-bills-open #sq-bills-page#sq-bills-page .dw-bill-mark-paid,
+html body .dw-bill-mark-paid{background:#60F1AD!important;color:#0A1B2E!important;-webkit-text-fill-color:#0A1B2E!important;border:1px solid #60F1AD!important;border-radius:9px!important;font-weight:750!important;min-height:40px!important;padding:8px 12px!important;cursor:pointer}
+html body .dw-bill-mark-paid:disabled{opacity:.55;cursor:default}
+html body.sq-bills-open #sq-bills-page#sq-bills-page .dw-bills-paid-history{display:block!important;background:#0A1B2E!important;border:1px solid #355E72!important;border-radius:16px!important;padding:16px!important;margin-top:14px!important;color:#F3F8FC!important}
+html body.sq-bills-open #sq-bills-page#sq-bills-page .dw-bills-paid-history h3{margin:0 0 10px!important;color:#F3F8FC!important}
+.dw-bill-paid-entry{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid #355E72;flex-wrap:wrap}
+.dw-bill-paid-entry strong,.dw-bill-paid-entry span{color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important}
+.dw-bill-paid-entry small{display:block;color:#ABC6D7!important;-webkit-text-fill-color:#ABC6D7!important;margin-top:4px}
+.dw-bill-paid-entry button,.dw-bill-payment-dialog .dw-payment-cancel{background:#173750!important;border:1px solid #355E72!important;color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important;border-radius:9px;padding:10px;cursor:pointer}
+html body .dw-bill-payment-dialog{box-sizing:border-box;width:min(440px,calc(100vw - 28px));max-height:85dvh;overflow:auto;background:#102B40!important;color:#F3F8FC!important;border:1px solid #355E72!important;border-radius:18px;padding:22px;box-shadow:0 16px 52px #0008;font:inherit}
+.dw-bill-payment-dialog::backdrop{background:#0A1B2ECC}
+.dw-bill-payment-dialog h2{margin:0 0 8px!important;color:#F3F8FC!important;font-size:22px}
+.dw-bill-payment-dialog p,.dw-bill-payment-dialog label{color:#ABC6D7!important;-webkit-text-fill-color:#ABC6D7!important}
+.dw-bill-payment-dialog form{display:grid;gap:12px}
+.dw-bill-payment-dialog label:not(.dw-payment-check){display:grid;gap:6px;font-weight:600}
+.dw-bill-payment-dialog input:not([type=checkbox]),.dw-bill-payment-dialog select{box-sizing:border-box;width:100%;min-height:44px;background:#173750!important;color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important;border:1px solid #355E72!important;border-radius:9px;padding:10px;font-size:16px;color-scheme:dark}
+.dw-payment-check{display:flex;align-items:center;gap:8px}
+.dw-payment-check input{width:20px;height:20px;accent-color:#60F1AD}
+.dw-payment-buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dw-payment-status{min-height:18px;margin:0;font-size:13px}
+@media(max-width:760px){
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page.dw-bills-compact .sq-bills-row[data-dw-expanded='true'] .sq-premium-actions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page.dw-bills-compact .sq-bills-row .dw-bill-mark-paid{grid-column:1/-1;grid-row:1}
+}
+</style>
+<script id="dw-bill-payment-ui">
+(()=>{
+'use strict';
+const page=document.getElementById('sq-bills-page'),selector=document.getElementById('sq-bills-tracker');
+if(!page||!selector)return;
+let payments=[],current='',generation=0,state='empty';
+const section=()=>page.querySelector('.dw-bills-paid-history');
+const localDate=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+const money=n=>new Intl.NumberFormat(undefined,{style:'currency',currency:'USD'}).format(Number(n)||0);
+const displayDate=d=>{const parsed=new Date(String(d)+'T12:00:00');return Number.isNaN(parsed.getTime())?String(d):parsed.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})};
+const methods={automatic:'Automatic payment',card:'Card',bank:'Bank transfer',cash:'Cash',other:'Other'};
+const api=(tracker,method='GET',data,paymentId)=>window.squareUpApi('trackers/'+encodeURIComponent(tracker)+'/bill-payments'+(paymentId?'/'+encodeURIComponent(paymentId):''),method,data);
+const text=(tag,value)=>{const n=document.createElement(tag);n.textContent=value;return n};
+const action=(label,fn)=>{const b=text('button',label);b.type='button';b.addEventListener('click',fn);return b};
+function refresh(tracker){
+ window.dispatchEvent(new CustomEvent('squareup:bills-changed',{detail:{trackerId:tracker}}));
+ if(selector.value===tracker&&document.body.classList.contains('sq-bills-open'))selector.dispatchEvent(new Event('change'));
+}
+function render(){
+ const host=section();if(!host)return;
+ let output=host.querySelector('.dw-bill-history-output');if(!output){host.querySelector('p')?.remove();output=document.createElement('div');output.className='dw-bill-history-output';host.append(output);}
+ output.replaceChildren();
+ if(state!=='ready'){output.append(text('p',state==='loading'?'Loading payment history…':state==='error'?'Could not load payment history. Select the tracker again to retry.':'Choose a tracker to see confirmed payments.'));return;}
+ const tracker=current;
+ const entries=payments;
+ if(!entries.length){output.append(text('p','No confirmed payments yet.'));return;}
+ for(const item of entries){
+  const row=document.createElement('div');row.className='dw-bill-paid-entry';
+  const copy=document.createElement('div');copy.append(text('strong',item.name),text('small',(item.kind==='subscription'?'Subscription':'Bill')+' · Paid '+displayDate(item.paid_on)+' · '+(methods[item.payment_method]||'Other')));
+  if(item.next_due)copy.append(text('small','Next due '+displayDate(item.next_due)));
+  row.append(copy,text('strong',money(item.amount)));
+  if(item.can_undo){const undo=action('Undo payment',async()=>{
+   if(!confirm('Undo this payment and restore its previous due date?'))return;
+   undo.disabled=true;try{await api(tracker,'DELETE',undefined,item.id);refresh(tracker);}
+   catch(e){undo.disabled=false;const error=text('small',e.message||'Could not undo payment.');error.setAttribute('role','alert');copy.append(error);}
+  });row.append(undo);}
+  output.append(row);
+ }
+}
+function clear(tracker){generation++;current=tracker||'';payments=[];state=current?'loading':'empty';render();}
+async function load(tracker){
+ if(!tracker)return;current=tracker;const token=++generation;state='loading';render();
+ try{const rows=await api(tracker);if(token!==generation||selector.value!==tracker)return;if(!Array.isArray(rows))throw Error('Invalid payment history');payments=rows;state='ready';}
+ catch(e){if(token!==generation||selector.value!==tracker)return;state='error';}
+ render();
+}
+function open(item,tracker){
+ if(!item?.id||!tracker||item.active===false||document.querySelector('.dw-bill-payment-dialog'))return;
+ const origin=document.activeElement,dialog=document.createElement('dialog');dialog.className='dw-bill-payment-dialog';
+ dialog.setAttribute('aria-labelledby','dw-payment-title');
+ const title=text('h2','Mark as Paid');title.id='dw-payment-title';
+ const intro=text('p',item.name+' · Due '+displayDate(item.due));
+ const form=document.createElement('form'),status=text('p','');status.className='dw-payment-status';status.setAttribute('role','status');
+ const field=(label,node)=>{const l=text('label',label);l.append(node);form.append(l);return node};
+ const amount=document.createElement('input');amount.type='number';amount.min='0.01';amount.max='99999999';amount.step='0.01';amount.required=true;amount.value=Number(item.amount||0).toFixed(2);field('Amount paid ($)',amount);
+ const date=document.createElement('input');date.type='date';date.required=true;date.value=localDate();date.max=localDate();field('Payment date',date);
+ const method=document.createElement('select');for(const [value,label] of Object.entries(methods))method.add(new Option(label,value));method.value='other';field('Payment method',method);
+ const cash=document.createElement('input');cash.type='checkbox';const cashLabel=text('label','');cashLabel.className='dw-payment-check';cashLabel.append(cash,document.createTextNode('Also add to my Cash Flow'));form.append(cashLabel);
+ const hint=text('p',item.frequency==='once'?'This bill will move to Paid.':'This records the payment and advances the next due date by one billing cycle.');form.append(hint,text('p','This only records a payment you already made. DoWeo will not charge you.'),status);
+ const buttons=document.createElement('div');buttons.className='dw-payment-buttons';
+ let busy=false;
+ const cancel=action('Cancel',()=>{if(!busy)dialog.close()});cancel.className='dw-payment-cancel';
+ const submit=text('button','Confirm payment');submit.type='submit';submit.className='dw-bill-mark-paid';buttons.append(cancel,submit);form.append(buttons);
+ dialog.append(title,intro,form);document.body.append(dialog);
+ dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault()});dialog.addEventListener('close',()=>{dialog.remove();if(origin?.isConnected)origin.focus({preventScroll:true})});
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();if(busy)return;busy=true;submit.disabled=cancel.disabled=true;status.textContent='Recording payment…';
+  try{await api(tracker,'POST',{bill_id:item.id,expected_due:String(item.due).slice(0,10),paid_on:date.value,amount:Number(amount.value),payment_method:method.value,cashflow:cash.checked});dialog.close();refresh(tracker);}
+  catch(error){status.textContent=error.message||'Unable to record payment.';busy=false;submit.disabled=cancel.disabled=false;}
+ });
+ dialog.showModal();amount.focus();
+}
+function button(item,tracker){if(item.active===false)return null;const b=action('Mark as Paid',()=>open(item,tracker));b.className='dw-bill-mark-paid';return b;}
+function swipe(row){
+ let start=null;row.addEventListener('touchstart',e=>{if(e.touches.length===1&&!e.target.closest('button,input,select,a'))start=[e.touches[0].clientX,e.touches[0].clientY];else start=null;},{passive:true});
+ row.addEventListener('touchend',e=>{if(!start)return;const t=e.changedTouches[0],dx=t.clientX-start[0],dy=t.clientY-start[1];start=null;if(dx>65&&dx>Math.abs(dy)*1.5){if(row.dataset.dwExpanded!=='true')row.querySelector('.dw-bills-row-more')?.click();}},{passive:true});
+ row.addEventListener('touchcancel',()=>{start=null},{passive:true});
+}
+window.dwBillPaymentUI={open,button,swipe,clear,load};
+const cols=page.querySelector('.sq-bills-columns');if(cols)new MutationObserver(render).observe(cols,{attributes:true,attributeFilter:['data-dw-bill-filter']});
+matchMedia('(max-width:760px)').addEventListener('change',render);
+})();
+</script>
+
 </body>
 </html>
 

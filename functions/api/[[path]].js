@@ -3337,6 +3337,49 @@ function can(permission) {
   - owner, me, id, parts, method, body
 */
 
+// Confirmed payment history is separate from upcoming bill schedules.
+// This route is reached only after the existing tracker membership check.
+if (sub === 'bill-payments') {
+  if (method === 'GET' && parts.length === 3) {
+    const payments = await db('doweo_bill_payments', {
+      select:'id,bill_id,recorded_by,name,kind,amount,scheduled_due,paid_on,payment_method,next_due,created_at',
+      filters:{tracker_id:'eq.'+id},order:'paid_on.desc,created_at.desc',limit:500
+    });
+    return json(payments.map(({recorded_by,...payment})=>({...payment,can_undo:recorded_by===me.id})));
+  }
+  const callPaymentRpc = async (name, args) => {
+    const response = await fetch(URL_BASE+'/rest/v1/rpc/'+name,{
+      method:'POST',headers:{...baseHeaders,'Content-Type':'application/json'},body:JSON.stringify(args)
+    });
+    const result=await response.json().catch(()=>null);
+    if(!response.ok||!result)return fail('Unable to update the payment. Please try again.',409);
+    if(result.error)return fail(result.error,result.status||400);
+    return json(result);
+  };
+  if (method === 'POST' && parts.length === 3) {
+    if(!uuid.test(String(body.bill_id||'')))return fail('Invalid bill.',400);
+    const bill=(await db('squareup_bills',{filters:{tracker_id:'eq.'+id,id:'eq.'+body.bill_id},limit:1}))[0];
+    if(!bill)return fail('Bill not found.',404);
+    if(!owner&&(!can('add_expenses')||(bill.created_by!==me.id&&!can('edit_all_expenses'))))
+      return fail('You cannot record payments for this bill.',403);
+    const isDate=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&
+      Number.isFinite(Date.parse(value+'T12:00:00Z'))&&new Date(value+'T12:00:00Z').toISOString().slice(0,10)===value;
+    const amount=Number(body.amount), paymentMethod=String(body.payment_method||'');
+    if(!isDate(body.expected_due)||!isDate(body.paid_on)||!Number.isFinite(amount)||amount<.01||amount>99999999||
+      Math.abs(amount*100-Math.round(amount*100))>1e-6||
+      !['automatic','card','bank','cash','other'].includes(paymentMethod))
+      return fail('Enter valid payment details.',400);
+    return callPaymentRpc('doweo_record_bill_payment',{
+      p_tracker_id:id,p_bill_id:bill.id,p_actor_id:me.id,p_expected_due:body.expected_due,
+      p_paid_on:body.paid_on,p_amount:Math.round(amount*100)/100,p_method:paymentMethod,p_cashflow:body.cashflow===true
+    });
+  }
+  if(method==='DELETE'&&parts.length===4&&uuid.test(parts[3])){
+    return callPaymentRpc('doweo_undo_bill_payment',{p_tracker_id:id,p_payment_id:parts[3],p_actor_id:me.id});
+  }
+  return fail('Method not allowed.',405);
+}
+
 if (['bills', 'trips', 'vault'].includes(sub)) {
 
   const tables = {
@@ -3361,7 +3404,8 @@ if (['bills', 'trips', 'vault'].includes(sub)) {
 
     const records = await db(table, {
       filters: {
-        tracker_id: 'eq.' + id
+        tracker_id: 'eq.' + id,
+        ...(sub==='bills'?{completed_at:'is.null'}:{})
       },
       order: 'created_at.desc',
       limit: 200
@@ -3413,7 +3457,7 @@ if (sub === 'bills') {
     !Number.isFinite(value) ||
     value < 0 ||
     value > 1e9 ||
-    !['weekly', 'monthly', 'yearly'].includes(frequency)
+    !['once', 'weekly', 'monthly', 'yearly'].includes(frequency)
   ) {
     return fail('Invalid bill information.', 400);
   }
@@ -3422,7 +3466,7 @@ if (sub === 'bills') {
   const kind = String(body.kind || 'bill');
   const icon = clean(body.icon, 30) || 'other';
 
-  if (!['bill', 'subscription'].includes(kind)) {
+  if (!['bill', 'subscription'].includes(kind) || (kind==='subscription'&&frequency==='once')) {
     return fail('Invalid bill type.', 400);
   }
 
@@ -3581,6 +3625,7 @@ for (const x of shares) {
       filters: { tracker_id: 'eq.' + id, id: 'eq.' + recordId }, limit: 1
     }))[0];
     if (!existing) return fail('Bill not found.', 404);
+    if (existing.completed_at) return fail('Undo the recorded payment before editing this bill.', 409);
     if (!owner && String(existing.created_by).toLowerCase() !== String(me.id).toLowerCase() &&
         !can('edit_all_expenses')) return fail('You cannot edit this bill.', 403);
     const name = clean(body.name, 90);
@@ -3592,8 +3637,8 @@ for (const x of shares) {
       !Number.isNaN(Date.parse(due + 'T12:00:00Z')) &&
       new Date(due + 'T12:00:00Z').toISOString().slice(0,10) === due;
     if (!name || !validDate || !Number.isFinite(amount) || amount <= 0 ||
-        amount > 1e9 || !['weekly','monthly','yearly'].includes(frequency) ||
-        !['bill','subscription'].includes(kind))
+        amount > 1e9 || !['once','weekly','monthly','yearly'].includes(frequency) ||
+        !['bill','subscription'].includes(kind) || (kind==='subscription'&&frequency==='once'))
       return fail('Invalid bill details.', 400);
     const cents = Math.round(amount * 100);
     const previous = Array.isArray(existing.shares) ? existing.shares : [];
