@@ -27,6 +27,17 @@
 
 <style id="dw-brand-first-paint">
 @layer dwDeclutter;
+/* UI_RELEASE: doweo-sidebar-wordmark-20261128-v1 */
+@layer dwDeclutter {
+ html body>aside.sidebar .dw-sidebar-wordmark{display:none!important}
+ @media(min-width:901px){
+ html body:not(.side-collapsed)>aside.sidebar .sidebar-top-row{background:#06162E!important;border:0!important;padding:0!important;min-height:0!important;overflow:hidden!important}
+ html body:not(.side-collapsed)>aside.sidebar .sidebar-top-row .logo-btn{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-width:0!important;margin:0!important;padding:0!important;gap:0!important}
+ html body:not(.side-collapsed)>aside.sidebar .logo-btn :is(img.logo,.dw-ref-brand){display:none!important}
+ html body:not(.side-collapsed)>aside.sidebar .logo-btn .dw-sidebar-wordmark{display:block!important;width:100%!important;height:auto!important;max-width:100%!important;object-fit:contain!important;border-radius:0!important;box-shadow:none!important}
+ }
+}
+
 
 /* UI_RELEASE: doweo-declutter-20261128-v1
    Scoped visual treatment; native routes, forms, data and mobile dock unchanged. */
@@ -187,6 +198,7 @@ body>.dw-rail-edge[hidden],body.sq-auth-guest>.dw-rail-edge,body.sq-auth-loading
 html.sq-auth-loading body>.dw-rail-edge,body:has(>#sq-startup-overlay:not([hidden]))>.dw-rail-edge{display:none!important;visibility:hidden!important;pointer-events:none!important}
 /* UI_RELEASE: doweo-rail-arrow-no-overlap-20261128-v1 */
 body:has(>.dw-desktop-side-flyout:not([hidden]))>.dw-rail-edge{display:none!important;visibility:hidden!important;pointer-events:none!important}
+body:has(>aside.sidebar :is(details[open],button[aria-expanded='true']:not(#side-toggle)))>.dw-rail-edge{display:none!important;visibility:hidden!important;pointer-events:none!important}
 body>.dw-rail-edge{height:36px!important;width:26px!important;z-index:1000!important}
 
 body:not(.side-collapsed)>aside.sidebar{left:0!important;margin-left:0!important}
@@ -431,6 +443,7 @@ window.dwBillDueDate=function(value){
     <div class="sidebar-top-row">
       <span class="logo-btn">
         <img class="logo" src="/images/logo.png?v=doweo-mobile-brand-v3" alt="" width="40" height="40">
+        <img class="dw-sidebar-wordmark" src="data:image/webp;base64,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" width="360" height="120" alt="DoWeo">
       </span>
       <button type="button" id="notifications-toggle" class="notification-bell" aria-label="Open notifications" title="Notifications" aria-expanded="false" aria-controls="notifications-panel">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
@@ -12523,8 +12536,8 @@ html body.dw-chats-open #sq-startup-overlay[hidden]{display:none!important}
  const arrowObserver=new ResizeObserver(placeArrow);
  arrowObserver.observe(sidebar);arrowObserver.observe(nav);
  function placeArrow(){
-  // Anchor to the fixed rail header, never to a navigation row or its flyout.
-  const anchor=sidebar.querySelector('.sidebar-top-row');
+  // Restore the original Personal Finance position; CSS hides the control during flyouts.
+  const anchor=document.getElementById('dw-personal-finance')||document.getElementById('sqev-nav');
   const rail=sidebar.getBoundingClientRect();
   edge.hidden=!desktop.matches||!sidebar.getClientRects().length||!anchor?.getClientRects().length;
   if(edge.hidden)return;
