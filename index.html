@@ -5238,6 +5238,11 @@ function initMobileChatInbox(){
  function pinIds(){
   try{const ids=JSON.parse(localStorage.getItem(storageKey())||'[]');return Array.isArray(ids)?ids:[]}catch{return []}
  }
+ function toggleChatPin(x){
+  if(!currentUser||!x)return;
+  try{const ids=pinIds(),key=pinKey(x);localStorage.setItem(storageKey(),JSON.stringify(ids.includes(key)?ids.filter(id=>id!==key):[...ids,key]));}catch{alert('Could not save your pinned chat.');return;}
+  updatePin();paint();if(desktop()&&activeConversation)renderDetails(activeConversation);
+ }
  function updatePin(){
   const pinned=activeConversation&&pinIds().includes(pinKey(activeConversation));
   pinButton.textContent=pinned?'Unpin':'Pin';
@@ -5245,9 +5250,7 @@ function initMobileChatInbox(){
  }
  pinButton.onclick=()=>{
   if(!activeConversation||!currentUser)return;
-  const key=pinKey(activeConversation),ids=pinIds();
-  localStorage.setItem(storageKey(),JSON.stringify(ids.includes(key)?ids.filter(id=>id!==key):[...ids,key]));
-  updatePin();paintShortcuts();if(desktop()&&activeConversation)renderDetails(activeConversation);
+  toggleChatPin(activeConversation);
  };
  function prefsKey(x){return 'doweo.chat.display.'+currentUser.id+'.'+pinKey(x)}
  function prefs(x){try{return JSON.parse(localStorage.getItem(prefsKey(x)))||{}}catch{return {}}}
@@ -5281,7 +5284,7 @@ function initMobileChatInbox(){
      const picker=document.createElement('input');picker.type='file';picker.accept='image/*';
      picker.onchange=()=>{if(picker.files[0])setChatIcon(x,picker.files[0])};picker.click();
     }else{
-     const ids=pinIds(),key=pinKey(x);localStorage.setItem(storageKey(),JSON.stringify(ids.includes(key)?ids.filter(id=>id!==key):[...ids,key]));updatePin();paint();
+     toggleChatPin(x);
     }
    };actions.append(command);
   }
@@ -5317,6 +5320,7 @@ function initMobileChatInbox(){
    }
    selectSection(sections[0][2].length?'friends':'shared');
   }
+  if(!choosing&&!showHiddenChats&&media.matches){const pinned=pinIds();const selected=sections.flatMap(section=>section[2]).filter(x=>pinned.includes(pinKey(x)));for(const section of sections)section[2]=section[2].filter(x=>!pinned.includes(pinKey(x)));if(selected.length)sections.unshift(['pinned','Pinned Chats',selected]);}
   for(const [key,label,entries] of sections){
    if(!entries.length)continue;
    const heading=document.createElement('h3');heading.dataset.section=key;
@@ -5329,7 +5333,7 @@ function initMobileChatInbox(){
     if(prefs(x).icon){setAvatarPhoto(b.firstElementChild,prefs(x).icon);b.firstElementChild.textContent=''}else if(x.photo){const avatar=b.firstElementChild;avatarUrl(x.id,x.photo).then(url=>{if(url){setAvatarPhoto(avatar,url);avatar.textContent=''}})}
     b.setAttribute('aria-current',String(threadId===x.id));b.onclick=()=>openConversation(x);
      if(media.matches&&!choosing&&!showHiddenChats&&typeof window.dwBindChatSwipe==='function'){
-      b.classList.add('dw-chat-swipe-card');const swipe=window.dwBindChatSwipe(b,()=>showActions(x,b),()=>deleteChat(x));swipe.classList.add('dw-chat-swipe-row');rows.append(swipe);
+      b.classList.add('dw-chat-swipe-card');const swipe=window.dwBindChatSwipe(b,()=>showActions(x,b),()=>deleteChat(x),()=>toggleChatPin(x),pinIds().includes(pinKey(x)));swipe.classList.add('dw-chat-swipe-row');rows.append(swipe);
      }else rows.append(b);
     if(!media.matches&&!choosing){
      const more=document.createElement('button');more.type='button';more.className='dw-chat-more';more.textContent='•••';more.setAttribute('aria-label','Options for '+titleFor(x));more.onclick=()=>showActions(x,more);rows.append(more);
@@ -8748,8 +8752,8 @@ async function drawWallet(){
  document.getElementById('sq-wallet-mobile-export')?.addEventListener('click',()=>document.getElementById('sq-wallet-export')?.click());
 }
 
-window.dwBindChatSwipe=(card,onSettings,onDelete)=>bindTripSwipe(card,onSettings,onDelete,'chat');
-function bindTripSwipe(card,onSettings,onDelete,kind='trip'){
+window.dwBindChatSwipe=(card,onSettings,onDelete,onPin,pinned)=>bindTripSwipe(card,onSettings,onDelete,'chat',onPin,pinned);
+function bindTripSwipe(card,onSettings,onDelete,kind='trip',onPin=null,pinned=false){
  const row=document.createElement('div');row.className='dw-trip-swipe-row';
  const actions=document.createElement('div');actions.className='dw-trip-swipe-actions';
  let opened=false,gesture=null,suppressClick=false;
@@ -8760,8 +8764,9 @@ function bindTripSwipe(card,onSettings,onDelete,kind='trip'){
  const button=(label,kind,path,fn)=>{const b=document.createElement('button');b.type='button';b.className='dw-trip-swipe-'+kind;b.setAttribute('aria-label',label);b.tabIndex=-1;b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg><span>'+label+'</span>';b.onclick=e=>{e.stopPropagation();setOpen(false);fn();};return b;};
  const gear=button('Settings','settings','<circle cx="12" cy="12" r="3"/><path d="M10 2h4l1 3 3 1 3-1 2 4-2 2v2l2 2-2 4-3-1-3 1-1 3h-4l-1-3-3-1-3 1-2-4 2-2v-2L1 9l2-4 3 1 3-1Z"/>',onSettings);
  const trash=button('Delete','delete','<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>',onDelete);
+ if(onPin){row.classList.add('dw-swipe-with-pin');actions.append(button(pinned?'Unpin':'Pin','pin','<path d="M16 3l5 5-4 1-3 5v3l-3 1-5-5 1-3h3l5-3 1-4ZM9 15l-6 6"/>',onPin));}
  actions.append(gear,trash);row.append(actions,card);setOpen(false);
- card.setAttribute('aria-keyshortcuts','ArrowLeft ArrowRight Escape');card.title='Swipe left for '+kind+' settings and delete';
+ card.setAttribute('aria-keyshortcuts','ArrowLeft ArrowRight Escape');card.title='Swipe left for '+kind+' settings and delete'+(onPin?' or pin':'');
  card.addEventListener('pointerdown',e=>{if(!mobile()||!e.isPrimary||e.button!==0)return;suppressClick=false;gesture={id:e.pointerId,x:e.clientX,y:e.clientY,base:opened?-actions.offsetWidth:0,horizontal:false};});
  card.addEventListener('pointermove',e=>{
   if(!gesture||e.pointerId!==gesture.id)return;
@@ -8857,7 +8862,8 @@ async function drawWorkspace(){
   const type=tab==='trip'?'trip':'household';
   const [trackers,items,links]=await Promise.all([api('trackers'),api('finance/workspace?type='+type),api('finance/workspace-links?type='+type)]);
   if(!Array.isArray(items)||!Array.isArray(trackers)||!Array.isArray(links))throw Error('Could not load workspace');
-  const hiddenTripIds=new Set(type==='trip'?items.filter(x=>x.item_type==='Trip directory state'&&x.title==='Hidden trip').map(x=>x.tracker_id):[]);
+  const directoryState=type==='trip'?'Trip directory state':'Household directory state', hiddenTitle=type==='trip'?'Hidden trip':'Hidden household';
+  const hiddenTripIds=new Set(items.filter(x=>x.item_type===directoryState&&x.title===hiddenTitle).map(x=>x.tracker_id));
   const linkedIds=new Set(links.filter(item=>!hiddenTripIds.has(item.tracker_id)).map(item=>item.tracker_id));
   const isTrip=type==='trip';
 
@@ -8895,7 +8901,7 @@ async function drawWorkspace(){
       return linkedIds.has(t.id)?5:hasPlans?4:templateMatches?3:householdName?2:0;
     };
     const ordered=trackers.filter(t=>!hiddenTripIds.has(t.id)&&priority(t)>0).sort((a,b)=>priority(b)-priority(a));
-    const itemCount=id=>items.filter(x=>x.tracker_id===id).length;
+    const itemCount=id=>items.filter(x=>x.tracker_id===id&&x.item_type!==directoryState).length;
     const heading=isTrip?'Your trips':'Your households';
     content.innerHTML=`<section class="sq-ng-workspace-directory" aria-label="${heading}">
       <div class="sq-ng-workspace-directory-head">
@@ -9115,9 +9121,22 @@ async function drawWorkspace(){
     const list=visualDirectory.querySelector('.dw-trip-results,.sq-ng-workspace-directory-grid,.sq-ng-workspace-empty');
     const listPanel=document.createElement('section');listPanel.className='dw-visual-list-panel';list.before(listPanel);
     const listHeading=document.createElement('h3');listHeading.className='dw-visual-list-heading';listHeading.innerHTML='<span>'+heading+'</span><span class="dw-visual-count">'+ordered.length+'</span>';listPanel.append(listHeading,list);
+    let removingHousehold=false;
+    async function deleteHousehold(t){
+      if(removingHousehold||!confirm('Remove "'+(t.name||'this household')+'" from your Households list? The shared tracker, expenses and household plans will stay. Restore it using Link existing tracker.'))return;
+      removingHousehold=true;try{await api('finance/workspace','POST',{workspace_type:'household',tracker_id:t.id,title:'Hidden household',item_type:'Household directory state',notes:''});if(visualDirectory.isConnected&&!root.hidden)await render();}catch(err){alert(err.message||'Could not remove household.');}finally{removingHousehold=false;}
+    }
+    function householdSettings(t){
+      const dialog=document.createElement('dialog');dialog.className='dw-visual-workspace-dialog';dialog.setAttribute('aria-label','Household settings');dialog.innerHTML='<form><h2>Household Settings</h2><label>Household name<input name="name" maxlength="90" required></label><p>Renaming updates the linked tracker for its members.</p><p role="status"></p><div><button type="submit">Save changes</button><button type="button">Cancel</button></div></form>';
+      visualDirectory.append(dialog);const f=dialog.querySelector('form'),save=f.querySelector('[type=submit]'),feedback=f.querySelector('[role=status]');f.elements.name.value=t.name||'';
+      f.querySelector('[type=button]').onclick=()=>{if(!save.disabled)dialog.close()};dialog.addEventListener('cancel',e=>{if(save.disabled)e.preventDefault()});dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+      f.onsubmit=async e=>{e.preventDefault();const name=f.elements.name.value.trim();if(!name||save.disabled)return;save.disabled=true;try{await api('trackers/'+encodeURIComponent(t.id),'PATCH',{name});await api('finance/workspace-links','POST',{workspace_type:'household',tracker_id:t.id});dialog.close();if(visualDirectory.isConnected&&!root.hidden)await render();}catch(err){feedback.textContent=err.message||'Could not save settings.';save.disabled=false;}};dialog.showModal();
+    }
     if(!isTrip)for(const card of list.querySelectorAll('.sq-ng-workspace-directory-card')){
       const cover=card.querySelector('.sq-ng-workspace-cover');const small=cover.querySelector('small');const icon=document.createElement('span');icon.className='dw-visual-home-icon';icon.innerHTML=svgIcon('home');cover.append(icon);
       const meta=card.querySelector('.sq-ng-workspace-card-meta');const trackerText=document.createElement('span');trackerText.className='dw-visual-tracker-count';trackerText.textContent='1 tracker';meta.append(trackerText);
+      const t=ordered.find(x=>x.id===card.querySelector('[data-ng-workspace-open]').dataset.ngWorkspaceOpen);
+      if(t){const placeholder=document.createComment('household swipe');card.before(placeholder);const swipe=bindTripSwipe(card,()=>householdSettings(t),()=>deleteHousehold(t),'household');swipe.classList.add('dw-household-swipe-row');placeholder.replaceWith(swipe);}
     }
     if(isTrip){
       const controls=visualDirectory.querySelector('.dw-trip-controls');const filterButton=document.createElement('button');filterButton.type='button';filterButton.className='dw-visual-filter-toggle';filterButton.textContent='Search & filters';filterButton.setAttribute('aria-expanded','false');controls.before(filterButton);filterButton.onclick=()=>{const opened=controls.classList.toggle('dw-visual-filters-open');filterButton.setAttribute('aria-expanded',String(opened));};
@@ -9155,7 +9174,7 @@ async function drawWorkspace(){
       btn.disabled=true;status.textContent='Linking your '+workspaceName+'…';
       try{
         await api('finance/workspace-links','POST',{workspace_type:type,tracker_id:trackerId});
-        if(isTrip&&hiddenTripIds.has(trackerId))for(const marker of items.filter(x=>x.tracker_id===trackerId&&x.item_type==='Trip directory state'&&x.title==='Hidden trip'))await api('finance/workspace/'+marker.id,'DELETE');
+        if(hiddenTripIds.has(trackerId))for(const marker of items.filter(x=>x.tracker_id===trackerId&&x.item_type===directoryState&&x.title===hiddenTitle))await api('finance/workspace/'+marker.id,'DELETE');
         linkDialog.close();await render();
         status.textContent='Existing tracker linked. It will also appear on your other devices.';
       }catch(err){status.textContent='Could not link tracker: '+(err.message||err);linkFeedback.textContent=status.textContent;btn.disabled=false;}
@@ -9214,7 +9233,7 @@ async function drawWorkspace(){
     return;
   }
   const activeTracker=trackers.find(t=>t.id===activeId);
-  const visibleItems=items.filter(x=>x.tracker_id===activeId&&!(isTrip&&((x.item_type==='Trip details'&&x.title==='Trip profile')||x.item_type==='Trip directory state')));
+  const visibleItems=items.filter(x=>x.tracker_id===activeId&&x.item_type!==directoryState&&!(isTrip&&x.item_type==='Trip details'&&x.title==='Trip profile'));
   if(isTrip){
     drawTripWorkspace({activeId,activeTracker,visibleItems,metadata:tripMetadata(activeId),photo:localTripPhoto(activeId),tripDate,trackers,type,types});
     return;

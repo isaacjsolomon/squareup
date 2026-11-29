@@ -10128,3 +10128,16 @@ html body #sq-nextgen #dw-trip-settings-dialog .dw-trip-settings-save{width:100%
  @media(prefers-reduced-motion:reduce){html body #dw-chats#dw-chats #dw-chat-rows .dw-chat-swipe-card{transition:none!important}}
 }
 html body #dw-chats#dw-chats #dw-chat-rows .dw-chat-hidden-toggle{width:100%!important;display:block!important;background:transparent!important;color:#ABC6D7!important;border:1px solid #355E72!important;border-radius:12px!important;padding:10px!important;margin:12px 0!important;font-size:13px!important;text-align:center!important}
+
+/* UI_RELEASE: doweo-household-chat-pin-swipe-20261129-v1 */
+@media(min-width:901px){#sq-nextgen .dw-household-swipe-row{display:contents}}
+@media(max-width:900px){
+html body #sq-nextgen .dw-household-swipe-row{margin:0!important;border-radius:13px!important}
+html body #sq-nextgen .dw-household-swipe-row>.sq-ng-workspace-directory-card{position:relative!important;z-index:1;margin:0!important;touch-action:pan-y;transform:translateX(var(--dw-trip-drag,0px))!important;transition:transform .2s ease!important}
+html body #sq-nextgen .dw-household-swipe-row.dw-trip-swipe-open>.sq-ng-workspace-directory-card{transform:translateX(var(--dw-trip-drag,-144px))!important}
+html body #sq-nextgen .dw-household-swipe-row.dw-trip-swipe-dragging>.sq-ng-workspace-directory-card{transition:none!important}
+html body #dw-chats#dw-chats #dw-chat-rows .dw-chat-swipe-row.dw-swipe-with-pin .dw-trip-swipe-actions{width:216px;grid-template-columns:repeat(3,1fr)}
+html body #dw-chats#dw-chats #dw-chat-rows .dw-chat-swipe-row.dw-swipe-with-pin.dw-trip-swipe-open>.dw-chat-swipe-card{transform:translateX(var(--dw-trip-drag,-216px))!important}
+html body #dw-chats#dw-chats #dw-chat-rows .dw-trip-swipe-actions .dw-trip-swipe-pin{background:#204158!important;color:#60F1AD!important}
+@media(prefers-reduced-motion:reduce){html body #sq-nextgen .dw-household-swipe-row>.sq-ng-workspace-directory-card{transition:none!important}}
+}

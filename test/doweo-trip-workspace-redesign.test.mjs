@@ -72,26 +72,41 @@ test('mobile trip swipe exposes settings and delete without opening the trip',as
 });
 
 test('mobile chats reuse swipe actions without deleting shared messages or tracker membership',async()=>{
- assert.match(html,/window\.dwBindChatSwipe=\(card,onSettings,onDelete\)=>bindTripSwipe\(card,onSettings,onDelete,'chat'\)/);
- assert.match(html,/window\.dwBindChatSwipe\(b,\(\)=>showActions\(x,b\),\(\)=>deleteChat\(x\)\)/);
+ assert.match(html,/window\.dwBindChatSwipe=\(card,onSettings,onDelete,onPin,pinned\)=>bindTripSwipe\(card,onSettings,onDelete,'chat',onPin,pinned\)/);
+ assert.match(html,/window\.dwBindChatSwipe\(b,\(\)=>showActions\(x,b\),\(\)=>deleteChat\(x\),\(\)=>toggleChatPin\(x\),pinIds\(\).includes\(pinKey\(x\)\)\)/);
  assert.match(html,/doweo\.chat\.hidden\./);
  assert.match(html,/Existing messages and shared trackers will not be deleted/);
  const helperStart=source.indexOf('function bindTripSwipe('),helperEnd=source.indexOf('async function drawWorkspace()',helperStart);
  const browser=await chromium.launch({headless:true});
  try{
   const page=await browser.newPage({viewport:{width:390,height:800},hasTouch:true});
-  await page.setContent('<meta name="viewport" content="width=device-width,initial-scale=1"><section id="dw-chats"><div id="dw-chat-rows" style="width:360px"></div></section>');
+  await page.setContent('<meta name="viewport" content="width=device-width,initial-scale=1"><body class="dw-chats-open"><section id="dw-chats"><div id="dw-chat-rows" style="width:360px"></div></section></body>');
   await page.addStyleTag({content:css});
   await page.evaluate(helper=>{
    const bind=eval('('+helper+')'),card=document.createElement('button');card.className='dw-chat-swipe-card';card.textContent='Example chat';window.chatActions=[];card.onclick=()=>window.chatActions.push('open');
-   const row=bind(card,()=>window.chatActions.push('settings'),()=>window.chatActions.push('delete'),'chat');row.classList.add('dw-chat-swipe-row');document.getElementById('dw-chat-rows').append(row);
+   const row=bind(card,()=>window.chatActions.push('settings'),()=>window.chatActions.push('delete'),'chat',()=>window.chatActions.push('pin'),false);row.classList.add('dw-chat-swipe-row');document.getElementById('dw-chat-rows').append(row);
   },source.slice(helperStart,helperEnd));
   const card=page.locator('.dw-chat-swipe-card'),box=await card.boundingBox();
   await page.mouse.move(box.x+box.width-25,box.y+30);await page.mouse.down();await page.mouse.move(box.x+25,box.y+30,{steps:8});await page.mouse.up();
   await page.waitForTimeout(250);assert.equal(await page.locator('.dw-chat-swipe-row').evaluate(e=>e.classList.contains('dw-trip-swipe-open')),true);
   assert.deepEqual(await page.evaluate(()=>window.chatActions),[]);
-  await page.getByRole('button',{name:'Settings'}).click();assert.deepEqual(await page.evaluate(()=>window.chatActions),['settings']);
+  await page.getByRole('button',{name:'Pin',exact:true}).click();assert.deepEqual(await page.evaluate(()=>window.chatActions),['pin']);
   await card.focus();await card.press('ArrowLeft');await page.waitForTimeout(250);
-  await page.getByRole('button',{name:'Delete'}).click();assert.deepEqual(await page.evaluate(()=>window.chatActions),['settings','delete']);
+  await page.getByRole('button',{name:'Settings'}).click();assert.deepEqual(await page.evaluate(()=>window.chatActions),['pin','settings']);
+  await card.focus();await card.press('ArrowLeft');await page.waitForTimeout(250);
+  await page.getByRole('button',{name:'Delete'}).click();assert.deepEqual(await page.evaluate(()=>window.chatActions),['pin','settings','delete']);
  }finally{await browser.close()}
 });
+
+ test('household swipe keeps linked tracker data and shares the gesture handler',async()=>{
+ assert.match(source,/bindTripSwipe\(card,\(\)=>householdSettings\(t\),\(\)=>deleteHousehold\(t\),'household'\)/);
+ assert.match(source,/item_type:'Household directory state'/);
+ assert.match(source,/The shared tracker, expenses and household plans will stay/);
+ const helperStart=source.indexOf('function bindTripSwipe('),helperEnd=source.indexOf('async function drawWorkspace()',helperStart);
+ const browser=await chromium.launch({headless:true});try{
+ const page=await browser.newPage({viewport:{width:390,height:800},hasTouch:true});
+ await page.setContent('<meta name="viewport" content="width=device-width,initial-scale=1"><section id="sq-nextgen"><div id="fixture" style="width:360px"></div></section>');await page.addStyleTag({content:css});
+ await page.evaluate(helper=>{const bind=eval('('+helper+')'),card=document.createElement('article');card.className='sq-ng-workspace-directory-card';card.style.cssText='width:100%;height:100px;background:#102B40';const b=document.createElement('button');b.textContent='Open household';card.append(b);window.houseActions=[];b.onclick=()=>window.houseActions.push('open');const row=bind(card,()=>window.houseActions.push('settings'),()=>window.houseActions.push('delete'),'household');row.classList.add('dw-household-swipe-row');document.getElementById('fixture').append(row)},source.slice(helperStart,helperEnd));
+ const card=page.locator('.sq-ng-workspace-directory-card'),box=await card.boundingBox();assert.ok(box);await page.mouse.move(box.x+box.width-25,box.y+40);await page.mouse.down();await page.mouse.move(box.x+25,box.y+40,{steps:8});await page.mouse.up();await page.waitForTimeout(250);assert.equal(await page.locator('.dw-household-swipe-row').evaluate(e=>e.classList.contains('dw-trip-swipe-open')),true);assert.deepEqual(await page.evaluate(()=>window.houseActions),[]);await page.getByRole('button',{name:'Settings'}).click();assert.deepEqual(await page.evaluate(()=>window.houseActions),['settings']);await page.getByRole('button',{name:'Open household'}).focus();await page.getByRole('button',{name:'Open household'}).press('ArrowLeft');await page.waitForTimeout(250);await page.getByRole('button',{name:'Delete'}).click();assert.deepEqual(await page.evaluate(()=>window.houseActions),['settings','delete']);
+ }finally{await browser.close()}
+ });
