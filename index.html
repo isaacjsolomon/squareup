@@ -7793,7 +7793,7 @@ function setIcon(key){chosenIcon=key;$('sq-icon-current').replaceChildren(iconNo
 function renderIcons(){
  const q=search.value.trim().toLowerCase();clear.hidden=!q;
  iconTabs.replaceChildren();
- for(const category of categories){const button=document.createElement('button');button.type='button';button.textContent=category;button.classList.toggle('active',!q&&category===currentCategory);button.setAttribute('aria-pressed',String(!q&&category===currentCategory));button.addEventListener('click',()=>{currentCategory=category;search.value='';renderIcons();iconGrid.scrollTop=0});iconTabs.append(button)}
+ for(const category of categories){const button=document.createElement('button');button.type='button';button.textContent=category;button.classList.toggle('active',!q&&category===currentCategory);button.setAttribute('aria-pressed',String(!q&&category===currentCategory));button.addEventListener('click',()=>{currentCategory=category;search.value='';renderIcons();iconGrid.scrollTop=0;iconTabs.querySelector('button.active')?.focus({preventScroll:true})});iconTabs.append(button)}
  let visible=q?services.filter(x=>[x[0],x[1],x[3]].some(v=>v.toLowerCase().includes(q))):currentCategory==='Popular'?popularKeys.map(k=>services.find(x=>x[0]===k)).filter(Boolean):services.filter(x=>x[3]===currentCategory);
  if(!q&&currentCategory==='Other'){try{for(let i=0;i<localStorage.length;i++){const storageKey=localStorage.key(i);if(storageKey?.startsWith(customBillPrefix)){const key=storageKey.slice(customBillPrefix.length);if(isCustomBillIcon(key))visible.push([key,'Custom icon','＋','Other'])}}}catch(_){}}
  count.textContent=(q?'Search results':currentCategory)+' · '+visible.length;
@@ -7811,7 +7811,12 @@ file.addEventListener('change',async()=>{
 });
 iconTrigger.addEventListener('click',()=>{if(!iconPicker.hidden){closeIcons();return}iconPicker.hidden=false;iconTrigger.setAttribute('aria-expanded','true');search.value='';uploadMessage.textContent='';renderIcons()});
 iconPicker.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();closeIcons();iconTrigger.focus()}});
-document.addEventListener('click',e=>{if(!e.target.closest('.sq-icon-wrap'))closeIcons()});
+// UI_RELEASE: doweo-icon-category-stays-open-20261128-v1
+// Category rendering replaces the clicked button before bubbling finishes.
+// The event path still contains the original wrapper, even if the target is detached.
+document.addEventListener('click',e=>{
+ if(!iconPicker.hidden&&!e.composedPath().includes(iconTrigger.closest('.sq-icon-wrap')))closeIcons();
+});
 setIcon('other');
 
 function showBillSavedPopup({kind,name,amount,due,frequency,payerId,shares}){
