@@ -26,6 +26,7 @@
 <meta name="doweo-release" content="20261126-category-more-v7">
 
 <style id="dw-brand-first-paint">
+@layer dwDeclutter;
 @layer trackerMobile {
  /* Spending Analytics uses opaque surfaces for all text over the wallpaper. */
  #analytics-page .sq-analytics-header {
@@ -14564,6 +14565,7 @@ html body.sq-bill-dialog-active>.dw-rail-edge{display:none!important;visibility:
 <style id="dw-declutter-20261128">
 /* UI_RELEASE: doweo-declutter-20261128-v1
    Scoped visual treatment; native routes, forms, data and mobile dock unchanged. */
+@layer dwDeclutter {
 @layer trackerMobile {
  html body #tracker-dashboard.sq-tab-overview #dw-mobile-home-layered :is(.dw-mh-hero,.dw-mh-stat,.dw-mh-small,.dw-mh-activity){box-shadow:none!important;background-image:none!important}
  html body #tracker-dashboard.sq-tab-overview #dw-mobile-home-layered .dw-mh-snapshot{gap:0!important;border:1px solid #355E72!important;border-radius:14px!important;background:#102B40!important;overflow:hidden}
@@ -14610,12 +14612,14 @@ html body #form #dw-expense-advanced>summary::after{content:'+';color:#60F1AD;fo
 html body #form #dw-expense-advanced[open]>summary::after{content:'−'}
 html body #form #dw-expense-advanced>summary:focus-visible{outline:2px solid #60F1AD;outline-offset:2px}
 html body #form #dw-expense-advanced #due-date-wrap{color:#ABC6D7!important}
+html body #form #dw-expense-advanced:has(>#due-date-wrap[hidden]){display:none!important}
+}
 </style>
 <script id="dw-declutter-optional-fields">
 (function(){
  const options=document.getElementById('dw-expense-advanced'),due=document.getElementById('expense-due-date'),form=document.getElementById('form');
  if(!options||!due||!form)return;
- const sync=()=>{if(due.value)options.open=true;};
+ const sync=()=>{if(due.value&&!due.closest("[hidden]"))options.open=true;};
  due.addEventListener('change',sync);
  form.addEventListener('reset',()=>requestAnimationFrame(()=>{options.open=!!due.value;}));
  // Existing edit and creation flows may set the date programmatically.
