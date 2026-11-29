@@ -153,14 +153,16 @@ test('desktop Home remains full width after navigation and shows only four track
   await page.locator('#sq-bills-page').waitFor({state:'visible'});
   await page.evaluate(()=>document.getElementById('nav-home').click());
   await verifyHome('return-original-bills');
-  assert.ok(await page.locator('#dw-inline-tracker-picker').isVisible(),'switcher visible on Home Overview');
+  assert.equal(await page.locator('#dw-inline-tracker-picker').isVisible(),false,'switcher removed from Home Overview');
+  assert.equal(await page.locator('#dw-integrated-picker').isVisible(),false,'legacy alternate switcher removed');
+  assert.equal(await page.locator('#tracker-select').count(),1,'canonical tracker selector retained for navigation');
   for(const section of ['expenses','members','bills']){
    await page.evaluate(section=>document.querySelector('#tracker-dashboard [data-sq-tab="'+section+'"]').click(),section);
    await page.waitForTimeout(300);
    assert.equal(await page.locator('#dw-inline-tracker-picker').isVisible(),false,'switcher hidden on '+section);
    await page.evaluate(()=>document.getElementById('nav-home').click());
    await verifyHome('return-'+section);
-   assert.ok(await page.locator('#dw-inline-tracker-picker').isVisible(),'switcher restored on Overview');
+   assert.equal(await page.locator('#dw-inline-tracker-picker').isVisible(),false,'switcher stays removed on Overview');
   }
   for(const destination of ['nav-trackers','nav-analytics','sq-finance-nav','sqev-nav']){
    for(let attempt=0;attempt<2;attempt++){
