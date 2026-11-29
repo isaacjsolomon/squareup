@@ -26,6 +26,80 @@
 <meta name="doweo-release" content="20261126-category-more-v7">
 
 <style id="dw-brand-first-paint">
+/* UI_RELEASE: doweo-visual-workspace-directories-20261129-v1 */
+@layer dwVisualSpaces;
+@layer dwVisualSpaces{
+.dw-visual-intro,.dw-visual-quick-title,.dw-visual-action-copy,.dw-visual-list-heading,.dw-visual-home-icon,.dw-visual-tracker-count,.dw-visual-filter-toggle,.dw-visual-tip-copy{display:none!important}
+.dw-visual-list-panel{display:contents}
+html body #sq-nextgen .dw-visual-workspace-dialog:not([open]){display:none!important}
+html body #sq-nextgen .dw-visual-workspace-dialog[open]{display:block!important;position:fixed!important;inset:0!important;margin:auto!important;width:min(440px,calc(100vw - 32px))!important;max-width:calc(100vw - 32px)!important;height:max-content!important;max-height:85dvh!important;overflow:auto!important;padding:18px!important;border:1px solid #355E72!important;border-radius:20px!important;background:#102B40!important;color:#F3F8FC!important;box-sizing:border-box!important;transform:none!important}
+.dw-visual-workspace-dialog::backdrop{background:#0A1B2ED9}
+html body #sq-nextgen .dw-visual-workspace-dialog form:not([hidden]){display:grid!important;gap:12px!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important;color:#F3F8FC!important}
+html body #sq-nextgen .dw-visual-workspace-dialog form>div{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:8px!important}
+html body #sq-nextgen .dw-visual-workspace-dialog :is(input,select){grid-column:1/-1!important;width:100%!important;min-width:0!important;min-height:46px!important;background:#173750!important;color:#F3F8FC!important;font-size:16px!important;border:1px solid #355E72!important;border-radius:10px!important;padding:10px!important}
+html body #sq-nextgen .dw-visual-workspace-dialog button{min-height:44px!important;padding:10px 12px!important;border-radius:10px!important;background:#204158!important;color:#F3F8FC!important;border:1px solid #355E72!important}
+html body #sq-nextgen .dw-visual-workspace-dialog button[type=submit]{background:#60F1AD!important;color:#0A1B2E!important;-webkit-text-fill-color:#0A1B2E!important}
+html body #sq-nextgen .dw-visual-workspace-dialog p{color:#ABC6D7!important;font-size:13px!important}
+.dw-visual-modal-feedback:empty{display:none!important}
+@media(max-width:900px){
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory]:not([hidden]){position:fixed!important;top:0!important;left:0!important;right:0!important;bottom:calc(76px + env(safe-area-inset-bottom,0px))!important;display:block!important;height:auto!important;max-height:none!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;padding:0!important;margin:0!important;background:linear-gradient(180deg,#102B40,#0A1B2E 70%)!important;z-index:2147481500!important}
+html body.sq-finance-open:has(#sq-nextgen[data-dw-visual-directory]:not([hidden])) .wrap>.sq-mobile-top{visibility:visible!important;pointer-events:auto!important;z-index:2147481501!important;background:#102B40!important;backdrop-filter:none!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .sq-ng-shell{display:block!important;position:relative!important;inset:auto!important;transform:none!important;min-height:0!important;height:auto!important;max-height:none!important;overflow:visible!important;margin:0 auto!important;padding:calc(max(22px,env(safe-area-inset-top,0px)) + 64px) 16px 26px!important;max-width:650px!important;box-sizing:border-box!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .sq-ng-shell>:is(.sq-ng-header,.dw-section-tabs,.sq-ng-tabs){display:none!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] #sq-ng-content{display:block!important;position:static!important;padding:0!important;margin:0!important;min-height:0!important;height:auto!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .dw-visual-directory{display:grid!important;gap:15px!important;padding:0!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important;color:#F3F8FC!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .sq-ng-workspace-directory-head{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:12px!important;padding:0!important;margin:0!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .dw-visual-original-copy,html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .dw-trip-directory-back{display:none!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .dw-visual-intro{display:block!important;position:relative!important;isolation:isolate;min-height:138px;padding:12px 0 22px!important;overflow:hidden!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .dw-visual-intro>span{position:relative;z-index:1;display:block!important;color:#60F1AD!important;letter-spacing:.14em;font-weight:700;font-size:12px!important;margin-bottom:7px}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .dw-visual-intro h2{position:relative;z-index:1;font-size:clamp(30px,8vw,42px)!important;color:#F3F8FC!important;line-height:1.1!important;margin:0 0 7px!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .dw-visual-intro p{position:relative;z-index:1;max-width:61%;font-size:14px!important;line-height:1.45!important;color:#ABC6D7!important;margin:0!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .dw-visual-art{position:absolute;right:-4%;bottom:-4px;width:58%;height:auto;z-index:0;pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 24%)}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .dw-visual-art svg{display:block;width:100%;height:auto}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .sq-ng-workspace-directory-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0!important;width:100%!important;padding:13px!important;background:#102B40!important;border:1px solid #355E72!important;border-radius:17px!important;box-sizing:border-box!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .dw-visual-quick-title{display:block!important;grid-column:1/-1!important;font-size:17px!important;color:#F3F8FC!important;margin:0 0 9px!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .sq-ng-workspace-directory-actions button{display:flex!important;align-items:center!important;justify-content:center!important;min-height:84px!important;min-width:0!important;padding:4px 5px!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;background-image:none!important;box-shadow:none!important;color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .sq-ng-workspace-directory-actions button+button{border-left:1px solid #355E72!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .dw-visual-action-original{display:none!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .dw-visual-action-copy{display:flex!important;flex-direction:column!important;align-items:center!important;gap:6px!important;font-size:14px!important;font-weight:700!important;text-align:center;color:#F3F8FC!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .dw-visual-action-icon{display:grid!important;place-items:center;width:42px;height:42px;border:1px solid #355E72;border-radius:50%;color:#60F1AD!important;-webkit-text-fill-color:#60F1AD!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .dw-visual-action-icon svg{width:25px;height:25px;stroke:#60F1AD!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .dw-visual-list-panel{display:grid!important;gap:10px;padding:12px!important;background:#0A1B2E!important;border:1px solid #355E72!important;border-radius:18px!important;min-width:0!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .dw-visual-list-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;font-size:20px!important;font-weight:700!important;color:#F3F8FC!important;margin:0!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .dw-visual-count{display:inline-grid!important;place-items:center;min-width:30px;height:26px;border:1px solid #355E72;border-radius:20px;background:#173750;font-size:14px!important;color:#F3F8FC!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .sq-ng-workspace-directory-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important;margin:0!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .sq-ng-workspace-directory-card{position:relative!important;display:grid!important;grid-template-columns:46px minmax(0,1fr) 18px!important;align-items:center!important;gap:10px!important;padding:11px!important;min-height:72px!important;border:1px solid #355E72!important;border-radius:13px!important;background:#102B40!important;box-shadow:none!important;overflow:hidden!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .sq-ng-workspace-cover{display:grid!important;place-items:center!important;width:46px!important;height:46px!important;min-width:0!important;padding:0!important;margin:0!important;border:0!important;border-radius:11px!important;background:#204158!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .sq-ng-workspace-cover>span:not(.dw-visual-home-icon),html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .sq-ng-workspace-cover>small{display:none!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .dw-visual-home-icon{display:grid!important;place-items:center;color:#60F1AD!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .dw-visual-home-icon svg{width:25px;height:25px;stroke:#60F1AD!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .sq-ng-workspace-card-body{display:grid!important;gap:5px!important;padding:0!important;margin:0!important;min-width:0!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .sq-ng-workspace-card-body h3{font-size:16px!important;color:#F3F8FC!important;margin:0!important;overflow-wrap:anywhere}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .sq-ng-workspace-card-meta{display:flex!important;flex-wrap:wrap!important;gap:7px!important;color:#ABC6D7!important;font-size:12px!important;margin:0!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .sq-ng-workspace-card-meta>span{padding:0!important;background:transparent!important;border:0!important;color:#ABC6D7!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .sq-ng-workspace-card-meta>span:nth-child(2){display:none!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .dw-visual-tracker-count{display:inline!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .sq-ng-workspace-open{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:0!important;cursor:pointer!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .sq-ng-workspace-directory-card:after{content:'›';grid-column:3;grid-row:1;justify-self:end;color:#ABC6D7;font-size:25px;pointer-events:none}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .sq-ng-workspace-directory-card:focus-within{outline:2px solid #60F1AD!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .sq-ng-workspace-empty{padding:18px 10px!important;border:0!important;background:transparent!important;text-align:center;color:#ABC6D7!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .sq-ng-workspace-empty h3{font-size:17px!important;color:#F3F8FC!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .dw-visual-filter-toggle{display:flex!important;align-items:center!important;justify-content:space-between!important;min-height:42px!important;width:100%!important;padding:9px 12px!important;background:#102B40!important;border:1px solid #355E72!important;border-radius:12px!important;color:#ABC6D7!important;font-size:13px!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .dw-visual-filter-toggle:after{content:'⌄';color:#60F1AD}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .dw-trip-controls:not(.dw-visual-filters-open){display:none!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .dw-trip-results{display:grid!important;gap:7px!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .dw-trip-results h3{font-size:13px!important;color:#ABC6D7!important;margin:4px 0!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .dw-trip-list-card{grid-template-columns:48px minmax(0,1fr) 15px!important;min-height:74px!important;padding:10px!important;gap:10px!important;margin:0!important;border-radius:13px!important;background:#102B40!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .dw-trip-list-cover{width:48px!important;height:48px!important;background:#204158!important;color:#60F1AD!important;border-radius:11px!important;font-size:24px!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .dw-trip-list-body{gap:3px!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .dw-trip-list-body strong{font-size:16px!important;color:#F3F8FC!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .dw-trip-list-body small{font-size:12px!important;color:#ABC6D7!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .dw-visual-tip{display:block!important;margin:0!important;padding:12px!important;background:#173750!important;border:1px solid #355E72!important;border-radius:14px!important;color:#ABC6D7!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .dw-visual-tip-original{display:none!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .dw-visual-tip-copy{display:flex!important;align-items:center!important;gap:12px!important;color:#ABC6D7!important;font-size:13px!important;line-height:1.45!important}
+html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .dw-visual-tip-copy svg{flex:0 0 25px;width:25px;height:25px;stroke:#60F1AD!important}
+}
+}
 /* UI_RELEASE: doweo-mobile-bills-navy-priority-20261128-v2 */
 /* Declare before legacy layers: important rules in the first layer win. */
 @layer dwBillsMobileNavy, dwDeclutter;
@@ -8450,7 +8524,7 @@ cashflowLink?.addEventListener('click',()=>{
 });
 document.getElementById('sq-ng-mobile-select').addEventListener('change',e=>switchFinanceTab(e.target.value));root.querySelectorAll('[data-ng-tab]').forEach(b=>b.addEventListener('click',()=>switchFinanceTab(b.dataset.ngTab)));
 async function render(){
- root.removeAttribute('data-dw-trip-detail');root.removeAttribute('data-dw-trip-directory');
+ root.removeAttribute('data-dw-trip-detail');root.removeAttribute('data-dw-trip-directory');root.removeAttribute('data-dw-visual-directory');
  if(status.parentNode!==content.parentNode)content.before(status);
  const ticket=++renderToken, requestedTab=tab;
  syncSectionTabs();
@@ -8845,7 +8919,7 @@ async function drawWorkspace(){
       <p class="sq-ng-workspace-note">Each space uses an existing DoWeo tracker. Opening a tracker here does not change the balances or expenses in other trackers.</p>
      </section>`;
 
-    let tripPhoto='',tripDialog=null,tripFeedback=null;
+    let tripPhoto='',tripDialog=null,tripFeedback=null,householdDialog=null,linkDialog=null,linkFeedback=null;
     function createMessage(message){status.textContent=message;if(tripFeedback)tripFeedback.textContent=message}
     if(isTrip){
       const directory=content.querySelector('.sq-ng-workspace-directory');
@@ -9015,6 +9089,51 @@ async function drawWorkspace(){
       }
     }
 
+    // UI_RELEASE: doweo-visual-workspace-directories-20261129-v1
+    const visualDirectory=content.querySelector('.sq-ng-workspace-directory');
+    root.setAttribute('data-dw-visual-directory',type);
+    visualDirectory.classList.add('dw-visual-directory');
+    const visualHead=visualDirectory.querySelector('.sq-ng-workspace-directory-head');
+    const visualCopy=visualHead.querySelector('div:first-of-type');
+    const svgIcon=(kind)=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+({home:'<path d="m3 11 9-8 9 8M5 10v11h5v-7h4v7h5V10"/>',trip:'<rect x="5" y="6" width="14" height="16" rx="3"/><path d="M9 6V4a3 3 0 0 1 6 0v2M9 10v8m6-8v8"/>',link:'<path d="m10 13 4-4m-7 6-2 2a4 4 0 0 0 6 6l4-4a4 4 0 0 0 0-6M9 11a4 4 0 0 1 0-6l4-4a4 4 0 0 1 6 6l-2 2" transform="translate(1 0) scale(.9)"/>',bulb:'<path d="M9 18h6m-5 3h4M8 15a6 6 0 1 1 8 0l-1 2H9zM12 1v2M2 10h2m16 0h2M4 3l2 2m12 0 2-2"/>'}[kind]||'')+'</svg>';
+    const intro=document.createElement('div');intro.className='dw-visual-intro';
+    intro.innerHTML='<span>YOUR DOWEO SPACES</span><h2>'+(isTrip?'Trips':'Households')+'</h2><p>'+(isTrip?'Manage shared travel plans and spending with your group.':'Manage shared spaces for your home, family, and more.')+'</p>';
+    visualCopy.classList.add('dw-visual-original-copy');visualHead.prepend(intro);
+    const art=document.createElement('div');art.className='dw-visual-art';art.setAttribute('aria-hidden','true');
+    const landscape='<circle cx="190" cy="48" r="41" fill="#355E72"/><path d="M0 132 53 72 86 96 141 39 206 111 238 72 280 132Z" fill="#204158"/><path d="m105 76 36-37 36 40-24-10-12 5-12-9z" fill="#ABC6D7" opacity=".65"/><path d="M0 137Q85 98 143 128T280 113V180H0Z" fill="#173750"/><path d="M0 154Q65 129 130 144T280 137V180H0Z" fill="#355E72"/><path d="M0 166Q80 145 164 164T280 151V180H0Z" fill="#60F1AD" opacity=".32"/>';
+    const homeArt='<path d="M180 83 229 122H133Z" fill="#0A1B2E"/><path d="M143 119h76v49h-76z" fill="#ABC6D7"/><path d="M170 132h20v36h-20z" fill="#173750"/><path d="M150 132h14v16h-14zm47 0h14v16h-14z" fill="#60F1AD"/><path d="M207 99V87h9v19z" fill="#355E72"/><path d="M117 167v-21m-10 6 10-37 10 37zm124 15v-23m-12 8 12-43 12 43z" fill="#60F1AD" stroke="#204158" stroke-width="2"/>';
+    const tripArt='<rect x="144" y="103" width="48" height="65" rx="8" fill="#60F1AD" stroke="#173750" stroke-width="3"/><path d="M155 103V90h26v13M158 117v38m10-38v38m10-38v38" stroke="#355E72" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="155" cy="170" r="4" fill="#0A1B2E"/><circle cx="181" cy="170" r="4" fill="#0A1B2E"/><path d="M221 166V94" stroke="#ABC6D7" stroke-width="5"/><path d="M205 99h45l10 9-10 9h-45zM237 123h-42l-9 9 9 9h42z" fill="#ABC6D7"/><path d="M125 166 113 139l18 12m116 15 11-25-18 12" stroke="#60F1AD" stroke-width="4" fill="none" stroke-linecap="round"/>';
+    art.innerHTML='<svg viewBox="0 0 280 180" xmlns="http://www.w3.org/2000/svg">'+landscape+(isTrip?tripArt:homeArt)+'</svg>';
+    intro.append(art);
+    const quick=visualHead.querySelector('.sq-ng-workspace-directory-actions');
+    const quickTitle=document.createElement('h3');quickTitle.className='dw-visual-quick-title';quickTitle.textContent='Quick actions';quick.prepend(quickTitle);
+    for(const [id,label,kind] of [['sq-ng-workspace-new','Create '+workspaceName,isTrip?'trip':'home'],['sq-ng-workspace-link','Link tracker','link']]){
+      const b=quick.querySelector('#'+id);const existing=b.textContent; b.replaceChildren();
+      const original=document.createElement('span');original.className='dw-visual-action-original';original.textContent=existing;
+      const mobile=document.createElement('span');mobile.className='dw-visual-action-copy';mobile.innerHTML='<span class="dw-visual-action-icon">'+svgIcon(kind)+'</span><span>'+label+'</span>';b.append(original,mobile);
+    }
+    const list=visualDirectory.querySelector('.dw-trip-results,.sq-ng-workspace-directory-grid,.sq-ng-workspace-empty');
+    const listPanel=document.createElement('section');listPanel.className='dw-visual-list-panel';list.before(listPanel);
+    const listHeading=document.createElement('h3');listHeading.className='dw-visual-list-heading';listHeading.innerHTML='<span>'+heading+'</span><span class="dw-visual-count">'+ordered.length+'</span>';listPanel.append(listHeading,list);
+    if(!isTrip)for(const card of list.querySelectorAll('.sq-ng-workspace-directory-card')){
+      const cover=card.querySelector('.sq-ng-workspace-cover');const small=cover.querySelector('small');const icon=document.createElement('span');icon.className='dw-visual-home-icon';icon.innerHTML=svgIcon('home');cover.append(icon);
+      const meta=card.querySelector('.sq-ng-workspace-card-meta');const trackerText=document.createElement('span');trackerText.className='dw-visual-tracker-count';trackerText.textContent='1 tracker';meta.append(trackerText);
+    }
+    if(isTrip){
+      const controls=visualDirectory.querySelector('.dw-trip-controls');const filterButton=document.createElement('button');filterButton.type='button';filterButton.className='dw-visual-filter-toggle';filterButton.textContent='Search & filters';filterButton.setAttribute('aria-expanded','false');controls.before(filterButton);filterButton.onclick=()=>{const opened=controls.classList.toggle('dw-visual-filters-open');filterButton.setAttribute('aria-expanded',String(opened));};
+    }
+    const tip=visualDirectory.querySelector('.sq-ng-workspace-note');tip.classList.add('dw-visual-tip');const tipMobile=document.createElement('span');tipMobile.className='dw-visual-tip-copy';tipMobile.innerHTML=svgIcon('bulb')+'<span>'+(isTrip?'Use trips to organize your travel plans, track shared expenses, and keep everyone in sync.':'Use households to keep spending, plans, and members organized in one place.')+'</span>';const tipOriginal=document.createElement('span');tipOriginal.className='dw-visual-tip-original';tipOriginal.textContent=tip.textContent;tip.replaceChildren(tipOriginal,tipMobile);
+    function workspaceModal(form,id,label){
+      const dialog=document.createElement('dialog');dialog.id=id;dialog.className='dw-visual-workspace-dialog';dialog.setAttribute('aria-label',label);form.before(dialog);dialog.append(form);
+      const feedback=document.createElement('p');feedback.className='dw-visual-modal-feedback';feedback.setAttribute('role','status');form.append(feedback);
+      dialog.addEventListener('cancel',e=>{if(form.querySelector('[type=submit]').disabled)e.preventDefault()});
+      dialog.addEventListener('close',()=>{form.hidden=true});
+      return {dialog,feedback};
+    }
+    if(!isTrip){
+      const modal=workspaceModal(visualDirectory.querySelector('#sq-ng-workspace-create-form'),'dw-household-create-dialog','Create household');householdDialog=modal.dialog;tripFeedback=modal.feedback;
+    }
+    const linkedModal=workspaceModal(visualDirectory.querySelector('#sq-ng-workspace-link-form'),'dw-workspace-link-dialog','Link tracker');linkDialog=linkedModal.dialog;linkFeedback=linkedModal.feedback;
     if(!isTrip)content.querySelectorAll('[data-ng-workspace-open]').forEach(button=>button.addEventListener('click',()=>{
       openedWorkspaces[type]=button.dataset.ngWorkspaceOpen;
       try{sessionStorage.setItem('sq-ng-'+type+'-tracker',button.dataset.ngWorkspaceOpen)}catch(_){}
@@ -9025,10 +9144,9 @@ async function drawWorkspace(){
     const linkButton=document.getElementById('sq-ng-workspace-link');
     const linkForm=document.getElementById('sq-ng-workspace-link-form');
     linkButton.addEventListener('click',()=>{
-      linkForm.hidden=!linkForm.hidden;
-      if(!linkForm.hidden){if(tripDialog?.open)tripDialog.close();else createForm.hidden=true;linkForm.elements.tracker_id.focus();}
+      if(linkDialog.open)return;if(tripDialog?.open)tripDialog.close();if(householdDialog?.open)householdDialog.close();createForm.hidden=true;linkFeedback.textContent='';linkForm.hidden=false;linkDialog.showModal();linkForm.elements.tracker_id.focus();
     });
-    document.getElementById('sq-ng-workspace-link-cancel').addEventListener('click',()=>{linkForm.hidden=true;linkButton.focus();});
+    document.getElementById('sq-ng-workspace-link-cancel').addEventListener('click',()=>{if(linkForm.querySelector('[type=submit]').disabled)return;linkDialog.close();linkButton.focus();});
     linkForm.addEventListener('submit',async e=>{
       e.preventDefault();
       const trackerId=linkForm.elements.tracker_id.value;
@@ -9038,9 +9156,9 @@ async function drawWorkspace(){
       try{
         await api('finance/workspace-links','POST',{workspace_type:type,tracker_id:trackerId});
         if(isTrip&&hiddenTripIds.has(trackerId))for(const marker of items.filter(x=>x.tracker_id===trackerId&&x.item_type==='Trip directory state'&&x.title==='Hidden trip'))await api('finance/workspace/'+marker.id,'DELETE');
-        await render();
+        linkDialog.close();await render();
         status.textContent='Existing tracker linked. It will also appear on your other devices.';
-      }catch(err){status.textContent='Could not link tracker: '+(err.message||err);btn.disabled=false;}
+      }catch(err){status.textContent='Could not link tracker: '+(err.message||err);linkFeedback.textContent=status.textContent;btn.disabled=false;}
     });
     const closeCreate=document.getElementById('sq-ng-workspace-cancel');
     const submitting=()=>createForm.querySelector('[type="submit"]').disabled;
@@ -9054,11 +9172,11 @@ async function drawWorkspace(){
         linkForm.hidden=true;createForm.hidden=false;createMessage('');
         try{tripDialog.showModal();closeCreate.focus({preventScroll:true});createForm.querySelector('.dw-trip-modal-body').scrollTop=0}
         catch(error){createForm.hidden=true;createMessage('Could not open Create Trip. Please try again.')}
-      }else{createForm.hidden=!createForm.hidden;if(!createForm.hidden){linkForm.hidden=true;createForm.elements.name.focus()}}
+      }else{if(householdDialog.open)return;if(linkDialog.open)linkDialog.close();createForm.hidden=false;createMessage('');householdDialog.showModal();createForm.elements.name.focus()}
     });
     closeCreate.addEventListener('click',()=>{
       if(submitting())return;
-      if(tripDialog?.open)tripDialog.close();else createForm.hidden=true;
+      if(tripDialog?.open)tripDialog.close();else if(householdDialog?.open)householdDialog.close();else createForm.hidden=true;
     });
     createForm.addEventListener('submit',async e=>{
       e.preventDefault();
@@ -9088,7 +9206,7 @@ async function drawWorkspace(){
         try{await api('finance/workspace-links','POST',{workspace_type:type,tracker_id:detail.id});}
         catch(linkError){linked=false;console.warn('Created tracker; workspace link was not saved',linkError);}
         openedWorkspaces[type]=detail.id;
-        if(tripDialog?.open)tripDialog.close();
+        if(tripDialog?.open)tripDialog.close();if(householdDialog?.open)householdDialog.close();
         await render();
         status.textContent=linked?(detailsSaved?(isTrip?'':'Your new '+workspaceName+' is ready. Use Trackers to invite members.'):'Tracker created, but some trip details or photo could not be saved. Do not create a duplicate.'):'Tracker created, but cross-device linking failed. You can link it from this directory later.';
       }catch(err){createMessage('Could not create '+workspaceName+': '+(err.message||err));btn.disabled=false}
