@@ -6903,6 +6903,7 @@ document.addEventListener('click',function(event){var trigger=event.target.close
   const visible=el=>!!(el&&el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');
   function blocked(target){
     if(!target||target.closest('input,textarea,select,[contenteditable="true"],video,canvas,[role="slider"],.sq-mobile-nav'))return true;
+    if(!document.getElementById('sq-mobile-more-sheet')?.hidden&&document.getElementById('sq-mobile-more-sheet'))return true;
     if(target.closest('[data-no-swipe],.swiper,.carousel,[class*="carousel"],[class*="slider"]'))return true;
     if([...document.querySelectorAll('dialog[open],[role="dialog"],[aria-modal="true"],.modal.show,.modal.open,.modal.active,.overlay.show')].some(visible))return true;
     return false;
@@ -14123,7 +14124,7 @@ function restore(){for(const [el,props] of saved)for(const [key,[value,priority]
  const tabbar=document.createElement('div');tabbar.className='dw-launch-tabs';tabbar.setAttribute('role','tablist');tabbar.setAttribute('aria-label','More categories');
  const tiles=document.createElement('div');tiles.className='dw-launch-tiles';tiles.id='dw-launch-panel';tiles.setAttribute('role','tabpanel');
  const footer=document.createElement('div');footer.className='dw-launch-footer';
- const buttons=new Map();let active='finance',frame=0,wasOpen=false;
+ const buttons=new Map();let active='tracker',frame=0,wasOpen=false;
  function source(target){return /^[#.\[]/.test(target)?more.querySelector(target):document.getElementById(target)}
  function close(){more.querySelector('[data-sq-close]')?.click()}
  function waitForBillFilter(attempt=0){const filter=document.querySelector('.dw-bills-filter');const button=filter?.querySelectorAll('button')[1];if(button&&document.body.classList.contains('sq-bills-open')&&button.getClientRects().length){button.click();return}if(attempt<40)setTimeout(()=>waitForBillFilter(attempt+1),75)}
@@ -14158,6 +14159,37 @@ function restore(){for(const [el,props] of saved)for(const [key,[value,priority]
   tiles.replaceChildren(...groups.find(group=>group[0]===key)[2].map(([name,target])=>makeTile(name,target)));
   document.dispatchEvent(new Event('doweo:uiupdated'));
  }
+ // UI_RELEASE: doweo-more-tracker-first-swipe-20261129-v1
+ // Handle horizontal category gestures only inside the open More sheet.
+ let swipeStart=null;
+ function swipeEnabled(){return media.matches&&!more.hidden&&!host.hidden}
+ function swipeIndex(index,dx,dy,elapsed){
+  if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.8||elapsed>1200)return index;
+  return Math.max(0,Math.min(groups.length-1,index+(dx<0?1:-1)));
+ }
+ panel.addEventListener('touchstart',e=>{
+  swipeStart=null;
+  if(!swipeEnabled()||e.touches.length!==1||e.target.closest('input,textarea,select,[contenteditable="true"],[data-no-swipe],dialog'))return;
+  const t=e.touches[0];swipeStart={x:t.clientX,y:t.clientY,id:t.identifier,time:Date.now()};
+ },{passive:true});
+ panel.addEventListener('touchmove',e=>{
+  if(!swipeStart)return;
+  if(e.touches.length!==1){swipeStart=null;return}
+  const t=e.touches[0],dx=t.clientX-swipeStart.x,dy=t.clientY-swipeStart.y;
+  if(t.identifier!==swipeStart.id||(Math.abs(dy)>18&&Math.abs(dy)>Math.abs(dx)))swipeStart=null;
+ },{passive:true});
+ panel.addEventListener('touchend',e=>{
+  const start=swipeStart;swipeStart=null;
+  if(!start||!swipeEnabled()||e.changedTouches.length!==1)return;
+  const t=e.changedTouches[0];if(t.identifier!==start.id)return;
+  const index=groups.findIndex(group=>group[0]===active);
+  const next=swipeIndex(index,t.clientX-start.x,t.clientY-start.y,Date.now()-start.time);
+  if(next===index)return;
+  if(e.cancelable)e.preventDefault();
+  e.stopPropagation();
+  select(groups[next][0]);panel.scrollTop=0;
+ },{passive:false});
+ panel.addEventListener('touchcancel',()=>{swipeStart=null},{passive:true});
  host.append(tabbar,tiles,footer);
  head.after(host);
  // UI_RELEASE: doweo-mobile-beta-feedback-footer-20261128-v1
@@ -14166,7 +14198,7 @@ function restore(){for(const [el,props] of saved)for(const [key,[value,priority]
  function syncBetaRow(){const control=document.getElementById('dw-beta-more-action');if(control!==observedBeta){betaObserver.disconnect();observedBeta=control;if(control)betaObserver.observe(control,{attributes:true,attributeFilter:['style','hidden','disabled']})}const row=footer.querySelector('[data-launch-destination="dw-beta-more-action"]');if(row){const ready=Boolean(control&&control.style.display!=='none'&&!control.hidden&&!control.disabled);row.hidden=!ready;if(ready)row.style.removeProperty('display');else row.style.setProperty('display','none','important')}}
  function sync(){
   frame=0;
-  if(!media.matches||more.hidden){restore();host.hidden=true;panel.classList.remove('dw-more-tabbed');wasOpen=false;return}
+  if(!media.matches||more.hidden){restore();host.hidden=true;panel.classList.remove('dw-more-tabbed');wasOpen=false;swipeStart=null;return}
   host.hidden=false;panel.classList.add('dw-more-tabbed');
   const vh=window.visualViewport?.height||innerHeight,d=dock?.getBoundingClientRect(),dockY=d&&d.height>0?d.top:vh-76,bottom=Math.max(0,Math.ceil(vh-dockY));
   paint(more,{display:'flex',position:'fixed',top:'0',right:'0',bottom:bottom+'px',left:'0',width:'100%','max-width':'none',height:'auto','max-height':'none',padding:'0',margin:'0','box-sizing':'border-box','align-items':'stretch','justify-content':'center',background:'#0A1B2E','background-image':'none','backdrop-filter':'none','-webkit-backdrop-filter':'none','z-index':'2147483000',overflow:'hidden'});
@@ -14179,7 +14211,7 @@ function restore(){for(const [el,props] of saved)for(const [key,[value,priority]
   syncBetaRow();
   paint(logout,{display:'flex','align-items':'center','justify-content':'center',gap:'9px',width:'100%','min-height':'48px',height:'auto',margin:'0',padding:'8px 12px',background:'#102B40','background-image':'none',border:'1px solid #355E72','border-radius':'12px','box-shadow':'none',color:'#F3F8FC','font-size':'15px','font-weight':'650','flex-shrink':'0'});
   if(dock)paint(dock,{'z-index':'2147483001'});
-  if(!wasOpen){select(active);panel.scrollTop=0;wasOpen=true}
+  if(!wasOpen){select('tracker');panel.scrollTop=0;wasOpen=true}
  }
  function queue(){if(!frame)frame=requestAnimationFrame(sync)}
  new MutationObserver(queue).observe(more,{attributes:true,attributeFilter:['hidden']});
