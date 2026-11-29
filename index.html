@@ -8349,7 +8349,9 @@ desktopSections.addEventListener('change',()=>{if(!root.hidden){if(!desktopDesti
 function open(which,source='wallet',selectedTrackerId=null){
  if(which==='finance')financeOpenSource=source==='cashflow'?'cashflow':'wallet';
  if(desktopDestination(which))return;
- previousFinanceTabs=[];openedWorkspaces.trip=which==='trip'?selectedTrackerId:null;openedWorkspaces.household=which==='home'?selectedTrackerId:null;
+  // Standalone mobile workspace pages must leave the tracker gallery route.
+  if(!desktopSections.matches&&document.body.classList.contains('trackers-view')&&typeof settingsRoute==='function')settingsRoute('dashboard');
+  previousFinanceTabs=[];openedWorkspaces.trip=which==='trip'?selectedTrackerId:null;openedWorkspaces.household=which==='home'?selectedTrackerId:null;
  root.style.removeProperty('display');root.hidden=false;root.removeAttribute('aria-hidden');
  document.body.classList.add('sq-finance-open');
  syncFinanceSidebar();document.body.style.overflow='hidden';tab=which;render();
@@ -14098,7 +14100,11 @@ function restore(){for(const [el,props] of saved)for(const [key,[value,priority]
  function close(){more.querySelector('[data-sq-close]')?.click()}
  function waitForBillFilter(attempt=0){const filter=document.querySelector('.dw-bills-filter');const button=filter?.querySelectorAll('button')[1];if(button&&document.body.classList.contains('sq-bills-open')&&button.getClientRects().length){button.click();return}if(attempt<40)setTimeout(()=>waitForBillFilter(attempt+1),75)}
  function navigate(target){
-  if(target==='subscriptions'){const bill=source('[data-dw-mobile-section="bills"]');if(bill){bill.click();requestAnimationFrame(()=>waitForBillFilter())}return}
+   // A More page is a route, not a transparent layer over All Trackers.
+   const trackerPageActive=document.body.classList.contains('trackers-view');
+   const isPage=!['nav-trackers','dw-mobile-home-screen-install-native','dw-beta-more-action'].includes(target);
+   if(media.matches&&trackerPageActive&&isPage&&typeof settingsRoute==='function'&&(target==='subscriptions'||target==='bills-only'||source(target)))settingsRoute('dashboard');
+   if(target==='subscriptions'){const bill=source('[data-dw-mobile-section="bills"]');if(bill){bill.click();requestAnimationFrame(()=>waitForBillFilter())}return}
   if(target==='bills-only'){const bill=source('[data-dw-mobile-section="bills"]');bill?.click();return}
   const control=source(target);
   if(target==='dw-mobile-home-screen-install-native'){control?.click();return}
@@ -14758,6 +14764,22 @@ html body.sq-bill-dialog-active>.dw-rail-edge{display:none!important;visibility:
 </script>
 
 
+<style id="dw-mobile-page-isolation-20261128">
+/* UI_RELEASE: doweo-mobile-page-isolation-20261128-v1 */
+@media(max-width:900px){
+  /* Bills lives inside the tracker page: keep its parent when Bills is active. */
+  html body:not(.sq-bills-open):not(.trackers-view) #trackers-page#trackers-page,
+  html body:not(.sq-bills-open):is(.sq-finance-open,.sqev-page-open,.dw-chats-open,.dw-polls-open,.sq-help-view,.settings-view,.about-view,.analytics-view,.friends-view,.notifications-view,.split-view) #trackers-page#trackers-page{
+    display:none!important;visibility:hidden!important;pointer-events:none!important;
+  }
+  html body.sq-bills-open #trackers-page#trackers-page > :not(#sq-bills-page){display:none!important}
+  html body.sq-finance-open #sq-nextgen#sq-nextgen:not([hidden]){
+    background:#0A1B2E!important;background-image:none!important;opacity:1!important;
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  }
+  html body.sq-finance-open #sq-nextgen#sq-nextgen[hidden]{display:none!important}
+}
+</style>
 </body>
 </html>
 
