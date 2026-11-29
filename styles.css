@@ -10077,3 +10077,31 @@ html body #sq-global-search#sq-global-search button:focus-visible,html body #sq-
  html body #sq-global-search#sq-global-search.open{position:fixed!important;inset:0!important;padding:0!important;margin:0!important;display:flex!important;align-items:stretch!important;justify-content:center!important;background:#0A1B2E!important;overflow:hidden!important;z-index:2147483500!important}
  html body #sq-global-search#sq-global-search.open .sq-search-panel{box-sizing:border-box!important;width:100%!important;max-width:650px!important;height:100%!important;max-height:100dvh!important;min-height:0!important;padding:max(8px,env(safe-area-inset-top,0px)) 0 env(safe-area-inset-bottom,0px)!important;border:0!important;border-radius:0!important;overflow:hidden!important}
 }
+
+/* UI_RELEASE: doweo-trip-swipe-actions-20261129-v1 */
+#sq-nextgen .dw-trip-swipe-row{position:relative;min-width:0;margin:0 0 12px;overflow:hidden;border-radius:16px;isolation:isolate}
+#sq-nextgen .dw-trip-swipe-row>.dw-trip-list-card{position:relative;z-index:1;margin:0!important}
+#sq-nextgen .dw-trip-swipe-actions{display:none}
+@media(max-width:900px){
+ html body #sq-nextgen .dw-trip-swipe-row>.dw-trip-list-card{touch-action:pan-y;transform:translateX(var(--dw-trip-drag,0px))!important;transition:transform .2s ease!important;will-change:transform}
+ html body #sq-nextgen .dw-trip-swipe-row.dw-trip-swipe-open>.dw-trip-list-card{transform:translateX(var(--dw-trip-drag,-144px))!important}
+ html body #sq-nextgen .dw-trip-swipe-row.dw-trip-swipe-dragging>.dw-trip-list-card{transition:none!important}
+ html body #sq-nextgen .dw-trip-swipe-actions{position:absolute;inset:0 0 0 auto;width:144px;display:grid!important;grid-template-columns:1fr 1fr;gap:0;z-index:0}
+ html body #sq-nextgen .dw-trip-swipe-row .dw-trip-swipe-actions button{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-width:0;width:100%;height:100%;margin:0!important;padding:6px 2px!important;border:0!important;border-radius:0!important;box-shadow:none!important;font-size:12px!important;font-weight:700!important;color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important}
+ html body #sq-nextgen .dw-trip-swipe-row .dw-trip-swipe-actions .dw-trip-swipe-settings{background:#355E72!important}
+ html body #sq-nextgen .dw-trip-swipe-row .dw-trip-swipe-actions .dw-trip-swipe-delete{background:#C9343B!important}
+ html body #sq-nextgen .dw-trip-swipe-actions svg{width:24px;height:24px;stroke:currentColor!important}
+ html body #sq-nextgen .dw-trip-swipe-row:not(.dw-trip-swipe-open):not(.dw-trip-swipe-dragging) .dw-trip-swipe-actions{visibility:hidden;pointer-events:none}
+ html body #sq-nextgen .dw-trip-swipe-row.dw-trip-swipe-dragging .dw-trip-swipe-actions{pointer-events:none}
+ @media(prefers-reduced-motion:reduce){html body #sq-nextgen .dw-trip-swipe-row>.dw-trip-list-card{transition:none!important}}
+}
+html body #sq-nextgen #dw-trip-settings-dialog:not([open]){display:none!important}
+html body #sq-nextgen #dw-trip-settings-dialog[open]{position:fixed!important;inset:0!important;margin:auto!important;box-sizing:border-box!important;width:min(440px,calc(100% - 28px))!important;max-height:85dvh!important;overflow:auto!important;background:#102B40!important;color:#F3F8FC!important;border:1px solid #355E72!important;border-radius:20px!important;padding:18px!important;box-shadow:none!important}
+html body #sq-nextgen #dw-trip-settings-dialog::backdrop{background:rgba(10,27,46,.76)}
+html body #sq-nextgen #dw-trip-settings-dialog .dw-trip-settings-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+html body #sq-nextgen #dw-trip-settings-dialog h2{margin:0;color:#F3F8FC!important;font-size:23px!important}
+html body #sq-nextgen #dw-trip-settings-dialog .dw-trip-settings-name,html body #sq-nextgen #dw-trip-settings-dialog .dw-trip-settings-feedback{color:#ABC6D7!important;font-size:14px!important}
+html body #sq-nextgen #dw-trip-settings-dialog .dw-trip-settings-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+html body #sq-nextgen #dw-trip-settings-dialog label{display:grid;gap:6px;min-width:0;color:#ABC6D7!important;font-size:14px!important}
+html body #sq-nextgen #dw-trip-settings-dialog :is(input,select){box-sizing:border-box;width:100%;min-width:0;background:#173750!important;color:#F3F8FC!important;border:1px solid #355E72!important;color-scheme:dark;font-size:16px!important}
+html body #sq-nextgen #dw-trip-settings-dialog .dw-trip-settings-save{width:100%;background:#60F1AD!important;color:#0A1B2E!important;font-weight:700!important}

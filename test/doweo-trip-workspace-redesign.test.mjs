@@ -45,3 +45,28 @@ test('Trip workspace shows title first, no cover box, one progress visual, dark 
   }
  }finally{await browser.close()}
 });
+
+test('mobile trip swipe exposes settings and delete without opening the trip',async()=>{
+ const helperStart=source.indexOf('function bindTripSwipe('),helperEnd=source.indexOf('async function drawWorkspace()',helperStart);
+ assert.ok(helperStart>=0&&helperEnd>helperStart);
+ const browser=await chromium.launch({headless:true});
+ try{
+  const page=await browser.newPage({viewport:{width:390,height:800},hasTouch:true});
+  await page.setContent('<meta name="viewport" content="width=device-width,initial-scale=1"><section id="sq-nextgen"><div id="fixture" style="width:360px"></div></section>');
+  await page.addStyleTag({content:css});
+  await page.evaluate(helper=>{
+   const bind=eval('('+helper+')'),card=document.createElement('button');card.type='button';card.className='dw-trip-list-card';card.style.cssText='width:100%;height:120px';card.textContent='Australia 2027';
+   window.actions=[];card.addEventListener('click',()=>window.actions.push('open'));
+   document.getElementById('fixture').append(bind(card,()=>window.actions.push('settings'),()=>window.actions.push('delete')));
+  },source.slice(helperStart,helperEnd));
+  const card=page.locator('.dw-trip-list-card'),box=await card.boundingBox();
+  await page.mouse.move(box.x+box.width-30,box.y+40);await page.mouse.down();await page.mouse.move(box.x+30,box.y+40,{steps:8});await page.mouse.up();
+  await page.waitForTimeout(250);
+  assert.equal(await page.locator('.dw-trip-swipe-row').evaluate(e=>e.classList.contains('dw-trip-swipe-open')),true);
+  assert.deepEqual(await page.evaluate(()=>window.actions),[]);
+  await page.getByRole('button',{name:'Settings'}).click();assert.deepEqual(await page.evaluate(()=>window.actions),['settings']);
+  await card.focus();await card.press('ArrowLeft');await page.waitForTimeout(250);
+  await page.getByRole('button',{name:'Delete'}).click();assert.deepEqual(await page.evaluate(()=>window.actions),['settings','delete']);
+  assert.match(source,/item_type:'Trip directory state'/);assert.match(source,/!hiddenTripIds\.has\(t\.id\)/);assert.match(source,/Your shared tracker, expenses and trip plans will stay/);
+ }finally{await browser.close()}
+});
