@@ -6,6 +6,26 @@
  const results=document.getElementById('sq-search-results');
  if(!overlay||!input||!results||window.dwGlobalSearchReady)return;
  window.dwGlobalSearchReady=true;
+ const svgPaths={
+   all:'<path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/>',
+   people:'<circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M17 4a3 3 0 0 1 0 6m1 4a5 5 0 0 1 3 5"/>',
+   trackers:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 9h8M8 13h8M8 17h4"/>',
+   expenses:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/>',
+   person:'<circle cx="12" cy="8" r="3.5"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
+   receipt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3"/>',
+   search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
+   chevron:'<path d="m9 6 6 6-6 6"/>',
+   other:'<circle cx="12" cy="12" r="9"/><path d="M8 12h.01M12 12h.01M16 12h.01"/>'
+ };
+ function icon(key){const el=document.createElement('span');el.setAttribute('aria-hidden','true');el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(svgPaths[key]||svgPaths.other)+'</svg>';return el;}
+ const groupCategory=name=>name==='Trackers'?'trackers':['Shared tracker members','Friends','Friend profiles'].includes(name)?'people':['Expenses & payments','Personal transactions','Bills & subscriptions'].includes(name)?'expenses':'other';
+ let selectedFilter='all';
+ const filterBar=document.createElement('div');filterBar.className='dw-search-filters';filterBar.setAttribute('role','group');filterBar.setAttribute('aria-label','Search result categories');
+ for(const [key,label] of [['all','All'],['people','People'],['trackers','Trackers'],['expenses','Expenses']]){
+   const b=document.createElement('button');b.type='button';b.dataset.searchFilter=key;b.setAttribute('aria-pressed',String(key==='all'));const labelEl=document.createElement('span');labelEl.textContent=label;b.append(icon(key),labelEl);b.addEventListener('click',()=>{selectedFilter=key;syncFilters();render();results.scrollTop=0;});filterBar.append(b);
+ }
+ function syncFilters(){for(const b of filterBar.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.searchFilter===selectedFilter));}
+ const head=input.parentElement;const magnifier=icon('search');magnifier.className='dw-search-magnifier';head.prepend(magnifier);head.after(filterBar);
  const launch=document.createElement('button');
  launch.type='button';launch.className='sq-search-launch';
  launch.innerHTML='<span aria-hidden="true">⌕</span> Search <kbd>⌘ K</kbd>';
@@ -41,15 +61,16 @@
  function appendGroup(name,items){
    if(!items.length)return 0;
    const heading=document.createElement('div');heading.className='sq-search-group';
-   heading.textContent=name+(items.length>12?' · showing 12 of '+items.length:'');
+   const category=groupCategory(name);const headingIcon=icon(category);const headingLabel=document.createElement('span');headingLabel.textContent=name+(items.length>12?' · showing 12 of '+items.length:'');heading.append(headingIcon,headingLabel);
    results.append(heading);
    items.slice(0,12).forEach(item=>{
      const button=document.createElement('button');button.type='button';button.className='sq-search-hit';
-     const glyph=document.createElement('span');glyph.className='sq-search-hit-icon';glyph.textContent=item.icon||'⌕';glyph.setAttribute('aria-hidden','true');
+     const glyph=icon(category==='people'?'person':category==='expenses'?'receipt':category);glyph.className='sq-search-hit-icon';
+     if(item.trackerId&&typeof window.dwMobileTrackerBanner==='function'){glyph.classList.add('dw-search-tracker-art');Promise.resolve(window.dwMobileTrackerBanner(item.trackerId,glyph)).catch(()=>{});}
      const body=document.createElement('span');body.className='sq-search-hit-copy';
      const strong=document.createElement('strong');strong.textContent=text(item.title);
      const small=document.createElement('small');small.textContent=text(item.sub);
-     body.append(strong,small);button.append(glyph,body);
+     const arrow=icon('chevron');arrow.className='dw-search-chevron';body.append(strong,small);button.append(glyph,body,arrow);
      button.addEventListener('click',async()=>{
        close();
        try{await item.action()}catch(error){console.error('Search navigation:',error);alert(error?.message||'Could not open this result.');}
@@ -62,7 +83,7 @@
    ensureIndex();
    returnFocus=document.activeElement;
    overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');
-   input.value='';profile={query:'',rows:[],loading:false,error:false};
+   selectedFilter='all';syncFilters();results.scrollTop=0;input.value='';profile={query:'',rows:[],loading:false,error:false};
    render();input.focus();
    // Populate authenticated sources immediately instead of waiting for the first keystroke.
    if(activeOwner())void loadIndex();
@@ -87,7 +108,7 @@
  });
  overlay.addEventListener('keydown',event=>{
    if(event.key!=='Tab'||!overlay.classList.contains('open'))return;
-   const focusable=[input,document.getElementById('sq-search-close'),...results.querySelectorAll('button:not([disabled])')].filter(Boolean);
+   const focusable=[input,document.getElementById('sq-search-close'),...filterBar.querySelectorAll('button:not([disabled])'),...results.querySelectorAll('button:not([disabled])')].filter(Boolean);
    const first=focusable[0],last=focusable[focusable.length-1];
    if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
    else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
@@ -176,7 +197,7 @@
    if(ctx.active&&validId(ctx.active.id)&&!all.some(t=>text(t.id)===text(ctx.active.id)))all.push(ctx.active);
    const trackerById=new Map(all.map(t=>[text(t.id),t]));
    const trackerHits=all.filter(t=>matches(q,t.name,t.description,t.currency,t.role,t.category)).map(t=>({
-     icon:'▣',title:text(t.name||'Tracker'),sub:'Shared tracker',action:()=>goTracker(t)
+     icon:'▣',trackerId:t.id,title:text(t.name||'Tracker'),sub:'Shared tracker',action:()=>goTracker(t)
    }));
    let memberHits=[],expenseHits=[],pollHits=[],billHits=[],messageHits=[],wishHits=[];
    const seenMembers=new Set(),seenExpenses=new Set();
@@ -269,11 +290,12 @@
      ['Messages',messageHits],
      ['Wishlist ideas',wishHits]
    ];
-   const count=groups.reduce((total,[name,items])=>total+appendGroup(name,items),0);
+   const visibleGroups=groups.filter(([name])=>selectedFilter==='all'||groupCategory(name)===selectedFilter);
+   const count=visibleGroups.reduce((total,[name,items])=>total+appendGroup(name,items),0);
    if(!ctx.userId)addMessage('Sign in to search your shared content and DoWeo profiles.');
    else if(q.length<2)addMessage('Type at least 2 characters to search all your accessible content.');
    else if(cache.loading||profile.loading)addMessage('Searching your accessible DoWeo content…');
-   else if(!count)addMessage('No matching content found. Try another name, tracker, question, or keyword.');
+   else if(!count)addMessage(selectedFilter==='all'?'No matching content found. Try another name, tracker, question, or keyword.':'No matches in this category. Choose All to see other results.');
    if(cache.errors>0&&!cache.loading&&ctx.userId)
      addMessage('Some sources could not be loaded. Try reopening search to refresh.');
  }

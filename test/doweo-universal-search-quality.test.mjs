@@ -99,3 +99,14 @@ test('search preloads the signed-in account and includes private financial histo
   assert.match(search,/\['Friend profiles',profileHits\]/);
   assert.match(html,/field\.dispatchEvent\(new Event\('input',\{bubbles:true\}\)\)/);
 });
+
+test('compact search filters keep all indexed categories available and use accessible controls',()=>{
+  assert.match(search,/\['all','All'\],\['people','People'\],\['trackers','Trackers'\],\['expenses','Expenses'\]/);
+  assert.match(search,/selectedFilter==='all'\|\|groupCategory\(name\)===selectedFilter/);
+  assert.match(search,/aria-pressed/);
+  assert.match(search,/filterBar\.querySelectorAll\('button:not\(\[disabled\]\)'\)/);
+  assert.match(search,/window\.dwMobileTrackerBanner\(item\.trackerId,glyph\)/);
+  assert.match(mobileCss,/doweo-compact-search-20261128-v2/);
+  assert.match(mobileCss,/\.sq-search-hit-copy small\{[^}]*color:#ABC6D7!important/);
+  assert.match(mobileCss,/#sq-global-search#sq-global-search\.open\{[^}]*background:#0A1B2E!important/);
+});
