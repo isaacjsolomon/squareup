@@ -14016,7 +14016,12 @@ const media=matchMedia('(max-width:760px)');
 const title=page.querySelector('.sq-bills-title'),columns=page.querySelector('.sq-bills-columns');
 const selector=document.getElementById('sq-bills-tracker'),toggle=document.getElementById('sq-bill-mobile-toggle');
 if(!title||!columns||!selector||!toggle)return;
-const add=document.createElement('button');add.className='dw-bills-add';add.type='button';add.textContent='+ Add';add.setAttribute('aria-label','Add a bill or subscription');add.onclick=()=>toggle.click();title.append(add);
+const add=document.createElement('button');add.className='dw-bills-add';add.type='button';add.textContent='+ Add New';add.setAttribute('aria-label','Add a bill or subscription');add.onclick=()=>toggle.click();title.append(add);
+// UI_RELEASE: doweo-mobile-bills-schedule-redesign-20261128-v1
+const intro=document.createElement('p');intro.className='dw-bills-mobile-intro';intro.textContent='Manage recurring subscriptions and upcoming bills.';title.querySelector('div')?.append(intro);
+const paid=document.createElement('section');paid.className='dw-bills-paid-history';paid.innerHTML='<h3><span aria-hidden="true">✓</span> Paid</h3><p>Confirmed payment history is not available yet.</p>';columns.after(paid);
+const listHeads=entriesPlaceholder();
+function entriesPlaceholder(){return Array.from(columns.querySelectorAll('.sq-bills-list-head')).map(head=>({head,title:head.querySelector('h3'),original:head.querySelector('h3')?.textContent}))}
 const filter=document.createElement('div');filter.className='dw-bills-filter';filter.setAttribute('role','group');filter.setAttribute('aria-label','Filter recurring payments');
 const entries=[['bill','Bills','sq-bills-bill-list'],['subscription','Subscriptions','sq-bills-sub-list']];
 let selected='subscription',manual=false;
@@ -14024,13 +14029,16 @@ const buttons=entries.map(([key,label])=>{const b=document.createElement('button
 function sync(){
  const mobile=media.matches;
  if(mobile&&filter.parentNode!==columns.parentNode)columns.before(filter);
- if(!mobile){delete columns.dataset.dwBillFilter;return;}
+ if(mobile&&paid.previousElementSibling!==columns)columns.after(paid);
+ if(!mobile){delete columns.dataset.dwBillFilter;for(const {title,original} of listHeads)if(title&&title.textContent!==original)title.textContent=original;return;}
  const counts=entries.map(([, ,id])=>document.getElementById(id).querySelectorAll('.sq-bills-row').length);
  if(!manual){selected=counts[1]||!counts[0]?'subscription':'bill'}
  columns.dataset.dwBillFilter=selected;
+ listHeads.forEach(({title},i)=>{const next='Upcoming ('+counts[i]+')';if(title&&title.textContent!==next)title.textContent=next});
  buttons.forEach((b,i)=>{const label=entries[i][1]+' ('+counts[i]+')';if(b.textContent!==label)b.textContent=label;b.setAttribute('aria-pressed',String(entries[i][0]===selected))});
  add.disabled=!selector.value;
  for(const row of columns.querySelectorAll('.sq-bills-row')){
+  if(!row.querySelector('.dw-bills-mobile-status')){const item=(window.sqPremiumBills||[]).find(x=>String(x.id)===row.dataset.dwBillId);const status=document.createElement('span');status.className='dw-bills-mobile-status';const today=new Date();const localDate=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');status.textContent=item?.active===false?'Paused':item?.due&&String(item.due).slice(0,10)>=localDate?'Upcoming':'Scheduled';row.querySelector('.sq-bill-price')?.after(status)}
   if(row.querySelector('.dw-bills-row-more'))continue;
   const more=document.createElement('button');more.type='button';more.className='dw-bills-row-more';more.textContent='›';more.setAttribute('aria-label','Show bill actions');more.setAttribute('aria-expanded','false');
   more.onclick=()=>{const expanded=row.dataset.dwExpanded!=='true';row.dataset.dwExpanded=String(expanded);more.setAttribute('aria-expanded',String(expanded));more.setAttribute('aria-label',expanded?'Hide bill actions':'Show bill actions');more.textContent=expanded?'⌄':'›'};
@@ -14778,6 +14786,50 @@ html body.sq-bill-dialog-active>.dw-rail-edge{display:none!important;visibility:
     -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
   }
   html body.sq-finance-open #sq-nextgen#sq-nextgen[hidden]{display:none!important}
+}
+
+/* UI_RELEASE: doweo-mobile-bills-schedule-redesign-20261128-v1 */
+.dw-bills-mobile-intro,.dw-bills-mobile-status,.dw-bills-paid-history{display:none}
+@media(max-width:760px){
+html body.sq-bills-open #backdrop>#dw-bills-backdrop-shade{display:block!important;position:absolute;inset:0;pointer-events:none;z-index:2;background:linear-gradient(180deg,#0A1B2ED9 0%,#102B40A6 36%,#0A1B2E80 100%)!important}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page.dw-bills-compact:not(.dw-bills-calendar-open) .dw-bills-workspace{gap:13px!important;padding:0 0 12px!important;background:transparent!important;background-image:none!important}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page.dw-bills-compact:not(.dw-bills-calendar-open) .sq-bills-back{display:none!important}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page.dw-bills-compact .dw-bills-workspace>.sq-bills-title{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:9px!important;padding:0!important;margin:0 0 5px!important}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page.dw-bills-compact .sq-bills-title h2{font-size:clamp(19px,5.1vw,27px)!important;line-height:1.13!important;margin:0!important;text-shadow:none!important;color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page.dw-bills-compact .sq-bills-title .dw-bills-mobile-intro{display:block!important;color:#ABC6D7!important;-webkit-text-fill-color:#ABC6D7!important;font-size:12px!important;line-height:1.35!important;margin:6px 0 0!important}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page.dw-bills-compact .dw-bills-add{min-height:44px!important;padding:10px 13px!important;background:#60F1AD!important;color:#0A1B2E!important;-webkit-text-fill-color:#0A1B2E!important;font-size:14px!important;font-weight:700!important}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page.dw-bills-compact .dw-bills-workspace>.dw-bills-calendar-fold{background:#102B40!important;border:1px solid #ABC6D7!important;border-radius:14px!important;margin:0!important}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page.dw-bills-compact .dw-bills-calendar-fold>summary{min-height:52px!important;padding:9px 12px!important;background:#102B40!important}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page.dw-bills-compact .dw-bills-workspace .sq-premium-metrics{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;background:linear-gradient(145deg,#204158,#173750)!important;background-image:linear-gradient(145deg,#204158,#173750)!important;padding:9px!important;border:1px solid #355E72!important;border-radius:18px!important;box-shadow:none!important}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page.dw-bills-compact .dw-bills-workspace .sq-premium-metrics>article{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;min-height:105px!important;min-width:0!important;padding:12px!important;margin:0!important;background:#0A1B2E!important;background-image:none!important;border:1px solid #355E7255!important;border-radius:13px!important;box-shadow:none!important}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page.dw-bills-compact .dw-bills-workspace .sq-premium-metrics>article:nth-child(2){border:1px solid #355E7255!important;padding:12px!important}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page.dw-bills-compact .sq-premium-metrics article>span{display:block!important;font-size:12px!important;line-height:1.3!important;color:#ABC6D7!important;-webkit-text-fill-color:#ABC6D7!important;min-height:32px}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page.dw-bills-compact .sq-premium-metrics article>span:before{display:block;content:'';width:23px;height:23px;margin:0 0 5px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2360F1AD' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5'/%3E%3C/svg%3E")}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page.dw-bills-compact .sq-premium-metrics article:nth-child(2)>span:before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2360F1AD' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M3 3h10l8 8-10 10-8-8V3Z'/%3E%3Ccircle cx='8' cy='8' r='1'/%3E%3C/svg%3E")}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page.dw-bills-compact .sq-premium-metrics article>strong{font-size:clamp(25px,6.4vw,32px)!important;line-height:1.15!important;color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important;font-weight:800!important;margin:7px 0 0!important}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page.dw-bills-compact .dw-bills-filter{padding:4px!important;border:1px solid #355E72!important;background:#102B40!important;box-shadow:none!important;backdrop-filter:none!important}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page.dw-bills-compact .dw-bills-filter button{min-height:41px!important}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page.dw-bills-compact .dw-bills-workspace .sq-bills-columns>.sq-bills-card{padding:10px!important;background:#0A1B2EF5!important;background-image:none!important;border:1px solid #355E72!important;border-radius:18px!important;box-shadow:none!important}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page.dw-bills-compact .sq-bills-columns .sq-bills-list-head{display:flex!important;align-items:center!important;justify-content:space-between!important;margin:0!important;padding:4px 5px 12px!important;border:0!important}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page.dw-bills-compact .sq-bills-list-head h3{display:flex!important;align-items:center!important;gap:9px!important;font-size:18px!important;color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important;margin:0!important}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page.dw-bills-compact .sq-bills-list-head h3:before{content:'▣';font-size:21px;color:#ABC6D7}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page.dw-bills-compact .sq-bills-list-head>span{display:none!important}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page.dw-bills-compact :is(#sq-bills-bill-list,#sq-bills-sub-list){display:grid!important;gap:7px!important;padding:0!important;margin:0!important;color:#ABC6D7!important}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page.dw-bills-compact .dw-bills-workspace .sq-bills-columns .sq-bills-row{display:grid!important;grid-template-columns:minmax(0,1fr) 26px!important;gap:7px!important;align-items:center!important;padding:12px 10px!important;margin:0!important;border:1px solid #355E72!important;border-radius:13px!important;background:#102B40!important;background-image:none!important;box-shadow:none!important}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page.dw-bills-compact .sq-bills-row .sq-bill-info{display:grid!important;grid-template-columns:38px minmax(0,1fr)!important;align-items:center!important;gap:10px!important}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page.dw-bills-compact .sq-bills-row .sq-service-icon{width:38px!important;height:38px!important;min-width:38px!important;background:#F3F8FC!important;color:#102B40!important;border-radius:10px!important}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page.dw-bills-compact .sq-bills-row .sq-service-icon img{object-fit:contain!important}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page.dw-bills-compact .sq-bills-row strong{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;column-gap:8px!important;row-gap:3px!important;align-items:start!important}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page.dw-bills-compact .sq-bills-row :is(.sq-bill-name,.sq-bill-price){color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important;font-size:14px!important;font-weight:700!important;line-height:1.25!important}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page.dw-bills-compact .sq-bills-row .sq-bill-price{grid-column:2!important;text-align:right!important}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page.dw-bills-compact .sq-bills-row .dw-bills-mobile-status{display:block!important;grid-column:2!important;justify-self:end!important;background:#355E72!important;color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important;border-radius:999px!important;padding:3px 7px!important;font-size:11px!important;font-weight:600!important;line-height:1.3!important}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page.dw-bills-compact .sq-bills-row small{display:block!important;color:#ABC6D7!important;-webkit-text-fill-color:#ABC6D7!important;line-height:1.4!important;font-size:12px!important;margin:4px 0 0!important;white-space:normal!important}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page.dw-bills-compact .sq-bills-row .dw-bills-row-more{min-width:26px!important;width:26px!important;min-height:44px!important;background:transparent!important;color:#ABC6D7!important;border:0!important}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page.dw-bills-compact .dw-bills-paid-history{display:block!important;padding:14px!important;background:#0A1B2EF5!important;border:1px solid #355E72!important;border-radius:18px!important;color:#F3F8FC!important}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page.dw-bills-compact .dw-bills-paid-history h3{display:flex!important;align-items:center;gap:9px;font-size:18px!important;color:#F3F8FC!important;margin:0 0 8px!important}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page.dw-bills-compact .dw-bills-paid-history h3 span{display:grid;place-items:center;color:#60F1AD!important;border:2px solid #60F1AD;border-radius:50%;width:22px;height:22px;font-size:14px}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page.dw-bills-compact .dw-bills-paid-history p{font-size:12px!important;color:#ABC6D7!important;-webkit-text-fill-color:#ABC6D7!important;margin:0!important}
+html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page.dw-bills-compact.dw-bills-calendar-open .dw-bills-paid-history{display:none!important}
 }
 </style>
 </body>
