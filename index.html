@@ -27,6 +27,59 @@
 
 <style id="dw-brand-first-paint">
 @layer dwDeclutter;
+
+/* UI_RELEASE: doweo-declutter-20261128-v1
+   Scoped visual treatment; native routes, forms, data and mobile dock unchanged. */
+@layer dwDeclutter {
+@layer trackerMobile {
+ html body #tracker-dashboard.sq-tab-overview #dw-mobile-home-layered :is(.dw-mh-hero,.dw-mh-stat,.dw-mh-small,.dw-mh-activity){box-shadow:none!important;background-image:none!important}
+ html body #tracker-dashboard.sq-tab-overview #dw-mobile-home-layered .dw-mh-snapshot{gap:0!important;border:1px solid #355E72!important;border-radius:14px!important;background:#102B40!important;overflow:hidden}
+ html body #tracker-dashboard.sq-tab-overview #dw-mobile-home-layered .dw-mh-snapshot>.dw-mh-stat{background:transparent!important;border:0!important;border-radius:0!important}
+ html body #tracker-dashboard.sq-tab-overview #dw-mobile-home-layered .dw-mh-snapshot>.dw-mh-stat+.dw-mh-stat{border-left:1px solid #355E72!important}
+ html body #dw-expense-workspace .entry{box-shadow:none!important}
+ html body #sq-bills-page .dw-bills-title .dw-bills-subtitle{display:none!important}
+ html body #sq-bills-page :is(.sq-bills-card,.sq-premium-metrics>article){box-shadow:none!important;background-image:none!important}
+ html body #sq-nextgen :is(.sq-ng-card,.sq-ng-item){box-shadow:none!important}
+ html body #dw-polls-page .dw-page-header{box-shadow:none!important}
+}
+@media(min-width:901px){
+ /* Keep all canonical controls in the DOM and remove only redundant visible shortcuts. */
+ html body:has(#dw-wallet-bills)>aside.sidebar .squareup-nav>#dw-rail-bills,
+ html body:has(#dw-social-flyout #nav-friends)>aside.sidebar .squareup-nav>#dw-rail-friends,
+ html body:has(#dw-sidebar-chat) #dw-social-flyout>#nav-chat,
+ html body:has(#dw-rail-settings) #dw-more-flyout>#nav-profile {display:none!important}
+ html body>aside.sidebar .dw-rail-quick{display:none!important}
+ html body>aside.sidebar{background:#0A1B2E!important;background-image:none!important;box-shadow:none!important}
+ html body>aside.sidebar .sidebar-top-row{background:#102B40!important;border-radius:0!important}
+ html body #tracker-dashboard.sq-tab-overview #dw-ref-home .dw-ref-chart{display:none!important}
+ html body #tracker-dashboard.sq-tab-overview #dw-ref-home:not([data-tracker-overview]:not([data-tracker-overview=""])) .dw-ref-stats{gap:0!important;border:1px solid #355E72!important;border-radius:16px!important;background:#102B40!important;overflow:hidden}
+ html body #tracker-dashboard.sq-tab-overview #dw-ref-home:not([data-tracker-overview]:not([data-tracker-overview=""])) .dw-ref-stats>.dw-ref-stat{background:#102B40!important;background-image:none!important;color:#F3F8FC!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+ html body #tracker-dashboard.sq-tab-overview #dw-ref-home:not([data-tracker-overview]:not([data-tracker-overview=""])) .dw-ref-stats>.dw-ref-stat+.dw-ref-stat{border-left:1px solid #355E72!important}
+ html body #tracker-dashboard.sq-tab-overview #dw-ref-home .dw-ref-stats :is(.dw-ref-stat-label,.dw-ref-stat-detail){color:#ABC6D7!important;-webkit-text-fill-color:#ABC6D7!important}
+ html body #tracker-dashboard.sq-tab-overview #dw-ref-home .dw-ref-stats .dw-ref-stat-amount{color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important}
+ html body #tracker-dashboard.sq-tab-overview #dw-ref-home :is(.dw-ref-paper,.dw-ref-greeting,.dw-to-panel){box-shadow:none!important}
+ html body #dw-expense-workspace .entry{box-shadow:none!important}
+}
+@media(max-width:900px){
+ html body #tracker-dashboard.sq-tab-overview #dw-mobile-home-layered .dw-mh-kicker{display:none!important}
+ html body #tracker-dashboard.sq-tab-overview #dw-mobile-home-layered .dw-mh-intro{margin-block:0 6px!important}
+}
+html body #dw-expense-workspace .sq-side-action .sq-side-copy small{display:none!important}
+html body #sq-bills-page .dw-bills-subtitle{display:none!important}
+html body #sq-bills-page :is(.dw-bills-stat,.sq-bills-card,.sq-premium-metrics>article),
+html body #analytics-page :is(.sq-analytics-panel,.analytics-stat),
+html body #sq-nextgen :is(.sq-ng-card,.sq-ng-item),
+html body #dw-polls-page .dw-page-header,
+html body #dw-cf-mobile .cf-card{box-shadow:none!important}
+html body #form #dw-expense-advanced{grid-column:1/-1;margin:8px 0;border:1px solid #355E72;border-radius:12px;padding:0 12px;background:#102B40;color:#F3F8FC}
+html body #form #dw-expense-advanced>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;list-style:none;font-weight:600;color:#F3F8FC}
+html body #form #dw-expense-advanced>summary::after{content:'+';color:#60F1AD;font-size:20px}
+html body #form #dw-expense-advanced[open]>summary::after{content:'−'}
+html body #form #dw-expense-advanced>summary:focus-visible{outline:2px solid #60F1AD;outline-offset:2px}
+html body #form #dw-expense-advanced #due-date-wrap{color:#ABC6D7!important}
+html body #form #dw-expense-advanced:has(>#due-date-wrap[hidden]){display:none!important}
+}
+
 @layer trackerMobile {
  /* Spending Analytics uses opaque surfaces for all text over the wallpaper. */
  #analytics-page .sq-analytics-header {
@@ -14562,59 +14615,7 @@ html body.sq-bill-dialog-active>.dw-rail-edge{display:none!important;visibility:
 </style>
 
 
-<style id="dw-declutter-20261128">
-/* UI_RELEASE: doweo-declutter-20261128-v1
-   Scoped visual treatment; native routes, forms, data and mobile dock unchanged. */
-@layer dwDeclutter {
-@layer trackerMobile {
- html body #tracker-dashboard.sq-tab-overview #dw-mobile-home-layered :is(.dw-mh-hero,.dw-mh-stat,.dw-mh-small,.dw-mh-activity){box-shadow:none!important;background-image:none!important}
- html body #tracker-dashboard.sq-tab-overview #dw-mobile-home-layered .dw-mh-snapshot{gap:0!important;border:1px solid #355E72!important;border-radius:14px!important;background:#102B40!important;overflow:hidden}
- html body #tracker-dashboard.sq-tab-overview #dw-mobile-home-layered .dw-mh-snapshot>.dw-mh-stat{background:transparent!important;border:0!important;border-radius:0!important}
- html body #tracker-dashboard.sq-tab-overview #dw-mobile-home-layered .dw-mh-snapshot>.dw-mh-stat+.dw-mh-stat{border-left:1px solid #355E72!important}
- html body #dw-expense-workspace .entry{box-shadow:none!important}
- html body #sq-bills-page .dw-bills-title .dw-bills-subtitle{display:none!important}
- html body #sq-bills-page :is(.sq-bills-card,.sq-premium-metrics>article){box-shadow:none!important;background-image:none!important}
- html body #sq-nextgen :is(.sq-ng-card,.sq-ng-item){box-shadow:none!important}
- html body #dw-polls-page .dw-page-header{box-shadow:none!important}
-}
-@media(min-width:901px){
- /* Keep all canonical controls in the DOM and remove only redundant visible shortcuts. */
- html body:has(#dw-wallet-bills)>aside.sidebar .squareup-nav>#dw-rail-bills,
- html body:has(#dw-social-flyout #nav-friends)>aside.sidebar .squareup-nav>#dw-rail-friends,
- html body:has(#dw-sidebar-chat) #dw-social-flyout>#nav-chat,
- html body:has(#dw-rail-settings) #dw-more-flyout>#nav-profile {display:none!important}
- html body>aside.sidebar .dw-rail-quick{display:none!important}
- html body>aside.sidebar{background:#0A1B2E!important;background-image:none!important;box-shadow:none!important}
- html body>aside.sidebar .sidebar-top-row{background:#102B40!important;border-radius:0!important}
- html body #tracker-dashboard.sq-tab-overview #dw-ref-home .dw-ref-chart{display:none!important}
- html body #tracker-dashboard.sq-tab-overview #dw-ref-home:not([data-tracker-overview]:not([data-tracker-overview=""])) .dw-ref-stats{gap:0!important;border:1px solid #355E72!important;border-radius:16px!important;background:#102B40!important;overflow:hidden}
- html body #tracker-dashboard.sq-tab-overview #dw-ref-home:not([data-tracker-overview]:not([data-tracker-overview=""])) .dw-ref-stats>.dw-ref-stat{background:#102B40!important;background-image:none!important;color:#F3F8FC!important;border:0!important;border-radius:0!important;box-shadow:none!important}
- html body #tracker-dashboard.sq-tab-overview #dw-ref-home:not([data-tracker-overview]:not([data-tracker-overview=""])) .dw-ref-stats>.dw-ref-stat+.dw-ref-stat{border-left:1px solid #355E72!important}
- html body #tracker-dashboard.sq-tab-overview #dw-ref-home .dw-ref-stats :is(.dw-ref-stat-label,.dw-ref-stat-detail){color:#ABC6D7!important;-webkit-text-fill-color:#ABC6D7!important}
- html body #tracker-dashboard.sq-tab-overview #dw-ref-home .dw-ref-stats .dw-ref-stat-amount{color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important}
- html body #tracker-dashboard.sq-tab-overview #dw-ref-home :is(.dw-ref-paper,.dw-ref-greeting,.dw-to-panel){box-shadow:none!important}
- html body #dw-expense-workspace .entry{box-shadow:none!important}
-}
-@media(max-width:900px){
- html body #tracker-dashboard.sq-tab-overview #dw-mobile-home-layered .dw-mh-kicker{display:none!important}
- html body #tracker-dashboard.sq-tab-overview #dw-mobile-home-layered .dw-mh-intro{margin-block:0 6px!important}
-}
-html body #dw-expense-workspace .sq-side-action .sq-side-copy small{display:none!important}
-html body #sq-bills-page .dw-bills-subtitle{display:none!important}
-html body #sq-bills-page :is(.dw-bills-stat,.sq-bills-card,.sq-premium-metrics>article),
-html body #analytics-page :is(.sq-analytics-panel,.analytics-stat),
-html body #sq-nextgen :is(.sq-ng-card,.sq-ng-item),
-html body #dw-polls-page .dw-page-header,
-html body #dw-cf-mobile .cf-card{box-shadow:none!important}
-html body #form #dw-expense-advanced{grid-column:1/-1;margin:8px 0;border:1px solid #355E72;border-radius:12px;padding:0 12px;background:#102B40;color:#F3F8FC}
-html body #form #dw-expense-advanced>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;list-style:none;font-weight:600;color:#F3F8FC}
-html body #form #dw-expense-advanced>summary::after{content:'+';color:#60F1AD;font-size:20px}
-html body #form #dw-expense-advanced[open]>summary::after{content:'−'}
-html body #form #dw-expense-advanced>summary:focus-visible{outline:2px solid #60F1AD;outline-offset:2px}
-html body #form #dw-expense-advanced #due-date-wrap{color:#ABC6D7!important}
-html body #form #dw-expense-advanced:has(>#due-date-wrap[hidden]){display:none!important}
-}
-</style>
+
 <script id="dw-declutter-optional-fields">
 (function(){
  const options=document.getElementById('dw-expense-advanced'),due=document.getElementById('expense-due-date'),form=document.getElementById('form');
