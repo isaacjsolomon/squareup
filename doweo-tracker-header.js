@@ -43,45 +43,9 @@
    // Chat is not a tracker navigation tab on desktop. The original Chat
    // destination elsewhere in the app remains untouched.
    tabs.classList.add('dw-integrated-tabs');
-   const source=$('tracker-select');
-   if(!source)return;
-   const ask=[...document.querySelectorAll('button,a')].find(el=>visible(el)&&/ask\s+weo/i.test(el.textContent||''));
-   if(!ask)return;
-   const header=document.querySelector('body > .wrap > header.tracker-heading');
-   const search=header?.querySelector('input[type="search"],input[placeholder*="earch"],[role="searchbox"]');
-   if(!header||!search)return;
-   header.classList.add('dw-integrated-header');
-   let searchRoot=search;
-   while(searchRoot.parentElement&&searchRoot.parentElement!==header)searchRoot=searchRoot.parentElement;
-   searchRoot.classList.add('dw-integrated-search');
-   let holder=$('dw-integrated-picker');
-   if(!holder){
-    holder=document.createElement('div');holder.id='dw-integrated-picker';holder.className='dw-integrated-picker';
-    const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');
-    icon.classList.add('dw-picker-icon');icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('fill','none');icon.setAttribute('stroke-linecap','round');icon.setAttribute('stroke-linejoin','round');icon.setAttribute('aria-hidden','true');
-    for(const d of ['m3 6 2 2 4-4','M13 6h8','M3 17h3','M10 17h11']){
-     const line=document.createElementNS('http://www.w3.org/2000/svg','path');line.setAttribute('d',d);icon.append(line);
-    }
-    const label=document.createElement('label');label.htmlFor='dw-integrated-tracker-select';label.textContent='Tracker';
-    const wrap=document.createElement('div');wrap.className='dw-picker-select-wrap';
-    const select=document.createElement('select');select.id='dw-integrated-tracker-select';select.setAttribute('aria-label','Switch tracker');
-    const arrow=document.createElementNS('http://www.w3.org/2000/svg','svg');
-    arrow.classList.add('dw-picker-chevron');arrow.setAttribute('viewBox','0 0 24 24');arrow.setAttribute('fill','none');arrow.setAttribute('stroke-linecap','round');arrow.setAttribute('stroke-linejoin','round');arrow.setAttribute('aria-hidden','true');
-    const chevron=document.createElementNS('http://www.w3.org/2000/svg','path');chevron.setAttribute('d','m6 9 6 6 6-6');arrow.append(chevron);
-    wrap.append(select,arrow);holder.append(icon,label,wrap);
-    select.addEventListener('change',()=>{source.value=select.value;source.dispatchEvent(new Event('change',{bubbles:true}));});
-   }
-   if(holder.parentElement!==header||holder.nextElementSibling!==searchRoot)header.insertBefore(holder,searchRoot);
-   const mirror=holder.querySelector('select');
-   const options=[...source.options].map(o=>[o.value,o.textContent,o.disabled]);
-   const signature=JSON.stringify(options);
-   if(mirror.dataset.options!==signature){
-    mirror.replaceChildren(...[...source.options].map(o=>o.cloneNode(true)));
-    mirror.dataset.options=signature;
-   }
-   if(mirror.value!==source.value)mirror.value=source.value;
-   const originalRow=source.closest('.sq-tracker-picker-row,.sq-tracker-selector,.sq-tracker-select-row')||source.parentElement;
-   if(originalRow&&originalRow!==header&&!originalRow.contains(tabs))originalRow.classList.add('dw-original-picker-hidden');
+   // Tracker switching belongs to the Trackers page, not the desktop header.
+   $('dw-integrated-picker')?.remove();
+
   }finally{busy=false;}
  }
  function queue(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;enhance();});}
