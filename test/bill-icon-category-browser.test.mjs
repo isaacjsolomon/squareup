@@ -45,3 +45,19 @@ test('bill icon categories remain open while their clicked buttons are replaced'
   }
  }finally{await browser.close()}
 });
+
+
+test('Upcoming Bills titles use white foreground and text fill on dark cards',async()=>{
+ const browser=await chromium.launch({headless:true});
+ try{
+  const page=await browser.newPage({viewport:{width:1280,height:900}});
+  await page.setContent('<body class="sq-bills-open"><section id="sq-bills-page"><div class="dw-bills-upcoming"><div class="dw-bills-panel-head"><h3>Upcoming Bills</h3></div></div></section><div id="tracker-dashboard"><div id="dw-home-columns"><section id="dw-compact-upcoming"><h2 id="dw-upcoming-title">Upcoming Bills</h2></section></div><div id="dw-ref-home"><section class="dw-to-upcoming"><header><h2>Upcoming bills</h2></header></section></div></div></body>');
+  await page.addStyleTag({content:'h2,h3{color:#102B40!important;-webkit-text-fill-color:#102B40!important}'});
+  const sheet=html.split('<style id="dw-bills-desktop-redesign-v2">')[1].split('</style>')[0];
+  await page.addStyleTag({content:sheet});
+  for(const selector of ['.dw-bills-panel-head h3','#dw-upcoming-title','.dw-to-upcoming h2']){
+   const colors=await page.locator(selector).evaluate(e=>{const s=getComputedStyle(e);return [s.color,s.webkitTextFillColor]});
+   assert.deepEqual(colors,['rgb(243, 248, 252)','rgb(243, 248, 252)']);
+  }
+ }finally{await browser.close()}
+});
