@@ -110,3 +110,18 @@ test('compact search filters keep all indexed categories available and use acces
   assert.match(mobileCss,/\.sq-search-hit-copy small\{[^}]*color:#ABC6D7!important/);
   assert.match(mobileCss,/#sq-global-search#sq-global-search\.open\{[^}]*background:#0A1B2E!important/);
 });
+
+test('mobile search is excluded from the light-paper cascade and keeps an opaque navy safe area',()=>{
+  const theme=readFileSync(new URL('../doweo-mobile-app-theme.css',import.meta.url),'utf8');
+  const whitePaperGroup=theme.split('background:var(--mobile-paper)!important')[0];
+  assert.ok(!whitePaperGroup.includes('.sq-search-panel'),'Search must not inherit the white card theme');
+  const fix=theme.split('UI_RELEASE: doweo-search-solid-navy-20261128-v3')[1];
+  assert.ok(fix);
+  assert.match(fix,/@layer mobileApp/);
+  assert.match(fix,/#sq-global-search\.open \.sq-search-panel/);
+  assert.match(fix,/#sq-global-search\.open #sq-search-results\{[\s\S]*?background:#0A1B2E!important/);
+  assert.match(fix,/#sq-global-search\.open #sq-global-query\{\s*background:#102B40!important/);
+  assert.match(fix,/button\[aria-pressed=true\]\{\s*background:#60F1AD!important/);
+  assert.match(fix,/\.sq-search-hit-copy small\{\s*color:#ABC6D7!important/);
+  assert.match(html,/doweo-mobile-app-theme\.css\?v=20261128-search-solid-navy-v3/);
+});
