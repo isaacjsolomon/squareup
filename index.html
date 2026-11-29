@@ -5135,7 +5135,7 @@ function initMobileChatInbox(){
  };
  function openConversation(x){
   if(busy||(!media.matches&&document.querySelector('#tracker-chat-form button[type=submit]')?.disabled))return;
-  restore();
+  restoreChat(x);showHiddenChats=false;restore();
   activeConversation=x;updatePin();
   if(x.direct)direct(x);else enter(x);
   if(desktop()){renderDetails(x);x.unread=0}
@@ -5147,6 +5147,19 @@ function initMobileChatInbox(){
  document.getElementById('dw-chat-find').before(pinButton);
  const pinKey=x=>(x.direct?'person:':'group:')+x.id;
  const storageKey=()=>'doweo.chat.pins.'+currentUser.id;
+ let showHiddenChats=false;
+ function hiddenChatKey(x){return 'doweo.chat.hidden.'+currentUser.id+'.'+pinKey(x)}
+ function isChatHidden(x){
+  if(!currentUser)return false;
+  try{const removed=Number(localStorage.getItem(hiddenChatKey(x))||0);return removed>0&&!(Date.parse(x.date)>removed)}catch{return false}
+ }
+ function restoreChat(x){try{if(currentUser)localStorage.removeItem(hiddenChatKey(x));}catch(_){}}
+ function deleteChat(x){
+  if(!currentUser||!confirm('Remove "'+titleFor(x)+'" from your Chats list on this device? Existing messages and shared trackers will not be deleted.'))return;
+  try{localStorage.setItem(hiddenChatKey(x),String(Math.max(Date.now(),Date.parse(x.date)||0)));}
+  catch{alert('Could not remove the conversation from this device.');return;}
+  showHiddenChats=false;paint();
+ }
  let contactDirectory=[],activeConversation=null;
  function pinIds(){
   try{const ids=JSON.parse(localStorage.getItem(storageKey())||'[]');return Array.isArray(ids)?ids:[]}catch{return []}
@@ -5206,7 +5219,7 @@ function initMobileChatInbox(){
   favorites.replaceChildren();
   if(media.matches||choosing)return;
   for(const id of pinIds()){
-   const x=items.find(item=>pinKey(item)===id)||contactDirectory.find(item=>pinKey(item)===id);if(!x)continue;
+   const x=items.find(item=>pinKey(item)===id)||contactDirectory.find(item=>pinKey(item)===id);if(!x||isChatHidden(x))continue;
    const button=document.createElement('button'),face=document.createElement('i'),name=document.createElement('span');
    button.type='button';face.textContent=x.name.trim().slice(0,1);name.textContent=titleFor(x);
    if(prefs(x).icon){setAvatarPhoto(face,prefs(x).icon);face.textContent=''}else if(x.photo)avatarUrl(x.id,x.photo).then(url=>{if(url){setAvatarPhoto(face,url);face.textContent=''}});
@@ -5217,7 +5230,8 @@ function initMobileChatInbox(){
   paintShortcuts();
   rows.replaceChildren();
   const term=query.value.trim().toLowerCase();
-  const visible=(choosing?people:items).filter(x=>(choosing||!unreadOnly||x.unread)&&
+  const hiddenCount=choosing?0:items.filter(isChatHidden).length;
+   const visible=(choosing?people:items).filter(x=>(choosing||(showHiddenChats?isChatHidden(x):!isChatHidden(x)))&&(choosing||showHiddenChats||!unreadOnly||x.unread)&&
     [titleFor(x),x.name,x.username,...(x.shared||[])].join(' ').toLowerCase().includes(term));
   const sections=choosing?
    [['friends','Friends',visible.filter(x=>x.friend)],['shared','Shared Trackers',visible.filter(x=>x.shared.length||!x.friend)]]:
@@ -5239,13 +5253,17 @@ function initMobileChatInbox(){
     const tags=choosing&&key==='shared'?x.shared.map(n=>'<span class="dw-tracker-tag" data-user-content>'+esc(n)+'</span>').join(''):'';
     b.innerHTML='<i>'+(x.direct?esc(initial):groupIcon)+'</i><span><b data-user-content>'+esc(titleFor(x))+'</b><small'+(choosing||x.date?' data-user-content':'')+'>'+esc(choosing?(x.username?'@'+x.username:''):x.preview||'')+'</small>'+tags+'</span><small>'+(choosing?chatIcon:esc(x.date?new Date(x.date).toLocaleDateString([],{month:'short',day:'numeric'}):'')+(x.unread?'<em>'+x.unread+'</em>':''))+'</small>';
     if(prefs(x).icon){setAvatarPhoto(b.firstElementChild,prefs(x).icon);b.firstElementChild.textContent=''}else if(x.photo){const avatar=b.firstElementChild;avatarUrl(x.id,x.photo).then(url=>{if(url){setAvatarPhoto(avatar,url);avatar.textContent=''}})}
-    b.setAttribute('aria-current',String(threadId===x.id));b.onclick=()=>openConversation(x);rows.append(b);
+    b.setAttribute('aria-current',String(threadId===x.id));b.onclick=()=>openConversation(x);
+     if(media.matches&&!choosing&&!showHiddenChats&&typeof window.dwBindChatSwipe==='function'){
+      b.classList.add('dw-chat-swipe-card');const swipe=window.dwBindChatSwipe(b,()=>showActions(x,b),()=>deleteChat(x));swipe.classList.add('dw-chat-swipe-row');rows.append(swipe);
+     }else rows.append(b);
     if(!media.matches&&!choosing){
      const more=document.createElement('button');more.type='button';more.className='dw-chat-more';more.textContent='•••';more.setAttribute('aria-label','Options for '+titleFor(x));more.onclick=()=>showActions(x,more);rows.append(more);
     }
    }
   }
   if(!rows.children.length)rows.textContent=choosing?'No matching people.':unreadOnly?'No unread chats.':'No matching chats.';
+   if(!choosing&&(hiddenCount||showHiddenChats)){const toggle=document.createElement('button');toggle.type='button';toggle.className='dw-chat-hidden-toggle';toggle.textContent=showHiddenChats?'Back to chats':'Hidden chats ('+hiddenCount+')';toggle.onclick=()=>{showHiddenChats=!showHiddenChats;filterIndex=0;unreadOnly=false;query.value='';[...list.querySelectorAll('.dw-chat-filters button')].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===0)));paint()};rows.append(toggle);}
  }
  function fit(){
   if(pane.hidden)return;
@@ -5283,7 +5301,7 @@ function initMobileChatInbox(){
  async function menu(){
   const generation=++inboxGeneration;
   if(pane.hidden)pageY=window.scrollY;
-  const seq=++version;restore();pane.hidden=false;document.body.classList.add('dw-chats-open');nav.setAttribute('aria-current','page');fit();
+  const seq=++version;showHiddenChats=false;restore();pane.hidden=false;document.body.classList.add('dw-chats-open');nav.setAttribute('aria-current','page');fit();
   rows.textContent='Loading chats…';items=[];contactDirectory=[];favorites.replaceChildren();
   try{
    const contactsRequest=directory().catch(()=>[]);
@@ -5300,7 +5318,7 @@ function initMobileChatInbox(){
    await groupsReady;
    if(generation!==inboxGeneration||pane.hidden||choosing)return;
    items.sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0));paint();
-   if(seq===version&&!media.matches&&items.length&&!query.value&&!filterIndex)openConversation(items[0]);
+   if(seq===version&&!media.matches&&!query.value&&!filterIndex){const first=items.find(x=>!isChatHidden(x));if(first)openConversation(first);}
   }catch{if(seq===version)rows.textContent='Could not load chats. Tap Chat to retry.'}
  }
  window.dwOpenMemberMessage=async function(memberId){
@@ -8656,7 +8674,8 @@ async function drawWallet(){
  document.getElementById('sq-wallet-mobile-export')?.addEventListener('click',()=>document.getElementById('sq-wallet-export')?.click());
 }
 
-function bindTripSwipe(card,onSettings,onDelete){
+window.dwBindChatSwipe=(card,onSettings,onDelete)=>bindTripSwipe(card,onSettings,onDelete,'chat');
+function bindTripSwipe(card,onSettings,onDelete,kind='trip'){
  const row=document.createElement('div');row.className='dw-trip-swipe-row';
  const actions=document.createElement('div');actions.className='dw-trip-swipe-actions';
  let opened=false,gesture=null,suppressClick=false;
@@ -8668,7 +8687,7 @@ function bindTripSwipe(card,onSettings,onDelete){
  const gear=button('Settings','settings','<circle cx="12" cy="12" r="3"/><path d="M10 2h4l1 3 3 1 3-1 2 4-2 2v2l2 2-2 4-3-1-3 1-1 3h-4l-1-3-3-1-3 1-2-4 2-2v-2L1 9l2-4 3 1 3-1Z"/>',onSettings);
  const trash=button('Delete','delete','<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>',onDelete);
  actions.append(gear,trash);row.append(actions,card);setOpen(false);
- card.setAttribute('aria-keyshortcuts','ArrowLeft ArrowRight Escape');card.title='Swipe left for trip settings and delete';
+ card.setAttribute('aria-keyshortcuts','ArrowLeft ArrowRight Escape');card.title='Swipe left for '+kind+' settings and delete';
  card.addEventListener('pointerdown',e=>{if(!mobile()||!e.isPrimary||e.button!==0)return;suppressClick=false;gesture={id:e.pointerId,x:e.clientX,y:e.clientY,base:opened?-actions.offsetWidth:0,horizontal:false};});
  card.addEventListener('pointermove',e=>{
   if(!gesture||e.pointerId!==gesture.id)return;
