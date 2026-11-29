@@ -35,7 +35,8 @@ const scopedRepairIds=[
  'dw-mobile-polls-approved-v1',
  'dw-bills-desktop-redesign-v2',
  'dw-poll-extra-features-v1',
- 'dw-expanded-bill-icons-v1'
+ 'dw-expanded-bill-icons-v1',
+ 'dw-bill-editor-desktop-size-v1'
 ];
 
 test('design system retains base surfaces and the mint brand accent',()=>{
@@ -146,4 +147,10 @@ test('legacy theme colors and unsupported simple font values are gone from migra
  const tinySizes=[...css.matchAll(/font-size\s*:\s*(\d+(?:\.\d+)?)px(?:\s*!important)?(?=[;}])/gi)]
   .filter(x=>Number(x[1])<12);
  assert.equal(tinySizes.length,0,'Font sizes below 12px remain in CSS');
+});
+
+
+test('desktop bill editor and icon picker use responsive viewport bounds',()=>{
+ const sheet=html.split('<style id="dw-bill-editor-desktop-size-v1">')[1]?.split('</style>')[0]||'';
+ for(const rule of ['width:min(1280px,calc(100vw - 48px))','width:min(880px,calc(100vw - 64px))','position:fixed!important','font-size:17px!important','max-height:calc(100dvh - 64px)','overflow-y:auto!important','sq-bill-dialog-active>.dw-rail-edge'])assert.ok(sheet.includes(rule),rule);
 });
