@@ -148,16 +148,18 @@ test('desktop Group polls moves out of Chat into Social and preserves create/vot
   assert.ok(placement.picker.right<=placement.create.left,'switcher does not overlap New poll');
   await page.screenshot({path:resolve(root,'test-results/bills/group-polls-tracker-switcher.png'),fullPage:true});
 
-  await page.locator('.dw-nav-social-trigger').click();
-  await page.locator('#nav-chat').click();
+  await page.locator('#dw-sidebar-chat').click();
   assert.equal(await page.locator('#dw-polls-page').isVisible(),false,'Chat closes polls page');
   assert.equal(await page.locator('#chat-card #sq-chat-polls').count(),0);
   await page.screenshot({path:resolve(root,'test-results/bills/chat-without-polls.png'),fullPage:true});
   await page.locator('#nav-home').click();
   assert.ok(await page.locator('#sq-return-summary').isVisible(),'Home restores');
   await page.setViewportSize({width:390,height:844});
-  await page.waitForFunction(()=>!!document.querySelector('#chat-card #sq-chat-polls'));
-  assert.equal(await page.locator('#nav-group-polls').count(),0,'mobile navigation unchanged');
+  await page.locator('#sq-mobile-more').click();
+   await page.getByRole('tab',{name:'Social',exact:true}).click();
+   await page.locator('#dw-more-tabbed-launcher').getByRole('button',{name:'Polls',exact:true}).click();
+   await page.locator('#dw-polls-page').waitFor({state:'visible'});
+   assert.equal(await page.locator('#chat-card #sq-chat-polls').count(),0,'polls stay separate on mobile');
   console.log('POLLS_PAGE_ERRORS',JSON.stringify(errors));
  }finally{await browser.close();await new Promise(done=>server.close(done));}
 });

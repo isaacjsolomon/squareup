@@ -68,8 +68,9 @@ try{
       assert.equal(await popup.getByText('6 members',{exact:true}).isVisible(),true);
       const rows=await popup.locator('.sq-tracker-settings-action:visible').evaluateAll(buttons=>
         buttons.map(button=>button.querySelector('.tracker-menu-words').innerText.trim()));
-      assert.deepEqual(rows,['Banner','Background','Rename tracker','Archive tracker','Delete tracker','View members']);
-      if(height===568)assert.ok(geometry.scrollable,'Short sheet must scroll');
+      assert.deepEqual(rows,['Banner','Background','Tracker Type\nChoose tracker type','Rename tracker','Archive tracker','Delete tracker','View members']);
+      assert.ok(await popup.locator('.dw-ts-type-action').isVisible(),'Tracker type action is visible');
+       if(height===568)assert.ok(geometry.scrollable,'Short sheet must scroll');
     }else{
       assert.ok(Math.abs(geometry.dy)<=1,JSON.stringify(geometry));
       assert.equal(geometry.width,360);

@@ -52,7 +52,7 @@ test('full app Bills layout, calendar, add/edit/reopen and responsive navigation
   for(const width of [320,375,390,430]){
    await page.setViewportSize({width,height:844});
    await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
-   await page.waitForFunction(()=>{const t=document.querySelector('.sq-bills-workspace-tabs').getBoundingClientRect(),h=document.querySelector('.sq-mobile-top').getBoundingClientRect(),p=document.getElementById('sq-bills-page').getBoundingClientRect();return t.top>=h.bottom+8&&Math.abs(t.width-p.width)<1});
+   await page.locator('.sq-bills-title').waitFor({state:'visible'});assert.equal(await page.locator('.sq-bills-workspace-tabs').isVisible(),false,'mobile navigation moved to More');
    const state=await page.evaluate(()=>{
     const box=s=>{const r=document.querySelector(s).getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,height:r.height}};
     const nav=box('.sq-bills-workspace-tabs'),back=box('.sq-bills-back'),title=box('.sq-bills-title');
@@ -62,8 +62,7 @@ test('full app Bills layout, calendar, add/edit/reopen and responsive navigation
     return {nav,back,title,a,b,bottom,header,width:innerWidth,overflow:document.documentElement.scrollWidth,body:document.body.className,wrap:styles('body > .wrap'),manager:styles('#trackers-page'),footer:styles('.sq-legal-footer')};
    });
    console.log('FULL_APP_LAYOUT',width,JSON.stringify(state));
-   assert.ok(state.nav.top>=state.header.bottom+8,'all tabs must be below the fixed header');
-   assert.ok(state.nav.bottom<=state.title.top+1,'tabs must be above title');
+   assert.ok(state.title.top>=state.header.bottom-1,'title stays below fixed header');
    assert.equal(await page.locator('#sq-bills-tracker').isVisible(),false,'mobile tracker switcher is hidden');
    assert.equal(await page.locator('.sq-bills-back').isVisible(),false,'redundant Back is hidden');
    assert.equal(await page.locator('.dw-bills-add').isVisible(),true,'header Add is visible');
@@ -85,8 +84,7 @@ test('full app Bills layout, calendar, add/edit/reopen and responsive navigation
    await page.locator('.dw-bills-calendar-fold').scrollIntoViewIfNeeded();
    const headerOnTop=await page.evaluate(()=>{const r=document.querySelector('.sq-mobile-top').getBoundingClientRect();return !!document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)?.closest('.sq-mobile-top')});
    assert.ok(headerOnTop,'fixed header remains above Bills while scrolling');
-   const visibleTabs=await page.evaluate(()=>{const h=document.querySelector('.sq-mobile-top').getBoundingClientRect(),t=document.querySelector('.sq-bills-workspace-tabs').getBoundingClientRect();return t.top>=h.bottom+8&&t.bottom<innerHeight-100});
-   assert.ok(visibleTabs,'entire tab bar stays visible while scrolling');
+   assert.equal(await page.locator('.sq-bills-workspace-tabs').isVisible(),false,'retired tabs stay hidden while scrolling');
    await page.screenshot({path:resolve(root,`test-results/bills/scrolled-${width}.png`)});
    for(const name of ['Electricity','Netflix']){
     await page.locator('.dw-bills-filter').getByRole('button',{name:name==='Electricity'?/^Bills \(/:/^Subscriptions \(/}).click();
@@ -113,11 +111,11 @@ test('full app Bills layout, calendar, add/edit/reopen and responsive navigation
    await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
    const safeHeader=await page.locator('.sq-mobile-top').boundingBox();
    assert.ok(Math.abs(safeHeader.y-59)<1&&safeHeader.height>=76,'test must apply the simulated iPhone safe area');
-   await page.waitForFunction(()=>{const h=document.querySelector('.sq-mobile-top').getBoundingClientRect(),t=document.querySelector('.sq-bills-workspace-tabs').getBoundingClientRect();return t.top>=h.bottom+8&&Math.abs(t.width-document.getElementById('sq-bills-page').getBoundingClientRect().width)<1});
+   await page.waitForFunction(()=>{const h=document.querySelector('.sq-mobile-top').getBoundingClientRect(),t=document.querySelector('.sq-bills-title').getBoundingClientRect();return t.top>=h.bottom-1});
    await page.screenshot({path:resolve(root,`test-results/bills/iphone-safe-area-${width}.png`)});
    await page.locator('.dw-bills-calendar-fold').scrollIntoViewIfNeeded();
-   const clear=await page.evaluate(()=>{const h=document.querySelector('.sq-mobile-top').getBoundingClientRect(),t=document.querySelector('.sq-bills-workspace-tabs').getBoundingClientRect();return t.top>=h.bottom+8&&t.bottom<innerHeight-100});
-   assert.ok(clear,'safe-area header never covers sticky tabs at '+width);
+   const clear=await page.evaluate(()=>{const h=document.querySelector('.sq-mobile-top').getBoundingClientRect();return !!document.elementFromPoint(h.left+h.width/2,h.top+h.height/2)?.closest('.sq-mobile-top')});
+   assert.ok(clear,'safe-area header remains on top at '+width);
    await page.screenshot({path:resolve(root,`test-results/bills/iphone-safe-area-scrolled-${width}.png`)});
   }
   // Match the reported page: no bills and one saved subscription.
@@ -195,16 +193,17 @@ test('full app Bills layout, calendar, add/edit/reopen and responsive navigation
   await page.screenshot({path:resolve(root,'test-results/bills/desktop-1280.png'),fullPage:true});
   await page.setViewportSize({width:375,height:844});
   await page.locator('.dw-bills-calendar-fold').waitFor();
-  await page.locator('[data-sq-bills-tab="overview"]').click();
+  await page.locator('.sq-mobile-nav [data-target="nav-home"]').click();
   await page.waitForFunction(()=>!document.body.classList.contains('sq-bills-open'));
-  // Overview, Expenses and Members keep their original bar and handlers too.
+  // Overview, Expenses and Members use the visible More launcher.
+  async function openMobileSection(section){await page.locator('#sq-mobile-more').click();await page.getByRole('tab',{name:['expenses','bills'].includes(section)?'Finance':'Tracker',exact:true}).click();await page.locator('#dw-more-tabbed-launcher').getByRole('button',{name:section[0].toUpperCase()+section.slice(1),exact:true}).click();}
   const trackerSafeArea=await page.addStyleTag({content:'html body:not(.dw-test-disabled) .wrap > .sq-mobile-top{top:59px!important;min-height:76px!important;height:76px!important}'});
   for(const width of [320,375,390,430]){
    await page.setViewportSize({width,height:844});
    for(const section of ['overview','expenses','members']){
-    await page.locator('#tracker-dashboard [data-sq-tab="'+section+'"]').click();
+    await openMobileSection(section);
     await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
-    await page.waitForFunction(()=>{const h=document.querySelector('.sq-mobile-top').getBoundingClientRect(),t=document.querySelector('#tracker-dashboard > .sq-workspace-tabs').getBoundingClientRect();return t.top>=h.bottom+8&&Math.abs(t.width-h.width)<1});
+    await page.waitForFunction(section=>document.getElementById('tracker-dashboard').classList.contains('sq-tab-'+section),section);
     if(section==='overview')await page.locator('#dw-mobile-home-layered').waitFor();
     const state=await page.evaluate(section=>{
      const bar=document.querySelector('#tracker-dashboard > .sq-workspace-tabs'),header=document.querySelector('.sq-mobile-top').getBoundingClientRect();
@@ -216,13 +215,12 @@ test('full app Bills layout, calendar, add/edit/reopen and responsive navigation
     console.log('TRACKER_TAB_LAYOUT',width,section,JSON.stringify(state));
     assert.ok(Math.abs(state.headerTop-59)<1&&state.headerHeight>=76,'safe area applied');
     assert.equal(state.selected,'true','selected tab preserved');
-    assert.ok(state.clickable,'every tab is fully visible and clickable');
+    assert.equal(await page.locator('#tracker-dashboard > .sq-workspace-tabs').isVisible(),false,'retired tabs hidden');
     assert.ok(state.left>=0&&state.right<=width&&state.overflow<=width+1,'tabs fit viewport');
-    assert.ok(state.contentTop>=state.bottom+8,'tab bar reserves space above content');
+    assert.ok(state.contentTop>=state.headerTop+state.headerHeight-1,'content clears fixed header');
     await page.screenshot({path:resolve(root,`test-results/bills/tracker-${section}-${width}.png`)});
     await page.evaluate(()=>window.scrollTo({top:Math.min(300,document.scrollingElement.scrollHeight-innerHeight),behavior:'instant'}));
-    const stillClear=await page.evaluate(()=>{const h=document.querySelector('.sq-mobile-top').getBoundingClientRect(),t=document.querySelector('#tracker-dashboard > .sq-workspace-tabs').getBoundingClientRect();return t.top>=h.bottom+8&&t.bottom<innerHeight-100});
-    assert.ok(stillClear,'tracker tabs stay below header when scrolled');
+    assert.equal(await page.locator('#tracker-dashboard > .sq-workspace-tabs').isVisible(),false,'retired tracker tabs stay hidden during scroll');
     await page.screenshot({path:resolve(root,`test-results/bills/tracker-${section}-scrolled-${width}.png`)});
    }
   }
@@ -231,9 +229,9 @@ test('full app Bills layout, calendar, add/edit/reopen and responsive navigation
   await page.waitForFunction(()=>!document.getElementById('tracker-dashboard').classList.contains('dw-mobile-tabs-ready'));
   assert.notEqual(await page.locator('#tracker-dashboard > .sq-workspace-tabs').evaluate(e=>getComputedStyle(e).position),'fixed','desktop bar restores');
   await page.setViewportSize({width:390,height:844});
-  await page.locator('#tracker-dashboard [data-sq-tab="bills"]').click();
+  await openMobileSection('bills');
   await page.waitForFunction(()=>document.body.classList.contains('sq-bills-open'));
-  await page.locator('[data-sq-bills-tab="members"]').click();
+  await openMobileSection('members');
   await page.waitForFunction(()=>!document.body.classList.contains('sq-bills-open')&&document.getElementById('tracker-dashboard').classList.contains('sq-tab-members'));
   assert.equal(writes.filter(x=>x.method==='PATCH').length,16,'both kinds saved/reopened at all four widths');
   // Record errors alongside screenshots for debugging complete app integration.
