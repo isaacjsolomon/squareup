@@ -137,10 +137,6 @@
  if(!dashboard||!source)return;
  const tabbar=dashboard.querySelector('.sq-workspace-tabs');
  if(!tabbar)return;
- const picker=document.createElement('div');
- picker.id='dw-inline-tracker-picker';
- picker.innerHTML='<span class="dw-inline-tracker-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 7 2 2 3-4"/><path d="M12 7h9"/><circle cx="6" cy="17" r="2"/><path d="M12 17h9"/></svg></span><label for="dw-inline-tracker-select">Tracker</label><select id="dw-inline-tracker-select" aria-label="Switch tracker"></select>';
- const select=picker.querySelector('select');
  let frame=0;
  function findHeader(){
   // Route transitions can hide the real header. Never walk up to .wrap/body:
@@ -154,26 +150,6 @@
    if(node!==header)node.classList.remove('dw-inline-tracker-header','dw-integrated-header');
   });
  }
- function syncOptions(){
-  const options=[...source.options].filter(option=>option.value&&option.value!=='manage'&&!option.value.startsWith('─'));
-  const signature=options.map(option=>option.value+'\u0000'+option.text).join('\n');
-  if(select.dataset.signature!==signature){
-   select.replaceChildren(...options.map(option=>new Option(option.text,option.value)));
-   select.dataset.signature=signature;
-  }
-  if(options.some(option=>option.value===source.value))select.value=source.value;
- }
- select.addEventListener('change',()=>{
-  const id=select.value;
-  const original=source.value;
-  source.value=id;
-  source.dispatchEvent(new Event('change',{bubbles:true}));
-  // The legacy select may be a filter only; the existing global tracker
-  // opening function is the application's own navigation handler.
-  if(typeof window.openTracker==='function' && id!==original){
-   Promise.resolve(window.openTracker(id)).catch(error=>console.warn('Tracker switch failed',error));
-  }
- });
  function apply(){
   frame=0;
   cleanToolbarContainers();
@@ -187,27 +163,12 @@
    !document.body.classList.contains('sq-auth-guest') &&
    !document.body.classList.contains('settings-view') &&
    !document.body.classList.contains('trackers-view');
-  const onOverview=visible && dashboard.classList.contains('sq-tab-overview') &&
-   !document.body.matches('.sq-finance-open,.sqev-page-open,.sq-bills-open,.notifications-view,.friends-view,.analytics-view,.settings-view,.trackers-view,.about-view,.split-view,.sq-help-view') &&
-   document.getElementById('nav-home')?.classList.contains('active');
-  document.body.classList.toggle('dw-home-overview-picker',Boolean(onOverview));
-  if(!onOverview)picker.remove();
+  document.body.classList.remove('dw-home-overview-picker');
+  document.getElementById('dw-inline-tracker-picker')?.remove();
   const header=visible?findHeader():null;
   const shouldShow=Boolean(visible&&header);
   document.body.classList.toggle('dw-desktop-tracker-tools',shouldShow);
   if(!shouldShow)return;
-  syncOptions();
-  // Insert alongside the existing search control; preserve search and Weo.
-  if(onOverview&&picker.parentElement!==header){
-   const search=header.querySelector('input[type="search"],input[placeholder*="earch" i],[role="searchbox"],[role="search"],[class*="search"]');
-   let region=search;
-   while(region&&region.parentElement!==header)region=region.parentElement;
-   if(region&&region!==picker)header.insertBefore(picker,region);
-   else {
-    const askChild=[...header.children].find(el=>/ask\s*weo/i.test(el.textContent||''));
-    header.insertBefore(picker,askChild||null);
-   }
-  }
   header.classList.add('dw-inline-tracker-header');
   const tabs=[...tabbar.querySelectorAll('button[data-sq-tab]')];
   tabbar.classList.remove('dw-inline-five-tabs');
