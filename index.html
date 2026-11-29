@@ -6943,7 +6943,7 @@ document.addEventListener('click',function(event){var trigger=event.target.close
 })();
 </script>
 
-<!-- DoWeo one-time Instagram invitation: 30 seconds after page launch -->
+<!-- DoWeo Instagram invitation: initial 20 seconds, then eight foreground minutes -->
 
 <div id="sq-instagram-invite" hidden>
  <div class="sq-ig-card" role="dialog" aria-modal="true" aria-labelledby="sq-ig-title" aria-describedby="sq-ig-description">
@@ -6957,19 +6957,34 @@ document.addEventListener('click',function(event){var trigger=event.target.close
 </div>
 <script>
 (function(){
- // One invitation per browser tab session, 20 seconds after each new session starts.
+ // UI_RELEASE: doweo-instagram-active-repeat-20261128-v1
  const key='squareup_instagram_invite_shown_session_v2';
+ const elapsedKey='doweo_instagram_active_elapsed_v1';
+ const optOutKey='doweo_instagram_invite_opt_out_v1';
+ const FIRST_MS=20000,REPEAT_MS=8*60*1000;
  const invite=document.getElementById('sq-instagram-invite');
+ const auth=document.getElementById('auth-modal'),setup=document.getElementById('onboarding-page');
  if(!invite)return;
- let shown=false, previousFocus=null;
- try{if(sessionStorage.getItem(key)==='yes')return;}catch(e){}
+ let shown=false,stopped=false,elapsed=0,previousFocus=null;
+ try{
+  shown=sessionStorage.getItem(key)==='yes';
+  elapsed=Math.max(0,Math.min(shown?REPEAT_MS:FIRST_MS,Number(sessionStorage.getItem(elapsedKey))||0));
+  stopped=localStorage.getItem(optOutKey)==='yes';
+ }catch(_){}
+ function persist(){try{sessionStorage.setItem(elapsedKey,String(Math.round(elapsed)));}catch(_){}}
  function close(){
-   invite.hidden=true;
-   if(previousFocus && previousFocus.isConnected)previousFocus.focus();
+  invite.hidden=true;
+  if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true});
+  previousFocus=null;
+ }
+ function optOut(){
+  stopped=true;
+  try{localStorage.setItem(optOutKey,'yes')}catch(_){}
+  close();
  }
  invite.querySelector('.sq-ig-x').addEventListener('click',close);
- invite.querySelector('.sq-ig-later').addEventListener('click',close);
- invite.querySelector('.sq-ig-follow').addEventListener('click',close);
+ invite.querySelector('.sq-ig-later').addEventListener('click',optOut);
+ invite.querySelector('.sq-ig-follow').addEventListener('click',optOut);
  invite.addEventListener('click',e=>{if(e.target===invite)close();});
  invite.addEventListener('keydown',e=>{
    if(e.key==='Escape'){e.preventDefault();close();}
@@ -6980,36 +6995,40 @@ document.addEventListener('click',function(event){var trigger=event.target.close
      else if(!e.shiftKey&&i===nodes.length-1){e.preventDefault();nodes[0].focus();}
    }
  });
- const auth=document.getElementById('auth-modal');
- const setup=document.getElementById('onboarding-page');
  function onboardingVisible(){
-   return Boolean(auth.getClientRects().length || setup.getClientRects().length ||
-     document.documentElement.classList.contains('sq-auth-loading'));
+   return Boolean(auth?.getClientRects().length || setup?.getClientRects().length ||
+     document.documentElement.classList.contains('sq-auth-loading') ||
+     document.body.classList.contains('sq-auth-guest') ||
+     document.body.classList.contains('sq-auth-loading') ||
+     document.querySelector('#sq-startup-overlay:not([hidden])'));
  }
- let timer=null;
- function schedule(){
-   if(onboardingVisible()){
-     clearTimeout(timer);
-     timer=null;
-     invite.hidden=true;
-   }else if(!shown && timer===null){
-     timer=setTimeout(show,20000);
-   }
+ function otherDialogOpen(){
+  return Boolean(document.querySelector('dialog[open]')) ||
+   [...document.querySelectorAll('[role="dialog"][aria-modal="true"]')].some(el=>!invite.contains(el)&&el.getClientRects().length>0);
  }
- function show(){
-   timer=null;
-   if(shown || onboardingVisible())return;
-   shown=true;
-   try{sessionStorage.setItem(key,'yes');}catch(e){}
-   previousFocus=document.activeElement;
-   invite.hidden=false;
-   invite.querySelector('.sq-ig-x').focus();
+ let last=performance.now(),wasEligible=false;
+ function eligible(){return document.visibilityState==='visible'&&!onboardingVisible()&&invite.hidden&&!stopped}
+ function tick(){
+  const now=performance.now(),delta=Math.max(0,Math.min(5000,now-last));last=now;
+  const ready=eligible();
+  if(ready&&wasEligible){elapsed=Math.min(shown?REPEAT_MS:FIRST_MS,elapsed+delta);persist()}
+  wasEligible=ready;
+  if(onboardingVisible()&&!invite.hidden){close();return}
+  if(!ready||elapsed<(shown?REPEAT_MS:FIRST_MS)||otherDialogOpen())return;
+  shown=true;elapsed=0;wasEligible=false;
+  try{sessionStorage.setItem(key,'yes')}catch(_){}
+  persist();
+  previousFocus=document.activeElement;
+  invite.hidden=false;
+  invite.querySelector('.sq-ig-x').focus({preventScroll:true});
  }
- const observer=new MutationObserver(schedule);
- for(const element of [document.documentElement,document.body,auth,setup]){
+ setInterval(tick,1000);
+ document.addEventListener('visibilitychange',()=>{last=performance.now();wasEligible=eligible()});
+ window.addEventListener('pagehide',persist);
+ const observer=new MutationObserver(tick);
+ for(const element of [document.documentElement,document.body,auth,setup])if(element)
    observer.observe(element,{attributes:true,attributeFilter:['class','hidden','style']});
- }
- schedule();
+ tick();
 })();
 </script>
 
@@ -14063,7 +14082,7 @@ function restore(){for(const [el,props] of saved)for(const [key,[value,priority]
  const groups=[
  ['tracker','Tracker',[['Trackers','nav-trackers'],['Trips','[data-sq-destination="dw-mobile-trips"]'],['Households','[data-sq-destination="dw-mobile-households"]'],['Members','[data-dw-mobile-section="members"]'],['Overview','[data-dw-mobile-section="overview"]']]],
  ['finance','Finance',[['Expenses','[data-dw-mobile-section="expenses"]'],['Bills','[data-dw-mobile-section="bills"]'],['Cash Flow','[data-sq-destination="nav-cashflow"]'],['Analytics','[data-sq-destination="nav-analytics"]'],['Events','[data-sq-destination="sqev-nav"]'],['Subscriptions','subscriptions']]],
- ['social','Social',[['Friends','[data-sq-destination="nav-friends"]'],['Chat','[data-sq-destination="nav-chat"]'],['Polls','[data-dw-mobile-polls]'],['Members','[data-dw-social-members]'],['Instagram','.sq-social-instagram']]],
+ ['social','Social',[['Friends','[data-sq-destination="nav-friends"]'],['Chat','[data-sq-destination="nav-chat"]'],['Polls','[data-dw-mobile-polls]'],['Members','[data-dw-social-members]']]],
  ['support','Support',[['Help Center','nav-help-center'],['Beta Feedback','dw-beta-more-action'],['Add to Home Screen','dw-mobile-home-screen-install-native']]]
  ];
  const paths={Trackers:'<path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/>',Trips:'<rect x="5" y="6" width="14" height="16" rx="2"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M9 10v8m6-8v8"/>',Households:'<path d="m3 11 9-8 9 8v10H3zM9 21v-8h6v8"/>',Overview:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',Expenses:'<path d="M5 3h14v18l-3-2-4 2-4-2-3 2zM9 8h6m-6 4h6m-6 4h3"/>',Bills:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>',Events:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M9 15h6m-3-3v6"/>','Cash Flow':'<path d="m3 18 6-6 4 4 8-9m-6 0h6v6"/>',Analytics:'<path d="M3 21h18M6 18V10h3v8m3 0V3h3v15m3 0v-6h3v6"/>',Subscriptions:'<rect x="3" y="4" width="18" height="14" rx="3"/><path d="M3 9h18M15 19a4 4 0 1 0 5-4m0-2v3h-3"/>',Members:'<circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M17 4a3 3 0 0 1 0 6m1 4a5 5 0 0 1 3 5"/>',Friends:'<circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3m4-12v6m-3-3h6"/>',Chat:'<path d="M21 12a9 9 0 0 1-13 8l-5 1 1-5A9 9 0 1 1 21 12Z"/>',Polls:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 17v-5m5 5V7m5 10v-3"/>',Instagram:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01"/>','Help Center':'<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 0 1 6 0c0 2-3 2-3 5m0 3h.01"/>','Beta Feedback':'<path d="m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z"/>','Add to Home Screen':'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M9 12h6m-3-3v6"/>',Settings:'<circle cx="12" cy="12" r="3"/><path d="M10 2h4l1 3 3 1 3-1 2 4-2 2v2l2 2-2 4-3-1-3 1-1 3h-4l-1-3-3-1-3 1-2-4 2-2v-2L1 9l2-4 3 1 3-1Z"/>','About & Support':'<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>','Privacy & Terms':'<path d="m12 2 8 4v6c0 5-4 8-8 10-4-2-8-5-8-10V6z"/>',Chevron:'<path d="m9 18 6-6-6-6"/>'};
