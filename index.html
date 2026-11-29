@@ -185,6 +185,10 @@ body>.dw-rail-edge{display:flex!important;position:fixed!important;top:var(--rai
 body>.dw-rail-edge[hidden],body.sq-auth-guest>.dw-rail-edge,body.sq-auth-loading>.dw-rail-edge{display:none!important}
 /* UI_RELEASE: doweo-startup-hide-rail-arrow-20261128-v1 */
 html.sq-auth-loading body>.dw-rail-edge,body:has(>#sq-startup-overlay:not([hidden]))>.dw-rail-edge{display:none!important;visibility:hidden!important;pointer-events:none!important}
+/* UI_RELEASE: doweo-rail-arrow-no-overlap-20261128-v1 */
+body:has(>.dw-desktop-side-flyout:not([hidden]))>.dw-rail-edge{display:none!important;visibility:hidden!important;pointer-events:none!important}
+body>.dw-rail-edge{height:36px!important;width:26px!important;z-index:1000!important}
+
 body:not(.side-collapsed)>aside.sidebar{left:0!important;margin-left:0!important}
 body:not(.side-collapsed) .sidebar .sidebar-top-row{padding-inline-start:7px!important}
 body.side-collapsed .sidebar #dw-beta-launch{display:none!important}
@@ -12477,13 +12481,14 @@ html body.dw-chats-open #sq-startup-overlay[hidden]{display:none!important}
  const arrowObserver=new ResizeObserver(placeArrow);
  arrowObserver.observe(sidebar);arrowObserver.observe(nav);
  function placeArrow(){
-  const events=document.getElementById('sqev-nav');
-  const anchor=events?.getClientRects().length?events:document.getElementById('dw-personal-finance');
+  // Anchor to the fixed rail header, never to a navigation row or its flyout.
+  const anchor=sidebar.querySelector('.sidebar-top-row');
+  const rail=sidebar.getBoundingClientRect();
   edge.hidden=!desktop.matches||!sidebar.getClientRects().length||!anchor?.getClientRects().length;
   if(edge.hidden)return;
   const rect=anchor.getBoundingClientRect();
-  edge.style.setProperty('--rail-arrow-y',(rect.top+rect.height/2)+'px');
-  edge.style.setProperty('--rail-arrow-x',(sidebar.getBoundingClientRect().right-12)+'px');
+  edge.style.setProperty('--rail-arrow-y',Math.max(22,Math.min(rect.top+rect.height/2,rail.bottom-22))+'px');
+  edge.style.setProperty('--rail-arrow-x',(rail.right-13)+'px');
  }
  document.addEventListener('scroll',placeArrow,{capture:true,passive:true});
  window.addEventListener('resize',placeArrow);
