@@ -24,7 +24,7 @@ function deferred(){
 function harness(code,formId){
  const handlers={}, alerts=[],calls=[],values={
   person1:{value:'Alex'},person2:{value:'Blair'},amount:{value:'25.00'},
-  note:{value:'Dinner'},'settle-amount':{value:'25.00'},
+  note:{value:'Dinner'},'sq-category':{value:'Food'},'expense-currency':{value:'USD'},'settle-amount':{value:'25.00'},
   'settle-msg':{textContent:''},'entry-card':{classList:{remove:()=>calls.push('closed-entry')}},
   'quick-expense':{setAttribute:()=>{}},'quick-payment':{setAttribute:()=>{}}
  };
@@ -38,7 +38,7 @@ function harness(code,formId){
   alert:message=>alerts.push(message),norm:s=>String(s).toLowerCase(),
   cloud:null,mode:'debt',settling:{owed:25,from:'Alex',to:'Blair'},
   addEntry:()=>{throw Error('Set addEntry for test');},render:()=>{},closeSettle:()=>calls.push('closed-settle'),
-  Math,parseFloat
+  sqFillCurrencies:()=>{},sqCurrency:()=> 'USD',Math,parseFloat
  };
  vm.runInNewContext(code,sandbox);
  const event={preventDefault:()=>{},currentTarget:form};
@@ -90,7 +90,7 @@ test('successful settlement closes after save confirmation',async()=>{
 
 test('cloud mutation returns success and failure explicitly',()=>{
  const start=html.indexOf('async function mutate(path, method, body) {');
- const end=html.indexOf('\nfunction applyDetail(detail)',start);
+ const end=html.indexOf('\nfunction applyDetail(',start);
  assert.ok(start>0&&end>start);
  const source=html.slice(start,end);
  assert.match(source,/return true;/);

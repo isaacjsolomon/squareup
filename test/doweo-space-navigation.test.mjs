@@ -40,7 +40,9 @@ test('Trips and Households have compact mobile layouts, working dialogs and safe
   await page.locator('#auth-modal.open').waitFor({state:'hidden',timeout:30000});
   await page.waitForFunction(()=>Boolean(document.getElementById('dw-mobile-legal-page')));
   for(const [mode,label] of [['trip','Trips'],['home','Households']]){
-   await page.evaluate(mode=>window.squareUpOpenFinanceHub(mode),mode);
+   await page.locator('#sq-mobile-more').click();
+   await page.locator('#dw-launch-tab-tracker').click();
+   await page.locator('#dw-launch-panel .dw-launch-tile').filter({hasText:label}).click();
    const hub=page.locator('#sq-nextgen');
    await page.evaluate(()=>document.documentElement.style.setProperty('--dw-selected-tracker-wallpaper','url("/icons/icon-192.png")'));
    await hub.locator('.dw-visual-intro h2').waitFor({state:'visible'});
@@ -70,6 +72,8 @@ test('Trips and Households have compact mobile layouts, working dialogs and safe
    assert.equal(await link.evaluate(e=>e.open),false);
    await hub.locator('#sq-ng-back').click();
    assert.equal(await hub.isVisible(),false,'back closes the workspace');
+   assert.ok(await page.locator('#sq-mobile-more-sheet').isVisible(),'Back returns to More');
+   await page.locator('#sq-mobile-more-sheet [data-sq-close]').first().click();
   }
   await page.evaluate(()=>{window.squareUpOpenFinanceHub('trip');window.squareUpOpenFinanceHub('home');});
   await page.locator('#sq-nextgen .dw-visual-intro h2').waitFor({state:'visible'});
