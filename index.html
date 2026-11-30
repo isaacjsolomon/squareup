@@ -339,28 +339,27 @@ html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .dw-visual-tip-c
  }
 }
 
-/* UI_RELEASE: doweo-sidebar-icon-only-20261130-v4 */
+/* UI_RELEASE: doweo-sidebar-left-logo-20261130-v6 */
 @layer dwDeclutter {
  html body>aside.sidebar :is(.dw-sidebar-wordmark,.dw-sidebar-brand-lockup){display:none!important}
  @media(min-width:901px){
   html body:not(.side-collapsed)>aside.sidebar .side-account{padding-top:5px!important}
   html body:not(.side-collapsed)>aside.sidebar .side-account .sidebar-top-row{
-   box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;
+   box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;
    width:100%!important;max-width:100%!important;min-height:0!important;margin:0 0 10px!important;padding:0!important;
-   border:1px solid #35688e!important;border-radius:12px!important;
-   background:linear-gradient(115deg,#0a2840 0%,#081d34 65%,#0a233a 100%)!important;
-   box-shadow:inset 0 1px 0 #82c5ee16!important;overflow:hidden!important;isolation:isolate
+   border:0!important;border-radius:0!important;background:transparent!important;background-image:none!important;
+   box-shadow:none!important;overflow:visible!important
   }
   html body:not(.side-collapsed)>aside.sidebar .sidebar-top-row .logo-btn{
-   position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;
-   box-sizing:border-box!important;width:100%!important;min-width:0!important;margin:0!important;padding:10px 0!important;gap:0!important;
-   background:transparent!important;border:0!important
+   position:relative!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;
+   box-sizing:border-box!important;width:auto!important;min-width:0!important;margin:0!important;padding:0!important;gap:0!important;
+   background:transparent!important;border:0!important;box-shadow:none!important
   }
   html body:not(.side-collapsed)>aside.sidebar .logo-btn :is(.dw-ref-brand,.dw-sidebar-wordmark,.dw-sidebar-brand-lockup){display:none!important}
   html body:not(.side-collapsed)>aside.sidebar .logo-btn img.logo{
    display:block!important;visibility:visible!important;opacity:1!important;position:static!important;transform:none!important;
-   width:64px!important;height:64px!important;max-width:100%!important;max-height:none!important;object-fit:contain!important;
-   border:0!important;border-radius:0!important;box-shadow:none!important;margin:0 auto!important;padding:0!important;mix-blend-mode:lighten!important
+   width:58px!important;height:58px!important;max-width:100%!important;max-height:none!important;object-fit:contain!important;
+   border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important;padding:0!important;mix-blend-mode:lighten!important
   }
   html body:not(.side-collapsed)>aside.sidebar .sidebar-top-row .logo-btn::after{content:none!important;display:none!important}
   html body:not(.side-collapsed)>aside.sidebar .side-account .dw-rail-add{
