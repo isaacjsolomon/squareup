@@ -5,7 +5,7 @@ import {chromium} from 'playwright';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const html=read('index.html'),js=read('doweo-reference-home.js'),css=read('doweo-reference-home.css');
 const guard=html.match(/<script id="dw-template-home-layout-guard">([\s\S]*?)<\/script>/)[1];
-test('selected tracker changes desktop Overview and never uses personal totals in special layouts',async()=>{
+test('trip and household trackers use the regular Home Overview at both widths',async()=>{
  const browser=await chromium.launch({headless:true});
  try{
  const page=await browser.newPage({viewport:{width:1440,height:900}});
@@ -28,43 +28,18 @@ test('selected tracker changes desktop Overview and never uses personal totals i
  assert.equal(late.length,1);
  await page.addStyleTag({content:late[0]});
  await page.addStyleTag({content:'#tracker-dashboard{max-width:1180px;margin:auto}'});await page.addScriptTag({content:guard});await page.addScriptTag({content:js});
- await page.locator('.dw-template-overview-head h1').waitFor({state:'visible'});
- assert.equal(await page.locator('.dw-template-overview-head h1').textContent(),'Australia 2027');
- await page.waitForFunction(()=>document.querySelector('#dw-ref-template-overview').textContent.includes('$5,500.00'));
- assert.match(await page.locator('#dw-ref-template-overview').textContent(),/\$200\.00/);
- assert.match(await page.locator('#dw-ref-template-overview').textContent(),/Hotel booking/);
- assert.equal(await page.locator('.dw-ref-stats').isVisible(),false);
- assert.equal(await page.locator('.dw-ref-intro .dw-ref-greeting').count(),0);
- for(const width of [1440,1100,960]){
-  await page.setViewportSize({width,height:900});
-  const header=await page.locator('.dw-template-overview-head').boundingBox(),intro=await page.locator('.dw-ref-intro').boundingBox(),title=await page.locator('.dw-template-overview-head h1').boundingBox(),add=await page.locator('#dw-ref-add').boundingBox();
-  assert.ok(header.width>=intro.width*.55,'header must occupy most of the row at '+width);
-  assert.ok(header.height<210,'header must remain compact at '+width);
-  assert.ok(title.width>150,'title must not collapse at '+width);
-  assert.ok(header.x+header.width<=add.x+1,'header must not overlap Add at '+width);
+ for(const width of [1440,390]){
+  await page.setViewportSize({width,height:800});
+  for(const id of ['trip1','home1','normal']){
+   await page.evaluate(id=>switchTracker(id),id);
+   assert.equal(await page.locator('#tracker-dashboard').evaluate(el=>el.classList.contains('dw-template-original')),false);
+   assert.equal(await page.locator('.dw-template-overview-head').count(),0);
+   if(width>900){
+    assert.ok(await page.locator('.dw-ref-stats').isVisible());
+    assert.ok(await page.locator('.dw-ref-intro .dw-ref-greeting').isVisible());
+   }
+  }
  }
- await page.setViewportSize({width:1440,height:900});
- await page.locator('.dw-to-open').click();
- assert.deepEqual(await page.evaluate(()=>window.opened),{kind:'trip',id:'trip1'});
- await page.evaluate(()=>switchTracker('home1'));
- await page.waitForFunction(()=>document.querySelector('#dw-ref-template-overview').textContent.includes('Internet'));
- assert.match(await page.locator('#dw-ref-template-overview').textContent(),/\$300\.00/);
- assert.match(await page.locator('#dw-ref-template-overview').textContent(),/\$1,800\.00/);
- assert.doesNotMatch(await page.locator('#dw-ref-template-overview').textContent(),/Hotel booking/);
- await page.evaluate(()=>{localStorage.setItem('sq_tracker_template_home1','-1');window.dispatchEvent(new CustomEvent('dw:tracker-type-changed',{detail:{id:'home1',index:-1}}));});
- await page.waitForFunction(()=>document.getElementById('dw-ref-home').dataset.trackerOverview==='');
- await page.evaluate(()=>{localStorage.setItem('sq_tracker_template_home1','1');window.dispatchEvent(new CustomEvent('dw:tracker-type-changed',{detail:{id:'home1',index:1}}));});
- await page.waitForFunction(()=>document.getElementById('dw-ref-home').dataset.trackerOverview==='trip');
- await page.evaluate(()=>switchTracker('normal'));
- await page.locator('#dw-ref-template-overview').waitFor({state:'hidden'});
- assert.equal(await page.locator('.dw-ref-stats').isVisible(),true);
- assert.equal(await page.locator('.dw-ref-intro .dw-ref-greeting').isVisible(),true);
- assert.equal(await page.locator('.dw-ref-intro .dw-template-overview-head').count(),0);
- await page.evaluate(()=>switchTracker('trip1'));
- await page.locator('#dw-ref-template-overview').waitFor({state:'visible'});
- await page.setViewportSize({width:390,height:800});
- await page.locator('#dw-ref-template-overview').waitFor({state:'hidden'});
- await page.waitForFunction(()=>document.getElementById('tracker-dashboard').classList.contains('dw-template-original'));
  assert.deepEqual(errors,[]);
  await page.close();
  }finally{await browser.close()}

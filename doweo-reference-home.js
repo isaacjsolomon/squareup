@@ -256,119 +256,7 @@
  root.append(intro,statGrid,chart,lower);
  toolbar.after(root);
 
- // Adaptive selected-tracker Overview: shared ledger data only, never personal wallet totals.
- // UI_RELEASE: doweo-template-overview-20261128-v1
- const adaptive=document.createElement('section');adaptive.id='dw-ref-template-overview';adaptive.hidden=true;
- const adaptiveHead=document.createElement('div');adaptiveHead.className='dw-template-overview-head';adaptiveHead.hidden=true;
- chart.after(adaptive);
- const localKind=t=>{try{const raw=localStorage.getItem('sq_tracker_template_'+t.id);if(raw===null||raw==='')return '';const i=Number(raw);return [1,2,3,5].includes(i)?'trip':[0,4].includes(i)?'household':''}catch(_){return ''}};
- let accountKey='',linkedKinds=new Map(),linkedAt=0,linkBusy=false,detailKey='',detailAt=0,detailSeq=0,extra={items:null,bills:null};
- const account=()=>window.dwSearchAccess?.snapshot?.()?.userId||'';
- const selected=()=>window.sqLastOpenedTrackerDetail||window.squareUpApprovalTracker?.();
- function kindOf(t){if(!t?.id)return '';try{const raw=localStorage.getItem('sq_tracker_template_'+t.id);if(raw!==null&&raw.trim()!==''&&[-1,0,1,2,3,4,5,6].includes(Number(raw)))return localKind(t)}catch(_){}return linkedKinds.get(String(t.id))||''}
- window.dwTrackerOverviewKind=kindOf;
- const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const num=v=>Number.isFinite(Number(v))&&Number(v)>=0?Number(v):0;
- const glyph=(name)=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+({trip:'<path d="M2 12l20-8-7 18-4-8-9-2zm9 2L22 4"/>',household:'<path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/>',plus:'<path d="M12 5v14M5 12h14"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>',people:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-14a3 3 0 0 1 0 6m5 8v-2a5 5 0 0 0-4-5"/>',check:'<path d="m5 12 4 4L19 6"/>',wallet:'<rect x="3" y="5" width="18" height="15" rx="3"/><path d="M16 12h5"/>'}[name]||'')+'</svg>';
- const fmtDate=d=>{if(!d)return '';const value=new Date(/^\d{4}-\d{2}-\d{2}$/.test(d)?d+'T12:00:00':d);return Number.isNaN(+value)?'':value.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})};
- const monthKey=d=>{const v=new Date(d);return Number.isNaN(+v)?'':v.getFullYear()+'-'+String(v.getMonth()+1).padStart(2,'0')};
- function syncAccount(){const next=account();if(next!==accountKey){accountKey=next;linkedKinds=new Map();linkedAt=0;linkBusy=false;detailKey='';detailAt=0;detailSeq++;extra={items:null,bills:null}}}
- async function loadLinks(force=false){
-  syncAccount();if(!accountKey||typeof window.squareUpApi!=='function'||linkBusy||(!force&&linkedAt&&Date.now()-linkedAt<60000))return;
-  const owner=accountKey;linkBusy=true;linkedAt=Date.now();
-  try{
-   const rows=await Promise.all(['trip','household'].map(kind=>window.squareUpApi('finance/workspace-links?type='+kind)));
-   if(accountKey!==owner||account()!==owner)return;
-   const next=new Map();for(let i=0;i<rows.length;i++)for(const row of Array.isArray(rows[i])?rows[i]:[])if(row.tracker_id&&!next.has(String(row.tracker_id)))next.set(String(row.tracker_id),i?'household':'trip');
-   linkedKinds=next;window.dwSyncTemplateHome?.();paintAdaptive();
-  }catch(_){/* local template identification still works */}
-  finally{if(accountKey===owner)linkBusy=false}
- }
- async function loadAdaptive(t,kind,force=false){
-  if(!accountKey||!t?.id||t.id==='local'||typeof window.squareUpApi!=='function')return;
-  const key=accountKey+'|'+t.id+'|'+kind;
-  if(key===detailKey&&(!force||Date.now()-detailAt<3000))return;
-  if(key!==detailKey)extra={items:null,bills:null};
-  detailKey=key;detailAt=Date.now();const ticket=++detailSeq,owner=accountKey;
-  const responses=await Promise.allSettled([window.squareUpApi('finance/workspace?type='+kind),window.squareUpApi('trackers/'+encodeURIComponent(t.id)+'/bills')]);
-  if(ticket!==detailSeq||account()!==owner||selected()?.id!==t.id||kindOf(selected())!==kind)return;
-  extra={items:responses[0].status==='fulfilled'&&Array.isArray(responses[0].value)?responses[0].value.filter(x=>String(x.tracker_id)===String(t.id)):null,bills:responses[1].status==='fulfilled'&&Array.isArray(responses[1].value)?responses[1].value:null};paintAdaptive();
- }
- function paintAdaptive(force=false){
-  syncAccount();
-  const t=selected(),kind=kindOf(t),on=Boolean(desktop.matches&&kind&&dashboard.classList.contains('sq-tab-overview')&&t?.id);
-  const state=on?kind:'';
-  if(root.dataset.trackerOverview!==state)root.dataset.trackerOverview=state;
-  if(dashboard.dataset.dwAdaptiveOverview!==state)dashboard.dataset.dwAdaptiveOverview=state;
-  adaptive.hidden=!on;adaptiveHead.hidden=!on;
-  // Exactly one header belongs in the intro. Detach the inactive header so late CSS cannot force it visible.
-  if(on){if(greet.parentNode===intro)greet.remove();if(adaptiveHead.parentNode!==intro)intro.insertBefore(adaptiveHead,add);}
-  else{adaptiveHead.remove();if(greet.parentNode!==intro)intro.insertBefore(greet,add);adaptive.replaceChildren();adaptiveHead.replaceChildren();return}
-  const key=accountKey+'|'+t.id+'|'+kind;
-  if(key!==detailKey)extra={items:null,bills:null};
-  const trip=kind==='trip',currency=/^[A-Z]{3}$/.test(t.currency||'')?t.currency:'USD';
-  const cash=v=>{try{return new Intl.NumberFormat(undefined,{style:'currency',currency}).format(v)}catch(_){return currency+' '+Number(v).toFixed(2)}};
-  const items=extra.items,profile=items?.find(x=>x.item_type==='Trip details'&&x.title==='Trip profile');
-  let meta={};try{meta=JSON.parse(profile?.notes||'{}')||{}}catch(_){}
-  const plans=(items||[]).filter(x=>x!==profile&&!/ budget$/i.test(x.item_type||''));
-  const budgetRows=(items||[]).filter(x=>x.item_type===(trip?'Trip budget':'Household budget')&&x.amount!=null);
-  const budget=budgetRows.length?budgetRows.reduce((s,x)=>s+num(x.amount),0):num(t.budget);
-  const confirmed=(Array.isArray(t.entries)?t.entries:[]).filter(x=>x.type==='debt'&&String(x.paymentStatus||'confirmed').toLowerCase()==='confirmed');
-  const entries=trip?confirmed:confirmed.filter(x=>monthKey(x.date)===monthKey(new Date()));
-  const spent=entries.reduce((s,x)=>s+num(x.amount),0);
-  const planned=plans.reduce((s,x)=>s+num(x.amount),0);
-  const categories=trip?['Flights','Hotels','Food & Dining','Transportation','Activities','Other']:['Rent','Utilities','Groceries','Household supplies','Other'];
-  function category(row){
-   const label=String(row.note||row.title||'');
-   const text=(label+' '+String(row.notes||'')).toLowerCase();
-   if(trip)return /flight|airline|airport/.test(text)?0:/hotel|lodging|accommodation|campsite|campground|hostel/.test(text)?1:/food|dining|restaurant|meal|grocer/.test(text)?2:/transport|taxi|uber|train|bus|car rental|fuel/.test(text)?3:/activities|ticket|tour|museum|entertainment|excursion/.test(text)?4:5;
-   return /rent|lease|landlord|housing/.test(text)?0:/electric|utilities|water|gas|internet|wifi|wi-fi|heating|power/.test(text)?1:/grocer|food|supermarket/.test(text)?2:/suppl|amenit|clean|soap|paper|maintenance|furniture/.test(text)?3:4;
-  }
-  const totals=categories.map((_,i)=>entries.filter(x=>category(x)===i).reduce((s,x)=>s+num(x.amount),0));
-  const palette=['#60F1AD','#ABC6D7','#628BA2','#355E72','#204158','#F3F8FC'];
-  const share=v=>spent>0?100*v/spent:0;
-  const used=budget>0?Math.round(spent/budget*100):null;
-  const completed=plans.filter(x=>x.completed).length,planPct=plans.length?Math.round(completed/plans.length*100):0;
-  const location=[meta.city,meta.country].filter(Boolean).join(', '),dates=[fmtDate(meta.start),fmtDate(meta.end)].filter(Boolean).join(' – ');
-  const memberCount=Array.isArray(t.members)?t.members.length:0;
-  const subtitle=[trip?location:'Shared household finances',trip?dates:'',memberCount+' '+(memberCount===1?'member':'members')].filter(Boolean).join(' · ');
-  adaptiveHead.innerHTML='<div class="dw-to-heading-icon">'+glyph(kind)+'</div><div class="dw-to-heading-copy"><div class="dw-to-kicker">'+(trip?'TRIP TRACKER':'HOUSEHOLD TRACKER')+'</div><h1>'+e(t.name||'Tracker')+'</h1><p>'+e(subtitle)+'</p></div><button type="button" class="dw-to-open" data-to-action="workspace">'+(trip?'Trip workspace':'Household workspace')+' ↗</button>';
-  const stats=trip?[['Total spent',cash(spent)],['Trip budget',budget?cash(budget):'Not set'],['Remaining budget',budget?cash(budget-spent):'—']]:[['This month’s spending',cash(spent)],['Household budget',budget?cash(budget):'Not set'],['Your net balance',netAmount.textContent||'—']];
-  const statMarkup=stats.map(([label,value],i)=>'<div class="dw-to-stat"><small>'+e(label)+'</small><strong'+(i===2?' class="dw-to-accent"':'')+'>'+e(value)+'</strong></div>').join('');
-  const categoryRows=categories.map((label,i)=>'<div class="dw-to-category"><i style="background:'+palette[i]+'"></i><span>'+e(label)+'</span><strong>'+e(cash(totals[i]))+'</strong><small>'+Math.round(share(totals[i]))+'%</small></div>').join('');
-  let stop=0;const segments=totals.map((v,i)=>{const from=stop;stop+=share(v);return palette[i]+' '+from+'% '+stop+'%'});
-  const donut=spent?'conic-gradient('+segments.join(',')+')':'#355E72';
-  const breakdown='<section class="dw-to-panel dw-to-breakdown"><header><h2>'+(trip?'Trip spending breakdown':'Monthly spending breakdown')+'</h2><button data-to-action="expenses">View expenses ↗</button></header><div class="dw-to-breakdown-content"><div class="dw-to-donut" style="background:'+donut+'" role="img" aria-label="'+e(cash(spent)+' in confirmed expenses')+'"><div><strong>'+e(cash(spent))+'</strong><small>Confirmed expenses</small></div></div><div class="dw-to-categories">'+categoryRows+'</div></div></section>';
-  const budgetPanel='<section class="dw-to-panel dw-to-budget"><header><h2>Budget progress</h2><button data-to-action="workspace">Manage budget ↗</button></header><div class="dw-to-budget-main"><strong>'+e(cash(spent))+'</strong><span>'+(budget?'of '+e(cash(budget)):'No budget set')+'</span></div><div class="dw-to-bar"><i style="width:'+Math.min(100,used||0)+'%"></i></div><p>'+(budget?e(used+'% used · '+cash(Math.abs(budget-spent))+(spent>budget?' over budget':' remaining')):'Set a budget in your workspace.')+'</p>'+(trip?'<div class="dw-to-budget-note"><span>Estimated planning costs</span><strong>'+e(items===null?'—':cash(planned))+'</strong></div>':'')+'</section>';
-  const upcoming=(extra.bills||[]).filter(b=>b.active!==false&&b.due).sort((a,b)=>String(a.due).localeCompare(String(b.due))).slice(0,4);
-  const planRows=plans.slice().sort((a,b)=>Number(Boolean(a.completed))-Number(Boolean(b.completed))).slice(0,4);
-  const list=trip?planRows.map(x=>'<div class="dw-to-list-row">'+glyph(x.completed?'check':'calendar')+'<div><b>'+e(x.title)+'</b><small>'+e(x.item_type||'Plan')+'</small></div><strong>'+e(x.amount==null?'':cash(num(x.amount)))+'</strong></div>').join(''):upcoming.map(x=>'<div class="dw-to-list-row">'+glyph('calendar')+'<div><b>'+e(x.name||'Bill')+'</b><small>'+e(fmtDate(x.due))+'</small></div><strong>'+e(cash(num(x.amount)))+'</strong></div>').join('');
-  const listPanel='<section class="dw-to-panel dw-to-upcoming"><header><h2>'+(trip?'Trip plans':'Upcoming bills')+'</h2><button data-to-action="'+(trip?'workspace':'bills')+'">View all ↗</button></header>'+(list||'<p class="dw-to-empty">'+(trip?(items===null?'Plans unavailable or loading.':'No saved trip plans yet.'):(extra.bills===null?'Bills unavailable or loading.':'No upcoming bills.'))+'</p>')+'</section>';
-  const progress='<section class="dw-to-panel dw-to-progress"><header><h2>'+(trip?'Trip at a glance':'Household at a glance')+'</h2><button data-to-action="members">View members ↗</button></header><div class="dw-to-progress-grid"><div><strong>'+memberCount+'</strong><small>Members</small></div><div><strong>'+(items===null?'—':plans.length)+'</strong><small>'+(trip?'Plans':'Saved items')+'</small></div><div><strong>'+(items===null?'—':completed)+'</strong><small>Completed</small></div></div><div class="dw-to-bar"><i style="width:'+planPct+'%"></i></div><p>'+(items===null?'Plan progress unavailable':planPct+'% of saved items complete')+'</p></section>';
-  adaptive.innerHTML='<div class="dw-to-stats">'+statMarkup+'</div><div class="dw-to-layout">'+breakdown+budgetPanel+listPanel+progress+'</div>';
-  if(accountKey&&typeof window.squareUpApi==='function'){loadAdaptive(t,kind,force);loadLinks()}
- }
- function handleAdaptiveAction(event){
-  const b=event.target.closest('[data-to-action]');if(!b)return;
-  const t=selected(),kind=kindOf(t);if(!t?.id||!kind)return;
-  const action=b.dataset.toAction;
-  if(action==='workspace')window.dwOpenSelectedTrackerWorkspace?.(kind,t.id);
-  else if(['expenses','bills','members'].includes(action))click('#tracker-dashboard .sq-workspace-tabs [data-sq-tab="'+action+'"]');
- }
- adaptive.addEventListener('click',handleAdaptiveAction);adaptiveHead.addEventListener('click',handleAdaptiveAction);
- let adaptiveFrame=0;
- function queueAdaptive(force=false){if(adaptiveFrame)return;adaptiveFrame=requestAnimationFrame(()=>{adaptiveFrame=0;paintAdaptive(force);loadLinks()})}
- window.addEventListener('squareup:tracker-detail',()=>queueAdaptive(true));
- window.addEventListener('sq-trackers-updated',()=>queueAdaptive());
- window.addEventListener('dw:tracker-type-changed',()=>{detailKey='';detailSeq++;extra={items:null,bills:null};window.dwSyncTemplateHome?.();queueAdaptive(true);if(!kindOf(selected()))refreshFinance(true);});
- desktop.addEventListener('change',()=>queueAdaptive());
- new MutationObserver(()=>queueAdaptive()).observe(dashboard,{attributes:true,attributeFilter:['class']});
- if(document.getElementById('sq-clean-net'))new MutationObserver(()=>queueAdaptive()).observe(document.getElementById('sq-clean-net'),{childList:true,characterData:true,subtree:true});
- window.addEventListener('focus',()=>{queueAdaptive(true);loadLinks(true)});
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)queueAdaptive(true)});
- document.addEventListener('doweo:languagechange',()=>queueAdaptive());
- queueAdaptive();
-
+ // UI_RELEASE: doweo-template-overview-20261128-v1-regular-home
  // All language tables, time icons, status nodes and layout elements are ready.
  // Do not call before the const definitions above have been initialized.
  renderTimeGreeting();
@@ -529,7 +417,7 @@
 
  let financeBusy=false,lastFinanceAt=0,lastProfile='null';
  async function refreshFinance(force){
-  if(financeBusy||!desktop.matches||kindOf(selected())||typeof window.squareUpApi!=='function')return;
+  if(financeBusy||!desktop.matches||typeof window.squareUpApi!=='function')return;
   const profile=document.getElementById('who')?.textContent?.trim()||'';
   if(!force&&lastFinanceAt&&Date.now()-lastFinanceAt<30000&&lastProfile===profile)return;
   financeBusy=true;lastFinanceAt=Date.now();lastProfile=profile;
@@ -591,7 +479,7 @@
  let attempts=0;
  const bootstrap=setInterval(()=>{
   if(typeof window.squareUpApi==='function'){
-   clearInterval(bootstrap);syncBalances();refreshFinance(true);queueAdaptive();
+   clearInterval(bootstrap);syncBalances();refreshFinance(true);
   }else if(++attempts>=25){clearInterval(bootstrap);}
  },700);
  window.addEventListener('pagehide',()=>clearInterval(bootstrap),{once:true});

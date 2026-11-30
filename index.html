@@ -5825,7 +5825,10 @@ function sqTemplateIndexForTracker(){
 function sqTemplateAmount(n){try{return new Intl.NumberFormat('en-US',{style:'currency',currency:current.currency||'USD'}).format(n||0);}catch(_){return '$'+(n||0).toFixed(2);}}
 function sqRenderTemplateDashboard(){
  var el=document.getElementById('sq-template-dashboard');if(!el)return;
- var i=sqTemplateIndexForTracker();window.dwSyncTemplateHome?.();if(i<0){el.hidden=true;el.innerHTML='';var category=document.getElementById('sq-category');if(category){var old=category.value;var base=['Food & Dining','Groceries','Transportation','Shopping','Entertainment','Travel','Housing','Utilities','School','Other'];category.replaceChildren(...base.map(c=>{var o=document.createElement('option');o.value=c;o.textContent=c;return o;}));category.value=base.includes(old)?old:base[0];}return;}var p=sqTemplateProfiles[i];el.hidden=false;
+ var i=sqTemplateIndexForTracker();window.dwSyncTemplateHome?.();if(i<0){el.hidden=true;el.innerHTML='';var category=document.getElementById('sq-category');if(category){var old=category.value;var base=['Food & Dining','Groceries','Transportation','Shopping','Entertainment','Travel','Housing','Utilities','School','Other'];category.replaceChildren(...base.map(c=>{var o=document.createElement('option');o.value=c;o.textContent=c;return o;}));category.value=base.includes(old)?old:base[0];}return;}var p=sqTemplateProfiles[i];
+ var category=document.getElementById('sq-category');if(category){var old=category.value;var base=['Food & Dining','Groceries','Transportation','Shopping','Entertainment','Travel','Housing','Utilities','School','Other'];var opts=[...new Set([...p.cats,...base])];category.replaceChildren(...opts.map(c=>{var o=document.createElement('option');o.value=c;o.textContent=c;return o;}));category.value=opts.includes(old)?old:p.cats[0];}
+ if(i!==6){el.hidden=true;el.replaceChildren();return;}
+ el.hidden=false;
  el.style.setProperty('--sq-tint',p.accent);el.style.setProperty('--sq-soft',p.soft);
  var all=(current.entries||[]).filter(e=>e.type==='debt'&&String(e.paymentStatus||'confirmed').toLowerCase()!=='rejected');
  var total=all.reduce((sum,e)=>sum+(Number(e.amount)||0),0);
@@ -5848,7 +5851,7 @@ function sqRenderTemplateDashboard(){
  if(i===6){html+='<div class="sq-td-dining"><h3>Dining expenses</h3>'+p.cats.map(c=>'<div class="sq-td-line"><span>'+esc(c)+'</span><strong>'+esc(money(byCat[c]||0))+'</strong></div>').join('')+'<div class="sq-td-dining-total"><span>Total</span><strong>'+esc(money(total))+'</strong></div></div>';}
  html+='<div class="sq-td-actions">'+p.actions.map((a,j)=>'<button type="button" data-sq-template-action="'+j+'">'+esc(a[0])+'</button>').join('')+'</div><div class="sq-td-foot">Showing real expenses only. No sample charges have been created.</div>';
  el.innerHTML=html;
- var category=document.getElementById('sq-category');if(category){var old=category.value;var base=['Food & Dining','Groceries','Transportation','Shopping','Entertainment','Travel','Housing','Utilities','School','Other'];var opts=[...new Set([...p.cats,...base])];category.replaceChildren(...opts.map(c=>{var o=document.createElement('option');o.value=c;o.textContent=c;return o;}));category.value=opts.includes(old)?old:p.cats[0];}
+
 }
 document.getElementById('sq-template-dashboard').addEventListener('click',function(e){
  var b=e.target.closest('[data-sq-template-action]');if(!b)return;var idx=sqTemplateIndexForTracker();if(idx<0)return;var a=sqTemplateProfiles[idx].actions[Number(b.dataset.sqTemplateAction)];if(!a)return;
@@ -11149,11 +11152,8 @@ document.getElementById('ac-log').addEventListener('click',function(){
  const styles=['dw-home-full-width-activity','dw-home-two-halves-style','dw-home-activity-across-columns','dw-compact-overview-style','dw-overview-consistent-type','dw-home-heading-alignment'];
  window.dwSyncTemplateHome=function(){
   const tracker=window.sqLastOpenedTrackerDetail;let template=false;
-  if(tracker?.id){try{const raw=localStorage.getItem('sq_tracker_template_'+tracker.id),index=Number(raw);template=raw!==null&&Number.isInteger(index)&&index>=0&&index<7;}catch(_){}}
+  if(tracker?.id){try{template=localStorage.getItem('sq_tracker_template_'+tracker.id)==='6';}catch(_){}}
   const dashboard=document.getElementById('tracker-dashboard');
-  let index=-1;try{const raw=tracker?.id&&localStorage.getItem('sq_tracker_template_'+tracker.id);if(raw!==null&&raw!==false&&raw!=='')index=Number(raw)}catch(_){}
-  const specialized=matchMedia('(min-width:901px)').matches&&dashboard?.classList.contains('sq-tab-overview')&&([0,1,2,3,4,5].includes(index)||Boolean(window.dwTrackerOverviewKind?.(tracker)));
-  if(specialized)template=false;
   if(dashboard&&dashboard.classList.contains('dw-template-original')!==template)dashboard.classList.toggle('dw-template-original',template);
   for(const id of styles){const sheet=document.getElementById(id)?.sheet;if(sheet)sheet.disabled=template;}
  };
@@ -11577,7 +11577,7 @@ const h=Math.ceil(sidebar.getBoundingClientRect().height);if(h>0)workspace.style
 <script defer src="/doweo-beta-nudge.js?v=20261122-backdrop-colors-v1"></script>
 <!-- Screenshot-matched layout, preserving existing DoWeo data and controls. -->
 <link rel="stylesheet" href="/doweo-reference-home.css?v=20261124-deploy-trigger-v6-template-overview-v1-header-v2">
-<script defer src="/doweo-reference-home.js?v=20261123-time-greeting-wide-v2-template-overview-v1-type-v1-header-v2"></script>
+<script defer src="/doweo-reference-home.js?v=20261123-time-greeting-wide-v2-template-overview-v1-type-v1-header-v2-regular-home"></script>
 
 <!-- Unified desktop shell and reviewed offline labels for every supported language. -->
 <link rel="stylesheet" href="/doweo-unified-shell.css?v=20261123-cashflow-visible-v4">

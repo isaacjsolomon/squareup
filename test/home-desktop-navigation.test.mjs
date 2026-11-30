@@ -180,11 +180,9 @@ test('desktop Home remains full width after navigation and shows only four track
     const selector=document.getElementById('tracker-select');selector.value=id;selector.dispatchEvent(new Event('change',{bubbles:true}));
    },{id:tracker,index});
    if(index<6){
-    await page.locator('#dw-ref-template-overview').waitFor({state:'visible'});
-    await page.waitForFunction(kind=>document.getElementById('dw-ref-home').dataset.trackerOverview===kind,[0,4].includes(index)?'household':'trip');
-    assert.equal(await page.locator('.dw-ref-stats').isVisible(),false,'personal totals are not mixed with specialized trackers');
-    assert.ok(await page.locator('.dw-template-overview-head h1').isVisible());
-    assert.ok(await page.locator('.dw-to-open').isVisible(),'workspace navigation retained');
+    await page.locator('.dw-ref-stats').waitFor({state:'visible'});
+    assert.equal(await page.locator('#sq-template-dashboard').isVisible(),false);
+    assert.ok(await page.locator('.dw-ref-intro .dw-ref-greeting').isVisible());
     continue;
    }
    await page.waitForFunction(()=>document.getElementById('tracker-dashboard').classList.contains('dw-template-original')&&!document.getElementById('sq-template-dashboard').hidden);
