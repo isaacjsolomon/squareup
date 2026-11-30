@@ -42,9 +42,11 @@ test('Trips and Households have compact mobile layouts, working dialogs and safe
   for(const [mode,label] of [['trip','Trips'],['home','Households']]){
    await page.evaluate(mode=>window.squareUpOpenFinanceHub(mode),mode);
    const hub=page.locator('#sq-nextgen');
+   await page.evaluate(()=>document.documentElement.style.setProperty('--dw-selected-tracker-wallpaper','url("/icons/icon-192.png")'));
    await hub.locator('.dw-visual-intro h2').waitFor({state:'visible'});
    assert.equal(await hub.locator('.dw-visual-intro h2').textContent(),label);
    assert.equal(await hub.getAttribute('data-dw-space-route'),mode);
+   assert.match(await hub.evaluate(e=>getComputedStyle(e).backgroundImage),/icon-192\.png/,'selected tracker wallpaper remains visible');
    const layout=await page.evaluate(()=>{
     const hub=document.getElementById('sq-nextgen'),heading=hub.querySelector('.dw-visual-intro h2'),back=hub.querySelector('#sq-ng-back');
     return {top:heading.getBoundingClientRect().top,back:back.getBoundingClientRect().top,overflow:hub.scrollWidth>hub.clientWidth+1,
@@ -72,6 +74,9 @@ test('Trips and Households have compact mobile layouts, working dialogs and safe
   await page.evaluate(()=>{window.squareUpOpenFinanceHub('trip');window.squareUpOpenFinanceHub('home');});
   await page.locator('#sq-nextgen .dw-visual-intro h2').waitFor({state:'visible'});
   assert.equal(await page.locator('#sq-nextgen .dw-visual-intro h2').textContent(),'Households');
+  await page.evaluate(()=>{const original=window.squareUpApi;window.squareUpApi=(path,...args)=>path.startsWith('finance/workspace?')?Promise.reject(Error('Test connection failure')):original(path,...args);window.squareUpOpenFinanceHub('trip');});
+  await page.locator('#sq-nextgen .dw-space-load-error button').waitFor({state:'visible'});
+  assert.equal(await page.locator('#sq-nextgen .dw-space-load-error button').textContent(),'Try again');
   await ctx.close();
  }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
 });
