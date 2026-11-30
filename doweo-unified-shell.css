@@ -1147,3 +1147,57 @@
    width:min(600px,calc(100vw - 430px))!important;
  }
 }
+
+/* Expense History shares the navy surfaces and mint selection used on Home. */
+html body #tracker-dashboard.dw-expenses-redesign #dw-expense-workspace #sq-activity-card {
+  background: #102B40 !important;
+  border: 1px solid #355E72 !important;
+  border-radius: 18px !important;
+  padding: clamp(12px, 3vw, 24px) !important;
+  color: #F3F8FC !important;
+
+  & :is(.dw-expenses-heading h2, .dw-expense-day, .dw-expense-copy strong, .dw-expense-money strong, .dw-expense-more button) {
+    color: #F3F8FC !important;
+    -webkit-text-fill-color: currentColor !important;
+  }
+  & :is(.dw-expenses-heading p, .dw-expense-copy small, #sq-expense-count) {
+    color: #ABC6D7 !important;
+    -webkit-text-fill-color: currentColor !important;
+  }
+  & #history { background: transparent !important; }
+  & #history > .entry {
+    background: #173750 !important;
+    border: 1px solid #355E72 !important;
+    border-radius: 12px !important;
+    box-shadow: none !important;
+  }
+  & .dw-expense-day {
+    background: transparent !important;
+    font-size: 13px !important;
+    padding: 0 !important;
+  }
+  & :is(#sq-expense-search, #dw-expense-filter-panel > summary, .dw-expense-tabs button) {
+    color: #F3F8FC !important;
+    -webkit-text-fill-color: currentColor !important;
+    background: #173750 !important;
+    border: 1px solid #355E72 !important;
+  }
+  & #sq-expense-search::placeholder {color: #ABC6D7; -webkit-text-fill-color: currentColor;}
+  & :is(.dw-expense-tabs button[aria-pressed="true"], #dw-mobile-expense-add > summary) {
+    background: #60F1AD !important;
+    color: #0A1B2E !important;
+    -webkit-text-fill-color: currentColor !important;
+    border-color: #60F1AD !important;
+  }
+  & .dw-expense-icon {
+    background: #204158 !important;
+    color: #ABC6D7 !important;
+  }
+  & .dw-expense-status {
+    color: #F3F8FC !important;
+    -webkit-text-fill-color: currentColor !important;
+    background: transparent !important;
+  }
+  & .dw-expense-status[data-status="confirmed"] { color: #60F1AD !important; }
+  & :focus-visible {outline: 2px solid #60F1AD; outline-offset: 2px;}
+}
