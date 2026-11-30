@@ -195,8 +195,8 @@ test('full app Bills layout, calendar, add/edit/reopen and responsive navigation
   await page.locator('.dw-bills-calendar-fold').waitFor();
   await page.locator('.sq-mobile-nav [data-target="nav-home"]').click();
   await page.waitForFunction(()=>!document.body.classList.contains('sq-bills-open'));
-  // Overview, Expenses and Members use the visible More launcher.
-  async function openMobileSection(section){await page.locator('#sq-mobile-more').click();await page.getByRole('tab',{name:['expenses','bills'].includes(section)?'Finance':'Tracker',exact:true}).click();await page.locator('#dw-more-tabbed-launcher').getByRole('button',{name:section[0].toUpperCase()+section.slice(1),exact:true}).click();}
+  // Overview uses Home; Expenses and Members use the visible More launcher.
+  async function openMobileSection(section){if(section==='overview'){await page.locator('.sq-mobile-nav [data-target="nav-home"]').click();return;}await page.locator('#sq-mobile-more').click();await page.getByRole('tab',{name:['expenses','bills'].includes(section)?'Finance':'Tracker',exact:true}).click();await page.locator('#dw-more-tabbed-launcher').getByRole('button',{name:section[0].toUpperCase()+section.slice(1),exact:true}).click();}
   const trackerSafeArea=await page.addStyleTag({content:'html body:not(.dw-test-disabled) .wrap > .sq-mobile-top{top:59px!important;min-height:76px!important;height:76px!important}'});
   for(const width of [320,375,390,430]){
    await page.setViewportSize({width,height:844});

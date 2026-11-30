@@ -42,6 +42,8 @@ test('Trips and Households have compact mobile layouts, working dialogs and safe
   for(const [mode,label] of [['trip','Trips'],['home','Households']]){
    await page.locator('#sq-mobile-more').click();
    await page.getByRole('tab',{name:'Tracker',exact:true}).click();
+   assert.deepEqual(await page.locator('#dw-more-tabbed-launcher .dw-launch-tiles button strong').allTextContents(),['Trackers','Trips','Households','Members']);
+   assert.equal(await page.locator('.sq-mobile-nav [data-target="nav-home"]').isVisible(),true,'Home remains available in the dock');
    await page.locator('#dw-more-tabbed-launcher').getByRole('button',{name:label,exact:true}).click();
    const hub=page.locator('#sq-nextgen');
    await page.evaluate(()=>document.documentElement.style.setProperty('--dw-selected-tracker-wallpaper','url("/icons/icon-192.png")'));
