@@ -20,6 +20,7 @@ const compatibilityIds=[
 ];
 // Review each scoped repair explicitly; keep rejecting unregistered inline styles.
 const scopedRepairIds=[
+ 'dw-household-steps-v1',
  'dw-brand-first-paint',
  'doweo-desktop-v5-navy-analytics',
  'dw-bills-exact-reference-v9',
