@@ -46,7 +46,6 @@ test('mobile More destinations are isolated full pages with intact navigation',{
   await page.waitForFunction(()=>Boolean(document.getElementById('dw-mobile-legal-page')));
   assert.equal(await page.locator('#sq-mobile-more-sheet [data-sq-destination="sq-finance-nav"]').count(),0,
     'retired Financial Hub is not a More destination');
-  // The legacy grid now backs the tabbed launcher. Verify the visible categories and tiles below.
   const legacyDestinations=await page.locator('#sq-mobile-more-sheet .sq-balanced-more-grid > button').evaluateAll(buttons=>buttons.map(button=>button.querySelector('strong')?.textContent.trim()));
   for(const label of ['Trips','Households','Settings','Events','Analytics','Privacy and Terms'])assert.ok(legacyDestinations.includes(label),'routing control retained: '+label);
   assert.equal(await page.locator('#sq-mobile-more-sheet [data-sq-destination="sq-mobile-notifications"]').count(),0,
@@ -133,7 +132,7 @@ test('mobile More destinations are isolated full pages with intact navigation',{
     assert.ok(await directoryHeading.isVisible(),
       'keep the original Your '+title.toLowerCase()+' heading');
     assert.match((await directoryHeading.textContent()).trim(),
-      new RegExp('^'+title+');
+      new RegExp('^'+title+'$','i'));
     assert.ok(await page.locator('#sq-ng-back').isVisible(),
       'Back to More must stay visible on '+title);
     const verticalSpacing=await page.evaluate(()=>{
@@ -189,89 +188,6 @@ test('mobile More destinations are isolated full pages with intact navigation',{
     const content=hub?.querySelector('#sq-ng-content');
     return hub?.dataset.dwMobileMoreWorkspace==='home' &&
       /^(Hogares|Tus hogares)$/.test(content?.querySelector('.dw-visual-intro h2')?.textContent||'') &&
-      content?.querySelector('.sq-ng-workspace-empty h3')?.textContent==='Aún no hay hogares vinculados';
-  },null,{timeout:12000});
-  await page.locator('#sq-ng-back').click();
-
-  await setLanguage('fr');
-  await legalTile.evaluate(el=>el.click());
-  await page.waitForFunction(()=>
-    document.querySelector('#dw-mobile-legal-page h1')?.textContent==='Confidentialité et conditions d’utilisation',
-    null,{timeout:10000});
-  await page.locator('#dw-mobile-legal-page .dw-mobile-more-back').click();
-
-  await setLanguage('he-script');
-  await legalTile.evaluate(el=>el.click());
-  await page.waitForFunction(()=>
-    document.querySelector('#dw-mobile-legal-page h1')?.textContent==='פרטיות ותנאי שימוש',
-    null,{timeout:10000});
-  await page.locator('#dw-mobile-legal-page .dw-mobile-more-back').click();
-
-  await setLanguage('en');
-  await legalTile.evaluate(el=>el.click());
-  await page.waitForFunction(()=>
-    document.querySelector('#dw-mobile-legal-page h1')?.textContent==='Privacy and Terms' &&
-    document.querySelector('#dw-mobile-legal-page a[href="/privacy/"]')?.textContent==='Privacy Policy',
-    null,{timeout:10000});
-
- }finally{await browser.close();await new Promise(resolve=>server.close(resolve))}
-});
-,'i'));
-    assert.ok(await page.locator('#sq-ng-back').isVisible(),
-      'Back to More must stay visible on '+title);
-    const verticalSpacing=await page.evaluate(()=>{
-      const back=document.getElementById('sq-ng-back').getBoundingClientRect();
-      const directory=document.querySelector('#sq-ng-content .sq-ng-workspace-directory-head').getBoundingClientRect();
-      return Math.round(directory.top-back.bottom);
-    });
-    assert.ok(verticalSpacing>=0&&verticalSpacing<110,
-      title+' should have a compact gap after Back, not another oversized header: '+verticalSpacing);
-    assert.equal(await page.locator('#tracker-dashboard').isVisible(),false,
-      title+' must open its own workspace above Home');
-    assert.equal(await page.locator('#sq-nextgen .sq-ng-tabs').isVisible(),false,
-      'do not show retired Finance Hub tabs on '+title);
-    assert.equal(await page.locator('#sq-finance-mobile-tiles').isVisible(),false,
-      'do not show retired Finance Hub navigation on '+title);
-    assert.ok(await page.locator('#sq-ng-content .sq-ng-workspace-directory').isVisible(),
-      title+' must display actual existing workspace content, not an empty mock page');
-    const bottom=await page.locator('.sq-mobile-nav').evaluate(el=>el.getBoundingClientRect().bottom);
-    assert.ok(Math.abs(bottom-844)<2,'bottom nav stays anchored on '+title);
-    await page.locator('#sq-ng-back').click();
-    assert.ok(await page.locator('#sq-mobile-more-sheet').isVisible(),
-      'Back from '+title+' returns to More');
-    assert.equal(await page.locator('#sq-nextgen').isVisible(),false,
-      'old workspace must close after leaving '+title);
-    await page.locator('#sq-mobile-more-sheet [data-sq-close]').first().click();
-    assert.equal(await page.locator('#tracker-dashboard').isVisible(),true,
-      'Home still works when '+title+' is closed');
-  }
-
-  // Language switching must update content created after the localizer starts.
-  // Work offline: no translation-service mock returns translated strings.
-  const setLanguage=code=>page.evaluate(code=>window.DoWeoI18n.set(window,code),code);
-  await setLanguage('es');
-  await more.click();
-  const legalTile=page.locator('#sq-mobile-more-sheet [data-sq-destination="nav-privacy-terms"]');
-  await page.waitForFunction(()=>{
-    const tile=document.querySelector('#sq-mobile-more-sheet [data-sq-destination="nav-privacy-terms"]');
-    return tile?.textContent?.trim()==='Privacidad y condiciones';
-  },null,{timeout:10000});
-  assert.equal(await page.locator('#sq-mobile-more-sheet [data-sq-destination="dw-mobile-trips"] strong').textContent(),'Viajes');
-  assert.equal(await page.locator('#sq-mobile-more-sheet [data-sq-destination="dw-mobile-households"] strong').textContent(),'Hogares');
-  await legalTile.evaluate(el=>el.click());
-  await page.waitForFunction(()=>{
-    const p=document.querySelector('#dw-mobile-legal-page');
-    return p?.querySelector('h1')?.textContent==='Privacidad y condiciones'&&
-      p.querySelector('a[href="/privacy/"]')?.textContent==='Política de privacidad'&&
-      p.querySelector('a[href="/terms/"]')?.textContent==='Términos del servicio';
-  },null,{timeout:10000});
-  await page.locator('#dw-mobile-legal-page .dw-mobile-more-back').click();
-  await page.locator('#sq-mobile-more-sheet [data-sq-destination="dw-mobile-households"]').evaluate(el=>el.click());
-  await page.waitForFunction(()=>{
-    const hub=document.querySelector('#sq-nextgen');
-    const content=hub?.querySelector('#sq-ng-content');
-    return hub?.dataset.dwMobileMoreWorkspace==='home' &&
-      content?.querySelector('.sq-ng-workspace-directory-head h2')?.textContent==='Tus hogares' &&
       content?.querySelector('.sq-ng-workspace-empty h3')?.textContent==='Aún no hay hogares vinculados';
   },null,{timeout:12000});
   await page.locator('#sq-ng-back').click();
