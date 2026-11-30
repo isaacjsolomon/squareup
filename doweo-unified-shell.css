@@ -1270,3 +1270,16 @@ html body #tracker-dashboard.dw-expenses-redesign #dw-expense-workspace #sq-acti
     }
   }
 }
+
+/* Quick Find controls above a single activity list. */
+html body #tracker-dashboard.dw-expenses-redesign #dw-expense-workspace #sq-activity-card {
+  & .dw-find-chips {display:flex; flex-wrap:wrap; gap:6px; margin-block:4px;}
+  & .dw-find-chips button {background:#102B40!important; color:#60F1AD!important; -webkit-text-fill-color:currentColor!important; border:1px solid #60F1AD!important; border-radius:20px!important; padding:6px 11px!important; max-width:100%; overflow-wrap:anywhere;}
+  & #history {background:#102B40!important; border:1px solid #355E72!important; border-radius:15px!important; padding:0 12px!important; box-sizing:border-box;}
+  & #history > .dw-feed-heading {margin:0!important; padding:14px 0 8px!important; font-size:17px!important; color:#F3F8FC!important; -webkit-text-fill-color:currentColor!important;}
+  & #history > .entry {background:transparent!important; border:0!important; border-bottom:1px solid #355E72!important; border-radius:0!important; padding:12px 0!important; margin:0!important;}
+  & #history > .entry:last-child {border-bottom:0!important;}
+  & #history > .entry[hidden], & #history > .dw-type-hidden, & .dw-find-chips[hidden], & .dw-feed-empty[hidden] {display:none!important;}
+  & .dw-feed-empty {color:#ABC6D7!important; background:#102B40!important; padding:12px; border-radius:10px;}
+  & #history .dw-feed-date {color:#ABC6D7!important; font-size:11px!important;}
+}
