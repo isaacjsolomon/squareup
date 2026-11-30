@@ -98,6 +98,25 @@ html body.settings-view #settings-page #settings-profile-save{top:118px!importan
 html body.settings-view #settings-page .dw-as-photo-actions{justify-items:start}
 }
 }
+/* UI_RELEASE: doweo-settings-language-contrast-20261130-v2 */
+@layer dwAccountSettingsDesktop {
+html body.settings-view #settings-page#settings-page #settings-push-enable.settings-action.primary,
+html body.settings-view #settings-page#settings-page #settings-install-app.settings-action.primary{
+ background:#102B40!important;background-image:none!important;color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important;border:1px solid #355E72!important;text-shadow:none!important;
+}
+html body.settings-view #settings-page#settings-page #settings-push-enable:focus-visible{outline:3px solid #60F1AD!important;outline-offset:3px!important}
+@media(min-width:901px){
+html body.settings-view #settings-page #settings-language-panel.dw-as-language{grid-column:1/-1!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 22px;align-items:center;padding:18px 22px!important}
+html body.settings-view #settings-page #settings-language-panel h3{margin:0!important;font-size:20px!important;color:#0A1B2E!important}
+html body.settings-view #settings-page #settings-language-panel .dw-language-preference{margin:0!important;min-width:0!important}
+html body.settings-view #settings-page #settings-language-panel select{background:#EDF5FA!important;color:#102B40!important;-webkit-text-fill-color:#102B40!important;color-scheme:light!important;border:1px solid #9AB9CB!important;border-radius:9px!important;min-height:42px!important}
+html body.settings-view #settings-page #settings-language-panel [data-dw-language-hint]{color:#355E72!important;margin:6px 0 0!important;font-size:12px!important}
+}
+@media(max-width:900px){
+html body.settings-view #settings-page #settings-language-panel.dw-as-language{grid-column:1/-1!important;min-width:0!important;margin:0 0 14px!important}
+html body.settings-view #settings-page #settings-language-panel select{background:#173750!important;color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important;color-scheme:dark!important}
+}
+}
 </style>
 <style id="dw-brand-first-paint">
 /* UI_RELEASE: doweo-space-navigation-repair-20261129-v3 */
@@ -995,6 +1014,7 @@ html body #dw-household-create-dialog .dw-household-nav .dw-trip-create-feedback
           <div class="dw-as-payment-list"><div class="dw-as-payment-row"><span class="dw-as-service dw-as-venmo" aria-hidden="true">V</span><strong>Venmo</strong><span id="dw-as-venmo">Not added</span></div><div class="dw-as-payment-row"><span class="dw-as-service dw-as-cashapp" aria-hidden="true">$</span><strong>Cash App</strong><span id="dw-as-cashapp">Not added</span></div><div class="dw-as-payment-row"><span class="dw-as-service dw-as-apple" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18m-14 5h4"/></svg></span><strong>Apple Cash</strong><span id="dw-as-applecash">Not added</span></div></div>
           <button class="settings-action dw-as-edit-pay" type="button" id="dw-as-edit-pay">Manage payment handles</button>
         </div>
+        <div class="settings-panel dw-as-language" id="settings-language-panel"><h3 data-dw-language-title>Language</h3><div class="dw-language-preference" data-dw-language-scope><label data-dw-language-title for="settings-language-preference">Language</label><select id="settings-language-preference" data-dw-language-select><option value="auto">Automatic (browser language)</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="he">עברית</option><option value="zh-Hans">简体中文</option><option value="pt">Português</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="ja">日本語</option><option value="ar">العربية</option><option value="ko">한국어</option><option value="hi">हिन्दी</option></select><p data-dw-language-hint>Choose a language. More translations are coming soon.</p></div></div>
         <details class="settings-panel dw-as-desktop-only dw-as-fold"><summary><div class="dw-as-section-title"><span class="dw-as-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 21 7v5c0 5-4 8-9 10-5-2-9-5-9-10V7z"/></svg></span><div><h3>Privacy</h3><p class="settings-muted">Review how your information is used and shared.</p></div></div><span class="dw-as-chevron" aria-hidden="true"></span></summary><div class="dw-as-fold-content"><p class="settings-muted">Your payment handles are shared with members of your shared trackers. Manage notification preferences or review DoWeo’s privacy policy.</p><a class="settings-action" href="/privacy/">Privacy policy</a><button class="settings-action" type="button" id="dw-as-notifications">Notification preferences</button></div></details>
         <details class="settings-panel dw-as-desktop-only dw-as-fold dw-as-danger"><summary><div class="dw-as-section-title"><span class="dw-as-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16m-13 0 1 14h8l1-14M9 7V3h6v4m-5 4v6m4-6v6"/></svg></span><div><h3>Danger Zone</h3><p class="settings-muted">Manage permanent account deletion.</p></div></div><span class="dw-as-chevron" aria-hidden="true"></span></summary><div class="dw-as-fold-content"><p class="settings-muted">Deleting your account also deletes trackers you own for their members. This cannot be undone.</p><button class="settings-action" type="button" id="dw-as-delete-link">Review account deletion</button></div></details>
       </div>
@@ -1036,7 +1056,6 @@ html body #dw-household-create-dialog .dw-household-nav .dw-trip-create-feedback
     <div id="settings-content-account" class="settings-tab-content" role="tabpanel" aria-labelledby="settings-tab-account" hidden>
       <div class="settings-tab-grid">
         <div><div class="settings-panel"><h3>Account</h3><div class="settings-actions"><button class="settings-action" id="settings-password" type="button">Change password</button><button class="settings-action" id="settings-signout" type="button">Log out</button></div></div></div>
-        <div><div class="settings-panel" id="settings-language-panel"><h3 data-dw-language-title>Language</h3><div class="dw-language-preference" data-dw-language-scope><label data-dw-language-title for="settings-language-preference">Language</label><select id="settings-language-preference" data-dw-language-select><option value="auto">Automatic (browser language)</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="he">עברית</option><option value="zh-Hans">简体中文</option><option value="pt">Português</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="ja">日本語</option><option value="ar">العربية</option><option value="ko">한국어</option><option value="hi">हिन्दी</option></select><p data-dw-language-hint>Choose a language. More translations are coming soon.</p></div></div></div>
         <div><div class="settings-panel" id="settings-accessibility-panel">
 <h3>Accessibility</h3><p class="settings-muted">Changes apply on this device.</p>
 <div class="dw-a11y-controls">
@@ -10545,19 +10564,17 @@ document.getElementById('ac-log').addEventListener('click',function(){
  function unify(){
   const tab=document.getElementById('settings-content-account');
   const grid=tab?.querySelector('.settings-tab-grid');
-  const lang=document.getElementById('settings-language-panel');
   const deletion=document.getElementById('delete-account-panel');
-  if(!grid||!lang||!deletion||grid.querySelector('.dw-account-combined'))return;
+  if(!grid||!deletion||grid.querySelector('.dw-account-combined'))return;
   const account=grid.querySelector('.settings-panel');
-  if(!account||account===lang||account===deletion)return;
-  const wrappers=[lang.parentElement,deletion.parentElement];
+  if(!account||account===deletion)return;
+  const wrappers=[deletion.parentElement];
   const combined=document.createElement('div');
   combined.className='dw-account-combined settings-panel';
   const slot=account.parentElement;
   grid.insertBefore(combined,slot);
   combined.appendChild(account);
   slot.remove();
-  combined.appendChild(lang);
   combined.appendChild(deletion);
   for(const wrapper of wrappers){
    if(wrapper!==slot&&wrapper.parentElement===grid&&!wrapper.querySelector('.settings-panel'))wrapper.remove();
