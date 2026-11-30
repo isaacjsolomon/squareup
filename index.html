@@ -302,6 +302,43 @@ html body.sq-finance-open #sq-nextgen[data-dw-visual-directory] .dw-visual-tip-c
 
 }
 
+/* UI_RELEASE: doweo-collapsed-sidebar-20261130-v5
+   Keep the native Trackers control for internal routing, but show only its
+   desktop flyout counterpart. Use the original logo asset in both states. */
+@layer dwDeclutter {
+ @media(min-width:901px){
+  html body>aside.sidebar .squareup-nav:has(>#dw-trackers-menu)>#nav-trackers{
+   display:none!important
+  }
+  html body.side-collapsed>aside.sidebar .side-account .sidebar-top-row{
+   display:flex!important;align-items:center!important;justify-content:center!important;
+   box-sizing:border-box!important;width:100%!important;min-height:0!important;
+   margin:0 0 8px!important;padding:6px 0!important;gap:0!important;
+   background:transparent!important;background-image:none!important;border:0!important;
+   border-radius:0!important;box-shadow:none!important
+  }
+  html body.side-collapsed>aside.sidebar .sidebar-top-row .logo-btn{
+   display:flex!important;align-items:center!important;justify-content:center!important;
+   width:100%!important;min-width:0!important;margin:0!important;padding:0!important;
+   background:transparent!important;border:0!important;box-shadow:none!important;gap:0!important
+  }
+  html body.side-collapsed>aside.sidebar .sidebar-top-row .logo-btn img.logo{
+   display:block!important;position:static!important;transform:none!important;visibility:visible!important;
+   width:42px!important;height:42px!important;max-width:100%!important;object-fit:contain!important;
+   border:0!important;border-radius:0!important;box-shadow:none!important;margin:0 auto!important;padding:0!important;
+   mix-blend-mode:lighten!important
+  }
+  html body.side-collapsed>aside.sidebar .logo-btn :is(.dw-ref-brand,.dw-sidebar-wordmark,.dw-sidebar-brand-lockup){display:none!important}
+  html body.side-collapsed>aside.sidebar .squareup-nav{
+   margin:0!important;gap:5px!important;width:100%!important
+  }
+  html body.side-collapsed>aside.sidebar .squareup-nav>button:is(#nav-home,#dw-trackers-menu,#dw-sidebar-chat,#dw-personal-finance,.dw-nav-social-trigger,#dw-rail-bills,#dw-rail-friends,#dw-rail-settings),
+  html body.side-collapsed>aside.sidebar .squareup-nav>details>summary{
+   min-height:48px!important;align-items:center!important
+  }
+ }
+}
+
 /* UI_RELEASE: doweo-sidebar-icon-only-20261130-v4 */
 @layer dwDeclutter {
  html body>aside.sidebar :is(.dw-sidebar-wordmark,.dw-sidebar-brand-lockup){display:none!important}
