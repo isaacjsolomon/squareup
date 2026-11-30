@@ -22,6 +22,7 @@ const compatibilityIds=[
 const scopedRepairIds=[
  'dw-household-steps-v1',
  'dw-brand-first-paint',
+ 'dw-account-settings-full-width',
  'doweo-desktop-v5-navy-analytics',
  'dw-bills-exact-reference-v9',
  'dw-mobile-critical-colors-v8',
