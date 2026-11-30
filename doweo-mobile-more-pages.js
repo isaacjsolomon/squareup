@@ -2,7 +2,8 @@
 'use strict';
 const wrap=document.querySelector('body > .wrap');
 const sheet=document.getElementById('sq-mobile-more-sheet');
-if(!wrap||!sheet)return;
+if(!wrap||!sheet||sheet.dataset.dwMorePagesReady==='true')return;
+sheet.dataset.dwMorePagesReady='true';
 const small=()=>matchMedia('(max-width:900px)').matches;
 const dashboard=document.getElementById('tracker-dashboard');
 const standaloneViews=['settings-view','about-view','analytics-view','notifications-view','sqev-page-open','friends-view','help-view','sq-help-view','chat-view','dw-mobile-legal-view','dw-mobile-social-view','dw-mobile-more-workspace-open'];
@@ -172,7 +173,7 @@ document.addEventListener('click',e=>{
  if(button){
   if(document.body.classList.contains('dw-mobile-more-workspace-open')){
    closeWorkspacePage();
-   document.getElementById('nav-home')?.click();
+   window.squareUpCloseFinanceHub?.();
   }
   close();
   if(button.id==='sq-mobile-more'){removeFinance();buildMoreGrid()}
@@ -183,6 +184,7 @@ document.getElementById('sq-ng-back')?.addEventListener('click',e=>{
  if(!small()||!document.body.classList.contains('dw-mobile-more-workspace-open'))return;
  e.preventDefault();e.stopImmediatePropagation();
  closeWorkspacePage();
+ window.squareUpCloseFinanceHub?.();
  document.getElementById('nav-home')?.click();
  document.getElementById('sq-mobile-more')?.click();
 },true);

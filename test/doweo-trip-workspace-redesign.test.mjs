@@ -47,7 +47,7 @@ test('Trip workspace shows title first, no cover box, one progress visual, dark 
 });
 
 test('mobile trip swipe exposes settings and delete without opening the trip',async()=>{
- const helperStart=source.indexOf('function bindTripSwipe('),helperEnd=source.indexOf('async function drawWorkspace()',helperStart);
+ const helperStart=source.indexOf('function bindTripSwipe('),helperEnd=source.indexOf('async function drawWorkspace(',helperStart);
  assert.ok(helperStart>=0&&helperEnd>helperStart);
  const browser=await chromium.launch({headless:true});
  try{
@@ -76,7 +76,7 @@ test('mobile chats reuse swipe actions without deleting shared messages or track
  assert.match(html,/window\.dwBindChatSwipe\(b,\(\)=>showActions\(x,b\),\(\)=>deleteChat\(x\),\(\)=>toggleChatPin\(x\),pinIds\(\).includes\(pinKey\(x\)\)\)/);
  assert.match(html,/doweo\.chat\.hidden\./);
  assert.match(html,/Existing messages and shared trackers will not be deleted/);
- const helperStart=source.indexOf('function bindTripSwipe('),helperEnd=source.indexOf('async function drawWorkspace()',helperStart);
+ const helperStart=source.indexOf('function bindTripSwipe('),helperEnd=source.indexOf('async function drawWorkspace(',helperStart);
  const browser=await chromium.launch({headless:true});
  try{
   const page=await browser.newPage({viewport:{width:390,height:800},hasTouch:true});
@@ -102,7 +102,7 @@ test('mobile chats reuse swipe actions without deleting shared messages or track
  assert.match(source,/bindTripSwipe\(card,\(\)=>householdSettings\(t\),\(\)=>deleteHousehold\(t\),'household'\)/);
  assert.match(source,/item_type:'Household directory state'/);
  assert.match(source,/The shared tracker, expenses and household plans will stay/);
- const helperStart=source.indexOf('function bindTripSwipe('),helperEnd=source.indexOf('async function drawWorkspace()',helperStart);
+ const helperStart=source.indexOf('function bindTripSwipe('),helperEnd=source.indexOf('async function drawWorkspace(',helperStart);
  const browser=await chromium.launch({headless:true});try{
  const page=await browser.newPage({viewport:{width:390,height:800},hasTouch:true});
  await page.setContent('<meta name="viewport" content="width=device-width,initial-scale=1"><section id="sq-nextgen"><div id="fixture" style="width:360px"></div></section>');await page.addStyleTag({content:css});

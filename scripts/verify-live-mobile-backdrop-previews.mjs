@@ -57,6 +57,7 @@ try {
   assert.equal(await preview.innerText(),'Preview · Ocean');
   assert.equal(await firstChoice.getAttribute('aria-pressed'),'true');
   assert.equal(await apply.isEnabled(),true);
+  await page.waitForFunction(()=>getComputedStyle(document.getElementById('dw-backdrop-apply')).backgroundColor==='rgb(96, 241, 173)');
   assert.equal(await apply.evaluate(button=>getComputedStyle(button).backgroundColor),'rgb(96, 241, 173)');
   assert.deepEqual(await apply.boundingBox(),footer,'Apply stays in place while scrolling');
   await apply.evaluate(button=>button.click());
