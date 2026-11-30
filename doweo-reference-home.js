@@ -257,6 +257,27 @@
  toolbar.after(root);
 
  // UI_RELEASE: doweo-template-overview-20261128-v1-regular-home
+ const localKind=t=>{try{const raw=localStorage.getItem('sq_tracker_template_'+t.id);if(raw===null||raw==='')return '';const i=Number(raw);return [1,2,3,5].includes(i)?'trip':[0,4].includes(i)?'household':''}catch(_){return ''}};
+ let accountKey='',linkedKinds=new Map(),linkedAt=0,linkBusy=false;
+ const account=()=>window.dwSearchAccess?.snapshot?.()?.userId||'';
+ function kindOf(t){if(!t?.id)return '';try{const raw=localStorage.getItem('sq_tracker_template_'+t.id);if(raw!==null&&raw.trim()!==''&&[-1,0,1,2,3,4,5,6].includes(Number(raw)))return localKind(t)}catch(_){}return linkedKinds.get(String(t.id))||''}
+ window.dwTrackerOverviewKind=kindOf;
+ function syncAccount(){const next=account();if(next!==accountKey){accountKey=next;linkedKinds=new Map();linkedAt=0;linkBusy=false}}
+ async function loadLinks(force=false){
+  syncAccount();if(!accountKey||typeof window.squareUpApi!=='function'||linkBusy||(!force&&linkedAt&&Date.now()-linkedAt<60000))return;
+  const owner=accountKey;linkBusy=true;linkedAt=Date.now();
+  try{
+   const rows=await Promise.all(['trip','household'].map(kind=>window.squareUpApi('finance/workspace-links?type='+kind)));
+   if(accountKey!==owner||account()!==owner)return;
+   const next=new Map();for(let i=0;i<rows.length;i++)for(const row of Array.isArray(rows[i])?rows[i]:[])if(row.tracker_id&&!next.has(String(row.tracker_id)))next.set(String(row.tracker_id),i?'household':'trip');
+   linkedKinds=next;
+  }catch(_){/* local template identification still works */}
+  finally{if(accountKey===owner)linkBusy=false}
+ }
+ window.addEventListener('squareup:tracker-detail',()=>loadLinks());
+ window.addEventListener('focus',()=>loadLinks(true));
+ loadLinks();
+
  // All language tables, time icons, status nodes and layout elements are ready.
  // Do not call before the const definitions above have been initialized.
  renderTimeGreeting();
