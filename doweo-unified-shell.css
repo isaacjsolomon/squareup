@@ -1283,3 +1283,41 @@ html body #tracker-dashboard.dw-expenses-redesign #dw-expense-workspace #sq-acti
   & .dw-feed-empty {color:#ABC6D7!important; background:#102B40!important; padding:12px; border-radius:10px;}
   & #history .dw-feed-date {color:#ABC6D7!important; font-size:11px!important;}
 }
+
+/* Match the precedence of the app's layered mobile card styles. */
+@layer dwVisualSpaces {
+  html body #tracker-dashboard.sq-tab-expenses.dw-expenses-redesign,
+  html body #tracker-dashboard.sq-tab-expenses.dw-expenses-redesign #dw-expense-workspace,
+  html body #tracker-dashboard.sq-tab-expenses.dw-expenses-redesign #dw-expense-workspace :is(#sq-activity-card,#sq-activity-content,.dw-expenses-heading,.sq-activity-filters) {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  html body #tracker-dashboard.sq-tab-expenses #dw-expense-workspace #sq-activity-card {padding: 0 !important;}
+  html body #tracker-dashboard.sq-tab-expenses #dw-expense-workspace .dw-expenses-heading h2 {
+    color: #F3F8FC !important;
+    -webkit-text-fill-color: currentColor !important;
+    text-shadow: 0 1px 4px #0A1B2E, 0 0 10px #102B40 !important;
+  }
+  html body #tracker-dashboard.sq-tab-expenses #dw-expense-workspace :is(#sq-expense-search,#dw-expense-filter-panel > summary,#history) {
+    background: #102B40 !important;
+    color: #F3F8FC !important;
+    -webkit-text-fill-color: currentColor !important;
+  }
+  html body #tracker-dashboard.sq-tab-expenses #dw-expense-workspace #history > .entry {
+    background: transparent !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+  html body #tracker-dashboard.sq-tab-expenses #dw-expense-workspace #history :is(.dw-feed-heading,.dw-expense-copy strong,.dw-expense-money strong,.dw-expense-more button) {
+    color: #F3F8FC !important;
+    -webkit-text-fill-color: currentColor !important;
+  }
+  html body #tracker-dashboard.sq-tab-expenses #dw-expense-workspace #history .dw-expense-copy small {
+    color: #ABC6D7 !important;
+    -webkit-text-fill-color: currentColor !important;
+  }
+}
