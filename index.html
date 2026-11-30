@@ -117,6 +117,31 @@ html body.settings-view #settings-page #settings-language-panel.dw-as-language{g
 html body.settings-view #settings-page #settings-language-panel select{background:#173750!important;color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important;color-scheme:dark!important}
 }
 }
+
+/* UI_RELEASE: doweo-settings-uniform-cards-payment-contrast-20261130-v3 */
+@layer dwAccountSettingsDesktop {
+html body.settings-view #settings-page#settings-page #settings-pay-save.settings-action.primary{
+ background:#102B40!important;background-image:none!important;color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important;border:1px solid #355E72!important;text-shadow:none!important;
+}
+html body.settings-view #settings-page#settings-page #settings-pay-save.settings-action.primary:not(:disabled):hover{background:#173750!important}
+html body.settings-view #settings-page#settings-page #settings-pay-save.settings-action.primary:focus-visible{outline:3px solid #60F1AD!important;outline-offset:3px!important}
+@media(min-width:901px){
+html body.settings-view #settings-page #settings-content-profile .dw-as-profile-grid{row-gap:14px!important}
+html body.settings-view #settings-page #settings-content-profile .dw-as-profile-grid > :is(#settings-language-panel,.dw-as-fold){grid-column:1/-1!important;width:100%!important;max-width:none!important;box-sizing:border-box!important;margin:0!important;padding:15px 22px!important;align-self:start!important;min-height:78px!important}
+html body.settings-view #settings-page #settings-content-profile .dw-as-fold summary{min-height:46px}
+html body.settings-view #settings-page #settings-language-panel.dw-as-language:has(.dw-language-picker-toggle){display:block!important;position:relative}
+html body.settings-view #settings-page #settings-language-panel.dw-as-language:has(.dw-language-picker-toggle) > h3{position:absolute;top:15px;left:79px;right:48px;line-height:1.2!important;letter-spacing:-.02em;font-weight:700!important;pointer-events:none;z-index:1}
+html body.settings-view #settings-page #settings-language-panel .dw-language-preference.dw-language-grid-mode{margin:0!important;padding:0!important}
+html body.settings-view #settings-page #settings-language-panel .dw-language-picker-toggle{display:flex!important;align-items:center!important;gap:13px!important;width:100%!important;min-height:46px!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;background-image:none!important;color:#0A1B2E!important;-webkit-text-fill-color:currentColor!important;box-shadow:none!important;text-shadow:none!important}
+html body.settings-view #settings-page #settings-language-panel .dw-language-picker-toggle:focus-visible{outline:3px solid #355E72!important;outline-offset:5px!important;border-radius:8px!important}
+html body.settings-view #settings-page #settings-language-panel .dw-language-picker-flag{display:grid!important;place-items:center;width:44px!important;height:44px!important;flex:0 0 44px!important;border-radius:10px!important;background:#CBE3EB url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23173750' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cellipse cx='12' cy='12' rx='4' ry='9'/%3E%3Cpath d='M3 12h18M5 7.5h14M5 16.5h14'/%3E%3C/svg%3E") center/23px 23px no-repeat!important;font-size:0!important;color:transparent!important;-webkit-text-fill-color:transparent!important}
+html body.settings-view #settings-page #settings-language-panel .dw-language-picker-info{display:block!important;flex:1!important;min-width:0!important;padding-top:27px!important;line-height:1.45!important;text-align:left!important;overflow-wrap:anywhere}
+html body.settings-view #settings-page #settings-language-panel .dw-language-picker-info :is(.dw-language-picker-name,.dw-language-picker-subtitle){display:inline!important;font-size:13px!important;line-height:1.45!important;font-weight:400!important;color:#355E72!important;-webkit-text-fill-color:#355E72!important}
+html body.settings-view #settings-page #settings-language-panel .dw-language-picker-subtitle:not(:empty)::before{content:" · ";white-space:pre}
+html body.settings-view #settings-page #settings-language-panel .dw-language-picker-chevron{display:block!important;flex:0 0 10px!important;width:10px!important;height:10px!important;box-sizing:border-box!important;font-size:0!important;color:#173750!important;border:solid #173750!important;border-width:0 2px 2px 0!important;transform:rotate(45deg)!important;margin:0 4px 5px 0!important}
+html body.settings-view #settings-page #settings-language-panel .dw-language-picker-toggle[aria-expanded="true"] .dw-language-picker-chevron{transform:rotate(225deg)!important;margin-top:8px!important}
+}
+}
 </style>
 <style id="dw-brand-first-paint">
 /* UI_RELEASE: doweo-space-navigation-repair-20261129-v3 */
