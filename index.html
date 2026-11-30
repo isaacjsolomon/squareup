@@ -26,6 +26,41 @@
 <meta name="doweo-release" content="20261126-category-more-v7">
 
 <style id="dw-brand-first-paint">
+/* UI_RELEASE: doweo-space-navigation-repair-20261129-v3 */
+@layer dwVisualSpaces{
+@media(max-width:900px){
+html body.sq-finance-open #sq-nextgen[data-dw-space-route]:not([hidden]){position:fixed!important;inset:0!important;width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;box-sizing:border-box!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;scroll-padding-top:12px!important;z-index:2147481500!important;background-color:#0A1B2E!important;background-image:linear-gradient(180deg,rgba(10,27,46,.58),rgba(10,27,46,.30) 42%,rgba(10,27,46,.48)),var(--dw-selected-tracker-wallpaper,linear-gradient(145deg,#204158,#0A1B2E))!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;background-attachment:scroll!important;transform:none!important;opacity:1!important;border:0!important;border-radius:0!important}
+html body.sq-finance-open #sq-nextgen[data-dw-space-route][data-dw-visual-directory]:not([hidden]){inset:0!important;background-color:#0A1B2E!important;background-image:linear-gradient(180deg,rgba(10,27,46,.58),rgba(10,27,46,.30) 42%,rgba(10,27,46,.48)),var(--dw-selected-tracker-wallpaper,linear-gradient(145deg,#204158,#0A1B2E))!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;background-attachment:scroll!important}
+html body.sq-finance-open #sq-nextgen[data-dw-space-route] .sq-ng-shell{display:block!important;position:static!important;inset:auto!important;width:100%!important;min-width:0!important;max-width:650px!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0 auto!important;padding:calc(max(48px,env(safe-area-inset-top,0px)) + 8px) 16px calc(var(--dw-space-nav-height,100px) + 18px)!important;box-sizing:border-box!important;overflow:visible!important;transform:none!important;background:transparent!important}
+html body.sq-finance-open #sq-nextgen[data-dw-space-route][data-dw-visual-directory] .sq-ng-shell{padding:calc(max(48px,env(safe-area-inset-top,0px)) + 8px) 16px calc(var(--dw-space-nav-height,100px) + 18px)!important}
+html body.sq-finance-open #sq-nextgen[data-dw-space-route] #sq-ng-content{display:block!important;position:static!important;min-height:0!important;height:auto!important;max-height:none!important;margin:0!important;padding:0!important;overflow:visible!important}
+html body.sq-finance-open #sq-nextgen[data-dw-space-route] .sq-ng-shell>.sq-ng-header,html body.sq-finance-open #sq-nextgen[data-dw-space-route][data-dw-visual-directory] .sq-ng-shell>.sq-ng-header{display:block!important;position:static!important;inset:auto!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0 0 8px!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+html body.sq-finance-open #sq-nextgen[data-dw-space-route] .sq-ng-heading{display:block!important;min-height:0!important;margin:0!important;padding:0!important}
+html body.sq-finance-open #sq-nextgen[data-dw-space-route] :is(#sq-ng-title,#sq-ng-subtitle,.sq-ng-kicker,.sq-ng-mobile-picker,.dw-section-tabs,.sq-ng-tabs,#sq-finance-mobile-tiles){display:none!important}
+html body.sq-finance-open #sq-nextgen[data-dw-space-route] #sq-ng-back{display:inline-flex!important;position:static!important;visibility:visible!important;align-items:center!important;gap:5px!important;min-height:40px!important;min-width:0!important;height:auto!important;width:auto!important;margin:0!important;padding:6px 8px 6px 0!important;border:0!important;background:transparent!important;color:#ABC6D7!important;-webkit-text-fill-color:#ABC6D7!important;opacity:1!important}
+html body.sq-finance-open #sq-nextgen[data-dw-space-route] #sq-ng-back span{display:inline!important}
+html body.sq-finance-open #sq-nextgen[data-dw-space-route] #sq-ng-back svg{width:18px!important;height:18px!important}
+html body.sq-finance-open #sq-nextgen[data-dw-space-route][data-dw-trip-detail] .sq-ng-shell>.sq-ng-header{display:none!important}
+html body.sq-finance-open:has(#sq-nextgen[data-dw-space-route]:not([hidden])) .wrap>.sq-mobile-top{visibility:hidden!important;pointer-events:none!important}
+html body.sq-finance-open:has(#sq-nextgen[data-dw-space-route]:not([hidden])) .sq-mobile-nav{z-index:2147482002!important}
+html body.sq-finance-open #sq-nextgen[data-dw-space-route] #sq-ng-status:empty{display:none!important}
+html body.sq-finance-open #sq-nextgen[data-dw-space-route] #sq-ng-status:not(:empty){display:block!important;position:static!important;min-height:0!important;margin:0 0 10px!important;padding:8px 10px!important;color:#ABC6D7!important;background:#173750!important;border-radius:8px!important;overflow-wrap:anywhere}
+html body.sq-finance-open #sq-nextgen[data-dw-space-route][data-dw-visual-directory] .dw-visual-intro{min-height:112px!important;height:auto!important;padding:8px 0 12px!important;display:grid!important;align-content:start!important;gap:4px!important}
+html body.sq-finance-open #sq-nextgen[data-dw-space-route][data-dw-visual-directory] .dw-visual-intro h2{font-size:clamp(28px,7.5vw,36px)!important;max-width:70%;margin:0!important;line-height:1.15!important}
+html body.sq-finance-open #sq-nextgen[data-dw-space-route][data-dw-visual-directory] .dw-visual-intro p{max-width:62%!important;width:62%!important;font-size:13px!important;line-height:1.35!important;margin:0!important}
+html body.sq-finance-open #sq-nextgen[data-dw-space-route][data-dw-visual-directory] .dw-visual-intro>span{font-size:10px!important;margin:0 0 2px!important}
+html body.sq-finance-open #sq-nextgen[data-dw-space-route][data-dw-visual-directory] .dw-visual-art{width:43%!important;right:0!important;bottom:0!important;opacity:.9}
+html body.sq-finance-open #sq-nextgen[data-dw-space-route][data-dw-visual-directory] .sq-ng-workspace-empty{min-height:0!important;height:auto!important;padding:16px 8px!important;margin:0!important}
+html body.sq-finance-open #sq-nextgen[data-dw-space-route][data-dw-visual-directory] .sq-ng-workspace-empty p{font-size:13px!important;line-height:1.45!important;margin:8px 0 0!important}
+html body.sq-finance-open #sq-nextgen[data-dw-space-route][data-dw-visual-directory] .dw-visual-list-panel{min-height:0!important;height:auto!important}
+html body.sq-finance-open #sq-nextgen[data-dw-space-route] .dw-space-loading{display:grid!important;gap:8px!important;padding:16px!important;background:#102B40F0!important;border:1px solid #355E72!important;border-radius:14px!important;color:#F3F8FC!important}html body.sq-finance-open #sq-nextgen[data-dw-space-route] .dw-space-loading h2{margin:0!important;font-size:24px!important;color:#F3F8FC!important}html body.sq-finance-open #sq-nextgen[data-dw-space-route] .dw-space-loading p{margin:0!important;color:#ABC6D7!important}html body.sq-finance-open #sq-nextgen[data-dw-space-route] .dw-space-load-error{padding:16px;border:1px solid #355E72;border-radius:14px;background:#102B40;color:#F3F8FC}
+html body.sq-finance-open #sq-nextgen[data-dw-space-route] .dw-space-load-error button{min-height:44px;padding:8px 14px;background:#60F1AD;color:#0A1B2E;border:0;border-radius:10px;font-weight:700}
+html body.sq-finance-open #sq-nextgen[data-dw-space-route] .sq-ng-workspace-detail-head{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:10px!important;margin:0 0 14px!important;min-height:0!important;padding:0!important}
+html body.sq-finance-open #sq-nextgen[data-dw-space-route] .sq-ng-workspace-detail-head>div{flex:1 1 100%!important;min-width:0!important}
+html body.sq-finance-open #sq-nextgen[data-dw-space-route] .sq-ng-workspace-detail-head h2{overflow-wrap:anywhere}
+}
+}
+
 /* UI_RELEASE: doweo-visual-workspace-directories-20261129-v1 */
 @layer dwVisualSpaces;
 @layer dwVisualSpaces{
@@ -516,6 +551,7 @@ window.dwBillDueDate=function(value){
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css?v=20261123-backdrop-gallery-v1">
 <meta name="doweo-release" content="doweo-entry-functional-20261126-v1">
+<link rel="stylesheet" href="/doweo-mobile-more-pages.css?v=20261129-space-repair-v2">
 </head>
 <body>
 <div id="sq-startup-overlay" role="status" aria-live="polite" aria-label="Loading DoWeo">
@@ -8470,11 +8506,14 @@ function open(which,source='wallet',selectedTrackerId=null){
   if(!desktopSections.matches&&document.body.classList.contains('trackers-view')&&typeof settingsRoute==='function')settingsRoute('dashboard');
   previousFinanceTabs=[];openedWorkspaces.trip=which==='trip'?selectedTrackerId:null;openedWorkspaces.household=which==='home'?selectedTrackerId:null;
  root.style.removeProperty('display');root.hidden=false;root.removeAttribute('aria-hidden');
+ const back=root.querySelector('#sq-ng-back');if(back&&!root.hasAttribute('data-dw-mobile-more-workspace')){back.setAttribute('aria-label','Back to Home');back.querySelector('span').textContent='Home';}
  document.body.classList.add('sq-finance-open');
  syncFinanceSidebar();document.body.style.overflow='hidden';tab=which;render();
 }
 function close(){
- document.body.classList.remove('dw-mobile-cashflow');
+ root.removeAttribute('data-dw-space-route');root.removeAttribute('data-dw-mobile-more-workspace');
+ root.querySelector('#sq-ng-back')?.setAttribute('aria-label','Back to Home');const backLabel=root.querySelector('#sq-ng-back span');if(backLabel)backLabel.textContent='Home';
+ document.body.classList.remove('dw-mobile-cashflow','dw-mobile-more-workspace-open');
  for(const id of ['dw-rail-trips','dw-rail-households','dw-trackers-menu']){
   const button=document.getElementById(id);button?.classList.remove('active');button?.removeAttribute('aria-current');
  }
@@ -8531,15 +8570,18 @@ async function render(){
  root.removeAttribute('data-dw-trip-detail');root.removeAttribute('data-dw-trip-directory');root.removeAttribute('data-dw-visual-directory');
  if(status.parentNode!==content.parentNode)content.before(status);
  const ticket=++renderToken, requestedTab=tab;
+ const mobileSpace=!desktopSections.matches&&['trip','home'].includes(tab);
+ if(mobileSpace)root.dataset.dwSpaceRoute=tab;else root.removeAttribute('data-dw-space-route');
  syncSectionTabs();
  document.body.classList.toggle('dw-mobile-cashflow',!desktopSections.matches&&tab==='finance'&&financeOpenSource==='cashflow');
- if(document.body.classList.contains('dw-mobile-cashflow')){if(root.parentNode!==document.body){root._dwOriginalParent=root.parentNode;root._dwOriginalNext=root.nextSibling;document.body.appendChild(root);}root.style.setProperty('background','#0A1B2E','important');root.style.setProperty('position','fixed','important');root.style.setProperty('inset','0','important');root.style.setProperty('width','100%','important');root.style.setProperty('max-width','none','important');root.style.setProperty('height','100%','important');root.style.setProperty('transform','none','important');root.style.setProperty('opacity','1','important');root.style.setProperty('z-index','2147483000','important');}else{root.querySelector(':scope > .cf-nav')?.remove();for(const prop of ['background','position','inset','width','max-width','height','transform','opacity','z-index'])root.style.removeProperty(prop);if(root.parentNode===document.body&&root._dwOriginalParent)root._dwOriginalParent.insertBefore(root,root._dwOriginalNext?.parentNode===root._dwOriginalParent?root._dwOriginalNext:null);}
+ if(document.body.classList.contains('dw-mobile-cashflow')){if(root.parentNode!==document.body){root._dwOriginalParent=root.parentNode;root._dwOriginalNext=root.nextSibling;document.body.appendChild(root);}root.style.setProperty('background','#0A1B2E','important');root.style.setProperty('position','fixed','important');root.style.setProperty('inset','0','important');root.style.setProperty('width','100%','important');root.style.setProperty('max-width','none','important');root.style.setProperty('height','100%','important');root.style.setProperty('transform','none','important');root.style.setProperty('opacity','1','important');root.style.setProperty('z-index','2147483000','important');}else{root.querySelector(':scope > .cf-nav')?.remove();for(const prop of ['background','position','inset','width','max-width','height','transform','opacity','z-index'])root.style.removeProperty(prop);if(root.parentNode===document.body&&root._dwOriginalParent&&!mobileSpace)root._dwOriginalParent.insertBefore(root,root._dwOriginalNext?.parentNode===root._dwOriginalParent?root._dwOriginalNext:null);}
+ if(mobileSpace){if(root.parentNode!==document.body){root._dwOriginalParent=root.parentNode;root._dwOriginalNext=root.nextSibling;document.body.appendChild(root);}root.scrollTop=0;measureSpaceNav();requestAnimationFrame(measureSpaceNav);}
  document.getElementById('sq-ng-mobile-select').value=tab;
  root.querySelectorAll('[data-ng-tab]').forEach(b=>b.classList.toggle('selected',b.dataset.ngTab===tab));
- const labels={finance:['Personal Finance Hub','Private spending and income, separate from your shared trackers.'],wallet:['Wallet & Settlements','Your balances across existing trackers, without changing any debts.'],trip:['Trip Mode','Your existing trips stay linked to their trackers.'],home:['Household Mode','Build shared routines around your existing trackers.'],subscriptions:['Subscription Manager','Manage recurring bills in your existing billing center.'],currencies:['Multi-Currency','Understand how currency conversion works in DoWeo.'],insights:['Smart Insights','Useful answers calculated from your saved financial records.']};
+ const labels={finance:['Personal Finance Hub','Private spending and income, separate from your shared trackers.'],wallet:['Wallet & Settlements','Your balances across existing trackers, without changing any debts.'],trip:['Trips','Your existing trips stay linked to their trackers.'],home:['Households','Build shared routines around your existing trackers.'],subscriptions:['Subscription Manager','Manage recurring bills in your existing billing center.'],currencies:['Multi-Currency','Understand how currency conversion works in DoWeo.'],insights:['Smart Insights','Useful answers calculated from your saved financial records.']};
  document.getElementById('sq-ng-title').textContent=(tab==='finance'&&financeOpenSource==='cashflow'?'Cash Flow':(desktopSections.matches&&(tab==='finance'?'My Wallet':({insights:'Insights',trip:'Trips',home:'Households'})[tab])))||labels[tab][0];
  document.getElementById('sq-ng-subtitle').textContent=document.body.classList.contains('dw-mobile-cashflow')?'Track your income, spending, and overall cash flow.':labels[tab][1];
- status.textContent='';content.innerHTML='<p>Loading your workspace…</p>';
+ status.textContent='';content.innerHTML=mobileSpace?'<section class="dw-space-loading" role="status" aria-live="polite"><h2>'+esc(labels[tab][0])+'</h2><p>Loading your saved '+(tab==='trip'?'trips':'households')+'…</p></section>':'<p>Loading your workspace…</p>';
  const stale=()=>root.hidden||ticket!==renderToken||tab!==requestedTab;
  try{
   if(tab==='finance'||tab==='insights'){
@@ -8549,11 +8591,13 @@ async function render(){
    drawFinance();
   }else if(tab==='wallet'){
    await drawWallet();
-  }else await drawWorkspace();
+  }else await drawWorkspace(stale);
  }catch(e){
-  if(!stale())content.innerHTML='<div class="sq-ng-empty">'+esc(e.message||'Could not load this section')+'</div>';
+  if(!stale()){content.innerHTML='<div class="sq-ng-empty dw-space-load-error"><p>'+esc(e.message||'Could not load this section')+'</p><button type="button">Try again</button></div>';content.querySelector('button').onclick=()=>render();}
  }
 }
+function measureSpaceNav(){if(!root.hasAttribute('data-dw-space-route'))return;const nav=document.querySelector('.sq-mobile-nav');const rect=nav?.getBoundingClientRect();if(rect&&rect.height>0)root.style.setProperty('--dw-space-nav-height',Math.ceil(Math.max(rect.height,window.innerHeight-rect.top))+'px');}
+window.addEventListener('resize',measureSpaceNav,{passive:true});window.visualViewport?.addEventListener('resize',measureSpaceNav,{passive:true});
 let cfPeriod='month',cfCategory='',cfAllCategories=false,cfAllActivity=false;
 function drawMobileCashFlow(){
  root.querySelector(':scope > .cf-nav')?.remove();
@@ -8782,7 +8826,7 @@ function bindTripSwipe(card,onSettings,onDelete,kind='trip',onPin=null,pinned=fa
  return row;
 }
 
-async function drawWorkspace(){
+async function drawWorkspace(stale=()=>false){
   if(tab==='subscriptions'){
     content.innerHTML=`<section class="sq-ng-bills-entry"><h2>Manage your bills and subscriptions</h2><p>Open the existing billing center to create, edit, pause, or manage recurring charges.</p><button type="button" class="sq-ng-primary" id="sq-ng-bills">Open Bills &amp; Subscriptions <span aria-hidden="true">↗</span></button></section><div class="sq-ng-grid">${card('Billing records','Existing subscriptions',true)}${card('Renewals','Manage in billing center')}${card('Tracker expenses','Linked to original records')}</div><p class="sq-ng-note">Changes use the same records and billing rules as the rest of DoWeo.</p>`;
     document.getElementById('sq-ng-bills').onclick=()=>{close();document.getElementById('sq-bills-open')?.click()};return;
@@ -8860,7 +8904,13 @@ async function drawWorkspace(){
     return;
   }
   const type=tab==='trip'?'trip':'household';
-  const [trackers,items,links]=await Promise.all([api('trackers'),api('finance/workspace?type='+type),api('finance/workspace-links?type='+type)]);
+  // A slow session refresh or network request must not leave this page loading forever.
+  let timeout;
+  const [trackers,items,links]=await Promise.race([
+    Promise.all([api('trackers'),api('finance/workspace?type='+type),api('finance/workspace-links?type='+type)]),
+    new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('The workspace is taking too long to load. Check your connection and try again.')),12000)})
+  ]).finally(()=>clearTimeout(timeout));
+  if(stale())return;
   if(!Array.isArray(items)||!Array.isArray(trackers)||!Array.isArray(links))throw Error('Could not load workspace');
   const directoryState=type==='trip'?'Trip directory state':'Household directory state', hiddenTitle=type==='trip'?'Hidden trip':'Hidden household';
   const hiddenTripIds=new Set(items.filter(x=>x.item_type===directoryState&&x.title===hiddenTitle).map(x=>x.tracker_id));
@@ -8893,7 +8943,7 @@ async function drawWorkspace(){
         const raw=localStorage.getItem('sq_tracker_template_'+t.id);
         if(raw!==null && raw!=='')template=Number(raw);
       }catch(_){}
-      const hasPlans=items.some(x=>x.tracker_id===t.id);
+      const hasPlans=items.some(x=>x.tracker_id===t.id&&x.item_type!==directoryState);
       const templateMatches=isTrip?[1,2,3,5].includes(template):[0,4].includes(template);
       // Older templates were saved only on the device that created the tracker.
       // Recognize clear household names across devices without guessing that all trackers belong here.
@@ -9027,12 +9077,12 @@ async function drawWorkspace(){
             const arrow=document.createElement('span');arrow.textContent='›';arrow.setAttribute('aria-hidden','true');card.append(cover,body,arrow);result.append(bindTripSwipe(card,()=>tripSettings(t),()=>deleteTrip(t)));
           }
         }
-        if(!shown.length){const empty=document.createElement('p');empty.className='dw-trip-empty';empty.textContent='No trips match these filters.';result.append(empty)}
+        if(!shown.length){const empty=document.createElement('p');empty.className='dw-trip-empty';empty.textContent=ordered.length?'No trips match these filters.':'No trips yet. Create a trip or link an existing tracker to get started.';result.append(empty)}
       }
       controls.querySelectorAll('[data-trip-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.tripFilter;controls.querySelectorAll('[data-trip-filter]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderTripCards()});
       [search,trackerFilter,month].forEach(el=>el.addEventListener(el===search?'input':'change',renderTripCards));
       calendarButton.onclick=()=>{const label=month.parentElement;label.hidden=!label.hidden;calendarButton.setAttribute('aria-expanded',String(!label.hidden));if(label.hidden){month.value='';renderTripCards()}else{month.focus()}};
-      result.addEventListener('click',e=>{const card=e.target.closest('[data-ng-workspace-open]');if(!card)return;openedWorkspaces[type]=card.dataset.ngWorkspaceOpen;try{sessionStorage.setItem('sq-ng-'+type+'-tracker',openedWorkspaces[type])}catch(_){}render();content.scrollIntoView({block:'start'})});
+      result.addEventListener('click',e=>{const card=e.target.closest('[data-ng-workspace-open]');if(!card)return;openedWorkspaces[type]=card.dataset.ngWorkspaceOpen;try{sessionStorage.setItem('sq-ng-'+type+'-tracker',openedWorkspaces[type])}catch(_){}root.scrollTop=0;render()});
       renderTripCards();
       if(!document.getElementById('dw-trip-directory-styles')){
         const style=document.createElement('style');style.id='dw-trip-directory-styles';style.textContent=
@@ -9156,26 +9206,26 @@ async function drawWorkspace(){
     if(!isTrip)content.querySelectorAll('[data-ng-workspace-open]').forEach(button=>button.addEventListener('click',()=>{
       openedWorkspaces[type]=button.dataset.ngWorkspaceOpen;
       try{sessionStorage.setItem('sq-ng-'+type+'-tracker',button.dataset.ngWorkspaceOpen)}catch(_){}
-      render();content.scrollIntoView({block:'start'});
+      root.scrollTop=0;render();
     }));
     const createButton=document.getElementById('sq-ng-workspace-new');
     const createForm=document.getElementById('sq-ng-workspace-create-form');
     const linkButton=document.getElementById('sq-ng-workspace-link');
     const linkForm=document.getElementById('sq-ng-workspace-link-form');
     linkButton.addEventListener('click',()=>{
-      if(linkDialog.open)return;if(tripDialog?.open)tripDialog.close();if(householdDialog?.open)householdDialog.close();createForm.hidden=true;linkFeedback.textContent='';linkForm.hidden=false;linkDialog.showModal();linkForm.elements.tracker_id.focus();
+      if(linkDialog.open)return;if(tripDialog?.open)tripDialog.close();if(householdDialog?.open)householdDialog.close();createForm.hidden=true;linkFeedback.textContent='';linkForm.hidden=false;linkDialog.showModal();linkForm.elements.tracker_id.focus({preventScroll:true});
     });
     document.getElementById('sq-ng-workspace-link-cancel').addEventListener('click',()=>{if(linkForm.querySelector('[type=submit]').disabled)return;linkDialog.close();linkButton.focus();});
     linkForm.addEventListener('submit',async e=>{
       e.preventDefault();
       const trackerId=linkForm.elements.tracker_id.value;
-      if(!trackers.some(t=>t.id===trackerId)){status.textContent='Select one of your existing trackers.';return;}
+      if(!trackers.some(t=>t.id===trackerId)){linkFeedback.textContent='Select one of your existing trackers.';return;}
       const btn=linkForm.querySelector('[type="submit"]');
       btn.disabled=true;status.textContent='Linking your '+workspaceName+'…';
       try{
         await api('finance/workspace-links','POST',{workspace_type:type,tracker_id:trackerId});
         if(hiddenTripIds.has(trackerId))for(const marker of items.filter(x=>x.tracker_id===trackerId&&x.item_type===directoryState&&x.title===hiddenTitle))await api('finance/workspace/'+marker.id,'DELETE');
-        linkDialog.close();await render();
+        linkDialog.close();if(stale())return;await render();
         status.textContent='Existing tracker linked. It will also appear on your other devices.';
       }catch(err){status.textContent='Could not link tracker: '+(err.message||err);linkFeedback.textContent=status.textContent;btn.disabled=false;}
     });
@@ -9191,7 +9241,7 @@ async function drawWorkspace(){
         linkForm.hidden=true;createForm.hidden=false;createMessage('');
         try{tripDialog.showModal();closeCreate.focus({preventScroll:true});createForm.querySelector('.dw-trip-modal-body').scrollTop=0}
         catch(error){createForm.hidden=true;createMessage('Could not open Create Trip. Please try again.')}
-      }else{if(householdDialog.open)return;if(linkDialog.open)linkDialog.close();createForm.hidden=false;createMessage('');householdDialog.showModal();createForm.elements.name.focus()}
+      }else{if(householdDialog.open)return;if(linkDialog.open)linkDialog.close();createForm.hidden=false;createMessage('');householdDialog.showModal();createForm.elements.name.focus({preventScroll:true})}
     });
     closeCreate.addEventListener('click',()=>{
       if(submitting())return;
@@ -9224,6 +9274,7 @@ async function drawWorkspace(){
         }
         try{await api('finance/workspace-links','POST',{workspace_type:type,tracker_id:detail.id});}
         catch(linkError){linked=false;console.warn('Created tracker; workspace link was not saved',linkError);}
+        if(stale())return;
         openedWorkspaces[type]=detail.id;
         if(tripDialog?.open)tripDialog.close();if(householdDialog?.open)householdDialog.close();
         await render();
@@ -9283,7 +9334,7 @@ async function drawWorkspace(){
       }catch(error){status.textContent=error.message;button.disabled=false;}
     }));
   }
-  document.getElementById('sq-ng-workspace-back').addEventListener('click',()=>{openedWorkspaces[type]=null;render();content.scrollIntoView({block:'start'})});
+  document.getElementById('sq-ng-workspace-back').addEventListener('click',()=>{openedWorkspaces[type]=null;root.scrollTop=0;render()});
   document.getElementById('sq-ng-workspace-tracker').addEventListener('click',async()=>{
     try{
       close();document.getElementById('nav-home')?.click();await openTracker(activeId);
@@ -15092,6 +15143,7 @@ html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page
 html body.sq-bills-open #sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page#sq-bills-page.dw-bills-compact.dw-bills-calendar-open .dw-bills-paid-history{display:none!important}
 }
 </style>
+<script defer src="/doweo-mobile-more-pages.js?v=20261129-space-repair-v2"></script>
 </body>
 </html>
 
