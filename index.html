@@ -26,6 +26,142 @@
 <meta name="theme-color" content="#0A1B2E">
 <meta name="doweo-release" content="20261126-category-more-v7">
 
+<style id="dw-overview-polish-20261130">
+/* UI_RELEASE: doweo-desktop-overview-polish-20261130-v1
+   First cascade layer for desktop-only visual refinements. Keep selected
+   tracker backdrops, actual artwork, existing routes and financial data. */
+@layer dwOverviewPolish {
+ @media(min-width:901px){
+  html body:not(.dw-all-secondary-view):not(.dw-workspace-clearance-active) #tracker-dashboard.sq-tab-overview:not(.dw-template-original){
+   padding-top:76px!important
+  }
+  html body:not(.dw-all-secondary-view):not(.dw-workspace-clearance-active) #tracker-dashboard.sq-tab-overview:not(.dw-template-original)>.sq-workspace-tabs{
+   top:15px!important;left:calc(50% + 80px)!important;
+   width:min(650px,calc(100vw - 500px))!important;max-width:650px!important;
+   height:48px!important;min-height:48px!important;padding:4px!important;gap:4px!important;
+   background:#102B40!important;border:1px solid #355E72!important;border-radius:14px!important;box-shadow:none!important
+  }
+  html body:not(.dw-all-secondary-view) #tracker-dashboard.sq-tab-overview:not(.dw-template-original)>.sq-workspace-tabs button[data-sq-tab]{
+   height:38px!important;min-height:38px!important;padding:5px 8px!important;border-radius:10px!important;
+   font-size:clamp(12px,1.1vw,15px)!important;font-weight:650!important;color:#ABC6D7!important;
+   -webkit-text-fill-color:currentColor!important;background:transparent!important;box-shadow:none!important
+  }
+  html body:not(.dw-all-secondary-view) #tracker-dashboard.sq-tab-overview:not(.dw-template-original)>.sq-workspace-tabs button[data-sq-tab][aria-selected="true"]{
+   background:#204158!important;color:#F3F8FC!important;box-shadow:inset 0 -2px #60F1AD!important
+  }
+  html body.side-collapsed:not(.dw-all-secondary-view) #tracker-dashboard.sq-tab-overview:not(.dw-template-original)>.sq-workspace-tabs{
+   left:calc(50% + 28px)!important;width:min(650px,calc(100vw - 345px))!important
+  }
+  html body:not(.dw-all-secondary-view) #tracker-dashboard.sq-tab-overview:not(.dw-template-original) #dw-ref-toolbar{
+   top:15px!important;min-height:48px!important;gap:9px!important
+  }
+  html body:not(.dw-all-secondary-view) #tracker-dashboard.sq-tab-overview:not(.dw-template-original) #dw-ref-toolbar .dw-ref-tool:not([data-ref-tool="account"]){
+   width:42px!important;height:42px!important;flex-basis:42px!important;
+   background:#102B40!important;color:#F3F8FC!important;border:1px solid #355E72!important;border-radius:12px!important
+  }
+  html body:not(.dw-all-secondary-view) #tracker-dashboard.sq-tab-overview:not(.dw-template-original) #dw-ref-toolbar .dw-ref-tool[data-ref-tool="account"]{
+   width:46px!important;height:46px!important;flex-basis:46px!important
+  }
+  html body>aside.sidebar .sidebar-top-row .logo-btn img.logo{
+   filter:url(#dw-sidebar-logo-transparent)!important;mix-blend-mode:normal!important;background:transparent!important
+  }
+  html body> .dw-rail-edge{
+   width:20px!important;height:32px!important;transform:translate(-7px,-50%)!important;
+   border-radius:8px!important;box-shadow:none!important;font-size:20px!important
+  }
+  html body #tracker-dashboard.sq-tab-overview #dw-ref-home .dw-ref-intro{
+   margin:8px 0 14px!important;gap:12px!important;align-items:center!important
+  }
+  html body #tracker-dashboard.sq-tab-overview #dw-ref-home:not([data-tracker-overview]:not([data-tracker-overview=""])) .dw-ref-greeting{
+   display:grid!important;grid-template-columns:42px minmax(0,1fr) auto!important;grid-template-rows:auto!important;
+   min-height:76px!important;height:auto!important;padding:12px 16px!important;column-gap:12px!important;
+   width:100%!important;max-width:none!important;flex:1 1 auto!important;background:#102B40F2!important;
+   color:#F3F8FC!important;border:1px solid #355E72!important;border-radius:15px!important;box-shadow:none!important
+  }
+  html body #tracker-dashboard.sq-tab-overview #dw-ref-home .dw-ref-time-icon{
+   width:42px!important;height:42px!important;border-radius:12px!important;background:#204158!important;color:#60F1AD!important
+  }
+  html body #tracker-dashboard.sq-tab-overview #dw-ref-home .dw-ref-greeting-copy{
+   padding:0!important;border:0!important;min-width:0
+  }
+  html body #tracker-dashboard.sq-tab-overview #dw-ref-home .dw-ref-greeting-copy h1{
+   color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important;font-size:clamp(19px,1.65vw,27px)!important;
+   font-weight:750!important;letter-spacing:-.035em!important
+  }
+  html body #tracker-dashboard.sq-tab-overview #dw-ref-home :is(.dw-ref-greeting-date,.dw-ref-balance-line){
+   color:#ABC6D7!important;-webkit-text-fill-color:#ABC6D7!important
+  }
+  html body #tracker-dashboard.sq-tab-overview #dw-ref-home .dw-ref-balance-status{
+   grid-column:3!important;grid-row:1!important;display:flex!important;flex-direction:column!important;align-items:flex-end!important;
+   border:0!important;padding:0!important;text-align:right;max-width:220px
+  }
+  html body #tracker-dashboard.sq-tab-overview #dw-ref-home .dw-ref-balance-pill{
+   background:#204158!important;border-color:#355E72!important;color:#60F1AD!important;-webkit-text-fill-color:#60F1AD!important
+  }
+  html body #tracker-dashboard.sq-tab-overview #dw-ref-home .dw-ref-balance-pill[data-state="negative"]{
+   color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important
+  }
+  html body:not(.side-collapsed):has(>aside.sidebar .dw-rail-add) #tracker-dashboard.sq-tab-overview #dw-ref-home #dw-ref-add{
+   display:none!important
+  }
+  html body:not(.side-collapsed):has(>aside.sidebar .dw-rail-add) #tracker-dashboard.sq-tab-overview #dw-ref-home[data-tracker-overview]:not([data-tracker-overview=""]) .dw-ref-intro{
+   grid-template-columns:minmax(0,1fr)!important
+  }
+  html body #tracker-dashboard.sq-tab-overview #dw-ref-home .dw-ref-lower{
+   gap:16px!important;align-items:stretch!important
+  }
+  html body #tracker-dashboard.sq-tab-overview #dw-ref-home .dw-ref-lower>.dw-ref-paper{
+   background:#102B40F5!important;background-image:none!important;color:#F3F8FC!important;
+   border:1px solid #355E72!important;border-radius:15px!important;box-shadow:none!important
+  }
+  html body #tracker-dashboard.sq-tab-overview #dw-ref-home .dw-ref-activity{
+   padding:18px!important;min-height:235px!important
+  }
+  html body #tracker-dashboard.sq-tab-overview #dw-ref-home .dw-ref-activity :is(h2,h3,.dw-activity-name,.dw-activity-value){
+   color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important
+  }
+  html body #tracker-dashboard.sq-tab-overview #dw-ref-home .dw-ref-activity :is(.dw-activity-people,.dw-activity-chevron,.sq-enhanced-empty){
+   color:#ABC6D7!important;-webkit-text-fill-color:#ABC6D7!important
+  }
+  html body #tracker-dashboard.sq-tab-overview #dw-ref-home .dw-ref-activity button.dw-ref-text-link{
+   color:#60F1AD!important;-webkit-text-fill-color:#60F1AD!important
+  }
+  html body #tracker-dashboard.sq-tab-overview #dw-ref-home .dw-ref-activity #sq-return-activity>.sq-return-row{
+   background:transparent!important;min-height:57px!important;padding:8px 2px!important;border-bottom:1px solid #355E724D!important
+  }
+  html body #tracker-dashboard.sq-tab-overview #dw-ref-home .dw-ref-activity #sq-return-activity>.sq-return-row:hover{
+   background:#173750!important
+  }
+  html body #tracker-dashboard.sq-tab-overview #dw-ref-home .dw-ref-activity #sq-return-activity>.sq-return-row:before{
+   width:36px!important;height:36px!important;background:#204158!important;color:#ABC6D7!important
+  }
+  html body #dw-ref-home>#dw-ref-trackers{margin:19px 0 18px!important}
+  html body #dw-ref-home #dw-ref-trackers .dw-ref-trackers-rail{gap:14px!important}
+  html body #dw-ref-home #dw-ref-trackers button.dw-ref-tracker-tile{
+   flex:1 0 max(190px,calc((100% - 28px)/3))!important;height:clamp(120px,10vw,145px)!important;border-radius:14px!important
+  }
+  html body #dw-ref-home #dw-ref-trackers button.dw-ref-trackers-empty{flex:0 0 min(100%,320px)!important}
+  html body #dw-ref-home #dw-ref-trackers button.dw-ref-trackers-arrow:disabled{visibility:hidden!important;pointer-events:none!important}
+  html body #dw-ref-home #dw-ref-trackers button.dw-ref-trackers-arrow[data-step="-1"]{left:5px!important}
+  html body #dw-ref-home #dw-ref-trackers button.dw-ref-trackers-arrow[data-step="1"]{right:5px!important}
+  html body:not(.dw-all-secondary-view):not(.trackers-view):not(.analytics-view):not(.settings-view):not(.friends-view):not(.notifications-view):not(.about-view):not(.split-view):not(.sq-bills-open):not(.sq-finance-open):not(.dw-chats-open):not(.chat-view):not(.dw-polls-open):not(.sqev-page-open):has(#tracker-dashboard.sq-tab-overview:not(.dw-template-original)) #backdrop>#dw-desktop-overview-shade{
+   background:linear-gradient(180deg,rgba(10,27,46,.45),rgba(10,27,46,.62) 60%,rgba(10,27,46,.58))!important
+  }
+ }
+ @media(min-width:901px) and (max-width:1150px){
+  html body:not(.side-collapsed):not(.dw-all-secondary-view) #tracker-dashboard.sq-tab-overview:not(.dw-template-original)>.sq-workspace-tabs{
+   left:calc(50% + 43px)!important;width:calc(100vw - 440px)!important
+  }
+  html body #tracker-dashboard.sq-tab-overview #dw-ref-home:not([data-tracker-overview]:not([data-tracker-overview=""])) .dw-ref-greeting{
+   grid-template-columns:42px minmax(0,1fr)!important;grid-template-rows:auto auto!important;row-gap:6px!important
+  }
+  html body #tracker-dashboard.sq-tab-overview #dw-ref-home .dw-ref-balance-status{
+   grid-column:2!important;grid-row:2!important;align-items:flex-start!important;flex-direction:row!important;flex-wrap:wrap!important;text-align:left!important;max-width:none
+  }
+  html body #dw-ref-home #dw-ref-trackers button.dw-ref-tracker-tile{flex-basis:max(175px,calc((100% - 14px)/2))!important}
+ }
+}
+</style>
 <style id="dw-account-settings-full-width">
 /* UI_RELEASE: doweo-account-settings-full-width-20261130-v1 */
 .dw-as-desktop-only,.dw-as-subtitle,.dw-as-identity,.dw-as-counter,.dw-as-email,.dw-as-section-title{display:none}
@@ -797,6 +933,7 @@ html body #dw-household-create-dialog .dw-household-nav .dw-trip-create-feedback
 </script>
 <button type="button" id="guest-auth-button" hidden>Log in or create account</button>
 <div id="backdrop" aria-hidden="true"><div id="dw-bills-backdrop-shade" hidden></div></div>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute;pointer-events:none" xmlns="http://www.w3.org/2000/svg"><defs><filter id="dw-sidebar-logo-transparent" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 4 0 0 -0.75" result="mask"/><feComposite in="SourceGraphic" in2="mask" operator="in"/></filter></defs></svg>
 <aside class="sidebar" aria-label="Account and trackers">
   <!-- ACCOUNT -->
   <div class="side-section side-account">
@@ -13233,7 +13370,7 @@ html body.dw-chats-open #sq-startup-overlay[hidden]{display:none!important}
  }
  const actions=[['New Expense','expense','#quick-expense'],['New Tracker','tracker','#tb-new'],['Send Payment','pay','#quick-pay-now']];
  const add=document.createElement('details');add.className='dw-rail-only dw-rail-add';add.innerHTML='<summary>＋ Add</summary>';
- for(const [label,key,target] of [...actions,['Split Bill','expense','#quick-receipt']])add.append(button(label,key,target));
+ for(const [label,key,target] of [...actions,['Scan Receipt','expense','#quick-receipt'],['Split Bill','expense','#quick-split']])add.append(button(label,key,target));
  nav.before(add);
  // The native Trackers button remains available to the mobile and internal routers.
  const nativeTrackers=document.getElementById('nav-trackers');
