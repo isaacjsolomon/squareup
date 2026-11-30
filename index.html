@@ -9408,72 +9408,7 @@ async function drawWorkspace(stale=()=>false){
   }
   const activeTracker=trackers.find(t=>t.id===activeId);
   const visibleItems=items.filter(x=>x.tracker_id===activeId&&x.item_type!==directoryState&&!(isTrip&&x.item_type==='Trip details'&&x.title==='Trip profile')&&!(!isTrip&&x.item_type==='Household details'&&x.title==='Household profile'));
-  if(isTrip){
-    drawTripWorkspace({activeId,activeTracker,visibleItems,metadata:tripMetadata(activeId),photo:localTripPhoto(activeId),tripDate,trackers,type,types});
-    return;
-  }
-  const tripCategories=['Flights','Hotels','Food & Dining','Activities'];
-  const categoryOf=x=>/flight|airline|airport/i.test(x.title+' '+x.notes)?'Flights':/hotel|stay|lodging|room|reservation/i.test(x.title+' '+x.notes)?'Hotels':/food|restaurant|dinner|lunch|breakfast|meal/i.test(x.title+' '+x.notes)?'Food & Dining':'Activities';
-  const amounts=Object.fromEntries(tripCategories.map(c=>[c,visibleItems.filter(x=>x.amount!=null&&x.item_type!=='Trip budget'&&categoryOf(x)===c).reduce((a,x)=>a+Number(x.amount),0)]));
-  const budget=visibleItems.filter(x=>x.item_type==='Trip budget').reduce((a,x)=>a+Number(x.amount||0),0);
-  const trackerSelect=`<div class="sq-ng-workspace-detail-head"><button type="button" class="sq-ng-workspace-back" id="sq-ng-workspace-back">← All ${workspacePlural}</button><div><span>${isTrip?'TRIP WORKSPACE':'HOUSEHOLD WORKSPACE'}</span><h2>${esc(activeTracker?.name||'Tracker')}</h2></div><button type="button" id="sq-ng-workspace-tracker">Open linked tracker ↗</button></div>`;
-  const tripTop=isTrip?`<section class="sq-ng-trip-hero"><div class="sq-ng-trip-eyebrow">VACATION · ${esc(activeTracker?.name||'Choose a tracker')}</div><h2>Your travel spending, together</h2><p>Flights, hotels, food and activities · linked to your existing tracker</p><span class="sq-ng-trip-plane" aria-hidden="true">✈</span></section><div class="sq-ng-trip-metrics">${tripCategories.slice(0,3).map(c=>`<article><small>${esc(c)}</small><strong>${esc(money(amounts[c]))}</strong></article>`).join('')}</div><section class="sq-ng-card sq-ng-trip-breakdown"><h2>Planned cost breakdown</h2>${tripCategories.map(c=>`<div class="sq-ng-trip-line"><span>${esc(c)}</span><strong>${esc(money(amounts[c]))}</strong></div>`).join('')}${budget?`<div class="sq-ng-trip-line"><span>Trip budget</span><strong>${esc(money(budget))}</strong></div>`:''}<p class="sq-ng-note">These totals are based on your saved trip-planning items, not actual tracker expenses. Actual spending remains in the tracker ledger.</p></section>`:'';
-  const householdCategories=['Rent','Utilities','Electricity','Water','Gas','Internet','Groceries','Amenities','Other bills'];
-  const householdCategoryOf=x=>{const value=String(x.title||'')+' '+String(x.notes||'');return /rent|lease|landlord|housing/i.test(value)?'Rent':/utilities/i.test(value)?'Utilities':/electric|power|light bill/i.test(value)?'Electricity':/water|sewer/i.test(value)?'Water':/gas bill|natural gas|heating|heat bill/i.test(value)?'Gas':/internet|wifi|wi-fi|broadband|cable/i.test(value)?'Internet':/grocery|groceries|supermarket|food/i.test(value)?'Groceries':/amenit|clean|soap|detergent|sanitiz|paper|towel|tissue|kitchen|dish|utensil|cook|supply|supplies/i.test(value)?'Amenities':'Other bills'};
-  const householdAmounts=Object.fromEntries(householdCategories.map(c=>[c,visibleItems.filter(x=>x.amount!=null&&x.item_type!=='Household budget'&&householdCategoryOf(x)===c).reduce((a,x)=>a+Number(x.amount),0)]));
-  const householdMoney=n=>money(n,activeTracker?.currency||'USD');
-  const householdBudget=visibleItems.filter(x=>x.item_type==='Household budget').reduce((a,x)=>a+Number(x.amount||0),0);
-  const householdTop=!isTrip?`<section class="sq-ng-trip-hero sq-ng-household-hero"><div class="sq-ng-trip-eyebrow">SHARED HOUSEHOLD · ${esc(activeTracker?.name||'Choose a tracker')}</div><h2>Everyday household purchases</h2><p>Supplies, groceries and household essentials · linked to your existing tracker</p><span class="sq-ng-trip-plane" aria-hidden="true">♟</span></section><div class="sq-ng-trip-metrics">${[ ['Household plans',String(visibleItems.length)],['Planned costs',householdMoney(Object.values(householdAmounts).reduce((a,b)=>a+b,0))],['Completed items',String(visibleItems.filter(x=>x.completed).length)] ].map(([label,value])=>`<article><small>${esc(label)}</small><strong>${esc(value)}</strong></article>`).join('')}</div><section class="sq-ng-card sq-ng-trip-breakdown"><h2>Household planning breakdown</h2>${householdCategories.map(c=>`<div class="sq-ng-trip-line"><span>${esc(c)}</span><strong>${esc(householdMoney(householdAmounts[c]))}</strong></div>`).join('')}${householdBudget?`<div class="sq-ng-trip-line"><span>Household budget</span><strong>${esc(householdMoney(householdBudget))}</strong></div>`:''}<p class="sq-ng-note">These are saved household planning costs, not actual tracker expenses. Shared debts and payments remain in the tracker ledger.</p></section>`:'';
-  content.innerHTML=`<div class="sq-ng-tracker-toolbar">${trackerSelect}<div class="sq-ng-trip-actions"><button type="button" data-ng-trip-action="expense">${isTrip?'Add travel expense':'Add purchase'}</button><button type="button" data-ng-trip-action="receipt">Scan receipt</button><button type="button" data-ng-trip-action="budget">${isTrip?'Trip budget / plans':'Household budget / plans'}</button></div></div>${tripTop}${householdTop}<div class="sq-ng-grid">${card(isTrip?'Trip plans':'Household items',String(visibleItems.length),true)}${card('Connected trackers',String(trackers.length))}${card('Completed items',String(visibleItems.filter(x=>x.completed).length))}</div><section class="sq-ng-card" id="sq-ng-trip-plan-editor" hidden><h2>${isTrip?'Add travel plans or a budget':'Add a household task, item, or budget'}</h2><p>Save details linked to the selected tracker. Actual money owed between members continues to use the existing tracker expense and payment flows.</p><form id="sq-ng-workform" class="sq-ng-form"><label>Type<select name="item_type">${types.map(t=>`<option>${esc(t)}</option>`).join('')}</select></label><label>Title<input name="title" maxlength="120" required placeholder="${isTrip?'Hotel booking':'Buy groceries'}"></label><input type="hidden" name="tracker_id" value="${esc(activeId)}"><label>Budget / cost (optional)<input name="amount" type="number" min="0" max="99999999" step="0.01" placeholder="0.00"></label><button class="sq-ng-primary">Save</button><label class="sq-ng-notes">Notes / location / date details<input name="notes" maxlength="500" placeholder="Optional details"></label></form></section><section class="sq-ng-card sq-ng-section"><h2>${isTrip?'Trip plans':'Household workspace'}</h2><div class="sq-ng-list">${visibleItems.length?visibleItems.map(x=>`<div class="sq-ng-item"><div><b>${esc(x.title)}</b><small>${esc(x.item_type)} · ${esc(activeTracker?.name||'Tracker')} ${x.amount!=null?' · '+esc(householdMoney(x.amount)):''}</small><small>${esc(x.notes||'')}</small></div><div style="display:flex;flex-wrap:wrap;gap:6px"><button type="button" data-edit="${esc(x.id)}">Edit</button><button type="button" data-complete="${esc(x.id)}">${x.completed?'Reopen':'Complete'}</button><button type="button" data-remove="${esc(x.id)}">Delete</button></div></div>`).join(''):'<div class="sq-ng-empty">Nothing saved yet for this tracker. Add your first item above.</div>'}</div></section>`;
-  if(isTrip){
-    const m=tripMetadata(activeId),p=localTripPhoto(activeId);
-    if(m.start||m.city||p){
-      const summary=document.createElement('section');summary.className='sq-ng-card';
-      const title=document.createElement('h2');title.textContent='Trip details';summary.append(title);
-      if(p){const img=document.createElement('img');img.src=p;img.alt='Trip cover';img.style.cssText='width:100%;max-height:180px;object-fit:cover;border-radius:12px';summary.append(img)}
-      const info=document.createElement('p');info.textContent=[[m.city,m.country].filter(Boolean).join(', '),[tripDate(m.start),tripDate(m.end)].filter(Boolean).join(' – '),m.travelers?m.travelers+' travelers':'',m.trip_type].filter(Boolean).join(' · ');summary.append(info);
-      content.querySelector('.sq-ng-tracker-toolbar')?.after(summary);
-    }
-  }
-  if(!isTrip){
-    const m=householdMetadata(activeId),photo=localHouseholdPhoto(activeId);
-    const summary=document.createElement('section');summary.className='sq-ng-card';
-    const title=document.createElement('h2');title.textContent='Household details';summary.append(title);
-    if(photo){const img=document.createElement('img');img.src=photo;img.alt='Household photo';img.style.cssText='width:100%;max-height:160px;object-fit:cover;border-radius:12px';summary.append(img)}
-    for(const [label,value] of [['Type',m.household_type],['Household size',m.household_size],['City',m.city],['Move-in date',tripDate(m.move_in)],['Lease end',tripDate(m.lease_end)],['Billing day',m.billing_day],['Preferred expense split',m.split],['Currency',activeTracker?.currency]]){
-      if(!value)continue;const row=document.createElement('div');row.className='sq-ng-trip-line';const l=document.createElement('span'),v=document.createElement('strong');l.textContent=label;v.textContent=String(value);row.append(l,v);summary.append(row);
-    }
-    const invite=document.createElement('button');invite.type='button';invite.className='sq-ng-primary';invite.textContent='Invite members';invite.onclick=async()=>{invite.disabled=true;try{close();document.getElementById('nav-home')?.click();await loadTrackers();await openTracker(activeId);if(typeof openShare==='function')await openShare();else throw Error('Open the tracker to invite members.')}catch(err){alert(err.message||'Could not open sharing.');invite.disabled=false}};summary.append(invite);content.querySelector('.sq-ng-tracker-toolbar')?.after(summary);
-  }
-  const form=document.getElementById('sq-ng-workform');form.onsubmit=async e=>{e.preventDefault();const data=Object.fromEntries(new FormData(form));if(!data.amount)data.amount=null;const btn=form.querySelector('button');btn.disabled=true;try{await api('finance/workspace','POST',{...data,workspace_type:type});await render()}catch(err){status.textContent=err.message;btn.disabled=false}};
-  for(const x of visibleItems){const id=x.id;content.querySelector(`[data-remove="${id}"]`).onclick=async()=>{if(!confirm('Delete this item?'))return;try{await api('finance/workspace/'+id,'DELETE');await render()}catch(e){status.textContent=e.message}};content.querySelector(`[data-complete="${id}"]`).onclick=async()=>{try{await api('finance/workspace/'+id,'PATCH',{completed:!x.completed});await render()}catch(e){status.textContent=e.message}};content.querySelector(`[data-edit="${id}"]`).onclick=async()=>{const title=prompt('Title',x.title);if(title===null)return;const notes=prompt('Notes',x.notes||'');if(notes===null)return;const amount=prompt('Budget / cost (leave blank for none)',x.amount??'');if(amount===null)return;try{await api('finance/workspace/'+id,'PATCH',{title,notes,amount:amount===''?null:Number(amount)});await render()}catch(e){status.textContent=e.message}};}
-  {
-    const editor=document.getElementById('sq-ng-trip-plan-editor');
-    content.querySelectorAll('[data-ng-trip-action]').forEach(button=>button.addEventListener('click',async()=>{
-      const action=button.dataset.ngTripAction;
-      if(action==='budget'){
-        editor.hidden=!editor.hidden;
-        button.setAttribute('aria-expanded',String(!editor.hidden));
-        if(!editor.hidden){editor.querySelector('select[name="item_type"]').value=isTrip?'Trip budget':'Household budget';editor.scrollIntoView({behavior:'smooth',block:'nearest'});}
-        return;
-      }
-      if(!activeId){status.textContent='Select a tracker first.';return;}
-      button.disabled=true;
-      try{
-        close();
-        document.getElementById('nav-home')?.click();
-        await openTracker(activeId);
-        const target=document.getElementById(action==='receipt'?'quick-receipt':'quick-expense');
-        if(target)target.click();else alert('Open the tracker to add an expense or scan a receipt.');
-      }catch(error){status.textContent=error.message;button.disabled=false;}
-    }));
-  }
-  document.getElementById('sq-ng-workspace-back').addEventListener('click',()=>{openedWorkspaces[type]=null;root.scrollTop=0;render()});
-  document.getElementById('sq-ng-workspace-tracker').addEventListener('click',async()=>{
-    try{
-      close();document.getElementById('nav-home')?.click();await openTracker(activeId);
-    }catch(err){status.textContent=err.message||'Could not open the linked tracker'}
-  });
+  drawTripWorkspace({activeId,activeTracker,visibleItems,metadata:isTrip?tripMetadata(activeId):householdMetadata(activeId),photo:isTrip?localTripPhoto(activeId):localHouseholdPhoto(activeId),tripDate,trackers,type,types});
 }
 
 function drawTripWorkspace({activeId,activeTracker,visibleItems,metadata,photo,tripDate,trackers,type,types}){
@@ -9481,13 +9416,22 @@ function drawTripWorkspace({activeId,activeTracker,visibleItems,metadata,photo,t
   // UI_RELEASE: doweo-trips-20261128-v3
   const currency=/^[A-Z]{3}$/.test(activeTracker?.currency||'')?activeTracker.currency:'USD';
   const cash=n=>money(n,currency);
-  const plans=visibleItems.filter(x=>x.item_type!=='Trip budget');
-  const budgets=visibleItems.filter(x=>x.item_type==='Trip budget');
+  const household=type!=='trip';
+  const label=household?'Household':'Trip';
+  const budgetType=label+' budget';
+  const plans=visibleItems.filter(x=>x.item_type!==budgetType);
+  const budgets=visibleItems.filter(x=>x.item_type===budgetType);
   const amount=x=>Number.isFinite(Number(x.amount))&&Number(x.amount)>=0?Number(x.amount):0;
   const budget=budgets.reduce((sum,x)=>sum+amount(x),0);
-  const groups=['Flights','Hotels','Food & Dining','Activities'];
+  const groups=household?['Rent','Utilities','Groceries','Other']:['Flights','Hotels','Food & Dining','Activities'];
   function category(x){
     const text=(x.title||'')+' '+(x.notes||'');
+    if(household){
+      if(x.item_type==='Grocery')return 2;
+      if(/\brent\b/i.test(x.title))return 0;
+      if(/utilit/i.test(x.title))return 1;
+      return 3;
+    }
     return /flight|airline|airport/i.test(text)?0:/hotel|stay|lodging|room|reservation/i.test(text)?1:/food|restaurant|dinner|lunch|breakfast|meal/i.test(text)?2:3;
   }
   const costs=groups.map((_,i)=>plans.filter(x=>category(x)===i).reduce((sum,x)=>sum+amount(x),0));
@@ -9497,16 +9441,26 @@ function drawTripWorkspace({activeId,activeTracker,visibleItems,metadata,photo,t
   const dates=[tripDate(metadata.start),tripDate(metadata.end)].filter(Boolean).join(' – ');
   const icon=(name)=>({back:'<path d="m15 18-6-6 6-6M9 12h12"/>',tracker:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 9h8m-8 5h5"/>',plus:'<path d="M12 5v14M5 12h14"/>',scan:'<path d="M4 9V5h4m8 0h4v4m0 6v4h-4m-8 0H4v-4M7 12h10"/>',budget:'<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18m-6 5h3"/>',edit:'<path d="m4 16 12-12 4 4-12 12H4zM13 7l4 4"/>',check:'<path d="m5 12 4 4L19 6"/>',trash:'<path d="M4 7h16M9 7V4h6v3m3 0-1 14H7L6 7m4 4v6m4-6v6"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>',pin:'<path d="M20 10c0 6-8 11-8 11s-8-5-8-11a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2"/>',people:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-14a3 3 0 0 1 0 6m5 8v-2a5 5 0 0 0-4-5"/>'}[name]||'');
   const svg=name=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+icon(name)+'</svg>';
-  const meta=[[location,'pin'],[dates,'calendar'],[metadata.travelers?metadata.travelers+' travelers':(activeTracker?.memberCount||1)+' members','people']].filter(x=>x[0]).map(([label,i])=>'<span>'+svg(i)+esc(label)+'</span>').join('');
-  const cards=visibleItems.map(x=>'<article class="dw-trip-plan-item"><div class="dw-trip-plan-copy"><span class="dw-trip-plan-type">'+esc(x.item_type)+(x.completed?' · Completed':'')+'</span><h3>'+esc(x.title)+'</h3>'+(x.notes?'<p>'+esc(x.notes)+'</p>':'')+'</div>'+(x.amount!=null?'<strong class="dw-trip-plan-amount">'+esc(cash(amount(x)))+'</strong>':'')+'<div class="dw-trip-plan-actions"><button type="button" data-edit="'+esc(x.id)+'">'+svg('edit')+'Edit</button>'+(x.item_type==='Trip budget'?'':'<button type="button" data-complete="'+esc(x.id)+'">'+svg('check')+(x.completed?'Reopen':'Complete')+'</button>')+'<button type="button" data-remove="'+esc(x.id)+'" aria-label="Delete '+esc(x.title)+'">'+svg('trash')+'Delete</button></div></article>').join('');
+  const meta=[[location,'pin'],[dates,'calendar'],[household?(metadata.household_size||activeTracker?.memberCount||1)+' members':metadata.travelers?metadata.travelers+' travelers':(activeTracker?.memberCount||1)+' members','people']].filter(x=>x[0]).map(([label,i])=>'<span>'+svg(i)+esc(label)+'</span>').join('');
+  const cards=visibleItems.map(x=>'<article class="dw-trip-plan-item"><div class="dw-trip-plan-copy"><span class="dw-trip-plan-type">'+esc(x.item_type)+(x.completed?' · Completed':'')+'</span><h3>'+esc(x.title)+'</h3>'+(x.notes?'<p>'+esc(x.notes)+'</p>':'')+'</div>'+(x.amount!=null?'<strong class="dw-trip-plan-amount">'+esc(cash(amount(x)))+'</strong>':'')+'<div class="dw-trip-plan-actions"><button type="button" data-edit="'+esc(x.id)+'">'+svg('edit')+'Edit</button>'+(x.item_type===budgetType?'':'<button type="button" data-complete="'+esc(x.id)+'">'+svg('check')+(x.completed?'Reopen':'Complete')+'</button>')+'<button type="button" data-remove="'+esc(x.id)+'" aria-label="Delete '+esc(x.title)+'">'+svg('trash')+'Delete</button></div></article>').join('');
   content.innerHTML='<main class="dw-trip-detail-view">'+
-    '<section class="dw-trip-detail-hero"><div class="dw-trip-detail-title"><h1>'+esc(activeTracker?.name||'Trip')+'</h1><span>'+esc(metadata.trip_type||'Trip')+'</span></div><div class="dw-trip-detail-meta">'+meta+'</div><div class="dw-trip-detail-nav"><button type="button" id="sq-ng-workspace-back">'+svg('back')+'All Trips</button><button type="button" id="sq-ng-workspace-tracker">'+svg('tracker')+'Tracker <span aria-hidden="true">↗</span></button></div>' +'</section>'+
-    '<div class="dw-trip-detail-actions"><button type="button" data-ng-trip-action="expense">'+svg('plus')+'Add expense</button><button type="button" data-ng-trip-action="receipt">'+svg('scan')+'Scan receipt</button><button type="button" data-ng-trip-action="budget" aria-expanded="false">'+svg('budget')+'Manage budget</button></div>'+
-    '<section class="dw-trip-cost-panel"><div class="dw-trip-panel-heading"><h2>Planned cost breakdown</h2><span>'+esc(currency)+'</span></div><div class="dw-trip-cost-head"><div><small>Planned costs</small><strong>'+esc(cash(total))+'</strong></div><div><small>Trip budget</small><strong>'+esc(budgets.length?cash(budget):'Not set')+'</strong></div></div><div class="dw-trip-budget-track" role="img" aria-label="'+esc(cash(total)+' planned of '+(budgets.length?cash(budget):'no set budget'))+'">'+costs.map((n,i)=>'<span class="dw-trip-chart-segment dw-trip-color-'+i+'" style="width:'+Math.min(100,100*n/denominator)+'%"></span>').join('')+'</div><p class="dw-trip-budget-caption">'+esc(budgets.length?(total>budget?cash(total-budget)+' over budget':cash(budget-total)+' remaining in budget'):'Set a budget to track planned costs.')+'</p><div class="dw-trip-chart-labels">'+groups.map((label,i)=>'<div><span class="dw-trip-chart-dot dw-trip-color-'+i+'"></span><span>'+esc(label)+'</span><strong>'+esc(cash(costs[i]))+'</strong></div>').join('')+'</div><p class="dw-trip-cost-note">Estimates only. Actual spending stays in your linked tracker.</p></section>'+
-    '<section class="dw-trip-progress-panel"><div class="dw-trip-panel-heading"><h2>Trip progress</h2><span>'+ (plans.length?Math.round(completed/plans.length*100):0) +'% complete</span></div><div class="dw-trip-progress-visual"><div class="dw-trip-progress-ring" role="img" aria-label="'+completed+' of '+plans.length+' plans completed" style="--progress:'+ (plans.length?completed/plans.length*100:0) +'%"><div><strong>'+completed+'/'+plans.length+'</strong><small>Completed</small></div></div><div class="dw-trip-progress-counts"><div><span>Trip plans</span><strong>'+plans.length+'</strong></div><div><span>Connected trackers</span><strong>1</strong></div><div><span>Completed items</span><strong>'+completed+'</strong></div></div></div></section>'+
-    '<section class="dw-trip-plan-editor" id="sq-ng-trip-plan-editor" hidden><div class="dw-trip-panel-heading"><h2 id="dw-trip-plan-title">Add a plan</h2><button type="button" id="dw-trip-plan-close" aria-label="Close plan editor">✕</button></div><p>Keep travel plans and estimated costs in one place.</p><form id="sq-ng-workform"><label>Type<select name="item_type">'+types.map(t=>'<option>'+esc(t)+'</option>').join('')+'</select></label><label>Title<input name="title" required maxlength="120" placeholder="Hotel booking"></label><input type="hidden" name="tracker_id" value="'+esc(activeId)+'"><label>Estimated cost ('+esc(currency)+')<input name="amount" type="number" min="0" max="99999999" step="0.01" inputmode="decimal" placeholder="0.00"></label><label>Notes, location or dates<textarea name="notes" rows="2" maxlength="500" placeholder="Optional details"></textarea></label><p id="dw-trip-plan-feedback" role="status"></p><button type="submit" class="dw-trip-save">Save plan</button></form></section>'+
-    '<section class="dw-trip-plans-section"><div class="dw-trip-panel-heading"><div><h2>Trip plans</h2><p>Itinerary, reservations and budget</p></div><button type="button" id="dw-trip-plan-add">'+svg('plus')+'Add plan</button></div><div class="dw-trip-plan-list">'+(cards||'<p class="dw-trip-plan-empty">No plans yet. Add your first reservation, itinerary item or note.</p>')+'</div></section></main>';
+    '<section class="dw-trip-detail-hero"><div class="dw-trip-detail-title"><h1>'+esc(activeTracker?.name||label)+'</h1><span>'+esc((household?metadata.household_type:metadata.trip_type)||label)+'</span></div><div class="dw-trip-detail-meta">'+meta+'</div><div class="dw-trip-detail-nav"><button type="button" id="sq-ng-workspace-back">'+svg('back')+'All '+(household?'Households':'Trips')+'</button><button type="button" id="sq-ng-workspace-tracker">'+svg('tracker')+'Tracker <span aria-hidden="true">↗</span></button></div>' +'</section>'+
+    '<div class="dw-trip-detail-actions"><button type="button" data-ng-trip-action="expense">'+svg('plus')+(household?'Add purchase':'Add expense')+'</button><button type="button" data-ng-trip-action="receipt">'+svg('scan')+'Scan receipt</button><button type="button" data-ng-trip-action="budget" aria-expanded="false">'+svg('budget')+'Manage budget</button></div>'+
+    '<section class="dw-trip-cost-panel"><div class="dw-trip-panel-heading"><h2>Planned cost breakdown</h2><span>'+esc(currency)+'</span></div><div class="dw-trip-cost-head"><div><small>Planned costs</small><strong>'+esc(cash(total))+'</strong></div><div><small>'+label+' budget</small><strong>'+esc(budgets.length?cash(budget):'Not set')+'</strong></div></div><div class="dw-trip-budget-track" role="img" aria-label="'+esc(cash(total)+' planned of '+(budgets.length?cash(budget):'no set budget'))+'">'+costs.map((n,i)=>'<span class="dw-trip-chart-segment dw-trip-color-'+i+'" style="width:'+Math.min(100,100*n/denominator)+'%"></span>').join('')+'</div><p class="dw-trip-budget-caption">'+esc(budgets.length?(total>budget?cash(total-budget)+' over budget':cash(budget-total)+' remaining in budget'):'Set a budget to track planned costs.')+'</p><div class="dw-trip-chart-labels">'+groups.map((label,i)=>'<div><span class="dw-trip-chart-dot dw-trip-color-'+i+'"></span><span>'+esc(label)+'</span><strong>'+esc(cash(costs[i]))+'</strong></div>').join('')+'</div><p class="dw-trip-cost-note">Estimates only. Actual spending stays in your linked tracker.</p></section>'+
+    '<section class="dw-trip-progress-panel"><div class="dw-trip-panel-heading"><h2>'+label+' progress</h2><span>'+ (plans.length?Math.round(completed/plans.length*100):0) +'% complete</span></div><div class="dw-trip-progress-visual"><div class="dw-trip-progress-ring" role="img" aria-label="'+completed+' of '+plans.length+' plans completed" style="--progress:'+ (plans.length?completed/plans.length*100:0) +'%"><div><strong>'+completed+'/'+plans.length+'</strong><small>Completed</small></div></div><div class="dw-trip-progress-counts"><div><span>'+label+' plans</span><strong>'+plans.length+'</strong></div><div><span>Connected trackers</span><strong>1</strong></div><div><span>Completed items</span><strong>'+completed+'</strong></div></div></div></section>'+
+    '<section class="dw-trip-plan-editor" id="sq-ng-trip-plan-editor" hidden><div class="dw-trip-panel-heading"><h2 id="dw-trip-plan-title">Add a plan</h2><button type="button" id="dw-trip-plan-close" aria-label="Close plan editor">✕</button></div><p>Keep '+(household?'household':'travel')+' plans and estimated costs in one place.</p><form id="sq-ng-workform"><label>Type<select name="item_type">'+types.map(t=>'<option>'+esc(t)+'</option>').join('')+'</select></label><label>Title<input name="title" required maxlength="120" placeholder="'+(household?'Weekly groceries':'Hotel booking')+'"></label><input type="hidden" name="tracker_id" value="'+esc(activeId)+'"><label>Estimated cost ('+esc(currency)+')<input name="amount" type="number" min="0" max="99999999" step="0.01" inputmode="decimal" placeholder="0.00"></label><label>Notes, location or dates<textarea name="notes" rows="2" maxlength="500" placeholder="Optional details"></textarea></label><p id="dw-trip-plan-feedback" role="status"></p><button type="submit" class="dw-trip-save">Save plan</button></form></section>'+
+    '<section class="dw-trip-plans-section"><div class="dw-trip-panel-heading"><div><h2>'+label+' plans</h2><p>'+(household?'Chores, groceries and budget':'Itinerary, reservations and budget')+'</p></div><button type="button" id="dw-trip-plan-add">'+svg('plus')+'Add plan</button></div><div class="dw-trip-plan-list">'+(cards||'<p class="dw-trip-plan-empty">No plans yet. Add your first '+(household?'chore, grocery item':'reservation, itinerary item')+' or note.</p>')+'</div></section></main>';
   const view=content.querySelector('.dw-trip-detail-view');
+  if(household){
+    const m=metadata;
+    const summary=document.createElement('section');summary.className='dw-trip-cost-panel';
+    const title=document.createElement('h2');title.textContent='Household details';summary.append(title);
+    if(photo){const img=document.createElement('img');img.src=photo;img.alt='Household photo';img.style.cssText='width:100%;max-height:160px;object-fit:cover;border-radius:12px';summary.append(img)}
+    for(const [label,value] of [['Type',m.household_type],['Household size',m.household_size],['City',m.city],['Move-in date',tripDate(m.move_in)],['Lease end',tripDate(m.lease_end)],['Billing day',m.billing_day],['Preferred expense split',m.split],['Currency',activeTracker?.currency]]){
+      if(!value)continue;const row=document.createElement('div');row.className='dw-household-profile-row';row.style.cssText='display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #355E72';const l=document.createElement('span'),v=document.createElement('strong');l.textContent=label;v.textContent=String(value);row.append(l,v);summary.append(row);
+    }
+    const invite=document.createElement('button');invite.type='button';invite.className='sq-ng-primary';invite.textContent='Invite members';invite.onclick=async()=>{invite.disabled=true;try{close();document.getElementById('nav-home')?.click();await loadTrackers();await openTracker(activeId);if(typeof openShare==='function')await openShare();else throw Error('Open the tracker to invite members.')}catch(err){alert(err.message||'Could not open sharing.');invite.disabled=false}};summary.append(invite);view.querySelector('.dw-trip-progress-panel').after(summary);
+  }
   view.querySelector('.dw-trip-detail-hero').after(status);
   // Scope the new design to this detail page only; never recolor other pages.
   if(!document.getElementById('dw-trip-detail-v2-style')){
@@ -9522,17 +9476,17 @@ function drawTripWorkspace({activeId,activeTracker,visibleItems,metadata,photo,t
     if(busy)return;editing=row;form.reset();feedback.textContent='';
     form.elements.item_type.value=row?.item_type||kind;
     form.elements.item_type.disabled=Boolean(row);
-    form.elements.title.value=row?.title||(kind==='Trip budget'?'Trip budget':'');
+    form.elements.title.value=row?.title||(kind===budgetType?budgetType:'');
     form.elements.amount.value=row?.amount??'';
     form.elements.notes.value=row?.notes||'';
-    view.querySelector('#dw-trip-plan-title').textContent=row?(kind==='Trip budget'?'Edit budget':'Edit plan'):(kind==='Trip budget'?'Set trip budget':'Add a plan');
-    save.textContent=kind==='Trip budget'?'Save budget':'Save plan';editor.hidden=false;budgetButton.setAttribute('aria-expanded','true');
+    view.querySelector('#dw-trip-plan-title').textContent=row?(kind===budgetType?'Edit budget':'Edit plan'):(kind===budgetType?'Set '+label.toLowerCase()+' budget':'Add a plan');
+    save.textContent=kind===budgetType?'Save budget':'Save plan';editor.hidden=false;budgetButton.setAttribute('aria-expanded','true');
     editor.scrollIntoView({behavior:'smooth',block:'nearest'});
   }
-  view.querySelector('#dw-trip-plan-add').onclick=()=>openEditor('Itinerary');
+  view.querySelector('#dw-trip-plan-add').onclick=()=>openEditor(types[0]);
   view.querySelector('#dw-trip-plan-close').onclick=closeEditor;
-  budgetButton.onclick=()=>openEditor('Trip budget',budgets[0]||null);
-  form.elements.item_type.addEventListener('change',()=>{const isBudget=form.elements.item_type.value==='Trip budget';save.textContent=isBudget?'Save budget':'Save plan';if(isBudget&&!form.elements.title.value.trim())form.elements.title.value='Trip budget'});
+  budgetButton.onclick=()=>openEditor(budgetType,budgets[0]||null);
+  form.elements.item_type.addEventListener('change',()=>{const isBudget=form.elements.item_type.value===budgetType;save.textContent=isBudget?'Save budget':'Save plan';if(isBudget&&!form.elements.title.value.trim())form.elements.title.value=budgetType});
   form.onsubmit=async e=>{
     e.preventDefault();if(busy)return;busy=true;save.disabled=true;
     const data=Object.fromEntries(new FormData(form));data.title=data.title.trim();data.amount=data.amount===''?null:Number(data.amount);
