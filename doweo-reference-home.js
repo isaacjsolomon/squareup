@@ -270,11 +270,53 @@
    const rows=await Promise.all(['trip','household'].map(kind=>window.squareUpApi('finance/workspace-links?type='+kind)));
    if(accountKey!==owner||account()!==owner)return;
    const next=new Map();for(let i=0;i<rows.length;i++)for(const row of Array.isArray(rows[i])?rows[i]:[])if(row.tracker_id&&!next.has(String(row.tracker_id)))next.set(String(row.tracker_id),i?'household':'trip');
-   linkedKinds=next;
+   linkedKinds=next;paintContext();
   }catch(_){/* local template identification still works */}
   finally{if(accountKey===owner)linkBusy=false}
  }
- window.addEventListener('squareup:tracker-detail',()=>loadLinks());
+ const context=document.createElement('button');
+ context.type='button';context.className='dw-home-context';
+ context.innerHTML='<span class="dw-context-copy"><small></small><strong></strong><span></span></span><span class="dw-context-arrow" aria-hidden="true">↗</span>';
+ let profileKey='',profile={};
+ function paintContext(){
+  const tracker=window.sqLastOpenedTrackerDetail,kind=kindOf(tracker);
+  const host=desktop.matches?root:document.getElementById('dw-mobile-home-layered');
+  if(!kind||!host||!dashboard.classList.contains('sq-tab-overview')){
+   context.remove();profileKey='';profile={};return;
+  }
+  const trip=kind==='trip',key=JSON.stringify([account(),tracker.id,kind]);
+  if(profileKey!==key){
+   profileKey=key;profile={};
+   if(account()&&typeof window.squareUpApi==='function'){
+    window.squareUpApi('finance/workspace?type='+kind).then(rows=>{
+     if(profileKey!==key||!Array.isArray(rows))return;
+     const record=rows.find(r=>String(r.tracker_id)===String(tracker.id)&&r.title===(trip?'Trip profile':'Household profile'));
+     if(record){profile=JSON.parse(record.notes||'{}')||{};paintContext();}
+    }).catch(()=>{});
+   }
+  }
+  const date=value=>{
+   if(!value)return '';
+   const d=new Date(String(value).slice(0,10)+'T12:00:00');
+   return Number.isNaN(+d)?'':d.toLocaleDateString(undefined,{month:'short',day:'numeric'});
+  };
+  const count=Number(trip?profile.travelers:profile.household_size)||tracker.members?.length||tracker.memberCount;
+  const details=[trip?[profile.city,profile.country].filter(Boolean).join(', '):profile.city,
+   trip?[date(profile.start),date(profile.end)].filter(Boolean).join(' – '):profile.household_type,
+   count?count+' '+(trip?(count===1?'traveler':'travelers'):(count===1?'member':'members')):''].filter(Boolean);
+  const label=trip?'Trip':'Household';
+  context.querySelector('small').textContent=label+' workspace';
+  context.querySelector('strong').textContent=tracker.name||label;
+  context.querySelector('.dw-context-copy > span').textContent=details.join(' · ');
+  context.setAttribute('aria-label','Open '+context.querySelector('strong').textContent+' '+label.toLowerCase()+' workspace');
+  context.onclick=()=>window.dwOpenSelectedTrackerWorkspace?.(kind,tracker.id);
+  if(context.parentNode!==host)host.prepend(context);
+ }
+ new MutationObserver(paintContext).observe(dashboard,{childList:true,attributes:true,attributeFilter:['class']});
+ desktop.addEventListener('change',paintContext);
+ window.addEventListener('dw:tracker-type-changed',paintContext);
+ window.addEventListener('squareup:tracker-detail',()=>{loadLinks();paintContext();});
+ paintContext();
  window.addEventListener('focus',()=>loadLinks(true));
  loadLinks();
 
