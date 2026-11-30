@@ -101,41 +101,24 @@ test('Recent Activity opens expense details, saves edits, and respects read-only
 
 
   await page.evaluate(()=>{window.Tesseract={createWorker:async()=>({recognize:async()=>({data:{text:'Pizza 10.00\nTOTAL 10.00'}}),terminate:async()=>{}})};});
-  // Observe the real upload path without mocking the native file chooser.
-  await page.evaluate(()=>{
-   window.__dwReceiptPickerClicks=0;
-   document.getElementById('receipt-file').addEventListener('click',()=>{window.__dwReceiptPickerClicks++});
-  });
-  const desktopChooserPromise=page.waitForEvent('filechooser',{timeout:4000}).catch(()=>null);
+  const wizard=page.locator('#dw-receipt-wizard');
+  const receiptImage={name:'receipt.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j5n8AAAAASUVORK5CYII=','base64')};
   await page.locator('#dw-expense-tools [data-sq-quick="quick-receipt"]').click();
-  const desktopChooser=await desktopChooserPromise;
-  if(!desktopChooser){
-   const debug=await page.evaluate(()=>{
-    const f=document.getElementById('receipt-file'),card=document.getElementById('receipt-card'),modal=document.getElementById('sq-receipt-dialog'),button=document.getElementById('quick-receipt');
-    return {inputClicks:window.__dwReceiptPickerClicks,cardHidden:card?.hidden,modalHidden:modal?.hidden,modalDisplay:modal&&getComputedStyle(modal).display,inputHidden:f?.hidden,inputDisplay:f&&getComputedStyle(f).display,inputConnected:f?.isConnected,receiptButtonConnected:button?.isConnected,originalButtonHandler:typeof button?.onclick,expenseToolHandler:typeof window.dwOpenExpenseTool,workspaceVisible:!!document.getElementById('dw-expense-workspace')?.getClientRects().length};
-   });
-   console.log('SCAN_RECEIPT_DIAGNOSTIC',JSON.stringify(debug));
-   assert.fail('Scan receipt did not open the native file chooser: '+JSON.stringify(debug));
-  }
-  await desktopChooser.setFiles({name:'desktop-receipt.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j5n8AAAAASUVORK5CYII=','base64')});
-  await page.waitForFunction(()=>document.getElementById('receipt-status').textContent.includes('Recognized'));
-  assert.equal(await page.locator('#receipt-items').getByLabel('Item 1 name',{exact:true}).inputValue(),'Pizza','desktop Tools opens receipt review');
-  await page.locator('#dw-receipt-image').waitFor({state:'visible'});assert.ok(await page.locator('#dw-receipt-image').isVisible(),'uploaded receipt preview visible');
-  const receiptLayout=await page.evaluate(()=>({photo:document.getElementById('dw-receipt-photo').getBoundingClientRect().right,fields:document.getElementById('dw-receipt-fields').getBoundingClientRect().left}));
-  assert.ok(receiptLayout.photo<receiptLayout.fields,'receipt alongside editable items on desktop');
-  assert.equal(await page.locator('#dw-receipt-extras').getAttribute('open'),null,'Extras collapsed initially');
-  await page.locator('#dw-receipt-extras>summary').click();
-  await page.locator('#receipt-tax').fill('2');await page.locator('#receipt-tip').fill('3');
-  await page.locator('#receipt-items input[type=checkbox]').first().check();
-  assert.equal(await page.locator('#dw-receipt-total').textContent(),'$15.00');
-  assert.equal(await page.locator('#receipt-save').isDisabled(),true,'mismatched receipt total blocks saving');
-  await page.locator('#receipt-total').fill('15');
-  assert.equal(await page.locator('#receipt-save').isEnabled(),true,'reviewed matching total enables Save');
-  await page.locator('#receipt-tax').fill('0');await page.locator('#receipt-tip').fill('0');await page.locator('#receipt-total').fill('10');
-  await page.screenshot({path:resolve(root,'test-results/bills/receipt-side-by-side.png'),fullPage:true});
-  await page.locator('#dw-receipt-extras>summary').click();
-
-  await page.locator('#sq-receipt-x').click();
+  const desktopChooser=page.waitForEvent('filechooser');
+  await wizard.getByRole('button',{name:'Upload photo'}).click();
+  await (await desktopChooser).setFiles(receiptImage);
+  await wizard.getByRole('heading',{name:'Check items'}).waitFor();
+  assert.equal(await wizard.getByLabel('Item name').inputValue(),'Pizza');
+  assert.ok(await wizard.locator('.thumb').isVisible());
+  await wizard.locator('#tax').fill('2');await wizard.locator('#tip').fill('3');
+  await wizard.getByRole('button',{name:'Assign items'}).click();
+  assert.ok(await wizard.getByRole('heading',{name:'Check items'}).isVisible(),'mismatch blocks assignment');
+  await wizard.locator('#printed').fill('15');
+  await wizard.getByRole('button',{name:'Assign items'}).click();
+  assert.ok(await wizard.getByRole('button',{name:'Confirm split'}).isDisabled(),'unassigned items block saving');
+  await wizard.locator('.assign').click();
+  assert.match(await wizard.locator('#shares').textContent(),/15.00/);
+  await wizard.getByRole('button',{name:'Close receipt'}).click();
   await page.locator('#dw-expense-tools [data-sq-quick="quick-split"]').click();
   await page.locator('#split-page').waitFor();
   assert.equal(await page.locator('#tracker-dashboard').isVisible(),false,'desktop Split bill replaces Expenses');
@@ -155,41 +138,25 @@ test('Recent Activity opens expense details, saves edits, and respects read-only
   const menuIcons=await mobileAdd.locator('button .dw-mobile-option-icon svg').count();assert.equal(menuIcons,3,'all mobile Add options have icons');
   const centered=await mobileAdd.locator('summary').evaluate(el=>{const a=el.getBoundingClientRect(),b=el.querySelector('.dw-add-chevron').getBoundingClientRect();return Math.abs((a.top+a.bottom)/2-(b.top+b.bottom)/2)<1;});assert.ok(centered,'Add arrow centered vertically');
   await page.evaluate(()=>{window.Tesseract={createWorker:async()=>({recognize:async()=>({data:{text:'Pizza 10.00\nTOTAL 10.00'}}),terminate:async()=>{}})};});
-  const chooserPromise=page.waitForEvent('filechooser');
   await mobileAdd.getByRole('button',{name:'Scan receipt',exact:true}).click();
-  const chooser=await chooserPromise;
-  assert.equal(await page.locator('#receipt-file').getAttribute('capture'),'environment','camera capture requests rear phone camera');
-  await chooser.setFiles({name:'receipt.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j5n8AAAAASUVORK5CYII=','base64')});
-  await page.waitForFunction(()=>document.getElementById('receipt-status').textContent.includes('Recognized'));
-  assert.equal(await page.locator('#receipt-items').getByLabel('Item 1 name',{exact:true}).inputValue(),'Pizza','captured receipt reaches item review');
-  const mobileReceipt=await page.evaluate(()=>({photo:document.getElementById('dw-receipt-photo').getBoundingClientRect().bottom,fields:document.getElementById('dw-receipt-fields').getBoundingClientRect().top,overflow:document.documentElement.scrollWidth>innerWidth+1}));
-  assert.equal(await page.locator('#receipt-card').getAttribute('data-receipt-step'),'2','recognized photo advances to Assign');assert.equal(await page.locator('#dw-receipt-photo').isVisible(),false,'Photo step hidden while assigning');assert.equal(mobileReceipt.overflow,false);
-  await page.locator('#dw-receipt-next').click();assert.ok(await page.locator('#dw-receipt-step-error').isVisible(),'unassigned items block Continue');
-  await page.screenshot({path:resolve(root,'test-results/bills/receipt-mobile-stacked.png'),fullPage:true});
-await page.locator('#receipt-items input[type=checkbox]').first().check();assert.ok((await page.locator('#receipt-preview').textContent()).includes('10.00'),'receipt assignment updates the review');
-  await page.locator('#dw-receipt-next').click();assert.equal(await page.locator('#receipt-card').getAttribute('data-receipt-step'),'3');
-  assert.ok(await page.locator('#receipt-save').isVisible(),'Save only shown at Review');assert.equal(await page.locator('#receipt-items').isVisible(),false);
-  assert.equal(await page.locator('#dw-receipt-extras').isVisible(),false,'Review shows summary instead of expanded settings');
-  assert.ok(await page.locator('#dw-mobile-receipt-review').isVisible());
+  const chooserPromise=page.waitForEvent('filechooser');
+  await wizard.getByRole('button',{name:'Upload photo'}).click();
+  await (await chooserPromise).setFiles(receiptImage);
+  await wizard.getByRole('heading',{name:'Check items'}).waitFor();
+  await wizard.locator('summary').click();await wizard.locator('#due').fill('2026-12-01');
+  await wizard.getByRole('button',{name:'Assign items'}).click();
+  await wizard.locator('.assign').click();
   for(const width of [390,430]){
    await page.setViewportSize({width,height:932});
-   const clean=await page.evaluate(()=>{
-    const backEl=document.getElementById('dw-receipt-back'),saveEl=document.getElementById('receipt-save');
-    const back=backEl.getBoundingClientRect(),save=saveEl.getBoundingClientRect(),modal=document.querySelector('#sq-receipt-dialog .sq-action-modal-inner'),footer=document.getElementById('dw-receipt-footer');
-    return {aligned:Math.abs(back.top-save.top)<1,backTop:back.top,saveTop:save.top,backHeight:back.height,saveHeight:save.height,footerRows:getComputedStyle(footer).gridTemplateRows,overflow:modal.scrollWidth>modal.clientWidth+1};
-   });
-   assert.ok(clean.aligned,'Back and Save align on one row '+width+' '+JSON.stringify(clean));assert.equal(clean.overflow,false,'no horizontal modal overflow '+width);
+   assert.ok(await wizard.locator('article').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+   assert.ok(await wizard.getByRole('button',{name:'Confirm split'}).isVisible());
   }
-  await page.getByRole('button',{name:'Edit tax, tip or options',exact:true}).click();
-  assert.equal(await page.locator('#receipt-card').getAttribute('data-receipt-step'),'2');assert.notEqual(await page.locator('#dw-receipt-extras').getAttribute('open'),null);
-  await page.locator('#receipt-due').fill('2026-12-01');
-  const fits=await page.locator('#receipt-due').evaluate(el=>el.getBoundingClientRect().right<=document.getElementById('dw-receipt-extras').getBoundingClientRect().right);assert.ok(fits,'date input stays within settings');
-  await page.locator('#dw-receipt-next').click();assert.equal(await page.locator('#dw-receipt-extras').getAttribute('open'),null,'Extras collapses between steps');assert.equal(await page.locator('#receipt-due').inputValue(),'2026-12-01');
+  await wizard.getByRole('button',{name:'Back',exact:true}).click();
+  assert.equal(await wizard.locator('#due').inputValue(),'2026-12-01');
+  await wizard.getByRole('button',{name:'Assign items'}).click();
+  assert.doesNotMatch(await wizard.locator('.assign').textContent(),/Unassigned/);
   await page.screenshot({path:resolve(root,'test-results/bills/mobile-receipt-clean-review.png'),fullPage:true});
-
-  await page.locator('#dw-receipt-back').click();assert.equal(await page.locator('#receipt-card').getAttribute('data-receipt-step'),'2');assert.equal(await page.locator('#receipt-items input[type=checkbox]').first().isChecked(),true,'Back keeps assignments');
-
-  await page.locator('#sq-receipt-x').click();
+  await wizard.getByRole('button',{name:'Close receipt'}).click();
   await mobileAdd.locator('summary').click();
   await mobileAdd.getByRole('button',{name:'Split bill',exact:true}).click();
   await page.locator('#split-page').waitFor();assert.equal(await page.locator('#tracker-dashboard').isVisible(),false,'split page replaces Expenses');

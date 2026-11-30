@@ -83,13 +83,14 @@ test('desktop Tracker gallery has no category bar and Overview Add expense menu 
   await page.locator('#sq-expense-dialog').waitFor({state:'hidden'});
 
   await toggle.click();
-  const chooserPromise=page.waitForEvent('filechooser',{timeout:10000});
   await menu.locator('[data-expense-action="quick-receipt"]').click();
-  const chooser=await chooserPromise;
-  assert.ok(chooser,'Scan receipt must open the actual image picker');
-  await page.locator('#sq-receipt-dialog').waitFor({state:'visible'});
-  await page.locator('#sq-receipt-x').click();
-  await page.locator('#sq-receipt-dialog').waitFor({state:'hidden'});
+  const receipt=page.locator('#dw-receipt-wizard');
+  await receipt.waitFor();
+  const chooserPromise=page.waitForEvent('filechooser',{timeout:10000});
+  await receipt.getByRole('button',{name:'Upload photo'}).click();
+  assert.ok(await chooserPromise,'Upload opens the image picker');
+  await receipt.getByRole('button',{name:'Close receipt'}).click();
+  await receipt.waitFor({state:'hidden'});
 
   await toggle.click();
   await menu.locator('[data-expense-action="quick-split"]').click();
