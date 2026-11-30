@@ -69,8 +69,11 @@ test('Trips and Households have compact mobile layouts, working dialogs and safe
     assert.equal(await create.locator('.dw-trip-modal-body').count(),1);
     assert.equal(await create.locator('.dw-trip-modal-foot').count(),1);
     assert.equal(await create.locator('input[type=file]').count(),2);
-    await create.locator('summary').click();
-    for(const name of ['rent','utilities','groceries','billing_day','split','city','lease_end','responsibilities','notes','make_bills'])assert.ok(await create.locator('[name='+name+']').isVisible(),name+' field visible');
+    await create.locator('[name=name]').fill('Test household');
+    for(const fields of [['budget','rent','utilities','groceries','split'],['billing_day','make_bills'],['city','lease_end'],['responsibilities','notes']]){
+     await create.locator('#dw-household-next').click();
+     for(const name of fields)assert.ok(await create.locator('[name='+name+']').isVisible(),name+' field visible');
+    }
     assert.equal(await create.locator('.dw-trip-modal-body').evaluate(e=>getComputedStyle(e).overflowY),'auto');
    }
    await create.locator('#sq-ng-workspace-cancel').click();
@@ -109,12 +112,15 @@ test('Trips and Households have compact mobile layouts, working dialogs and safe
   await home.locator('[name=household_type]').selectOption('Roommates');
   await home.locator('[name=household_size]').fill('3');
   await home.locator('[name=currency]').selectOption('EUR');
+  await home.locator('#dw-household-next').click();
   await home.locator('[name=budget]').fill('900');
-  await home.locator('summary').click();
   await home.locator('[name=rent]').fill('500');
   await home.locator('[name=utilities]').fill('80');
+  await home.locator('#dw-household-next').click();
   await home.locator('[name=billing_day]').selectOption('15');
   await home.locator('[name=make_bills]').selectOption('yes');
+  await home.locator('#dw-household-next').click();
+  await home.locator('#dw-household-next').click();
   await home.locator('[type=submit]').click();
   await page.getByRole('heading',{name:'Household details',exact:true}).waitFor({state:'visible'});
   const saved=await page.evaluate(()=>window.householdSetupTest);
