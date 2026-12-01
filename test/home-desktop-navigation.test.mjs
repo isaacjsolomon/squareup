@@ -60,7 +60,9 @@ test('desktop Home remains full width after navigation and shows only four track
     const bar=dashboard.querySelector('.sq-workspace-tabs');
     const modern=document.getElementById('dw-ref-home'),legacy=document.getElementById('dw-home-columns');
     const activeOverview=modern&&modern.getClientRects().length?modern:legacy;
+    const sidebar=document.querySelector('body > aside.sidebar'),tools=document.getElementById('dw-ref-toolbar');
     return {viewport:innerWidth,wrap:box(wrap),dashboard:box(dashboard),summary:box(activeOverview),
+     sidebar:box(sidebar),bar:box(bar),tools:box(tools),barBackground:getComputedStyle(bar).backgroundColor,barRadius:getComputedStyle(bar).borderTopLeftRadius,
      display:getComputedStyle(wrap).display,
      toolbarContainers:[...document.querySelectorAll('.dw-inline-tracker-header,.dw-integrated-header')].map(n=>n.tagName+'.'+n.className),
      labels:[...bar.querySelectorAll('button')].filter(b=>b.getClientRects().length&&getComputedStyle(b).display!=='none').map(b=>b.textContent.trim()),
@@ -72,6 +74,12 @@ test('desktop Home remains full width after navigation and shows only four track
    assert.ok(state.dashboard.width>state.viewport*.45,'Home must not collapse into a narrow column');
    assert.ok(state.summary.width>state.dashboard.width*.9,'current reference Overview spans Home');
    assert.ok(state.dashboard.right<=state.viewport+1,'Home stays inside viewport');
+   assert.ok(state.dashboard.left>=state.sidebar.right+8,'Overview must not slide under fixed sidebar');
+   assert.ok(Math.abs((state.dashboard.left-state.sidebar.right)-(state.viewport-state.dashboard.right))<=20,'Overview must be centered in the available workspace');
+   assert.ok(state.bar.left>=state.dashboard.left-1,'Tab bar must stay within the workspace');
+   assert.ok(state.bar.right<=state.tools.left+1,'Tab bar must not cover account shortcuts');
+   assert.equal(state.barBackground,'rgb(243, 248, 252)','Restore the original white tab bar');
+   assert.ok(parseFloat(state.barRadius)>=30,'Keep original pill-shaped tab bar');
    assert.deepEqual(state.labels,['Overview','Expenses','Bills','Members']);
    await page.screenshot({path:resolve(root,'test-results/bills/home-'+label+'.png'),fullPage:true});
   }
