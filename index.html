@@ -96,7 +96,7 @@ html body #sq-social-modal .dw-wr-mini .dw-wr-metric strong{font-size:18px!impor
 @layer dwWrappedStories{
 html body #dw-wrapped-invite:not([open]){display:none!important}
 html body #dw-wrapped-invite[open]{
- position:fixed!important;inset:max(22px,calc(env(safe-area-inset-top,0px) + 12px)) max(20px,env(safe-area-inset-right,0px)) auto auto!important;
+ position:fixed!important;inset:auto max(20px,env(safe-area-inset-right,0px)) 24px auto!important;
  margin:0!important;box-sizing:border-box!important;width:min(470px,calc(100vw - 40px))!important;max-width:none!important;height:auto!important;max-height:calc(100dvh - 44px)!important;
  padding:20px!important;display:grid!important;grid-template-columns:116px minmax(0,1fr)!important;align-items:center!important;gap:18px!important;overflow:auto!important;
  z-index:2147483250!important;border:1px solid #567B8E!important;border-radius:17px!important;background:#102B40!important;color:#F3F8FC!important;
@@ -125,20 +125,17 @@ html body #dw-wrapped-invite .dw-wi-open{background:#60F1AD!important;border:1px
 html body #dw-wrapped-invite .dw-wi-later{background:transparent!important;border:1px solid transparent!important;color:#ABC6D7!important;-webkit-text-fill-color:#ABC6D7!important}
 html body #dw-wrapped-invite .dw-wi-open svg{width:16px;height:16px;flex:none;stroke:currentColor!important}
 html body #dw-wrapped-invite button:focus-visible{outline:2px solid #60F1AD!important;outline-offset:2px!important}
+html body #dw-wrapped-invite .dw-wi-card{min-height:90px}
+html body #dw-wrapped-invite .dw-wi-copy{padding-right:16px}
+html body #dw-wrapped-invite[data-compact][open]{display:block!important;width:auto!important;padding:0!important;border-radius:12px!important}
+html body #dw-wrapped-invite[data-compact] .dw-wi-open{padding:10px 16px!important;border-radius:11px!important}
 @media(max-width:900px){
- html body #dw-wrapped-invite[open]{inset:0!important;margin:auto!important;width:min(350px,calc(100vw - 32px))!important;height:max-content!important;max-height:calc(100dvh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;padding:22px 20px!important;grid-template-columns:minmax(0,1fr)!important;gap:16px!important;align-content:start!important}
- html body #dw-wrapped-invite .dw-wi-copy{display:contents!important}
- html body #dw-wrapped-invite .dw-wi-copy h2{grid-row:1;margin:0 22px 0 0!important;font-size:21px!important}
- html body #dw-wrapped-invite .dw-wi-copy p{grid-row:2;margin:-8px 0 0!important}
- html body #dw-wrapped-invite .dw-wi-preview{grid-row:3;justify-self:center;width:166px;max-width:100%;padding-right:22px}
- html body #dw-wrapped-invite .dw-wi-card{min-height:160px;padding:14px 11px}
- html body #dw-wrapped-invite .dw-wi-card-title{font-size:22px!important}
- html body #dw-wrapped-invite .dw-wi-month{font-size:11px!important}
- html body #dw-wrapped-invite .dw-wi-metrics>span{padding:5px 6px;font-size:10px!important}
- html body #dw-wrapped-invite .dw-wi-metrics b{font-size:11px!important}
- html body #dw-wrapped-invite .dw-wi-actions{grid-row:4;display:grid!important;grid-template-columns:1fr!important;gap:8px!important}
- html body #dw-wrapped-invite .dw-wi-actions button{width:100%!important;min-height:44px!important}
- html body #dw-wrapped-invite .dw-wi-later{border:1px solid #355E72!important;color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important}
+ html body #dw-wrapped-invite[open]{inset:auto 12px calc(100px + env(safe-area-inset-bottom,0px)) auto!important;width:min(420px,calc(100vw - 24px))!important;grid-template-columns:clamp(68px,19vw,90px) minmax(0,1fr)!important;padding:15px 10px!important;gap:9px!important}
+ html body #dw-wrapped-invite .dw-wi-copy h2{font-size:16px!important}
+ html body #dw-wrapped-invite .dw-wi-card-title{font-size:13px!important}
+ html body #dw-wrapped-invite .dw-wi-actions{gap:2px!important}
+ html body #dw-wrapped-invite .dw-wi-actions button{min-height:44px!important;padding:8px!important}
+
 }
 }
 </style>
@@ -8386,18 +8383,26 @@ function setTabs(){document.querySelectorAll('[data-social-tab]').forEach(b=>b.s
 window.addEventListener('squareup:tracker-detail',()=>{if(!modal.hidden)render()});
 document.getElementById('sq-social-launch').onclick=()=>{modal.classList.remove('sq-monthly-wrapped-only');tab='wrapped';storyIndex=0;setTabs();document.getElementById('sq-social-title').textContent='DoWeo Social';modal.hidden=false;render()};document.getElementById('sq-social-close').onclick=()=>modal.hidden=true;modal.addEventListener('click',e=>{if(e.target===modal)modal.hidden=true});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)modal.hidden=true});document.querySelectorAll('[data-social-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.socialTab;setTabs();render()});
 // Monthly Wrapped invitation: one prompt per browser day on days 1–3.
-const inviteMedia=matchMedia('(max-width:900px)');
+const compactInvites=new Set();
 const invite=document.createElement('dialog');
 invite.id='dw-wrapped-invite';
 invite.setAttribute('aria-labelledby','dw-wi-title');
 invite.setAttribute('aria-describedby','dw-wi-description');
 document.body.append(invite);
-let autoWrappedOpened=false,inviteTrackerId=null,inviteMonth='',inviteOwner=null;
+let inviteTrackerId=null,inviteMonth='',inviteOwner=null;
 const inviteAccount=()=>window.dwSearchAccess?.snapshot?.()?.userId||null;
 const inviteAuthenticated=()=>!document.documentElement.classList.contains('sq-auth-loading')&&!document.body.classList.contains('sq-auth-guest')&&!document.body.classList.contains('sq-auth-loading')&&!!tracker();
-const inviteDateKey=now=>monthKey(now)+'-'+String(now.getDate()).padStart(2,'0');
-function closeWrappedInvite(){if(invite.open)invite.close();invite.innerHTML='';inviteTrackerId=null;inviteOwner=null;inviteMonth=''}
-function showWrappedInviteDialog(){if(inviteMedia.matches)invite.showModal();else invite.show()}
+function closeWrappedInvite(){invite.removeAttribute('open');invite.innerHTML='';inviteTrackerId=null;inviteOwner=null;inviteMonth=''}
+function compactKey(){return JSON.stringify(['dw-wrapped-compact',inviteOwner,inviteTrackerId,inviteMonth])}
+function collapseInvite(){
+ const key=compactKey();
+ compactInvites.add(key);
+ try{localStorage.setItem(key,'1')}catch(_){}
+ invite.setAttribute('data-compact','');
+ invite.setAttribute('aria-label','Monthly Wrapped');
+ invite.innerHTML='<button type="button" class="dw-wi-open">View Wrapped →</button>';
+ invite.firstElementChild.onclick=openInvitedWrapped;
+}
 function openInvitedWrapped(){
  if(!inviteAuthenticated()||String(tracker().id)!==inviteTrackerId||inviteAccount()!==inviteOwner){closeWrappedInvite();return}
  const month=inviteMonth;
@@ -8409,37 +8414,32 @@ function openInvitedWrapped(){
  modal.hidden=false;render();
 }
 function showWrappedInvite(){
- const t=tracker(),month=previousMonth(),prior=selectedMonth;
- let s;
- try{selectedMonth=month;s=summary()}finally{selectedMonth=prior}
+ const t=tracker(),month=previousMonth();
+ invite.removeAttribute('data-compact');
  const label=monthDate(month).toLocaleDateString(undefined,{month:'long',year:'numeric'});
- invite.innerHTML='<button type="button" class="dw-wi-close" aria-label="Dismiss Wrapped invitation">×</button><div class="dw-wi-preview" aria-label="'+safe(label)+' Wrapped preview"><div class="dw-wi-card"><div><span class="dw-wi-wordmark">DOWEO</span><strong class="dw-wi-card-title">Wrapped</strong><span class="dw-wi-month">'+safe(label)+'</span></div><div class="dw-wi-metrics"><span>Expenses <b>'+safe(s.list.length)+'</b></span><span>Total <b>'+safe(money(s.total))+'</b></span></div></div></div><div class="dw-wi-copy"><h2 id="dw-wi-title">Your <span>Wrapped</span> is ready</h2><p id="dw-wi-description">Want to open your monthly recap of shared spending and highlights?</p><div class="dw-wi-actions"><button type="button" class="dw-wi-open"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m7 4 14 8-14 8z"/></svg>Open Wrapped</button><button type="button" class="dw-wi-later">Maybe later</button></div></div>';
+ invite.innerHTML='<button type="button" class="dw-wi-close" aria-label="Dismiss Wrapped invitation">×</button><div class="dw-wi-preview" aria-label="'+safe(label)+' Wrapped preview"><div class="dw-wi-card"><div><span class="dw-wi-wordmark">DOWEO</span><strong class="dw-wi-card-title">Wrapped</strong><span class="dw-wi-month">'+safe(label)+'</span></div></div></div><div class="dw-wi-copy"><h2 id="dw-wi-title">Monthly Wrapped is ready</h2><p id="dw-wi-description">Want to open your recap?</p><div class="dw-wi-actions"><button type="button" class="dw-wi-open"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m7 4 14 8-14 8z"/></svg>Open Wrapped</button><button type="button" class="dw-wi-later">Dismiss</button></div></div>';
  inviteTrackerId=String(t.id);inviteOwner=inviteAccount();inviteMonth=month;
- invite.querySelector('.dw-wi-close').onclick=closeWrappedInvite;
- invite.querySelector('.dw-wi-later').onclick=closeWrappedInvite;
+ invite.querySelector('.dw-wi-close').onclick=collapseInvite;
+ invite.querySelector('.dw-wi-later').onclick=collapseInvite;
  invite.querySelector('.dw-wi-open').onclick=openInvitedWrapped;
- showWrappedInviteDialog();
+ let compact=compactInvites.has(compactKey());
+ try{compact ||= localStorage.getItem(compactKey())==='1'}catch(_){}
+ if(compact)collapseInvite();
+ invite.setAttribute('open','');
 }
-function tryAutoWrapped(){
- const now=new Date();
- if(now.getDate()<1||now.getDate()>3||autoWrappedOpened||invite.open||!modal.hidden||!inviteAuthenticated())return;
- // Avoid interrupting another modal or an authentication screen.
- if(document.querySelector('dialog[open],.modal-bg.open,#sq-details-overlay.open')||document.body.classList.contains('dw-standalone-active'))return;
- const key='sq-wrapped-invite-shown-'+inviteDateKey(now);
- try{if(localStorage.getItem(key)==='1'){autoWrappedOpened=true;return}}catch(_){}
- try{showWrappedInvite();autoWrappedOpened=true;try{localStorage.setItem(key,'1')}catch(_){}}catch(err){closeWrappedInvite();console.warn('Wrapped invitation unavailable',err)}
+function syncHomeInvite(){
+ const dashboard=document.querySelector('#tracker-dashboard.sq-tab-overview:not([hidden])');
+ const blocked=document.querySelector('dialog[open]:not(#dw-wrapped-invite),.modal-bg.open,#sq-details-overlay.open');
+ const secondary=document.body.matches('.dw-standalone-active,.dw-all-secondary-view,.sq-finance-open,.sq-bills-open,.trackers-view,.settings-view,.dw-chats-open,.sqev-page-open,.dw-polls-open,.analytics-view,.friends-view,.notifications-view,.about-view,.split-view,.chat-view');
+ if(new Date().getDate()>3||!modal.hidden||blocked||secondary||!dashboard?.getClientRects().length||!inviteAuthenticated()){
+  if(invite.open)closeWrappedInvite();
+  return;
+ }
+ if(!invite.open||inviteMonth!==previousMonth()||inviteOwner!==inviteAccount()||inviteTrackerId!==String(tracker().id))showWrappedInvite();
 }
-invite.addEventListener('cancel',e=>{e.preventDefault();closeWrappedInvite()});
-invite.addEventListener('click',e=>{if(e.target===invite&&inviteMedia.matches){const r=invite.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeWrappedInvite()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&invite.open){e.preventDefault();closeWrappedInvite()}});
-inviteMedia.addEventListener('change',()=>{if(!invite.open)return;invite.close();try{showWrappedInviteDialog()}catch(_){closeWrappedInvite()}});
-function checkInviteContext(){if(invite.open&&(!inviteAuthenticated()||!modal.hidden||String(tracker().id)!==inviteTrackerId||inviteAccount()!==inviteOwner))closeWrappedInvite()}
-new MutationObserver(checkInviteContext).observe(document.body,{attributes:true,attributeFilter:['class']});
-new MutationObserver(checkInviteContext).observe(modal,{attributes:true,attributeFilter:['hidden']});
-window.addEventListener('squareup:tracker-detail',()=>{checkInviteContext();setTimeout(tryAutoWrapped,250)});
-window.addEventListener('load',()=>setTimeout(tryAutoWrapped,1200));
-let autoWrappedChecks=0;
-const autoWrappedWait=setInterval(()=>{checkInviteContext();tryAutoWrapped();if(++autoWrappedChecks>=90||autoWrappedOpened)clearInterval(autoWrappedWait)},1000);
+document.addEventListener('visibilitychange',syncHomeInvite);
+window.addEventListener('squareup:tracker-detail',()=>setTimeout(syncHomeInvite,0));
+setInterval(syncHomeInvite,1000);
 
 })();
 </script>
