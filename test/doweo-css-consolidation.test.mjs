@@ -283,3 +283,24 @@ test('annual Wrapped gates release to December 25 and aggregates only the accoun
  assert.equal(a.annualSummary([t],'other',2026,new Date(2026,11,25)).count,0);
  assert.match(html,/doweo-yearly-wrapped-20261201-v1/);
 });
+
+test('smart inbox categories, preferences, unread filters and seven-day digest',()=>{
+ const code=html.slice(html.indexOf('function smartKind(n)'),html.indexOf('const smartPrefs='));
+ const a=new Function(code+';return {smartKind,smartVisible,smartAttention,smartMatches,smartDigest,smartGroup};')();
+ const now=new Date(2026,11,1,12).getTime();
+ const n={kind:'payment_pending',created_at:new Date(now-1000).toISOString()};
+ const m={kind:'chat_mention',created_at:new Date(now-2000).toISOString(),read_at:'read'};
+ const i={kind:'tracker_invite',created_at:new Date(now-8*86400000).toISOString()};
+ assert.equal(a.smartKind(n),'payments');
+ assert.equal(a.smartKind(m),'messages');
+ assert.equal(a.smartKind(i),'invites');
+ assert.equal(a.smartAttention(n),true);
+ assert.equal(a.smartMatches(m,'unread'),false);
+ assert.equal(a.smartVisible(m,{mentions:false}),false);
+ assert.equal(a.smartVisible(n,{payments:false}),false);
+ assert.equal(a.smartDigest([n,m,i],now).total,2);
+ assert.equal(a.smartGroup(n,new Date(now)),'Needs attention');
+ assert.match(html,/dw-inbox-account-changed/);
+ assert.match(html,/id="dw-inbox-reminder-window"/);
+ assert.match(html,/doweo-smart-notifications-20261201-v1/);
+});

@@ -1760,7 +1760,7 @@ html body #dw-household-create-dialog .dw-household-nav .dw-trip-create-feedback
 <p aria-live="polite" class="settings-muted" id="settings-install-status" role="status"></p>
 </div>
         </div>
-        <div><div class="settings-panel" id="sq-notification-preferences"><h3>Notification preferences</h3><p class="settings-muted">Preferences sync across devices.</p><label class="sq-preference"><input type="checkbox" data-sq-pref="expenses" checked>New expenses</label><label class="sq-preference"><input type="checkbox" data-sq-pref="payments" checked>Payments and confirmations</label><label class="sq-preference"><input type="checkbox" data-sq-pref="messages" checked>Group chat messages</label><label class="sq-preference"><input type="checkbox" data-sq-pref="mentions" checked>Mentions in group chat</label><label class="sq-preference"><input type="checkbox" data-sq-pref="reminders" checked>Due-date reminders</label><p class="settings-muted" id="sq-pref-status" role="status"></p></div></div>
+        <div><div class="settings-panel" id="sq-notification-preferences"><h3>Notification preferences</h3><p class="settings-muted">Preferences sync across devices.</p><label class="sq-preference"><input type="checkbox" data-sq-pref="expenses" checked>New expenses</label><label class="sq-preference"><input type="checkbox" data-sq-pref="payments" checked>Payments and confirmations</label><label class="sq-preference"><input type="checkbox" data-sq-pref="messages" checked>Group chat messages</label><label class="sq-preference"><input type="checkbox" data-sq-pref="mentions" checked>Mentions in group chat</label><label class="sq-preference"><input type="checkbox" data-sq-pref="reminders" checked>Due-date reminders</label><label class="dw-inbox-reminder-setting">Show dates up to <select id="dw-inbox-reminder-window"><option value="1">1 day ahead</option><option value="3" selected>3 days ahead</option><option value="7">7 days ahead</option><option value="14">14 days ahead</option></select></label><p class="settings-muted">The reminder window applies on this device to dated expenses in your current tracker.</p><p class="settings-muted" id="sq-pref-status" role="status"></p></div></div>
       </div>
     </div>
     <div id="settings-content-account" class="settings-tab-content" role="tabpanel" aria-labelledby="settings-tab-account" hidden>
@@ -2910,6 +2910,7 @@ function showUser(user) {
   if (!loggedIn) $("photo-modal").classList.remove("open");
   loadMyPhoto(user);
   syncTrackers(user);
+  setTimeout(()=>refreshInbox(),0);
 }
 
 // ============ SETTINGS MENU ============
@@ -5568,7 +5569,7 @@ const smartPrefs=()=>window.dwInboxPreferences?.(currentUser?.id)||{};
 const smartStatus=s=>{const p=document.getElementById('dw-inbox-status');if(p)p.textContent=s};
 async function refreshInbox(){
  const owner=currentUser?.id||null,seq=++inboxLoadSeq;
- if(inboxOwner!==owner){inbox=[];inboxOwner=owner;inboxLoaded=false;inboxPartial=false;smartStatus('');drawInbox()}
+ if(inboxOwner!==owner){inbox=[];inboxOwner=owner;inboxLoaded=false;inboxPartial=false;smartStatus('');window.dispatchEvent(new Event('dw-inbox-account-changed'));drawInbox()}
  if(!owner)return;
  try{
   const results=await Promise.allSettled([api('notifications'),api('social/notifications')]);
@@ -5650,7 +5651,7 @@ function drawInbox(){
   const row='<div class="entry sq-notification-link'+(unread?' sq-unread-notification':'')+'" role="link" tabindex="0" data-notification-index="'+i+'" data-sq-inbox-category="'+kind+'" data-sq-inbox-unread="'+unread+'"><span class="dw-inbox-icon" aria-hidden="true">'+icons[kind]+'</span><div class="text"><div class="dw-inbox-meta"><small>'+names[kind]+'</small>'+(unread?'<span class="dw-inbox-new">New</span>':'')+'</div><b>'+esc(n.title)+'</b><div class="note">'+esc(n.message)+' · '+esc(new Date(n.created_at).toLocaleString())+'</div><div class="dw-inbox-row-actions">'+actions+'<button type="button" class="small-btn sq-notification-action" data-notification-open="'+i+'">'+notificationLabels[notificationDestination(n)]+'</button>'+(unread?'<button class="small-btn" data-read-notification="'+esc(n.id)+'">Mark read</button>':'')+'</div></div></div>';
   groups.get(smartGroup(n,now)).push(row);
  });
- const me=(current?.members||[]).find(m=>String(m.id)===String(currentUser?.id)||m.isYou),mine=me?.ledgerName||me?.name,daysAhead=new Date(now);daysAhead.setDate(daysAhead.getDate()+3);
+ const me=(current?.members||[]).find(m=>String(m.id)===String(currentUser?.id)||m.isYou),mine=me?.ledgerName||me?.name,daysAhead=new Date(now);daysAhead.setDate(daysAhead.getDate()+(window.dwInboxReminderDays?.(currentUser?.id)||3));
  const due=mine&&prefs.reminders!==false?(current?.entries||[]).filter(e=>e.type==='debt'&&e.dueDate&&e.dueDate<=smartLocalDate(daysAhead)&&e.paymentStatus!=='disputed'&&(e.from===mine||e.to===mine)):[];
  let dueHtml='';if((filter==='all'||filter==='reminders')&&due.length)dueHtml='<section class="sq-inbox-column"><h3 class="sq-inbox-group">Dated expenses · current tracker</h3><p class="dw-inbox-reminder-note">Dates on recorded expenses, not a calculation of remaining unpaid balances.</p><div class="sq-inbox-items">'+due.map(e=>'<div class="entry sq-notification-link" role="link" tabindex="0" data-due-entry="'+esc(e.id)+'"><span class="dw-inbox-icon" aria-hidden="true">◷</span><div class="text"><b>'+esc(e.dueDate<smartLocalDate(now)?'Past due date':'Upcoming due date')+'</b><div class="note">'+esc(e.from)+' → '+esc(e.to)+' · '+esc(money(e.amount))+' · '+esc(e.dueDate)+'</div></div></div>').join('')+'</div></section>';
  const rows=[...groups].filter(([k,v])=>v.length).map(([k,v])=>'<section class="sq-inbox-column"><h3 class="sq-inbox-group">'+k+' <span>'+v.length+'</span></h3><div class="sq-inbox-items">'+v.join('')+'</div></section>').join('');
@@ -7311,10 +7312,17 @@ document.querySelectorAll('[data-sq-pref]').forEach(function(el){el.addEventList
  var key=el.dataset.sqPref, desired=el.checked,owner=window.dwSearchAccess?.snapshot?.()?.userId;if(!owner)return;prefsOwner=owner;prefs[key]=desired;filterInbox();
  if(prefStatus)prefStatus.textContent='Saving…';el.disabled=true;
  try{try{await api('notification-preferences','PATCH',{[key]:desired});}catch(saveError){if(saveError.status!==405)throw saveError;await api('notification-preferences','PUT',{[key]:desired});}if(window.dwSearchAccess?.snapshot?.()?.userId!==owner)return;if(prefStatus)prefStatus.textContent='Saved to your account.';}
- catch(e){prefs[key]=!desired;el.checked=!desired;filterInbox();if(prefStatus)prefStatus.textContent='Could not save: '+e.message;}
+ catch(e){if(window.dwSearchAccess?.snapshot?.()?.userId!==owner)return;prefs[key]=!desired;el.checked=!desired;filterInbox();if(prefStatus)prefStatus.textContent='Could not save: '+e.message;}
  finally{el.disabled=false;}
 });});
-if(typeof supabase!=='undefined'&&supabase.auth){supabase.auth.onAuthStateChange(function(event,session){if(session&&event==='SIGNED_IN')loadPreferences();if(event==='SIGNED_OUT'){prefsOwner=null;prefs={...defaults};prefsSeq++;paintPrefs();}});supabase.auth.getSession().then(function(r){if(r.data&&r.data.session)loadPreferences();});}
+window.addEventListener('dw-inbox-account-changed',()=>{const owner=window.dwSearchAccess?.snapshot?.()?.userId||null;if(owner)loadPreferences();else{prefsOwner=null;prefs={...defaults};prefsSeq++;paintPrefs()}});
+const reminderWindow=document.getElementById('dw-inbox-reminder-window');
+function reminderDays(owner){if(!owner)return 3;try{const n=Number(localStorage.getItem('doweo-reminder-window-'+owner));if([1,3,7,14].includes(n))return n}catch(_){}return 3}
+window.dwInboxReminderDays=reminderDays;
+function paintReminderWindow(){if(reminderWindow)reminderWindow.value=String(reminderDays(window.dwSearchAccess?.snapshot?.()?.userId))}
+window.addEventListener('dw-inbox-account-changed',paintReminderWindow);
+reminderWindow?.addEventListener('change',()=>{const owner=window.dwSearchAccess?.snapshot?.()?.userId;if(!owner)return;try{localStorage.setItem('doweo-reminder-window-'+owner,reminderWindow.value);if(prefStatus)prefStatus.textContent='Reminder window saved on this device.'}catch(_){if(prefStatus)prefStatus.textContent='Could not save the reminder window.';paintReminderWindow()}filterInbox()});
+paintReminderWindow();
 function filterInbox(){window.dispatchEvent(new Event('dw-notification-preferences-changed'))}
 })();
 </script>
