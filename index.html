@@ -2910,7 +2910,7 @@ function showUser(user) {
   if (!loggedIn) $("photo-modal").classList.remove("open");
   loadMyPhoto(user);
   syncTrackers(user);
-  setTimeout(()=>refreshInbox(),0);
+  if(smartInboxReady)setTimeout(()=>refreshInbox(),0);
 }
 
 // ============ SETTINGS MENU ============
@@ -5668,6 +5668,8 @@ document.getElementById('dw-inbox-mark-all').onclick=async function(){
  drawInbox();await refreshInbox();if(currentUser?.id===owner&&failed)smartStatus(failed+' notifications could not be marked read. Try again.');
 };
 window.addEventListener('dw-notification-preferences-changed',()=>drawInbox());
+var smartInboxReady=true;
+setTimeout(()=>refreshInbox(),0);
 document.getElementById('notifications-toggle').onclick=function(){
  settingsRoute('home');document.body.classList.add('notifications-view');
  this.setAttribute('aria-expanded','true');history.replaceState(null,'',location.pathname+location.search+'#notifications');
