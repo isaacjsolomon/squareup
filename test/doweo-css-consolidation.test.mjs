@@ -23,6 +23,7 @@ const scopedRepairIds=[
  'dw-household-steps-v1',
  'dw-brand-first-paint',
  'dw-account-settings-full-width',
+ 'dw-overview-polish-20261130',
  'doweo-desktop-v5-navy-analytics',
  'dw-bills-exact-reference-v9',
  'dw-mobile-critical-colors-v8',
@@ -169,4 +170,19 @@ test('mobile standalone routes isolate the tracker gallery and preserve Bills',(
  assert.ok(sheet.includes('background:#0A1B2E!important;background-image:none!important;opacity:1!important'));
  assert.ok(html.includes("const trackerPageActive=document.body.classList.contains('trackers-view');"));
  assert.ok(html.includes("if(!desktopSections.matches&&document.body.classList.contains('trackers-view')&&typeof settingsRoute==='function')settingsRoute('dashboard');"));
+});
+
+test('desktop Overview polish preserves backgrounds and canonical Add controls',()=>{
+ const sheet=html.split('<style id="dw-overview-polish-20261130">')[1]?.split('</style>')[0]||'';
+ assert.match(sheet,/@layer dwOverviewPolish/);
+ assert.match(sheet,/@media\(min-width:901px\)/);
+ assert.doesNotMatch(sheet,/@media\(max-width:900px\)/);
+ assert.ok(sheet.includes('#backdrop>#dw-desktop-overview-shade'));
+ assert.ok(sheet.includes('#dw-ref-add #dw-compact-add[aria-haspopup="menu"]'));
+ assert.ok(sheet.includes('>aside.sidebar .dw-rail-add'));
+ assert.doesNotMatch(sheet,/#dw-ref-add\s*\{\s*display:none/);
+ assert.ok(html.includes('window.dwOverviewTrackerArtwork?.(id,art)'));
+ assert.ok(html.includes("['Scan Receipt','expense','#quick-receipt']"));
+ assert.ok(html.includes("['Split Bill','expense','#quick-split']"));
+ assert.ok(html.includes('id="dw-sidebar-logo-transparent"'));
 });
