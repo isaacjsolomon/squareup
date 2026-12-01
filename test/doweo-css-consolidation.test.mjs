@@ -24,6 +24,7 @@ const scopedRepairIds=[
  'dw-brand-first-paint',
  'dw-account-settings-full-width',
  'dw-overview-polish-20261130',
+ 'dw-mobile-overview-approved-20261130',
  'doweo-desktop-v5-navy-analytics',
  'dw-bills-exact-reference-v9',
  'dw-mobile-critical-colors-v8',
@@ -185,4 +186,22 @@ test('desktop Overview polish preserves backgrounds and canonical Add controls',
  assert.ok(html.includes("['Scan Receipt','expense','#quick-receipt']"));
  assert.ok(html.includes("['Split Bill','expense','#quick-split']"));
  assert.ok(html.includes('id="dw-sidebar-logo-transparent"'));
+});
+
+test('approved mobile Overview keeps actual routes, account-scoped finance and tracker art',()=>{
+ const sheet=html.split('<style id="dw-mobile-overview-approved-20261130">')[1]?.split('</style>')[0]||'';
+ const script=html.split('<script id="dw-mobile-home-layered-script">')[1]?.split('</script>')[0]||'';
+ assert.match(sheet,/@media\(max-width:900px\)/);
+ assert.doesNotMatch(sheet,/@media\(min-width:901px\)/);
+ assert.ok(sheet.includes('background:#F3F8FC!important;border:0!important;border-radius:999px!important'));
+ assert.ok(sheet.includes('overflow-x:auto!important'));
+ assert.ok(sheet.includes('dw-mh-tracker-tile[aria-current="true"]'));
+ assert.doesNotMatch(sheet,/\.sq-mobile-nav/);
+ assert.ok(script.includes("window.squareUpApi('finance/transactions')"));
+ assert.ok(script.includes("owner!==window.dwSearchAccess?.snapshot?.()?.userId"));
+ assert.ok(script.includes('window.dwMobileTrackerBanner?.(String(t.id),art)'));
+ assert.ok(script.includes("window.sqOpenTrackerForWeo(String(t.id))"));
+ assert.ok(script.includes('class="dw-mh-smart" data-mh-action="sq-clean-settle"'));
+ assert.ok(script.includes('aria-label="Upcoming bills"'));
+ assert.doesNotThrow(()=>new Function(script),'mobile Overview script parses');
 });
