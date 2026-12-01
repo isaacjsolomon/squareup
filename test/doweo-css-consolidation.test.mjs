@@ -236,33 +236,33 @@ test('Wrapped month stories use logged tracker expenses and keep share exports a
 test('Wrapped invitation does not open the workspace until the visitor accepts',()=>{
  const script=html.match(/<script id="sq-social-premium-js">([\s\S]*?)<\/script>/)[1];
  const source=script.slice(script.indexOf('// Monthly Wrapped invitation:'),script.lastIndexOf('})();'));
- function setup(mobile,day=1){
-  const controls=new Map(),shown=[],saved=new Map(),classes={contains:()=>false},t={id:'tracker-1'};
-  const invite={open:false,innerHTML:'',setAttribute(){},addEventListener(){},querySelector(k){if(!controls.has(k))controls.set(k,{});return controls.get(k)},show(){this.open=true;shown.push('nonmodal')},showModal(){this.open=true;shown.push('modal')},close(){this.open=false}};
+ function setup(day=1){
+  const controls=new Map(), saved=new Map(), classes={contains:()=>false};
+  const invite={open:false,innerHTML:'',firstElementChild:{},
+   setAttribute(name){if(name==='open')this.open=true},
+   removeAttribute(name){if(name==='open')this.open=false},
+   querySelector(k){if(!controls.has(k))controls.set(k,{});return controls.get(k)}
+  };
   const modal={hidden:true,classList:{remove(){}}};
-  const doc={createElement:()=>invite,body:{append(){},classList:classes},documentElement:{classList:classes},querySelector:()=>null,getElementById:()=>({}),addEventListener(){}};
-  const media={matches:mobile,addEventListener(){}};
-  const win={dwSearchAccess:{snapshot:()=>({userId:'test-account'})},addEventListener(){}};
-  const storage={getItem:k=>saved.get(k),setItem:(k,v)=>saved.set(k,v)};
+  const doc={createElement:()=>invite,body:{append(){},matches:()=>false,classList:classes},
+   documentElement:{classList:classes},querySelector:k=>k.startsWith('#tracker-dashboard')?{getClientRects:()=>[{}]}:null,
+   getElementById:()=>({}),addEventListener(){}};
   class Clock extends Date{constructor(...a){super(...(a.length?a:[2026,11,day]))}}
-  const run=new Function('document','window','matchMedia','localStorage','MutationObserver','setInterval','clearInterval','setTimeout','Date','modal','tracker','summary','money','safe','monthKey','monthDate','previousMonth','setTabs','render',
-   "let selectedMonth='',storyIndex=0,tab='wrapped';"+source+";return {tryAutoWrapped,closeWrappedInvite,openInvitedWrapped};");
-  const actions=run(doc,win,()=>media,storage,class{observe(){}},()=>1,()=>{},()=>{},Clock,modal,()=>t,()=>({list:[{}],total:12}),n=>'$'+n,String,d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),()=>new Clock(2026,10,1),()=> '2026-11',()=>{},()=>shown.push('render'));
-  return {actions,controls,shown,saved,invite,modal};
+  const run=new Function('document','window','localStorage','setInterval','Date','modal','tracker','safe','monthDate','previousMonth','setTabs','render',
+   "let selectedMonth='',storyIndex=0,tab='wrapped';"+source+";return syncHomeInvite;");
+  const sync=run(doc,{addEventListener(){}},{getItem:k=>saved.get(k),setItem:(k,v)=>saved.set(k,v)},()=>{},Clock,modal,()=>({id:'tracker-1'}),String,()=>new Clock(2026,10,1),()=>'2026-11',()=>{},()=>{});
+  return {sync,controls,invite,modal};
  }
- for(const mobile of [false,true]){
-  const a=setup(mobile);a.actions.tryAutoWrapped();
-  assert.equal(a.modal.hidden,true,'invitation must not navigate');
+ for(const day of [1,2,3]){
+  const a=setup(day);a.sync();
+  assert.equal(a.modal.hidden,true);
   assert.equal(a.invite.open,true);
-  assert.deepEqual(a.shown,[mobile?'modal':'nonmodal']);
   assert.match(a.invite.innerHTML,/Open Wrapped/);
   a.controls.get('.dw-wi-later').onclick();
-  assert.equal(a.invite.open,false);assert.equal(a.modal.hidden,true);
-  a.actions.tryAutoWrapped();assert.equal(a.invite.open,false,'no duplicate prompt');
-  const b=setup(mobile);b.actions.tryAutoWrapped();b.controls.get('.dw-wi-open').onclick();
-  assert.equal(b.invite.open,false);assert.equal(b.modal.hidden,false);
-  assert.equal(b.shown.at(-1),'render');
+  a.sync();
+  assert.match(a.invite.innerHTML,/View Wrapped/);
+  a.invite.firstElementChild.onclick();
+  assert.equal(a.invite.open,false);assert.equal(a.modal.hidden,false);
  }
- const late=setup(false,4);late.actions.tryAutoWrapped();assert.equal(late.invite.open,false);
- assert.match(html,/doweo-wrapped-invitation-20261201-v1/);
+ const late=setup(4);late.sync();assert.equal(late.invite.open,false);
 });
