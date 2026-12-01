@@ -101,11 +101,14 @@
   html body #tracker-dashboard.sq-tab-overview #dw-ref-home .dw-ref-balance-pill[data-state="negative"]{
    color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important
   }
-  html body:not(.side-collapsed):has(>aside.sidebar .dw-rail-add) #tracker-dashboard.sq-tab-overview #dw-ref-home #dw-ref-add{
+  /* On Overview retain the canonical, keyboard-accessible Add menu.
+     Other desktop pages keep the sidebar creation menu. */
+  html body:not(.side-collapsed):not(.dw-all-secondary-view):not(.dw-workspace-clearance-active):not(.trackers-view):not(.settings-view):not(.sq-finance-open):not(.sq-bills-open):not(.split-view):has(#tracker-dashboard.sq-tab-overview:not(.dw-template-original) #dw-ref-add #dw-compact-add[aria-haspopup="menu"])>aside.sidebar .dw-rail-add{
    display:none!important
   }
-  html body:not(.side-collapsed):has(>aside.sidebar .dw-rail-add) #tracker-dashboard.sq-tab-overview #dw-ref-home[data-tracker-overview]:not([data-tracker-overview=""]) .dw-ref-intro{
-   grid-template-columns:minmax(0,1fr)!important
+  html body #tracker-dashboard.sq-tab-overview #dw-ref-home #dw-ref-add #dw-compact-add{
+   background:#60F1AD!important;color:#0A1B2E!important;-webkit-text-fill-color:#0A1B2E!important;
+   box-shadow:none!important;border:1px solid #60F1AD!important;min-height:44px!important
   }
   html body #tracker-dashboard.sq-tab-overview #dw-ref-home .dw-ref-lower{
    gap:16px!important;align-items:stretch!important
