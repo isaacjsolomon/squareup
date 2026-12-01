@@ -153,6 +153,85 @@ html body #dw-wrapped-invite[data-compact] .dw-wi-open{padding:10px 16px!importa
 
 }
 }
+/* UI_RELEASE: doweo-yearly-wrapped-20261201-v1 */
+@layer dwWrappedStories{
+html body #sq-social-modal [data-social-tab=yearly][hidden]{display:none!important}
+html body #sq-social-modal[data-wrapped-view=yearly] #sq-social-title{display:none!important}
+html body #sq-social-modal[data-wrapped-view=yearly] .sq-social-head{position:relative!important;justify-content:flex-end!important}
+html body #sq-social-modal[data-wrapped-view=yearly] #sq-social-close{position:absolute!important;right:0!important;top:0!important;z-index:2!important}
+html body #sq-social-modal .dw-yr-header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:0 0 22px}
+html body #sq-social-modal .dw-yr-header h2{font-family:Georgia,serif!important;font-weight:500!important;letter-spacing:-.035em;font-size:clamp(30px,4vw,50px)!important;line-height:1.08;margin:8px 0!important;color:#F3F8FC!important}
+html body #sq-social-modal .dw-yr-header p,html body #sq-social-modal .dw-yr-panel p,html body #sq-social-modal .dw-yr-foot{color:#ABC6D7!important;font-size:13px!important;line-height:1.5}
+html body #sq-social-modal .dw-yr-header label,html body #sq-social-modal .dw-yr-currency{font-size:12px!important;color:#ABC6D7!important;white-space:nowrap}
+html body #sq-social-modal :is(#dw-yr-year,#dw-yr-currency){display:inline-block!important;width:auto!important;margin:0 0 0 4px!important;padding:6px 9px!important;background:#173750!important;border:1px solid #355E72!important;color:#F3F8FC!important}
+html body #sq-social-modal .dw-yr-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:13px}
+html body #sq-social-modal .dw-yr-panel{min-width:0;grid-column:span 2;padding:18px;box-sizing:border-box;border:1px solid #355E72;border-radius:18px;background:linear-gradient(145deg,#102B40,#0D2437);color:#F3F8FC!important;overflow:hidden}
+html body #sq-social-modal .dw-yr-panel h3{font-size:12px!important;text-transform:uppercase;letter-spacing:.12em;font-weight:750!important;margin:0 0 12px!important;color:#F3F8FC!important}
+html body #sq-social-modal .dw-yr-hero{grid-column:span 3;position:relative;isolation:isolate;min-height:185px;background:linear-gradient(155deg,#204158,#102B40)}
+html body #sq-social-modal .dw-yr-hero svg{position:absolute;bottom:0;right:0;width:100%;height:100%;z-index:-1;opacity:.9}
+html body #sq-social-modal .dw-yr-hero h3{font-family:Georgia,serif!important;text-transform:none;letter-spacing:-.02em;font-size:clamp(28px,3vw,43px)!important;line-height:1.05;font-weight:500!important;margin:12px 0!important}
+html body #sq-social-modal .dw-yr-hero p{max-width:80%;margin:0}
+html body #sq-social-modal .dw-yr-numbers{grid-column:span 3}
+html body #sq-social-modal .dw-yr-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+html body #sq-social-modal .dw-yr-stats>div{min-width:0;border-left:1px solid #355E72;padding-left:10px}
+html body #sq-social-modal .dw-yr-stats>div:first-child{padding-left:0;border:0}
+html body #sq-social-modal .dw-yr-stats strong{display:block;font-family:Georgia,serif;font-size:clamp(20px,2.2vw,31px)!important;font-weight:500!important;overflow-wrap:anywhere;color:#F3F8FC!important;margin:5px 0}
+html body #sq-social-modal .dw-yr-stats small,html body #sq-social-modal .dw-yr-stats span{font-size:11px!important;color:#ABC6D7!important;display:block}
+html body #sq-social-modal .dw-yr-donut-wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+html body #sq-social-modal .dw-yr-donut{width:110px;aspect-ratio:1;flex:none;border-radius:50%;display:grid;place-items:center}
+html body #sq-social-modal .dw-yr-donut>div{display:grid;align-content:center;text-align:center;width:76%;height:76%;border-radius:50%;background:#0A1B2E;overflow:hidden;padding:3px;box-sizing:border-box}
+html body #sq-social-modal .dw-yr-donut strong{font-size:14px!important;overflow-wrap:anywhere;color:#F3F8FC!important}
+html body #sq-social-modal .dw-yr-donut small{font-size:9px!important;color:#ABC6D7!important}
+html body #sq-social-modal .dw-yr-legend{flex:1;min-width:100px}
+html body #sq-social-modal :is(.dw-yr-legend,.dw-yr-rank)>div{display:flex;align-items:center;gap:7px;padding:6px 0;border-bottom:1px solid #355E7266;font-size:12px!important;color:#F3F8FC!important}
+html body #sq-social-modal :is(.dw-yr-legend,.dw-yr-rank)>div span{flex:1;min-width:0;overflow-wrap:anywhere}
+html body #sq-social-modal .dw-yr-legend i{width:9px;height:9px;border-radius:50%;flex:none}
+html body #sq-social-modal .dw-yr-legend b{font-size:11px!important;white-space:normal;text-align:right}
+html body #sq-social-modal .dw-yr-rank i{font-style:normal;background:#204158;color:#ABC6D7;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;flex:none}
+html body #sq-social-modal .dw-yr-award{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+html body #sq-social-modal .dw-yr-award svg{width:85px;height:85px;flex:none}
+html body #sq-social-modal .dw-yr-award>div{flex:1;min-width:100px}
+html body #sq-social-modal .dw-yr-award strong{font-family:Georgia,serif;font-size:23px!important;font-weight:500!important}
+html body #sq-social-modal .dw-yr-chart{height:130px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;align-items:end;margin-top:12px}
+html body #sq-social-modal .dw-yr-chart>div{height:100%;display:flex;flex-direction:column;gap:4px;align-items:center;min-width:0}
+html body #sq-social-modal .dw-yr-bar-area{display:flex;align-items:flex-end;justify-content:center;flex:1;width:100%;border-bottom:1px solid #355E72}
+html body #sq-social-modal .dw-yr-bar-area i{display:block;width:75%;background:#397F91;border-radius:4px 4px 0 0}
+html body #sq-social-modal .dw-yr-bar-area i.is-peak{background:#60F1AD}
+html body #sq-social-modal .dw-yr-chart small{font-size:9px!important;color:#ABC6D7!important}
+html body #sq-social-modal .dw-yr-share-cover{padding:16px;border:1px solid #567B8E;border-radius:12px;background:linear-gradient(150deg,#173750,#204158);color:#F3F8FC}
+html body #sq-social-modal .dw-yr-share-cover strong{display:block;font-family:Georgia,serif;font-size:28px!important;line-height:1.05;font-weight:500!important}
+html body #sq-social-modal .dw-yr-share-cover small{font-size:10px!important;letter-spacing:.14em;color:#ABC6D7!important}
+html body #sq-social-modal .dw-yr-share-opt{display:flex!important;align-items:center;gap:6px;font-size:12px!important;margin:9px 0;color:#ABC6D7!important}
+html body #sq-social-modal #dw-yr-include-money{width:16px!important;height:16px!important;margin:0!important;accent-color:#60F1AD}
+html body #sq-social-modal #dw-yr-share{width:100%!important;background:#60F1AD!important;color:#0A1B2E!important;-webkit-text-fill-color:#0A1B2E!important;font-weight:750!important}
+html body #sq-social-modal .dw-yr-foot{margin:15px 0 0}
+@media(min-width:901px){
+ html body #sq-social-modal[data-wrapped-view=yearly].dw-desktop-standalone .dw-standalone-copy{visibility:hidden!important;height:0!important}
+ html body #sq-social-modal[data-wrapped-view=yearly].dw-desktop-standalone #sq-social-panel{width:min(1320px,100%)!important;max-width:1320px!important;background:transparent!important;border:0!important;padding:0!important;min-height:0!important}
+}
+@media(max-width:1250px){html body #sq-social-modal .dw-yr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}html body #sq-social-modal .dw-yr-panel{grid-column:span 1}html body #sq-social-modal .dw-yr-hero,html body #sq-social-modal .dw-yr-numbers{grid-column:span 2}}
+@media(max-width:900px){
+ html body #sq-social-modal .dw-yr-grid{grid-template-columns:minmax(0,1fr)}
+ html body #sq-social-modal .dw-yr-panel{grid-column:1;padding:15px}
+ html body #sq-social-modal .dw-yr-header{align-items:flex-start;flex-direction:column;gap:8px}
+ html body #sq-social-modal .dw-yr-header h2{font-size:32px!important}
+ html body #dw-wrapped-invite[data-yearly][open]{inset:0!important;margin:auto!important;width:min(350px,calc(100vw - 32px))!important;height:max-content!important;max-height:calc(100dvh - 32px)!important;grid-template-columns:1fr!important;gap:14px!important;padding:20px!important}
+ html body #dw-wrapped-invite[data-yearly] .dw-wi-preview{grid-row:2;justify-self:center;width:144px}
+ html body #dw-wrapped-invite[data-yearly] .dw-wi-copy{display:contents!important}
+ html body #dw-wrapped-invite[data-yearly] .dw-wi-copy h2{grid-row:1;font-size:20px!important;padding-right:24px}
+ html body #dw-wrapped-invite[data-yearly] .dw-wi-copy p{grid-row:3;margin:0!important}
+ html body #dw-wrapped-invite[data-yearly] .dw-wi-actions{grid-row:4;display:grid!important;grid-template-columns:1fr!important;gap:8px!important}
+}
+}
+
+@layer dwWrappedStories{
+html body #sq-social-modal button.dw-yr-entry{display:inline-flex!important;align-items:center;justify-content:center;min-height:40px!important;margin:10px 8px!important;padding:8px 14px!important;background:#173750!important;color:#60F1AD!important;border:1px solid #355E72!important;border-radius:10px!important;box-shadow:none!important}
+@media(max-width:900px){
+html body #sq-social-modal[data-wrapped-view=yearly]:not([hidden]){display:block!important;position:fixed!important;inset:env(safe-area-inset-top,0px) 0 calc(94px + env(safe-area-inset-bottom,0px))!important;height:auto!important;max-height:none!important;padding:0!important;background:#0A1B2E!important;overflow-y:auto!important}
+html body #sq-social-modal[data-wrapped-view=yearly] #sq-social-panel{width:100%!important;max-width:100%!important;margin:0!important;height:auto!important;max-height:none!important;border:none!important;padding:16px 16px 32px!important;overflow:visible!important}
+html body #sq-social-modal[data-wrapped-view=yearly] #sq-social-close{position:static!important;margin-left:auto!important}
+}
+}
 </style>
 
   
@@ -8351,6 +8430,7 @@ function renderWrapped(t,content){
  const options=[...available].sort().reverse().map(k=>'<option value="'+safe(k)+'"'+(k===activeMonth()?' selected':'')+'>'+safe(monthDate(k).toLocaleDateString(undefined,{month:'long',year:'numeric'}))+'</option>').join('');
  const links=[['tag','Spending breakdown','See when expenses were logged.'],['layers','Top categories','Explore the biggest spending categories.'],['people','Activity highlights','See the most active days this month.']].map((x,i)=>'<button type="button" class="dw-wr-link" data-wr-story="'+(i+1)+'" aria-pressed="'+(storyIndex===i+1)+'">'+recapIcon(x[0])+'<span><strong>'+x[1]+'</strong><small>'+x[2]+'</small></span><span aria-hidden="true">›</span></button>').join('');
  content.innerHTML='<div class="dw-wr-heading"><div class="dw-wr-kicker">DOWEO SOCIAL</div><h2>Your DoWeo <span>Wrapped</span></h2><p>A monthly recap of your shared activity, spending, and highlights.</p><label class="dw-wr-month">'+recapIcon('calendar')+'<select id="dw-wr-month" aria-label="Wrapped month">'+options+'</select></label></div><div class="dw-wr-layout"><div class="dw-wr-deck-column"><div class="dw-wr-deck"><div class="dw-wr-sheet dw-wr-sheet-3" aria-hidden="true"></div><div class="dw-wr-sheet dw-wr-sheet-2" aria-hidden="true"></div><div class="dw-wr-sheet dw-wr-sheet-1" aria-hidden="true"></div><article class="dw-wr-card" aria-label="'+safe(storyNames[storyIndex])+'"><div class="dw-wr-wordmark">DOWEO</div><h3>'+safe(storyIndex===0?'Wrapped':storyNames[storyIndex])+'</h3><p class="dw-wr-card-date">'+safe(monthLabel())+'</p><div class="dw-wr-group">'+recapIcon('people')+'<strong>'+safe(t.name||'Tracker')+'</strong></div><p class="dw-wr-card-note">'+safe(['Your monthly shared spending, at a glance.','Your logged expenses across the month.','Where your logged expenses went.','A closer look at your group’s activity.'][storyIndex])+'</p><div class="dw-wr-card-content">'+cardContents[storyIndex]+'</div></article></div><div class="dw-wr-controls" aria-label="Recap stories"><button type="button" data-wr-move="-1" aria-label="Previous story"'+(storyIndex===0?' disabled':'')+'>‹</button>'+storyNames.map((n,i)=>'<button class="dw-wr-dot" type="button" data-wr-story="'+i+'" aria-label="'+safe(n)+'" aria-current="'+(i===storyIndex?'true':'false')+'"></button>').join('')+'<button type="button" data-wr-move="1" aria-label="'+(storyIndex===storyNames.length-1?'Finish Wrapped':'Next story')+'">'+(storyIndex===storyNames.length-1?'✓':'›')+'</button></div></div><aside class="dw-wr-insights"><h3>This month together</h3><p>A quick look at your shared activity in '+safe(monthLabel())+'.</p><div class="dw-wr-mini">'+metrics+'</div><div class="dw-wr-links">'+links+'</div><button type="button" id="dw-wr-view" class="dw-wr-primary">'+(storyIndex===0?'View my Wrapped':storyIndex===storyNames.length-1?'Finish Wrapped':'Next story')+' <span aria-hidden="true">→</span></button><button type="button" id="dw-wr-share" class="dw-wr-secondary">Share recap</button><p class="dw-wr-disclaimer">Based on logged group expenses, not repayments or personal spending.</p></aside></div>';
+ if(annualReleaseYear(new Date())>=2026&&annualUser()){const b=document.createElement('button');b.type='button';b.className='dw-yr-entry';b.textContent='View Yearly Wrapped →';b.onclick=()=>{tab='yearly';render()};content.querySelector('.dw-wr-heading').append(b)}
  const month=content.querySelector('#dw-wr-month');month.onchange=()=>{selectedMonth=month.value;storyIndex=0;render()};
  function go(i,focus){if(i>=storyNames.length){document.getElementById('sq-social-close').click();return}storyIndex=Math.max(0,i);renderWrapped(t,content);if(focus)content.querySelector(focus)?.focus()}
  content.querySelectorAll('[data-wr-story]').forEach(btn=>btn.onclick=()=>go(Number(btn.dataset.wrStory),btn.classList.contains('dw-wr-dot')?'.dw-wr-dot[aria-current="true"]':'.dw-wr-link[aria-pressed="true"]'));
@@ -8360,7 +8440,97 @@ function renderWrapped(t,content){
  const deck=content.querySelector('.dw-wr-deck');let x=0,y=0;deck.addEventListener('touchstart',e=>{x=e.changedTouches[0].clientX;y=e.changedTouches[0].clientY},{passive:true});deck.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5)go(storyIndex+(dx<0?1:-1))},{passive:true});
 }
 function stat(label,value){return '<div class="sq-social-stat"><span>'+safe(label)+'</span><strong>'+safe(value)+'</strong></div>'}
-async function render(){modal.dataset.wrappedView=tab;message.textContent='';const t=tracker();if(!t){content.innerHTML='<p>Open a tracker to use Wrapped, group profiles, and share cards.</p>';return}
+/* Annual Wrapped: calendar-year recap of accessible ledger rows involving the signed-in member. */
+function annualReleaseYear(now){return now.getMonth()===11&&now.getDate()>=25?now.getFullYear():now.getFullYear()-1}
+function annualInviteYear(now){return now.getMonth()===11&&now.getDate()>=25?now.getFullYear():now.getMonth()===0&&now.getDate()<=7?now.getFullYear()-1:null}
+function annualSummary(details,userId,year,now){
+ const rows=[],seen=new Set(),people=new Map(),trackerCounts=new Map(),days=new Set(),months=Array(12).fill(0);
+ const cutoff=new Date(now.getFullYear(),now.getMonth(),now.getDate(),23,59,59,999);
+ for(const t of details){
+  const me=(t.members||[]).find(m=>String(m.id)===String(userId));
+  if(!me)continue;
+  const mine=String(me.ledgerName||me.name||'');if(!mine)continue;
+  for(const e of t.entries||[]){
+   const d=entryDate(e),amount=Number(e.amount);
+   if(!e.id||!d||d.getFullYear()!==year||d>cutoff||!Number.isFinite(amount)||amount<0||!(e.from===mine||e.to===mine)||!['debt','payment'].includes(e.type))continue;
+   const key=String(t.id)+':'+String(e.id);if(seen.has(key))continue;seen.add(key);
+   const currency=String(t.currency||'USD').toUpperCase();if(!/^[A-Z]{3}$/.test(currency))continue;
+   const category=String(e.note||'').match(/^\[Category:\s*([^\]]+)\]/)?.[1]?.trim()||'Other';
+   rows.push({type:e.type,amount,currency,category});
+   if(e.type!=='debt')continue;
+   days.add(monthKey(d)+'-'+d.getDate());months[d.getMonth()]++;
+   const stat=trackerCounts.get(String(t.id))||{name:t.name||'Tracker',count:0};stat.count++;trackerCounts.set(String(t.id),stat);
+   const other=e.from===mine?e.to:e.from;
+   const member=(t.members||[]).find(m=>m.id&&String(m.id)!==String(userId)&&String(m.ledgerName||m.name)===String(other));
+   if(member){const p=people.get(String(member.id))||{name:member.name||'Member',count:0};p.count++;people.set(String(member.id),p)}
+  }
+ }
+ const debts=rows.filter(e=>e.type==='debt'),currencies=[...new Set(rows.map(e=>e.currency))].sort(),rank=m=>[...m.values()].sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name));
+ const count=debts.length,activeTrackers=rank(trackerCounts),circle=rank(people),busiest=count?months.indexOf(Math.max(...months)):-1;
+ const personality=!count?['Your story is just beginning','Start logging shared expenses to discover your tracking style.']:circle.length>=5?['The Social Butterfly','You tracked expenses with at least five people.']:activeTrackers.length>=4?['The All-Rounder','You tracked expenses in at least four different trackers.']:days.size>=12?['The Organizer','You had shared expenses on at least twelve different days.']:['The Team Player','You used DoWeo to keep shared expenses organized.'];
+ return {rows,count,days:days.size,activeTrackers,circle,months,busiest,currencies,personality};
+}
+let annualYear=null,annualCurrency='',annualToken=0;
+const annualUser=()=>window.dwSearchAccess?.snapshot?.()?.userId||null;
+function annualTabSync(){ /* The annual entry is rendered inside the monthly heading after release. */ }
+const annualMoney=(n,c)=>new Intl.NumberFormat(undefined,{style:'currency',currency:c}).format(n);
+const annualMonths=Array.from({length:12},(_,i)=>new Date(2026,i,1).toLocaleDateString(undefined,{month:'short'}));
+const annualPalette=['#60F1AD','#55B8C9','#6F9EC7','#397F91','#ABC6D7','#466580'];
+function annualDonut(items,total,center,label){
+ let offset=0;const segments=items.map((v,i)=>{const next=offset+(total?v.value/total*100:0);const s=annualPalette[i%annualPalette.length]+' '+offset+'% '+next+'%';offset=next;return s});
+ return '<div class="dw-yr-donut-wrap"><div class="dw-yr-donut" role="img" aria-label="'+safe(label)+'" style="background:'+(total?'conic-gradient('+segments.join(',')+')':'#355E72')+'"><div><strong>'+safe(center)+'</strong><small>'+safe(label)+'</small></div></div><div class="dw-yr-legend">'+(items.length?items.map((v,i)=>'<div><i style="background:'+annualPalette[i%annualPalette.length]+'"></i><span>'+safe(v.name)+'</span><b>'+safe(v.display)+'</b></div>').join(''):'<p>No activity yet.</p>')+'</div></div>';
+}
+function annualRenderDashboard(s,year,failed){
+ const now=new Date(),currency=s.currencies.includes(annualCurrency)?annualCurrency:s.currencies.includes('USD')?'USD':s.currencies[0]||'USD';annualCurrency=currency;
+ const expenses=s.rows.filter(e=>e.type==='debt'&&e.currency===currency),total=expenses.reduce((n,e)=>n+e.amount,0),avg=expenses.length?total/expenses.length:0;
+ const cats=new Map();expenses.forEach(e=>cats.set(e.category,(cats.get(e.category)||0)+e.amount));
+ const sorted=[...cats].sort((a,b)=>b[1]-a[1]);const categories=sorted.slice(0,5);if(sorted.length>5)categories.push(['Other categories',sorted.slice(5).reduce((n,x)=>n+x[1],0)]);
+ const categoryItems=categories.map(([name,value])=>({name,value,display:annualMoney(value,currency)}));
+ const circle=s.circle.slice(0,5).map(p=>({name:p.name,value:p.count,display:p.count+' expenses'}));if(s.circle.length>5){const n=s.circle.slice(5).reduce((n,p)=>n+p.count,0);circle.push({name:'Others',value:n,display:n+' expenses'})}
+ const monthMax=Math.max(1,...s.months),peak=s.busiest<0?'No activity yet':annualMonths[s.busiest]+' · '+s.months[s.busiest]+' expenses';
+ const stat=(label,value,note)=>'<div><small>'+safe(label)+'</small><strong>'+safe(value)+'</strong><span>'+safe(note||'')+'</span></div>';
+ const currencyOptions=(s.currencies.length?s.currencies:[currency]).map(c=>'<option value="'+safe(c)+'"'+(c===currency?' selected':'')+'>'+safe(c)+'</option>').join('');
+ const title='Your '+year+' Wrapped',isCurrent=year===now.getFullYear();
+ content.innerHTML='<div class="dw-yr-header"><div><div class="dw-wr-kicker">DOWEO SOCIAL</div><h2>'+safe(title)+'</h2><p>'+safe(isCurrent?'Year to date · through '+now.toLocaleDateString(): 'January – December '+year)+'</p></div><label>Year <select id="dw-yr-year">'+Array.from({length:annualReleaseYear(now)-2026+1},(_,i)=>annualReleaseYear(now)-i).map(y=>'<option'+(year===y?' selected':'')+'>'+y+'</option>').join('')+'</select></label></div>'+
+ (failed?'<p class="dw-yr-notice" role="status">Some tracker histories could not be loaded. Results are incomplete. <button type="button" id="dw-yr-retry">Retry</button></p>':'')+
+ '<div class="dw-yr-grid"><section class="dw-yr-panel dw-yr-hero"><div class="dw-wr-kicker">YOUR YEAR ON DOWEO</div><h3>A year of<br>tracking together.</h3><p>'+safe(s.count)+' shared expense entries · '+s.days+' active expense days · '+s.activeTrackers.length+' active trackers</p><svg aria-hidden="true" viewBox="0 0 600 160" preserveAspectRatio="none"><path fill="#204158" d="M0 160V120L165 38 232 91 365 8 420 66 475 33 600 100V160Z"/><path fill="#173750" d="M0 160V138L165 38 135 118 232 91 365 8 317 119 420 66 475 33 455 111 600 100V160Z"/><path fill="#102B40" d="M0 160V125L138 104 270 142 440 104 600 135V160Z"/></svg></section>'+
+ '<section class="dw-yr-panel dw-yr-numbers"><h3>Your year in numbers</h3><label class="dw-yr-currency">Currency <select id="dw-yr-currency">'+currencyOptions+'</select></label><div class="dw-yr-stats">'+stat('Expenses',s.count,'All currencies')+stat('Total logged',annualMoney(total,currency),currency+' shared expenses')+stat('Average expense',annualMoney(avg,currency),expenses.length+' entries')+'</div></section>'+
+ '<section class="dw-yr-panel dw-yr-circle"><h3>Tracking circle</h3>'+annualDonut(circle,circle.reduce((n,p)=>n+p.value,0),s.circle.length,'People tracked')+'</section>'+
+ '<section class="dw-yr-panel dw-yr-top"><h3>Top trackers</h3><p>Ranked by shared expense entries</p><div class="dw-yr-rank">'+(s.activeTrackers.length?s.activeTrackers.slice(0,5).map((t,i)=>'<div><i>'+(i+1)+'</i><span>'+safe(t.name)+'</span><b>'+t.count+'</b></div>').join(''):'<p>No active trackers this year.</p>')+'</div></section>'+
+ '<section class="dw-yr-panel dw-yr-personality"><h3>Tracking personality</h3><div class="dw-yr-award"><svg aria-hidden="true" viewBox="0 0 100 100"><path d="M50 4 90 25v50L50 96 10 75V25Z" fill="#173750" stroke="#60F1AD" stroke-width="2"/><path d="m50 25 6 17 19 1-15 12 5 18-15-11-15 11 5-18-15-12 19-1Z" fill="#60F1AD"/></svg><div><strong>'+safe(s.personality[0])+'</strong><p>'+safe(s.personality[1])+'</p></div></div></section>'+
+ '<section class="dw-yr-panel dw-yr-categories"><h3>Where your money went</h3><p>Logged shared expenses · '+safe(currency)+'</p>'+annualDonut(categoryItems,total,annualMoney(total,currency),'Total logged')+'</section>'+
+ '<section class="dw-yr-panel dw-yr-months"><h3>Busiest month</h3><p>'+safe(peak)+'</p><div class="dw-yr-chart" role="img" aria-label="'+safe(s.months.map((n,i)=>annualMonths[i]+': '+n).join(', '))+'">'+s.months.map((n,i)=>'<div><div class="dw-yr-bar-area"><i title="'+safe(annualMonths[i]+': '+n+' expenses')+'" class="'+(i===s.busiest?'is-peak':'')+'" style="height:'+n/monthMax*100+'%"></i></div><small>'+safe(annualMonths[i])+'</small></div>').join('')+'</div></section>'+
+ '<section class="dw-yr-panel dw-yr-share"><h3>'+year+' recap</h3><div class="dw-yr-share-cover"><small>DOWEO</small><strong>My '+year+'<br>Wrapped</strong></div><label class="dw-yr-share-opt"><input type="checkbox" id="dw-yr-include-money"> Include financial totals</label><button type="button" id="dw-yr-share">Create share card</button></section></div><p class="dw-yr-foot">Includes accessible tracker entries involving your ledger member. Logged shared amounts are not personal spending; repayments are excluded. Deleted or inaccessible trackers are not included. Amounts in different currencies are kept separate.</p>';
+ const back=document.createElement('button');back.type='button';back.className='dw-yr-entry';back.textContent='← Monthly Wrapped';back.onclick=()=>{tab='wrapped';render()};content.querySelector('.dw-yr-header>div').prepend(back);
+ content.querySelector('#dw-yr-year').onchange=e=>{annualYear=Number(e.target.value);render()};
+ content.querySelector('#dw-yr-currency').onchange=e=>{annualCurrency=e.target.value;annualRenderDashboard(s,year,failed)};
+ const retry=content.querySelector('#dw-yr-retry');if(retry)retry.onclick=render;
+ content.querySelector('#dw-yr-share').onclick=async()=>{
+  const include=content.querySelector('#dw-yr-include-money').checked,canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1920;const c=canvas.getContext('2d');
+  c.fillStyle='#0A1B2E';c.fillRect(0,0,1080,1920);c.fillStyle='#204158';c.beginPath();c.moveTo(0,1520);c.lineTo(380,1160);c.lineTo(620,1410);c.lineTo(920,1040);c.lineTo(1080,1300);c.lineTo(1080,1920);c.lineTo(0,1920);c.fill();
+  c.fillStyle='#60F1AD';c.font='bold 54px system-ui';c.fillText('DOWEO',80,155);c.fillStyle='#F3F8FC';c.font='bold 91px system-ui';c.fillText('My '+year,80,300);c.fillText('Wrapped',80,405);
+  const metrics=[['Shared expenses',String(s.count)],['Active trackers',String(s.activeTrackers.length)],['Expense days',String(s.days)],['Tracking personality',s.personality[0]]];if(include)metrics.push(['Total logged ('+currency+')',annualMoney(total,currency)]);
+  metrics.forEach((m,i)=>{const y=530+i*205;c.fillStyle='#173750';c.fillRect(80,y,920,170);c.fillStyle='#ABC6D7';c.font='36px system-ui';c.fillText(m[0],110,y+52);c.fillStyle='#F3F8FC';c.font='bold 56px system-ui';c.fillText(m[1],110,y+125,850)});
+  c.fillStyle='#ABC6D7';c.font='32px system-ui';c.fillText(isCurrent?'Year to date':'Annual recap',80,1740);c.fillText('Shared expenses · doweo.app',80,1800);
+  try{const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('Image unavailable')),'image/png'));const file=new File([blob],'doweo-yearly-wrapped-'+year+'.png',{type:'image/png'});if(navigator.canShare?.({files:[file]})&&navigator.share){try{await navigator.share({files:[file],title:'DoWeo Yearly Wrapped'});return}catch(e){if(e.name==='AbortError')return}}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);message.textContent='Recap image created.'}catch(e){message.textContent='Could not create share card. Try again.'}
+ };
+}
+async function renderAnnual(){
+ const now=new Date(),latest=annualReleaseYear(now),owner=annualUser(),token=++annualToken;
+ if(latest<2026||!owner){content.innerHTML='<p>Yearly Wrapped is available starting December 25, 2026.</p>';return}
+ const year=annualYear&&annualYear>=2026&&annualYear<=latest?annualYear:latest;annualYear=year;
+ content.innerHTML='<p role="status" class="dw-yr-loading">Preparing your '+year+' recap…</p>';
+ const valid=()=>token===annualToken&&tab==='yearly'&&!modal.hidden&&annualUser()===owner;
+ try{
+  const list=await window.squareUpApi('trackers');if(!valid())return;if(!Array.isArray(list))throw Error('Tracker list unavailable');
+  const ids=[...new Set(list.map(t=>String(t.id||'')).filter(id=>id&&id!=='local'))],details=[];let failed=0;
+  for(let i=0;i<ids.length;i+=4){const chunk=await Promise.allSettled(ids.slice(i,i+4).map(id=>window.squareUpApi('trackers/'+encodeURIComponent(id))));if(!valid())return;chunk.forEach(r=>{if(r.status==='fulfilled'&&Array.isArray(r.value?.entries)&&Array.isArray(r.value?.members))details.push(r.value);else failed++})}
+  if(valid())annualRenderDashboard(annualSummary(details,owner,year,now),year,failed);
+ }catch(e){if(valid()){content.innerHTML='<p>Could not load your yearly recap.</p><button id="dw-yr-retry" type="button">Retry</button>';content.querySelector('#dw-yr-retry').onclick=render}}
+}
+
+
+async function render(){annualTabSync();modal.dataset.wrappedView=tab;message.textContent='';if(tab==='yearly'){await renderAnnual();return}const t=tracker();if(!t){content.innerHTML='<p>Open a tracker to use Wrapped, group profiles, and share cards.</p>';return}
 content.innerHTML='<div id="dw-wr-stories"></div><section class="dw-wr-section"><h3>Group profile</h3><div id="dw-wr-profile"></div></section><section id="dw-wr-share-section" class="dw-wr-section"><h3>Share card</h3><div id="dw-wr-export"></div></section><section class="dw-wr-section" id="dw-wr-reactions"></section>';
  renderWrapped(t,content.querySelector('#dw-wr-stories'));
  renderShare(content.querySelector('#dw-wr-export'));
@@ -8399,7 +8569,7 @@ function renderShare(content){const s=summary();content.innerHTML='<p>Create a 1
   }finally{button.disabled=false;button.textContent=originalLabel}
 };return}
 function setTabs(){document.querySelectorAll('[data-social-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.socialTab===tab)))}
-window.addEventListener('squareup:tracker-detail',()=>{if(!modal.hidden)render()});
+window.addEventListener('squareup:tracker-detail',()=>{if(!modal.hidden&&tab!=='yearly')render()});
 document.getElementById('sq-social-launch').onclick=()=>{modal.classList.remove('sq-monthly-wrapped-only');tab='wrapped';storyIndex=0;setTabs();document.getElementById('sq-social-title').textContent='DoWeo Social';modal.hidden=false;render()};document.getElementById('sq-social-close').onclick=()=>modal.hidden=true;modal.addEventListener('click',e=>{if(e.target===modal)modal.hidden=true});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)modal.hidden=true});document.querySelectorAll('[data-social-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.socialTab;setTabs();render()});
 // Monthly Wrapped invitation: one prompt per browser day on days 1–3.
 const compactInvites=new Set();
@@ -8411,7 +8581,7 @@ document.body.append(invite);
 let inviteTrackerId=null,inviteMonth='',inviteOwner=null;
 const inviteAccount=()=>window.dwSearchAccess?.snapshot?.()?.userId||null;
 const inviteAuthenticated=()=>!document.documentElement.classList.contains('sq-auth-loading')&&!document.body.classList.contains('sq-auth-guest')&&!document.body.classList.contains('sq-auth-loading')&&!!tracker();
-function closeWrappedInvite(){invite.removeAttribute('open');invite.innerHTML='';inviteTrackerId=null;inviteOwner=null;inviteMonth=''}
+function closeWrappedInvite(){invite.removeAttribute('open');invite.removeAttribute('data-yearly');invite.innerHTML='';inviteTrackerId=null;inviteOwner=null;inviteMonth=''}
 function compactKey(){return JSON.stringify(['dw-wrapped-compact',inviteOwner,inviteTrackerId,inviteMonth])}
 function collapseInvite(){
  const key=compactKey();
@@ -8446,19 +8616,44 @@ function showWrappedInvite(){
  if(compact)collapseInvite();
  invite.setAttribute('open','');
 }
+
+let yearInviteOwner=null,yearInviteValue=null,yearInviteKey=null,yearInviteSeen=new Set();
+function annualPromptKey(owner,year,now){return JSON.stringify(['dw-yearly-invite',owner,year,monthKey(now)+'-'+now.getDate()])}
+function showAnnualInvitation(year,key){
+ closeWrappedInvite();invite.removeAttribute('data-compact');invite.setAttribute('data-yearly','');invite.removeAttribute('aria-label');invite.setAttribute('aria-labelledby','dw-wi-title');invite.setAttribute('aria-describedby','dw-wi-description');
+ yearInviteOwner=annualUser();yearInviteValue=year;yearInviteKey=key;
+ invite.innerHTML='<button type="button" class="dw-wi-close" aria-label="Dismiss Yearly Wrapped">×</button><div class="dw-wi-preview"><div class="dw-wi-card"><div><span class="dw-wi-wordmark">DOWEO</span><strong class="dw-wi-card-title">'+year+' Wrapped</strong><span class="dw-wi-month">Your year in review</span></div></div></div><div class="dw-wi-copy"><h2 id="dw-wi-title">Your Yearly Wrapped is here</h2><p id="dw-wi-description">Want to open your '+year+' recap of tracking, spending, and highlights?</p><div class="dw-wi-actions"><button type="button" class="dw-wi-open">Open Yearly Wrapped</button><button type="button" class="dw-wi-later">Maybe later</button></div></div>';
+ const dismiss=()=>{yearInviteSeen.add(key);try{localStorage.setItem(key,'1')}catch(_){}closeWrappedInvite()};
+ invite.querySelector('.dw-wi-close').onclick=dismiss;invite.querySelector('.dw-wi-later').onclick=dismiss;
+ invite.querySelector('.dw-wi-open').onclick=()=>{if(annualUser()!==yearInviteOwner||annualReleaseYear(new Date())<year){closeWrappedInvite();return}dismiss();annualYear=year;tab='yearly';setTabs();modal.classList.remove('sq-monthly-wrapped-only');modal.hidden=false;render()};
+ invite.setAttribute('open','');
+}
+function syncAnnualInvitation(now){
+ const year=annualInviteYear(now),owner=annualUser();
+ if(!year||year<2026||!owner){if(invite.hasAttribute('data-yearly'))closeWrappedInvite();return false}
+ const key=annualPromptKey(owner,year,now);let seen=yearInviteSeen.has(key);try{seen ||=localStorage.getItem(key)==='1'}catch(_){}
+ if(seen){if(invite.hasAttribute('data-yearly'))closeWrappedInvite();return false}
+ if(!invite.open||!invite.hasAttribute('data-yearly')||yearInviteOwner!==owner||yearInviteKey!==key)showAnnualInvitation(year,key);
+ return true;
+}
+
 function syncHomeInvite(){
  const dashboard=document.querySelector('#tracker-dashboard.sq-tab-overview:not([hidden])');
  const blocked=document.querySelector('dialog[open]:not(#dw-wrapped-invite),.modal-bg.open,#sq-details-overlay.open');
  const secondary=document.body.matches('.dw-standalone-active,.dw-all-secondary-view,.sq-finance-open,.sq-bills-open,.trackers-view,.settings-view,.dw-chats-open,.sqev-page-open,.dw-polls-open,.analytics-view,.friends-view,.notifications-view,.about-view,.split-view,.chat-view');
- if(new Date().getDate()>3||!modal.hidden||blocked||secondary||!dashboard?.getClientRects().length||!inviteAuthenticated()){
+ annualTabSync();
+ if(!modal.hidden||blocked||secondary||!dashboard?.getClientRects().length||!inviteAuthenticated()){
   if(invite.open)closeWrappedInvite();
   return;
  }
+ if(syncAnnualInvitation(new Date()))return;
+ if(new Date().getDate()>3){if(invite.open)closeWrappedInvite();return}
  if(!invite.open||inviteMonth!==previousMonth()||inviteOwner!==inviteAccount()||inviteTrackerId!==String(tracker().id))showWrappedInvite();
 }
 document.addEventListener('visibilitychange',syncHomeInvite);
 window.addEventListener('squareup:tracker-detail',()=>setTimeout(syncHomeInvite,0));
 setInterval(syncHomeInvite,1000);
+
 
 })();
 </script>

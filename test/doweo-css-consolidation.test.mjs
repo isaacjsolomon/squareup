@@ -238,7 +238,7 @@ test('Wrapped invitation does not open the workspace until the visitor accepts',
  const source=script.slice(script.indexOf('// Monthly Wrapped invitation:'),script.lastIndexOf('})();'));
  function setup(day=1){
   const controls=new Map(), saved=new Map(), classes={contains:()=>false};
-  const invite={open:false,innerHTML:'',firstElementChild:{},
+  const invite={open:false,innerHTML:'',firstElementChild:{},hasAttribute:()=>false,
    setAttribute(name){if(name==='open')this.open=true},
    removeAttribute(name){if(name==='open')this.open=false},
    querySelector(k){if(!controls.has(k))controls.set(k,{});return controls.get(k)}
@@ -249,7 +249,7 @@ test('Wrapped invitation does not open the workspace until the visitor accepts',
    getElementById:()=>({}),addEventListener(){}};
   class Clock extends Date{constructor(...a){super(...(a.length?a:[2026,11,day]))}}
   const run=new Function('document','window','localStorage','setInterval','Date','modal','tracker','safe','monthDate','previousMonth','setTabs','render',
-   "let selectedMonth='',storyIndex=0,tab='wrapped';"+source+";return syncHomeInvite;");
+   "let selectedMonth='',storyIndex=0,tab='wrapped';const annualTabSync=()=>{},annualInviteYear=()=>null,annualUser=()=>null;"+source+";return syncHomeInvite;");
   const sync=run(doc,{addEventListener(){}},{getItem:k=>saved.get(k),setItem:(k,v)=>saved.set(k,v)},()=>{},Clock,modal,()=>({id:'tracker-1'}),String,()=>new Clock(2026,10,1),()=>'2026-11',()=>{},()=>{});
   return {sync,controls,invite,modal};
  }
@@ -265,4 +265,21 @@ test('Wrapped invitation does not open the workspace until the visitor accepts',
   assert.equal(a.invite.open,false);assert.equal(a.modal.hidden,false);
  }
  const late=setup(4);late.sync();assert.equal(late.invite.open,false);
+});
+
+test('annual Wrapped gates release to December 25 and aggregates only the account member’s dated expenses',()=>{
+ const script=html.match(/<script id="sq-social-premium-js">([\s\S]*?)<\/script>/)[1];
+ const code=script.slice(script.indexOf('/* Annual Wrapped:'),script.indexOf('let annualYear='));
+ const get=new Function('entryDate','monthKey',code+';return {annualReleaseYear,annualInviteYear,annualSummary};');
+ const a=get(e=>new Date(e.date+'T12:00:00'),d=>d.getFullYear()+'-'+(d.getMonth()+1));
+ assert.equal(a.annualReleaseYear(new Date(2026,11,24)),2025);
+ assert.equal(a.annualReleaseYear(new Date(2026,11,25)),2026);
+ assert.equal(a.annualInviteYear(new Date(2026,11,24)),null);
+ assert.equal(a.annualInviteYear(new Date(2027,0,7)),2026);
+ assert.equal(a.annualInviteYear(new Date(2027,0,8)),null);
+ const t={id:'1',name:'Test',currency:'USD',members:[{id:'me',ledgerName:'A'},{id:'friend',name:'B'}],entries:[{id:'1',type:'debt',from:'A',to:'B',date:'2026-11-01',amount:10},{id:'2',type:'debt',from:'B',to:'C',date:'2026-11-02',amount:100},{id:'3',type:'debt',from:'A',to:'B',date:'2026-12-31',amount:100},{id:'4',type:'payment',from:'A',to:'B',date:'2026-11-01',amount:3}]};
+ const s=a.annualSummary([t,t], 'me',2026,new Date(2026,11,25));
+ assert.equal(s.count,1);assert.equal(s.circle.length,1);assert.equal(s.days,1);assert.equal(s.busiest,10);assert.equal(s.rows.length,2);
+ assert.equal(a.annualSummary([t],'other',2026,new Date(2026,11,25)).count,0);
+ assert.match(html,/doweo-yearly-wrapped-20261201-v1/);
 });
