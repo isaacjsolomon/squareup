@@ -20,6 +20,7 @@ const compatibilityIds=[
 ];
 // Review each scoped repair explicitly; keep rejecting unregistered inline styles.
 const scopedRepairIds=[
+ 'dw-wrapped-stories-20261201',
  'dw-household-steps-v1',
  'dw-brand-first-paint',
  'dw-account-settings-full-width',
@@ -204,4 +205,29 @@ test('approved mobile Overview keeps actual routes, account-scoped finance and t
  assert.ok(script.includes('class="dw-mh-smart" data-mh-action="sq-clean-settle"'));
  assert.ok(script.includes('aria-label="Upcoming bills"'));
  assert.doesNotThrow(()=>new Function(script),'mobile Overview script parses');
+});
+
+
+test('Wrapped month stories use logged tracker expenses and keep share exports anonymous',()=>{
+ const script=html.match(/<script id="sq-social-premium-js">([\s\S]*?)<\/script>/)[1];
+ assert.doesNotThrow(()=>new Function(script));
+ const source=script.slice(script.indexOf('let selectedMonth='),script.indexOf('const recapIcons='));
+ const summarize=new Function('tracker',source+"selectedMonth='2026-11';return summary();");
+ const result=summarize(()=>({entries:[
+  {type:'debt',date:'2026-11-01',amount:10,note:'[Category: Food] Lunch'},
+  {type:'debt',date:'2026-11-30',amount:20,note:'[Category: Food] Dinner'},
+  {type:'debt',date:'2026-11-15',amount:5,note:'Taxi'},
+  {type:'payment',date:'2026-11-15',amount:20},
+  {type:'debt',date:'2026-12-01',amount:100}
+ ]}));
+ assert.equal(result.list.length,3);
+ assert.equal(result.total,35);
+ assert.deepEqual(result.categories,[['Food',30],['Other',5]]);
+ assert.equal(result.largest,20);
+ assert.equal(result.weeks.get(5),20);
+ assert.equal(summarize(()=>({entries:[]})).average,0);
+ assert.match(script,/const title='Shared monthly recap'/);
+ assert.match(script,/const fileName='doweo-wrapped-'\+activeMonth\(\)/);
+ assert.match(script,/id="dw-wr-month"/);
+ assert.match(script,/selectedMonth=previousMonth\(\);storyIndex=0;tab='wrapped'/);
 });
