@@ -1492,7 +1492,7 @@ html body #dw-household-create-dialog .dw-household-nav .dw-trip-create-feedback
 
   <section id="notifications-page" aria-label="Notification Center">
     <div class="sq-notifications-header dw-page-header"><div><h2>Notification Center</h2></div><button type="button" id="notifications-back" class="small-btn">← Back to Home</button></div>
-    <div id="notifications-panel" class="sidebar-notification-panel"><div class="notification-panel-heading">Your updates</div><div class="sq-notification-tools"><label>Show <select id="sq-notification-filter"><option value="all">All notifications</option><option value="unread">Unread only</option><option value="payments">Payments</option><option value="messages">Messages</option><option value="expenses">Expenses & invites</option></select></label></div><div id="notifications-list"><p>Loading notifications…</p></div></div>
+    <div id="notifications-panel" class="sidebar-notification-panel"><div class="dw-smart-inbox-top"><div><h3>Your updates</h3><p>Stay on top of your shared activity.</p></div><div class="dw-smart-inbox-actions"><button type="button" id="dw-inbox-refresh">Refresh</button><button type="button" id="dw-inbox-settings">Preferences</button></div></div><div class="dw-inbox-summary" aria-label="Notification summary"><div><small>Unread</small><strong id="dw-inbox-unread">—</strong></div><div><small>Needs attention</small><strong id="dw-inbox-attention">—</strong></div><div><small>Last 7 days</small><strong id="dw-inbox-week">—</strong></div></div><details class="dw-inbox-digest"><summary>Weekly activity digest <span aria-hidden="true">↓</span></summary><div id="dw-inbox-digest-body"></div></details><div class="sq-notification-tools"><div class="dw-inbox-filters" role="group" aria-label="Filter notifications"><button type="button" data-dw-inbox-filter="all" aria-pressed="true">All</button><button type="button" data-dw-inbox-filter="unread" aria-pressed="false">Unread</button><button type="button" data-dw-inbox-filter="payments" aria-pressed="false">Payments</button><button type="button" data-dw-inbox-filter="expenses" aria-pressed="false">Expenses</button><button type="button" data-dw-inbox-filter="messages" aria-pressed="false">Messages</button><button type="button" data-dw-inbox-filter="invites" aria-pressed="false">Invites & friends</button><button type="button" data-dw-inbox-filter="reminders" aria-pressed="false">Reminders</button></div><select id="sq-notification-filter" hidden aria-label="Filter notifications"><option value="all">all</option><option value="unread">unread</option><option value="payments">payments</option><option value="expenses">expenses</option><option value="messages">messages</option><option value="invites">invites</option><option value="reminders">reminders</option></select><button type="button" id="dw-inbox-mark-all">Mark visible as read</button></div><p id="dw-inbox-status" role="status" aria-live="polite"></p><div id="notifications-list"><p>Loading notifications…</p></div></div>
   </section>
   <div id="tracker-dashboard" class="sq-tab-overview">
 
@@ -5548,9 +5548,39 @@ if (startUser) maybeShowOnboarding(startUser);
 if (!startUser && pendingJoin() && !$("auth-modal").classList.contains("open")) openAuth("signup");
 // --- Notifications, payment approval and itemized receipt split ---
 var inbox=[];
+let inboxOwner=null,inboxLoadSeq=0,inboxPartial=false,inboxLoaded=false;
+function smartKind(n){
+ const k=String(n?.kind||'').toLowerCase();
+ if(/invite|invitation|friend|member/.test(k))return 'invites';
+ if(/mention|chat|message/.test(k))return 'messages';
+ if(/payment|confirm|dispute|settle/.test(k))return 'payments';
+ if(/due|remind/.test(k))return 'reminders';
+ return 'expenses';
+}
+function smartPref(n){const k=String(n?.kind||'').toLowerCase();if(k.includes('mention'))return 'mentions';const c=smartKind(n);return c==='invites'?'expenses':c}
+function smartVisible(n,prefs){return prefs[smartPref(n)]!==false}
+function smartAttention(n){return !n.read_at&&(n.kind==='payment_pending'||n.kind==='tracker_invite')}
+function smartDigest(rows,now){const cutoff=now-7*86400000;const fresh=rows.filter(n=>{const t=Date.parse(n.created_at);return Number.isFinite(t)&&t>=cutoff&&t<=now});const counts={expenses:0,payments:0,messages:0,invites:0,reminders:0};fresh.forEach(n=>counts[smartKind(n)]++);return {total:fresh.length,counts}}
+function smartLocalDate(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function smartGroup(n,now){if(smartAttention(n))return 'Needs attention';const d=new Date(n.created_at);if(!Number.isFinite(d.getTime()))return 'Earlier';if(smartLocalDate(d)===smartLocalDate(now))return 'Today';const yesterday=new Date(now);yesterday.setDate(yesterday.getDate()-1);if(smartLocalDate(d)===smartLocalDate(yesterday))return 'Yesterday';return 'Earlier'}
+function smartMatches(n,filter){return filter==='all'||(filter==='unread'?!n.read_at:smartKind(n)===filter)}
+const smartPrefs=()=>window.dwInboxPreferences?.(currentUser?.id)||{};
+const smartStatus=s=>{const p=document.getElementById('dw-inbox-status');if(p)p.textContent=s};
 async function refreshInbox(){
- if(!currentUser){inbox=[];drawInbox();return;}
- try {var results=await Promise.allSettled([api('notifications'),api('social/notifications')]);if(results.every(r=>r.status==='rejected'))throw results[0].reason;var regular=results[0].status==='fulfilled'&&Array.isArray(results[0].value)?results[0].value:[];var social=results[1].status==='fulfilled'&&Array.isArray(results[1].value)?results[1].value:[];inbox=[...regular,...social.map(x=>({...x,_social:true}))].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));drawInbox();}catch(e){console.warn('Notifications unavailable',e);drawInbox();var list=document.getElementById('notifications-list');if(list&&!inbox.length)list.innerHTML='<p>Notifications could not be loaded right now. Please try again shortly.</p>';}
+ const owner=currentUser?.id||null,seq=++inboxLoadSeq;
+ if(inboxOwner!==owner){inbox=[];inboxOwner=owner;inboxLoaded=false;inboxPartial=false;smartStatus('');drawInbox()}
+ if(!owner)return;
+ try{
+  const results=await Promise.allSettled([api('notifications'),api('social/notifications')]);
+  if(seq!==inboxLoadSeq||currentUser?.id!==owner)return;
+  const usable=r=>r.status==='fulfilled'&&Array.isArray(r.value);
+  inboxPartial=results.some(r=>!usable(r));
+  const regular=usable(results[0])?results[0].value:inbox.filter(n=>!n._social);
+  const social=usable(results[1])?results[1].value.map(x=>({...x,_social:true})):inbox.filter(n=>n._social);
+  inbox=[...regular,...social].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+  inboxLoaded=results.some(usable)||inboxLoaded;
+  smartStatus(inboxPartial?'Some updates could not be refreshed. Counts may be incomplete.':'');drawInbox();
+ }catch(e){if(seq!==inboxLoadSeq||currentUser?.id!==owner)return;inboxPartial=true;smartStatus('Notifications could not be refreshed. Try again.');drawInbox();}
 }
 function notificationDestination(n) {
  const signal = String(n?.kind || '') + ' ' + String(n?.title || '');
@@ -5603,13 +5633,40 @@ const notificationLabels = {chat:'Open chat', friends:'View friends', trackers:'
  },true);
 })();
 function drawInbox(){
- var count=inbox.filter(n=>!n.read_at).length;
- var badge=document.getElementById('notifications-count');badge.textContent=count>99?'99+':String(count);badge.hidden=!count;
- var mobileBadge=document.getElementById('sq-mobile-notifications-count');if(mobileBadge){mobileBadge.textContent=count>99?'99+':String(count);mobileBadge.hidden=!count;}
- var due=(current?.entries||[]).filter(e=>e.type==='debt'&&e.dueDate&&e.dueDate<=new Date(Date.now()+3*86400000).toISOString().slice(0,10)&&e.paymentStatus!=='disputed');
- var dueHtml=due.map(e=>'<div class="entry sq-notification-link" role="link" tabindex="0" data-due-entry="'+esc(e.id)+'"><div class="text"><b>'+esc(e.dueDate<new Date().toISOString().slice(0,10)?'Overdue':'Due soon')+'</b> · '+esc(e.from)+' owes '+esc(e.to)+' '+money(e.amount)+'<div class="note">Due '+esc(e.dueDate)+'</div></div></div>').join('');
- document.getElementById('notifications-list').innerHTML=(inbox.map(n=>'<div class="entry sq-notification-link" role="link" tabindex="0" data-notification-index="'+inbox.indexOf(n)+'"><div class="text"><b>'+esc(n.title)+'</b><div class="note">'+esc(n.message)+' · '+esc(new Date(n.created_at).toLocaleString())+'</div>'+(n.kind==='tracker_invite'&&n.invitation_id?'<button class="small-btn" data-invite-accept="'+esc(n.invitation_id)+'">Accept tracker</button> <button class="small-btn danger" data-invite-decline="'+esc(n.invitation_id)+'">Decline</button>':'')+(n.kind==='payment_pending'&&n.entry_id?'<button class="small-btn" data-confirm-payment="'+esc(n.entry_id)+'" data-tracker-id="'+esc(n.tracker_id)+'">Confirm payment</button> <button class="small-btn danger" data-dispute-payment="'+esc(n.entry_id)+'" data-tracker-id="'+esc(n.tracker_id)+'">Dispute</button>':'')+'</div>'+'<button type="button" class="small-btn sq-notification-action" data-notification-open="'+inbox.indexOf(n)+'">'+notificationLabels[notificationDestination(n)]+'</button>'+(n.read_at?'':'<button class="small-btn" data-read-notification="'+esc(n.id)+'">Mark read</button>')+'</div>').join('')||'<div class="sq-enhanced-empty"><strong>All caught up</strong><span>Payment updates, invitations and messages will appear here.</span></div>')+dueHtml;
+ const prefs=smartPrefs(),visible=inbox.filter(n=>smartVisible(n,prefs)),count=visible.filter(n=>!n.read_at).length;
+ const badge=document.getElementById('notifications-count');if(badge){badge.textContent=count>99?'99+':String(count);badge.hidden=!count}
+ const mobileBadge=document.getElementById('sq-mobile-notifications-count');if(mobileBadge){mobileBadge.textContent=count>99?'99+':String(count);mobileBadge.hidden=!count}
+ const filter=document.getElementById('sq-notification-filter')?.value||'all',now=new Date(),digest=smartDigest(visible,now.getTime());
+ const stat=(id,n)=>{const el=document.getElementById(id);if(el)el.textContent=inboxLoaded?String(n):'—'};
+ stat('dw-inbox-unread',count);stat('dw-inbox-attention',visible.filter(smartAttention).length);stat('dw-inbox-week',digest.total);
+ document.querySelectorAll('[data-dw-inbox-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.dwInboxFilter===filter)));
+ const names={expenses:'Expense updates',payments:'Payment updates',messages:'Messages & mentions',invites:'Invitations & friends',reminders:'Reminders'};
+ const digestEl=document.getElementById('dw-inbox-digest-body');if(digestEl)digestEl.innerHTML='<p>Updates received in the last seven days, based on available notifications. '+(inboxPartial?'Some updates may be missing.':'')+'</p><div class="dw-inbox-digest-grid">'+Object.keys(names).map(k=>'<div><small>'+names[k]+'</small><strong>'+digest.counts[k]+'</strong></div>').join('')+'</div>';
+ const groups=new Map(['Needs attention','Today','Yesterday','Earlier'].map(k=>[k,[]]));
+ const icons={payments:'↔',expenses:'▤',messages:'✉',invites:'＋',reminders:'◷'};
+ visible.filter(n=>smartMatches(n,filter)).forEach(n=>{
+  const i=inbox.indexOf(n),kind=smartKind(n),unread=!n.read_at;
+  const actions=(n.kind==='tracker_invite'&&n.invitation_id?'<button class="small-btn" data-invite-accept="'+esc(n.invitation_id)+'">Accept tracker</button> <button class="small-btn danger" data-invite-decline="'+esc(n.invitation_id)+'">Decline</button>':'')+(n.kind==='payment_pending'&&n.entry_id?'<button class="small-btn" data-confirm-payment="'+esc(n.entry_id)+'" data-tracker-id="'+esc(n.tracker_id)+'">Confirm payment</button> <button class="small-btn danger" data-dispute-payment="'+esc(n.entry_id)+'" data-tracker-id="'+esc(n.tracker_id)+'">Dispute</button>':'');
+  const row='<div class="entry sq-notification-link'+(unread?' sq-unread-notification':'')+'" role="link" tabindex="0" data-notification-index="'+i+'" data-sq-inbox-category="'+kind+'" data-sq-inbox-unread="'+unread+'"><span class="dw-inbox-icon" aria-hidden="true">'+icons[kind]+'</span><div class="text"><div class="dw-inbox-meta"><small>'+names[kind]+'</small>'+(unread?'<span class="dw-inbox-new">New</span>':'')+'</div><b>'+esc(n.title)+'</b><div class="note">'+esc(n.message)+' · '+esc(new Date(n.created_at).toLocaleString())+'</div><div class="dw-inbox-row-actions">'+actions+'<button type="button" class="small-btn sq-notification-action" data-notification-open="'+i+'">'+notificationLabels[notificationDestination(n)]+'</button>'+(unread?'<button class="small-btn" data-read-notification="'+esc(n.id)+'">Mark read</button>':'')+'</div></div></div>';
+  groups.get(smartGroup(n,now)).push(row);
+ });
+ const me=(current?.members||[]).find(m=>String(m.id)===String(currentUser?.id)||m.isYou),mine=me?.ledgerName||me?.name,daysAhead=new Date(now);daysAhead.setDate(daysAhead.getDate()+3);
+ const due=mine&&prefs.reminders!==false?(current?.entries||[]).filter(e=>e.type==='debt'&&e.dueDate&&e.dueDate<=smartLocalDate(daysAhead)&&e.paymentStatus!=='disputed'&&(e.from===mine||e.to===mine)):[];
+ let dueHtml='';if((filter==='all'||filter==='reminders')&&due.length)dueHtml='<section class="sq-inbox-column"><h3 class="sq-inbox-group">Dated expenses · current tracker</h3><p class="dw-inbox-reminder-note">Dates on recorded expenses, not a calculation of remaining unpaid balances.</p><div class="sq-inbox-items">'+due.map(e=>'<div class="entry sq-notification-link" role="link" tabindex="0" data-due-entry="'+esc(e.id)+'"><span class="dw-inbox-icon" aria-hidden="true">◷</span><div class="text"><b>'+esc(e.dueDate<smartLocalDate(now)?'Past due date':'Upcoming due date')+'</b><div class="note">'+esc(e.from)+' → '+esc(e.to)+' · '+esc(money(e.amount))+' · '+esc(e.dueDate)+'</div></div></div>').join('')+'</div></section>';
+ const rows=[...groups].filter(([k,v])=>v.length).map(([k,v])=>'<section class="sq-inbox-column"><h3 class="sq-inbox-group">'+k+' <span>'+v.length+'</span></h3><div class="sq-inbox-items">'+v.join('')+'</div></section>').join('');
+ document.getElementById('notifications-list').innerHTML=rows||dueHtml?'<div class="sq-inbox-columns dw-smart-inbox">'+rows+dueHtml+'</div>':'<div class="sq-enhanced-empty"><strong>'+(!inboxLoaded?'Waiting for updates':filter==='all'?'All caught up':'Nothing matches this filter')+'</strong><span>'+(!inboxLoaded?'Refresh to load notifications.':'New notifications will appear here.')+'</span></div>';
+ const mark=document.getElementById('dw-inbox-mark-all');if(mark)mark.disabled=!visible.some(n=>!n.read_at&&smartMatches(n,filter));
 }
+document.querySelectorAll('[data-dw-inbox-filter]').forEach(b=>b.onclick=()=>{document.getElementById('sq-notification-filter').value=b.dataset.dwInboxFilter;drawInbox()});
+document.getElementById('sq-notification-filter').onchange=drawInbox;
+document.getElementById('dw-inbox-refresh').onclick=refreshInbox;
+document.getElementById('dw-inbox-settings').onclick=()=>{document.getElementById('notifications-toggle').setAttribute('aria-expanded','false');openSettingsPage();document.getElementById('settings-tab-notifications')?.click();document.getElementById('sq-notification-preferences')?.scrollIntoView({block:'start'})};
+document.getElementById('dw-inbox-mark-all').onclick=async function(){
+ const owner=currentUser?.id,filter=document.getElementById('sq-notification-filter').value,targets=inbox.filter(n=>!n.read_at&&smartVisible(n,smartPrefs())&&smartMatches(n,filter));if(!owner||!targets.length)return;
+ this.disabled=true;let failed=0;for(let i=0;i<targets.length;i+=5){if(currentUser?.id!==owner)return;const batch=targets.slice(i,i+5);const results=await Promise.allSettled(batch.map(n=>api((n._social?'social/notifications/':'notifications/')+encodeURIComponent(n.id),'PATCH',{})));if(currentUser?.id!==owner)return;results.forEach((r,j)=>{if(r.status==='fulfilled'){const n=batch[j];const match=inbox.find(x=>String(x.id)===String(n.id)&&!!x._social===!!n._social);if(match)match.read_at=new Date().toISOString()}else failed++})}
+ drawInbox();await refreshInbox();if(currentUser?.id===owner&&failed)smartStatus(failed+' notifications could not be marked read. Try again.');
+};
+window.addEventListener('dw-notification-preferences-changed',()=>drawInbox());
 document.getElementById('notifications-toggle').onclick=function(){
  settingsRoute('home');document.body.classList.add('notifications-view');
  this.setAttribute('aria-expanded','true');history.replaceState(null,'',location.pathname+location.search+'#notifications');
@@ -5630,8 +5687,8 @@ document.getElementById('notifications-list').addEventListener('click',async fun
   t.textContent='Saving…';
   try{
    // Persist the read state on the server, so it stays read after a reload.
-   var notification=inbox.find(n=>String(n.id)===notificationId);await api((notification?._social?'social/notifications/':'notifications/')+encodeURIComponent(notificationId),'PATCH',{});
-   var found=inbox.find(n=>String(n.id)===notificationId);
+   var notification=inbox[Number(t.closest('[data-notification-index]')?.dataset.notificationIndex)];if(!notification||String(notification.id)!==notificationId)throw Error('Notification changed. Refresh and try again.');await api((notification?._social?'social/notifications/':'notifications/')+encodeURIComponent(notificationId),'PATCH',{});
+   var found=inbox.find(n=>String(n.id)===notificationId&&!!n._social===!!notification._social);
    if(found)found.read_at=new Date().toISOString();
    drawInbox();
    // Sync any other notifications that arrived in the meantime.
@@ -7241,26 +7298,24 @@ function decorate(){if(!historyEl)return;historyEl.querySelectorAll('.entry').fo
 if(historyEl){new MutationObserver(function(){decorate();}).observe(historyEl,{childList:true});decorate();}
 const api = (...args) => window.squareUpApi(...args);
 var defaults={expenses:true,payments:true,messages:true,mentions:true,reminders:true};var prefs=Object.assign({},defaults);
+let prefsOwner=null,prefsSeq=0;window.dwInboxPreferences=owner=>owner&&owner===prefsOwner?{...prefs}:{};
 var prefStatus=document.getElementById('sq-pref-status');
 function paintPrefs(){document.querySelectorAll('[data-sq-pref]').forEach(function(el){el.checked=prefs[el.dataset.sqPref]!==false;});filterInbox();}
-try{prefs=Object.assign(prefs,JSON.parse(localStorage.getItem('squareup_notification_preferences')||'{}'));}catch(e){}
+
 paintPrefs();
 async function loadPreferences(){
- try{var remote=await api('notification-preferences');prefs=Object.assign({},defaults,remote);localStorage.setItem('squareup_notification_preferences',JSON.stringify(prefs));paintPrefs();if(prefStatus)prefStatus.textContent='Preferences synced with your account.';}
+ const owner=window.dwSearchAccess?.snapshot?.()?.userId||null,seq=++prefsSeq;if(!owner)return;prefsOwner=owner;prefs={...defaults};paintPrefs();try{var remote=await api('notification-preferences');if(seq!==prefsSeq||window.dwSearchAccess?.snapshot?.()?.userId!==owner)return;prefs=Object.assign({},defaults,remote);paintPrefs();if(prefStatus)prefStatus.textContent='Preferences synced with your account.';}
  catch(e){if(prefStatus)prefStatus.textContent='Could not sync preferences: '+e.message;}
 }
 document.querySelectorAll('[data-sq-pref]').forEach(function(el){el.addEventListener('change',async function(){
- var key=el.dataset.sqPref, desired=el.checked; prefs[key]=desired;filterInbox();
+ var key=el.dataset.sqPref, desired=el.checked,owner=window.dwSearchAccess?.snapshot?.()?.userId;if(!owner)return;prefsOwner=owner;prefs[key]=desired;filterInbox();
  if(prefStatus)prefStatus.textContent='Saving…';el.disabled=true;
- try{try{await api('notification-preferences','PATCH',{[key]:desired});}catch(saveError){if(saveError.status!==405)throw saveError;await api('notification-preferences','PUT',{[key]:desired});}localStorage.setItem('squareup_notification_preferences',JSON.stringify(prefs));if(prefStatus)prefStatus.textContent='Saved to your account.';}
+ try{try{await api('notification-preferences','PATCH',{[key]:desired});}catch(saveError){if(saveError.status!==405)throw saveError;await api('notification-preferences','PUT',{[key]:desired});}if(window.dwSearchAccess?.snapshot?.()?.userId!==owner)return;if(prefStatus)prefStatus.textContent='Saved to your account.';}
  catch(e){prefs[key]=!desired;el.checked=!desired;filterInbox();if(prefStatus)prefStatus.textContent='Could not save: '+e.message;}
  finally{el.disabled=false;}
 });});
-if(typeof supabase!=='undefined'&&supabase.auth){supabase.auth.onAuthStateChange(function(event,session){if(session&&event==='SIGNED_IN')loadPreferences();});supabase.auth.getSession().then(function(r){if(r.data&&r.data.session)loadPreferences();});}
-function notificationType(kind){kind=String(kind||'').toLowerCase();if(kind.includes('mention'))return 'mentions';if(kind.includes('message')||kind.includes('chat'))return 'messages';if(kind.includes('payment')||kind.includes('confirm')||kind.includes('dispute'))return 'payments';if(kind.includes('due')||kind.includes('remind'))return 'reminders';return 'expenses';}
-var inboxEl=document.getElementById('notifications-list');
-function filterInbox(){if(!inboxEl)return;var rows=Array.from(inboxEl.querySelectorAll(':scope > .entry'));var notifications=(typeof inbox!=='undefined'&&Array.isArray(inbox))?inbox:[];rows.forEach(function(row,i){var type=i<notifications.length?notificationType(notifications[i].kind):'reminders';row.hidden=prefs[type]===false;});}
-if(inboxEl){filterInbox();}
+if(typeof supabase!=='undefined'&&supabase.auth){supabase.auth.onAuthStateChange(function(event,session){if(session&&event==='SIGNED_IN')loadPreferences();if(event==='SIGNED_OUT'){prefsOwner=null;prefs={...defaults};prefsSeq++;paintPrefs();}});supabase.auth.getSession().then(function(r){if(r.data&&r.data.session)loadPreferences();});}
+function filterInbox(){window.dispatchEvent(new Event('dw-notification-preferences-changed'))}
 })();
 </script>
 
@@ -7308,69 +7363,6 @@ exportButton?.addEventListener('click',function(){
  visible.forEach(row=>{const type=row.querySelector('.tag')?.textContent.trim()||'';const description=row.querySelector('.text')?.childNodes[0]?.textContent||row.querySelector('.text')?.textContent||'';const details=row.querySelector('.note')?.textContent||'';lines.push([type,description,details,new Date().toISOString()].map(quote).join(','));});
  const blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='doweo-expenses-'+new Date().toISOString().slice(0,10)+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
-const notificationList=document.getElementById('notifications-list'),notificationFilter=document.getElementById('sq-notification-filter');
-function notificationCategory(kind,title){const k=(String(kind||'')+' '+String(title||'')).toLowerCase();return /payment|paid back|settle|confirm|dispute/.test(k)?'payments':/chat|message|mention/.test(k)?'messages':'expenses';}
-let inboxOrganizeRequest=0;
-function organizeInbox(){
- if(!notificationList)return;
- // Preserve the existing notification elements and their action handlers.
- const old=notificationList.querySelector('.sq-inbox-columns');
- if(old){old.querySelectorAll('.entry').forEach(row=>notificationList.append(row));old.remove();}
- notificationList.querySelectorAll('.sq-inbox-group').forEach(el=>el.remove());
- const rows=Array.from(notificationList.querySelectorAll(':scope > .entry'));
- if(!rows.length)return;
- const source=typeof inbox!=='undefined'&&Array.isArray(inbox)?inbox:[];
- const columns=document.createElement('div');columns.className='sq-inbox-columns sq-inbox-flat';
- const section=document.createElement('section');section.className='sq-inbox-column';
- const items=document.createElement('div');items.className='sq-inbox-items';
- section.append(items);columns.append(section);
- rows.forEach((row,i)=>{
-  const n=source[i];
-  row.dataset.sqInboxCategory=n?notificationCategory(n.kind,n.title):notificationCategory('',row.querySelector('b')?.textContent);
-  row.dataset.sqInboxUnread=n&&!n.read_at?'true':'false';
-  row.classList.toggle('sq-unread-notification',row.dataset.sqInboxUnread==='true');
-  items.append(row);
- });
- notificationList.prepend(columns);
- filterRows();
-}
-function filterRows(){
- if(!notificationList)return;
- const selection=notificationFilter?.value||'all';
- notificationList.querySelectorAll('.sq-inbox-column').forEach(section=>{
-  let visible=0;
-  section.querySelectorAll('.entry').forEach(row=>{
-   const type=row.dataset.sqInboxCategory;
-   const matches=selection==='all'||(selection==='unread'&&row.dataset.sqInboxUnread==='true')||selection===type;
-   row.hidden=!matches; if(matches)visible++;
-  });
-  section.hidden=visible===0;const count=section.querySelector('.sq-inbox-count');if(count)count.textContent=String(visible);
- });
- // Never leave a blank notification panel with no explanation when a filter has no matches.
- let empty=notificationList.querySelector('.sq-inbox-filter-empty');
- const hasMatches=Array.from(notificationList.querySelectorAll('.sq-inbox-column')).some(section=>!section.hidden);
- if(!hasMatches){
-  if(!empty){empty=document.createElement('div');empty.className='sq-inbox-filter-empty dw-guided-empty';empty.setAttribute('role','status');notificationList.append(empty);}
-  empty.replaceChildren();
-  var heading=document.createElement('strong');heading.textContent=selection==='all'?'All caught up':'Nothing matches this filter';
-  var note=document.createElement('p');note.textContent=selection==='all'?'New expenses, payments and messages will appear here.':'Try another filter to find notifications.';
-  empty.append(heading,note);
-  if(selection!=='all'){
-    var reset=document.createElement('button');reset.type='button';reset.className='dw-guided-empty-action';reset.textContent='Show all notifications';
-    reset.addEventListener('click',function(){if(notificationFilter){notificationFilter.value='all';filterRows();}});
-    empty.append(reset);
-  }
- }else if(empty){empty.remove();}
-}
-notificationFilter?.addEventListener('change',function(){if(!notificationList.querySelector('.sq-inbox-columns')){organizeInbox();}else{filterRows();}});
-window.addEventListener('sq-trackers-updated',organizeInbox);
-if(notificationList){
- const observer=new MutationObserver(records=>{
-  if(!records.some(r=>Array.from(r.addedNodes).some(n=>n.nodeType===1&&n.classList.contains('entry'))))return;
-  observer.disconnect();organizeInbox();observer.observe(notificationList,{childList:true});
- });
- organizeInbox();observer.observe(notificationList,{childList:true});
-}
 const tour=document.getElementById('sq-replay-tour');if(tour){const original=tour.click.bind(tour);let prompted=false;function maybeTour(){if(prompted)return;prompted=true;try{if(localStorage.getItem('sq_tour_seen_v1'))return;localStorage.setItem('sq_tour_seen_v1','1');}catch(e){return;}if(document.getElementById('sq-tour-overlay')?.hidden)original();}window.addEventListener('load',()=>{setTimeout(()=>{if(document.querySelector('#tracker-dashboard')&&!document.body.classList.contains('auth-view')&&document.body.classList.contains('logged-in'))maybeTour();},1800);});}
 })();
 </script>
@@ -13220,6 +13212,46 @@ html body #sq-mobile-more-sheet#sq-mobile-more-sheet .dw-more-category-v6 .dw-mo
 html body #sq-mobile-more-sheet#sq-mobile-more-sheet .dw-more-category-detail .dw-more-group-body{grid-template-columns:minmax(0,1fr)!important}
 html body #sq-mobile-more-sheet#sq-mobile-more-sheet .dw-more-category-v6 button:focus-visible,html body #sq-mobile-more-sheet#sq-mobile-more-sheet .dw-more-category-v6 a:focus-visible{outline:2px solid #60F1AD!important;outline-offset:2px}
 }
+
+/* UI_RELEASE: doweo-smart-notifications-20261201-v1 */
+html body.notifications-view #notifications-page #notifications-panel{background:#102B40!important;border:1px solid #355E72!important;border-radius:20px!important;box-shadow:none!important;padding:clamp(14px,2.5vw,28px)!important}
+html body #notifications-page .dw-smart-inbox-top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+html body #notifications-page .dw-smart-inbox-top h3{font-size:23px;margin:0 0 4px;color:#F3F8FC!important}
+html body #notifications-page .dw-smart-inbox-top p,html body #notifications-page .dw-inbox-digest p,html body #notifications-page .dw-inbox-reminder-note{font-size:13px;color:#ABC6D7!important;margin:0 0 8px}
+html body #notifications-page .dw-smart-inbox-actions{display:flex;gap:8px}
+html body #notifications-page :is(.dw-smart-inbox-actions button,.dw-inbox-filters button,#dw-inbox-mark-all){min-height:40px!important;padding:8px 12px!important;white-space:nowrap;background:#173750!important;color:#F3F8FC!important;border:1px solid #355E72!important;border-radius:10px!important;box-shadow:none!important;font-weight:600!important;font-size:13px!important}
+html body #notifications-page .dw-inbox-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+html body #notifications-page .dw-inbox-summary>div{min-width:0;padding:14px;background:#173750;border:1px solid #355E72;border-radius:13px}
+html body #notifications-page .dw-inbox-summary small,html body #notifications-page .dw-inbox-digest-grid small{display:block;color:#ABC6D7!important;font-size:12px}
+html body #notifications-page .dw-inbox-summary strong{display:block;color:#F3F8FC!important;font-size:26px;margin-top:4px}
+html body #notifications-page .dw-inbox-summary>div:first-child strong{color:#60F1AD!important}
+html body #notifications-page .dw-inbox-digest{background:#173750;border:1px solid #355E72;border-radius:13px;padding:12px 15px;margin:0 0 18px}
+html body #notifications-page .dw-inbox-digest summary{display:flex;justify-content:space-between;cursor:pointer;font-weight:700;color:#F3F8FC!important}
+html body #notifications-page #dw-inbox-digest-body{padding-top:12px}
+html body #notifications-page .dw-inbox-digest-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+html body #notifications-page .dw-inbox-digest-grid strong{font-size:20px;color:#F3F8FC!important}
+html body #notifications-page .sq-notification-tools{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}
+html body #notifications-page #sq-notification-filter[hidden]{display:none!important}
+html body #notifications-page .dw-inbox-filters{display:flex;align-items:center;gap:6px;overflow-x:auto;max-width:100%;padding:2px;scrollbar-width:thin}
+html body #notifications-page .dw-inbox-filters button[aria-pressed=true]{background:#60F1AD!important;color:#0A1B2E!important;border-color:#60F1AD!important}
+html body #notifications-page #dw-inbox-mark-all:disabled{opacity:.45;cursor:default}
+html body #notifications-page #dw-inbox-status{color:#ABC6D7!important;font-size:13px;margin:0}
+html body #notifications-page #dw-inbox-status:empty{display:none!important}
+html body #notifications-page .dw-smart-inbox{display:block!important;width:100%!important;max-width:none!important}
+html body #notifications-page .dw-smart-inbox .sq-inbox-column{background:transparent!important;border:0!important;width:100%!important;max-width:none!important;padding:0!important;margin:0 0 18px!important;box-sizing:border-box}
+html body #notifications-page .dw-smart-inbox .sq-inbox-group{font-size:13px!important;color:#ABC6D7!important;display:flex!important;justify-content:space-between;align-items:center;margin:16px 0 9px!important}
+html body #notifications-page .dw-smart-inbox .sq-inbox-items{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+html body.notifications-view #notifications-page #notifications-list .dw-smart-inbox .entry{display:flex!important;align-items:flex-start!important;gap:12px!important;min-width:0!important;box-sizing:border-box!important;padding:14px!important;margin:0!important;border:1px solid #355E72!important;border-radius:13px!important;background:#173750!important;color:#F3F8FC!important;box-shadow:none!important}
+html body.notifications-view #notifications-page #notifications-list .dw-smart-inbox .entry.sq-unread-notification{border-left:3px solid #60F1AD!important;background:#204158!important}
+html body #notifications-page .dw-smart-inbox .entry .text{flex:1;min-width:0;overflow-wrap:anywhere}
+html body #notifications-page .dw-inbox-icon{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:10px;background:#102B40;color:#60F1AD!important;font-size:19px}
+html body #notifications-page .dw-inbox-meta{display:flex;justify-content:space-between;gap:4px;color:#ABC6D7!important;margin-bottom:4px}
+html body #notifications-page .dw-inbox-new{font-size:11px;color:#60F1AD!important;font-weight:700}
+html body #notifications-page .dw-inbox-row-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+html body.notifications-view #notifications-page #notifications-list .dw-inbox-row-actions button{min-height:38px!important;padding:7px 10px!important;font-size:12px!important;margin:0!important;border-radius:8px!important;background:#102B40!important;color:#F3F8FC!important;border:1px solid #355E72!important;box-shadow:none!important}
+html body.notifications-view #notifications-page #notifications-list .dw-inbox-row-actions button.sq-notification-action{background:#60F1AD!important;color:#0A1B2E!important;border-color:#60F1AD!important}
+@media(max-width:1100px){html body #notifications-page .dw-smart-inbox .sq-inbox-items{grid-template-columns:minmax(0,1fr)!important}}
+@media(max-width:900px){html body #notifications-page .dw-inbox-summary{gap:6px}html body #notifications-page .dw-inbox-summary>div{padding:10px 8px}html body #notifications-page .dw-inbox-summary small{font-size:11px}html body #notifications-page .dw-inbox-summary strong{font-size:22px}html body #notifications-page .dw-inbox-filters button,html body #notifications-page .dw-inbox-row-actions button{min-height:44px!important}html body #notifications-page .dw-smart-inbox .entry{gap:9px!important}}
 </style>
 
 <!-- Recent activity: remove colored separator lines without changing other panels. -->
