@@ -30,6 +30,26 @@
 /* UI_RELEASE: doweo-mobile-overview-approved-20261130-v1 */
 @layer dwMobileOverviewApproved {
  @media(max-width:900px){
+  /* UI_RELEASE: doweo-mobile-overview-launch-tabs-20261130-v2
+     The fixed header is outside normal flow. Reserve its measured height once,
+     then place the Overview tabs immediately after that clearance. */
+  html body:not(.sq-auth-guest):not(.sq-auth-loading):not(.trackers-view):not(.analytics-view):not(.settings-view):not(.friends-view):not(.notifications-view):not(.about-view):not(.split-view):not(.sq-bills-open):not(.sq-finance-open):not(.dw-chats-open):not(.chat-view):not(.dw-polls-open):not(.sqev-page-open):not(.dw-all-secondary-view):has(>.wrap>#tracker-dashboard.dw-mobile-layered-home.sq-tab-overview:not(.dw-template-original):not([hidden])){
+   padding-top:calc(var(--dw-mobile-content-top,calc(max(10px,env(safe-area-inset-top,0px)) + 76px)) - 4px)!important
+  }
+  html body:not(.sq-auth-guest):not(.sq-auth-loading):not(.trackers-view):not(.analytics-view):not(.settings-view):not(.friends-view):not(.notifications-view):not(.about-view):not(.split-view):not(.sq-bills-open):not(.sq-finance-open):not(.dw-chats-open):not(.chat-view):not(.dw-polls-open):not(.sqev-page-open):not(.dw-all-secondary-view):has(>.wrap>#tracker-dashboard.dw-mobile-layered-home.sq-tab-overview:not(.dw-template-original):not([hidden]))>.wrap{
+   padding-block-start:0!important;margin-block-start:0!important;
+   display:block!important;gap:0!important;min-height:0!important
+  }
+  html body:not(.sq-auth-guest):not(.sq-auth-loading):not(.trackers-view):not(.analytics-view):not(.settings-view):not(.friends-view):not(.notifications-view):not(.about-view):not(.split-view):not(.sq-bills-open):not(.sq-finance-open):not(.dw-chats-open):not(.chat-view):not(.dw-polls-open):not(.sqev-page-open):not(.dw-all-secondary-view):has(>.wrap>#tracker-dashboard.dw-mobile-layered-home.sq-tab-overview:not(.dw-template-original):not([hidden]))>.wrap>.sq-mobile-top{
+   position:fixed!important;margin-block:0!important
+  }
+  html body:not(.sq-auth-guest):not(.sq-auth-loading):not(.trackers-view):not(.analytics-view):not(.settings-view):not(.friends-view):not(.notifications-view):not(.about-view):not(.split-view):not(.sq-bills-open):not(.sq-finance-open):not(.dw-chats-open):not(.chat-view):not(.dw-polls-open):not(.sqev-page-open):not(.dw-all-secondary-view):has(>.wrap>#tracker-dashboard.dw-mobile-layered-home.sq-tab-overview:not(.dw-template-original):not([hidden]))>.wrap>header.tracker-heading{
+   display:none!important;min-height:0!important;height:0!important;margin:0!important;padding:0!important
+  }
+  html body:not(.sq-auth-guest):not(.sq-auth-loading):not(.trackers-view):not(.analytics-view):not(.settings-view):not(.friends-view):not(.notifications-view):not(.about-view):not(.split-view):not(.sq-bills-open):not(.sq-finance-open):not(.dw-chats-open):not(.chat-view):not(.dw-polls-open):not(.sqev-page-open):not(.dw-all-secondary-view):has(>.wrap>#tracker-dashboard.dw-mobile-layered-home.sq-tab-overview:not(.dw-template-original):not([hidden]))>.wrap>#tracker-dashboard.dw-mobile-layered-home.sq-tab-overview{
+   margin-block-start:0!important;padding-block-start:0!important;
+   min-height:0!important;top:auto!important;transform:none!important
+  }
   html body #tracker-dashboard.dw-mobile-layered-home.sq-tab-overview:not(.dw-template-original)>.sq-workspace-tabs{
    display:grid!important;visibility:visible!important;position:relative!important;inset:auto!important;transform:none!important;
    width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;min-height:40px!important;max-height:none!important;
