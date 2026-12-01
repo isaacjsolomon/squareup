@@ -1861,11 +1861,67 @@ if (
     // PERSONAL FINANCE HUB
     if (parts[0] === 'finance' && parts[1] === 'transactions') {
       if (parts.length === 2 && method === 'GET') {
-        return json(await db('squareup_personal_transactions', {
-          filters: { user_id: 'eq.' + me.id },
-          order: 'occurred_on.desc,created_at.desc',
-          limit: 300
-        }));
+        // Use the signed-in member's ledger name within each tracker.
+        async function allRows(table, options) {
+          const rows = [];
+          for (let offset = 0; ; offset += 500) {
+            const page = await db(table, {
+              ...options, filters: {...options.filters, offset}, limit: 500
+            });
+            rows.push(...page);
+            if (page.length < 500) return rows;
+          }
+        }
+        const [personal, memberships] = await Promise.all([
+          allRows('squareup_personal_transactions', {
+            filters: {user_id: 'eq.' + me.id}, order: 'id.asc'
+          }),
+          allRows('tracker_members', {
+            select: 'tracker_id,name,tracker:trackers(name,currency)',
+            filters: {user_id: 'eq.' + me.id}, order: 'tracker_id.asc'
+          })
+        ]);
+        const byTracker = new Map(memberships.map(m => [m.tracker_id, m]));
+        const ids = [...byTracker.keys()];
+        const rates = new Map();
+        for (let i = 0; i < ids.length; i += 50) {
+          const debts = await allRows('tracker_entries', {
+            select: 'id,tracker_id,from_name,to_name,amount,original_amount,original_currency,note,created_at,date_label,payment_status',
+            filters: {tracker_id: 'in.(' + ids.slice(i, i + 50).join(',') + ')', type: 'eq.debt'},
+            order: 'id.asc'
+          });
+          for (const debt of debts) {
+            if ((debt.payment_status || 'confirmed') !== 'confirmed') continue;
+            const member = byTracker.get(debt.tracker_id);
+            const name = member.name.toLowerCase();
+            const income = debt.to_name.toLowerCase() === name;
+            if (!income && debt.from_name.toLowerCase() !== name) continue;
+            const currency = member.tracker?.currency || 'USD';
+            let amount = Number(debt.amount);
+            if (currency !== 'USD') {
+              if (debt.original_currency === 'USD' && Number(debt.original_amount) > 0) {
+                amount = Number(debt.original_amount);
+              } else {
+                if (!rates.has(currency)) rates.set(currency, await exchangeRate(currency, 'USD'));
+                amount = Math.round(amount * rates.get(currency) * 100) / 100;
+              }
+            }
+            const date = new Date(debt.date_label || debt.created_at);
+            const note = String(debt.note || '');
+            const category = note.match(/^\[Category: ([^\]]+)\]\s*/);
+            const other = income ? debt.from_name : debt.to_name;
+            personal.push({
+              id: 'tracker-' + debt.id, source: 'tracker', kind: income ? 'income' : 'expense',
+              description: (note.slice(category?.[0].length || 0) || (income ? 'Owed by ' : 'Owed to ') + other)
+                + ' · ' + (member.tracker?.name || 'Tracker'),
+              category: category?.[1] || 'Tracker debt', amount, currency: 'USD',
+              occurred_on: Number.isFinite(+date) ? date.toISOString().slice(0,10) : debt.created_at.slice(0,10),
+              created_at: debt.created_at
+            });
+          }
+        }
+        return json(personal.sort((a,b) => b.occurred_on.localeCompare(a.occurred_on)
+          || String(b.created_at).localeCompare(String(a.created_at))));
       }
 
       if (parts.length === 2 && method === 'POST') {
