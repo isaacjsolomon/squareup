@@ -97,7 +97,7 @@
   html body #dw-mobile-home-layered .dw-mh-personal-summary{order:0!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));padding:11px 7px;background:#102B40F5;border:1px solid #355E72;border-radius:15px;min-width:0}
   html body #dw-mobile-home-layered .dw-mh-personal-stat{display:flex;gap:8px;align-items:center;padding:0 7px;min-width:0}
   html body #dw-mobile-home-layered .dw-mh-personal-stat+.dw-mh-personal-stat{border-left:1px solid #355E72}
-  html body #dw-mobile-home-layered .dw-mh-personal-stat>div{min-width:0}
+  html body #dw-mobile-home-layered .dw-mh-personal-stat>span:last-child{min-width:0}
   html body #dw-mobile-home-layered .dw-mh-personal-stat small{display:block;font-size:11px!important;line-height:1.25;color:#ABC6D7!important;-webkit-text-fill-color:#ABC6D7!important}
   html body #dw-mobile-home-layered .dw-mh-personal-stat strong{display:block;font-size:clamp(14px,4.25vw,20px)!important;font-weight:750;line-height:1.25;color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important;overflow-wrap:anywhere}
   html body #dw-mobile-home-layered .dw-mh-personal-icon{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#60F1AD;color:#0A1B2E;flex:0 0 26px}
@@ -11975,8 +11975,8 @@ const h=Math.ceil(sidebar.getBoundingClientRect().height);if(h>0)workspace.style
   <button type="button" data-mh-action="quick-payment"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v18l-5-3-5 3V3zM10 9h4m-4 4h4"/></svg><span class="dw-mh-action-text">Log payment</span></button>
 </div>
 <div class="dw-mh-personal-summary" aria-label="All-time private personal finance totals">
-  <div class="dw-mh-personal-stat"><span class="dw-mh-personal-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></span><div><small>Total income</small><strong id="dw-mh-income">—</strong></div></div>
-  <div class="dw-mh-personal-stat"><span class="dw-mh-personal-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></span><div><small>Total spending</small><strong id="dw-mh-spending">—</strong></div></div>
+  <button type="button" class="dw-mh-personal-stat" style="background:transparent;border:0;text-align:start;cursor:pointer;font:inherit"><span class="dw-mh-personal-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></span><span><small>Total income</small><strong id="dw-mh-income">—</strong></span></button>
+  <button type="button" class="dw-mh-personal-stat" style="background:transparent;border:0;text-align:start;cursor:pointer;font:inherit"><span class="dw-mh-personal-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></span><span><small>Total spending</small><strong id="dw-mh-spending">—</strong></span></button>
 </div>
 <div class="dw-mh-snapshot" aria-label="Balance breakdown">
   <div class="dw-mh-stat"><span>Owed to you</span><strong id="dw-mh-owed">—</strong></div>
@@ -12003,6 +12003,7 @@ const h=Math.ceil(sidebar.getBoundingClientRect().height);if(h>0)workspace.style
  home.querySelectorAll('[data-mh-action]').forEach(button=>button.onclick=()=>{const target=by(button.dataset.mhAction);if(!target)return;if(typeof target.onclick==='function')target.onclick.call(target);else target.click();});
  byIdLocal('dw-mh-members').onclick=()=>tab('members');byIdLocal('dw-mh-upcoming').onclick=()=>tab('bills');home.querySelector('.dw-mh-see-all').onclick=()=>tab('expenses');
  function byIdLocal(id){return home.querySelector('#'+id);}
+ home.querySelectorAll('.dw-mh-personal-stat').forEach(button=>button.addEventListener('click',()=>by('nav-cashflow')?.click()));
  byIdLocal('dw-mh-all-trackers').onclick=()=>by('nav-trackers')?.click();byIdLocal('dw-mh-all-bills').onclick=()=>tab('bills');
  let tileSignature='';
  let previousTrackerRailScroll=0;

@@ -186,7 +186,12 @@
 
  const statGrid=document.createElement('div');statGrid.className='dw-ref-stats';
  function stat(id,title,icon,detail){
-  const article=document.createElement('article');article.className='dw-ref-stat';article.id=id;
+  const opensCashFlow=id==='dw-ref-stat-income'||id==='dw-ref-stat-spend';
+  const article=document.createElement(opensCashFlow?'button':'article');article.className='dw-ref-stat';article.id=id;
+  if(opensCashFlow){
+   article.type='button';article.style.textAlign='start';article.style.cursor='pointer';
+   article.addEventListener('click',()=>document.getElementById('nav-cashflow')?.click());
+  }
   const name=document.createElement('span');name.className='dw-ref-stat-label';name.textContent=title;
   const top=document.createElement('div');top.className='dw-ref-stat-heading';
   top.append(name);
