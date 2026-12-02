@@ -2,6 +2,71 @@
 <html lang="en" class="sq-auth-loading">
 <head>
 <style id="dw-wrapped-stories-20261201">
+/* Shared application surfaces and navigation interaction states. */
+@layer dwNightShell {
+:root {
+ --dw-night: #071722;
+ --dw-night-panel: #112733;
+ --dw-night-raised: #193340;
+ --dw-night-edge: #385463;
+ --dw-night-text: #f2f7fb;
+ --dw-night-muted: #b0c6d2;
+ --dw-night-mint: #68e7b8;
+ --dw-night-surface: linear-gradient(145deg,#172e3b,#0d202b);
+}
+body {
+ --surface-1:var(--dw-night-panel)!important;
+ --surface-2:var(--dw-night-raised)!important;
+ --border:var(--dw-night-edge)!important;
+ --bg:var(--dw-night)!important;
+ background-color:var(--dw-night)!important;
+}
+:is(.sidebar,.sq-mobile-nav,#dw-all-top-tabs,.sq-workspace-tabs,.sq-mobile-header){
+ background:linear-gradient(115deg,#0b1e2a,#071621)!important;
+ border-color:var(--dw-night-edge)!important;color:var(--dw-night-text)!important;
+ box-shadow:0 1px 0 #7296a522!important;
+}
+:is(.squareup-nav,.sq-mobile-nav,.sq-workspace-tabs,#dw-all-top-tabs) button:not(.sq-add){
+ background:transparent!important;color:var(--dw-night-text)!important;-webkit-text-fill-color:currentColor!important;
+}
+:is(.squareup-nav,.sq-workspace-tabs,#dw-all-top-tabs) button:is(.active,[aria-current=page],[aria-selected=true]){
+ background:linear-gradient(100deg,#1d4848,#19313e)!important;color:#b6ffe3!important;
+ border-color:#498a80!important;border-radius:12px!important;
+}
+.sq-mobile-nav button.active:not(.sq-add){color:var(--dw-night-mint)!important}
+:is(.dw-trip-cost-panel,.dw-trip-panel,.dw-trip-progress-panel,.sq-ng-workspace-card,.dw-more-settings-row,.sq-auth-glass,.dw-ref-paper,.dw-ref-stat,.dw-mh-stat,.dw-mh-finance-panel,.sq-bills-card,.sq-bills-row,.dw-inbox-card,.sq-analytics-panel,.analytics-stat,.sq-recap-stat,.sqev-box,.sqev-calendar-panel,.sb-panel,.sq-recent-row,.sq-return-row,.dw-cash-recent-row,.card.modal,.sq-practical-modal,.sq-action-modal-inner,.dw-wr-card,.dw-mh-actions button){
+ background:var(--dw-night-surface)!important;color:var(--dw-night-text)!important;
+ border:1px solid var(--dw-night-edge)!important;border-radius:13px!important;
+ box-shadow:0 3px 14px #05121c26!important;
+}
+:is(.dw-ref-paper,.sqev-box,.sq-bills-card,.sq-analytics-panel,.dw-inbox-card,.dw-ref-stat,.dw-mh-stat,.analytics-stat,.sb-panel) :where(h2,h3,h4,strong,.dw-ref-stat-amount,.dw-ref-stat-value){
+ color:var(--dw-night-text)!important;-webkit-text-fill-color:currentColor!important;
+}
+:is(.dw-ref-greeting,.dw-mh-hero){
+ background-color:#102b37!important;
+ background-image:linear-gradient(90deg,#091c2ce8,#0a202a70),url("https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1440&q=78")!important;
+ background-position:center 48%!important;background-size:cover!important;color:var(--dw-night-text)!important;
+ padding:clamp(12px,2vw,26px)!important;border-radius:14px!important;box-sizing:border-box;
+}
+:is(.dw-ref-balance-pill,.dw-mh-smart){background:linear-gradient(120deg,#174b4b,#0b2932)!important;border:1px solid #518e83!important;color:#d6fff0!important}
+:is(.dw-standalone-back,.dw-mobile-section-back,.dw-more-category-back,.dw-trip-directory-back,.sq-bills-back,.sqev-back,.dw-ref-trackers-arrow,button[data-wr-move],button[id$="-back"],button[id$="-prev"],button[id$="-next"],button[aria-label^="Previous"],button[aria-label^="Next"]){
+ background:var(--dw-night-surface)!important;color:var(--dw-night-text)!important;-webkit-text-fill-color:currentColor!important;
+ border:1px solid var(--dw-night-edge)!important;border-radius:11px!important;box-shadow:none!important;
+}
+:is(.dw-inbox-filters,.sqev-filters,.sqev-detail-nav,[role=tablist]) button:is(.active,[aria-pressed=true],[aria-selected=true]),
+:is(.dw-wi-open,.dw-wr-primary,#dw-compact-add){
+ background:var(--dw-night-mint)!important;border-color:#8bf7ce!important;color:#082320!important;-webkit-text-fill-color:currentColor!important;
+}
+:where(button,a[href],[role=button]):focus-visible{outline:2px solid var(--dw-night-mint)!important;outline-offset:2px}
+@media(hover:hover){:where(button,a[href],[role=button]):not(:disabled):hover{filter:brightness(1.1)}}
+@media(prefers-reduced-motion:no-preference){
+ :where(button,a[href],[role=button]){transition:background-color .15s ease,border-color .15s ease,color .15s ease,filter .15s ease,scale .12s ease}
+ :where(button,a[href],[role=button]):not(:disabled):active{scale:.98}
+ :is(.dw-desktop-standalone,#tracker-dashboard,.sq-action-modal-inner,.sqev-calendar-panel,#sq-social-panel,.sq-practical-modal,[role=tabpanel]):not([hidden]){animation:dwNightEnter .18s ease-out}
+ @keyframes dwNightEnter{from{opacity:.75;translate:0 3px}to{opacity:1;translate:0 0}}
+}
+}
+
 /* UI_RELEASE: doweo-wrapped-stories-20261201-v1 */
 @layer dwWrappedStories{
 #sq-social-modal{--wr-navy:#0A1B2E;--wr-panel:#102B40;--wr-border:#355E72;--wr-text:#F3F8FC;--wr-muted:#ABC6D7;--wr-mint:#60F1AD}
