@@ -917,3 +917,13 @@
  #analytics-page .sq-person-dot{outline:1px solid #a3bdcc!important}
  #analytics-page .sq-month-bar{outline:1px solid #7299ad;outline-offset:-1px}
 }
+
+@layer dwNightShell {
+ #analytics-page #dw-analytics-category-list .dw-analytics-category-table tbody td{
+  background:#142d3b!important;
+  color:#f2f8fc!important;
+  -webkit-text-fill-color:currentColor!important;
+  border-color:#385868!important;
+  font-variant-numeric:tabular-nums;
+ }
+}
