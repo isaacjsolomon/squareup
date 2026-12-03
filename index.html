@@ -91,6 +91,71 @@ body {
 #sq-nextgen .dw-cash-kpis .analytics-stat:nth-child(2)>strong,#sq-nextgen .dw-cash-panel .sq-recap-stat:first-child>strong,#sq-nextgen .dw-cash-panel .sq-recent-amount.income{color:var(--flow-income)!important}
 #sq-nextgen .dw-cash-kpis .analytics-stat:nth-child(3)>strong,#sq-nextgen .dw-cash-panel .sq-recap-stat:nth-child(2)>strong,#sq-nextgen .dw-cash-panel .sq-recent-amount.expense{color:var(--flow-spend)!important}
 #sq-nextgen .dw-cash-header #sq-ng-open-transaction{background:#74edbd!important;color:#092827!important;-webkit-text-fill-color:currentColor!important}
+/* UI_RELEASE: doweo-cash-header-clearance-20261202-v1
+   Reserve the fixed desktop tabs once, and keep the report heading and controls inside the card. */
+@media(min-width:901px){
+ html body.sq-finance-open #sq-nextgen#sq-nextgen[data-section="finance"]:has(#sq-ng-content > .dw-cash-header){
+  top:var(--dw-cash-nav-clearance,100px)!important;bottom:0!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+  padding:0!important;margin:0!important;box-sizing:border-box!important;
+  overflow-y:auto!important;overflow-x:hidden!important;scrollbar-gutter:stable;
+ }
+ html body.sq-finance-open #sq-nextgen#sq-nextgen[data-section="finance"]:has(#sq-ng-content > .dw-cash-header)>.sq-ng-shell{
+  box-sizing:border-box!important;width:100%!important;max-width:1440px!important;
+  min-height:0!important;height:auto!important;max-height:none!important;
+  margin:0 auto!important;padding:8px clamp(18px,2.5vw,40px) 60px!important;
+  overflow:visible!important;
+ }
+ html body.sq-finance-open #sq-nextgen#sq-nextgen[data-section="finance"]:has(#sq-ng-content > .dw-cash-header)>.sq-ng-shell>.sq-ng-header{display:none!important}
+ html body.sq-finance-open #sq-nextgen#sq-nextgen[data-section="finance"]:has(#sq-ng-content > .dw-cash-header) #sq-ng-content{margin:0!important;padding:0!important;min-width:0!important;width:100%!important}
+ html body.sq-finance-open #sq-nextgen#sq-nextgen[data-section="finance"]:has(#sq-ng-content > .dw-cash-header) #sq-ng-content>.dw-cash-header{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  flex-wrap:wrap!important;gap:14px 24px!important;
+  box-sizing:border-box!important;width:100%!important;min-width:0!important;
+  height:auto!important;min-height:88px!important;max-height:none!important;
+  padding:18px 22px!important;margin:0 0 18px!important;
+  border:1px solid #39596a!important;border-radius:14px!important;
+  background:#102834!important;overflow:visible!important;
+ }
+ html body.sq-finance-open #sq-nextgen#sq-nextgen[data-section="finance"]:has(#sq-ng-content > .dw-cash-header) .dw-cash-header>div:first-child{flex:1 1 280px!important;min-width:0!important}
+ html body.sq-finance-open #sq-nextgen#sq-nextgen[data-section="finance"]:has(#sq-ng-content > .dw-cash-header) .dw-cash-header h2{
+  margin:0 0 6px!important;font-size:clamp(27px,2.5vw,36px)!important;
+  line-height:1.18!important;letter-spacing:-.035em!important;
+  color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important;
+  overflow:visible!important;white-space:normal!important;
+ }
+ html body.sq-finance-open #sq-nextgen#sq-nextgen[data-section="finance"]:has(#sq-ng-content > .dw-cash-header) .dw-cash-header p{
+  margin:0!important;font-size:13px!important;line-height:1.5!important;
+  color:#C0D4E0!important;-webkit-text-fill-color:#C0D4E0!important;
+  overflow-wrap:break-word!important;white-space:normal!important;
+ }
+ html body.sq-finance-open #sq-nextgen#sq-nextgen[data-section="finance"]:has(#sq-ng-content > .dw-cash-header) .dw-cash-header-actions{
+  display:flex!important;flex:0 1 auto!important;align-items:center!important;
+  justify-content:flex-end!important;flex-wrap:wrap!important;
+  gap:10px!important;min-width:0!important;max-width:100%!important;
+ }
+ html body.sq-finance-open #sq-nextgen#sq-nextgen[data-section="finance"]:has(#sq-ng-content > .dw-cash-header) .dw-cash-header-actions .sq-analytics-filter{
+  display:flex!important;align-items:center!important;flex-wrap:wrap!important;
+  gap:8px!important;margin:0!important;min-width:0!important;
+ }
+ html body.sq-finance-open #sq-nextgen#sq-nextgen[data-section="finance"]:has(#sq-ng-content > .dw-cash-header) .dw-cash-header-actions :is(#dw-cash-range,#sq-ng-open-transaction){
+  box-sizing:border-box!important;height:auto!important;min-height:42px!important;
+  max-width:100%!important;line-height:1.25!important;margin:0!important;
+ }
+ html body.sq-finance-open #sq-nextgen#sq-nextgen[data-section="finance"]:has(#sq-ng-content > .dw-cash-header) .dw-cash-header-actions #dw-cash-range{
+  padding:10px 12px!important;background:#173750!important;color:#F3F8FC!important;
+  -webkit-text-fill-color:#F3F8FC!important;border:1px solid #527082!important;
+  border-radius:9px!important;color-scheme:dark!important;
+ }
+ html body.sq-finance-open #sq-nextgen#sq-nextgen[data-section="finance"]:has(#sq-ng-content > .dw-cash-header) .dw-cash-header-actions #sq-ng-open-transaction{
+  padding:10px 16px!important;white-space:normal!important;border-radius:9px!important;
+ }
+}
+@media(min-width:901px) and (max-width:1150px){
+ html body.sq-finance-open #sq-nextgen#sq-nextgen[data-section="finance"]:has(#sq-ng-content > .dw-cash-header) #sq-ng-content>.dw-cash-header{padding:16px 18px!important;gap:12px!important}
+ html body.sq-finance-open #sq-nextgen#sq-nextgen[data-section="finance"]:has(#sq-ng-content > .dw-cash-header) .dw-cash-header-actions{justify-content:flex-start!important}
+}
+
 }
 
 @layer dwNightShell {
