@@ -882,3 +882,38 @@
  }
 }
 
+
+/* Give both reports one scroll region below the fixed desktop navigation. */
+@layer dwNightShell {
+ @media(min-width:901px){
+  body.analytics-view #analytics-page,
+  body.sq-finance-open #sq-nextgen[data-section="finance"]:has(.dw-cash-header){
+   top:var(--dw-cash-nav-clearance,96px)!important;bottom:0!important;height:auto!important;
+   padding:0!important;margin-top:0!important;overflow-y:auto!important;scrollbar-gutter:stable;
+  }
+  #analytics-page .sq-analytics-shell,
+  #sq-nextgen[data-section="finance"]:has(.dw-cash-header)>.sq-ng-shell{
+   box-sizing:border-box!important;width:100%!important;max-width:1440px!important;
+   height:auto!important;max-height:none!important;min-height:0!important;margin:0 auto!important;
+   padding:0 clamp(18px,2.5vw,40px) 60px!important;overflow:visible!important;
+  }
+  #sq-ng-content:has(>.dw-cash-header){padding-top:0!important;margin-top:0!important}
+  #sq-nextgen:has(.dw-cash-header) .sq-ng-shell>.sq-ng-header{display:none!important}
+ }
+ html body #analytics-page .sq-analytics-header,
+ html body #sq-nextgen #sq-ng-content .dw-cash-header{
+  box-sizing:border-box!important;display:flex!important;flex-wrap:wrap!important;justify-content:space-between!important;
+  align-items:center!important;gap:12px 20px!important;padding:clamp(16px,2vw,26px)!important;
+  margin:0 0 16px!important;border:1px solid #39596a!important;border-radius:14px!important;background:#102834!important;
+ }
+ #analytics-page :is(.sq-analytics-header,.sq-analytics-panel,.analytics-stat,.sq-recap-stat) :is(h2,h3,h4,strong,b,.sq-month-value,.sq-recent-amount),
+ #analytics-page .sq-person-legend-item div>span{
+  color:#f2f8fc!important;-webkit-text-fill-color:currentColor!important;opacity:1!important;
+ }
+ #analytics-page :is(.sq-recap-stat>span,.sq-recap-note,.sq-recap-breakdown,.sq-stat-label,.sq-month-label,.sq-recent-date,.sq-analytics-filter,.sq-analytics-empty,p,small){
+  color:#c4d9e5!important;-webkit-text-fill-color:currentColor!important;opacity:1!important;
+ }
+ #analytics-page .sq-person-donut-hole{background:#102834!important;color:#f2f8fc!important}
+ #analytics-page .sq-person-dot{outline:1px solid #a3bdcc!important}
+ #analytics-page .sq-month-bar{outline:1px solid #7299ad;outline-offset:-1px}
+}
