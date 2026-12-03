@@ -16912,6 +16912,168 @@ html body.analytics-view #analytics-page#analytics-page [hidden]{display:none!im
 
 
 
+<script id="dw-shared-back-history-20261202">
+(function(){
+ 'use strict';
+ if(window.dwPageBackHistory)return;
+ const get=id=>document.getElementById(id);
+ const body=document.body, stack=[];
+ const active=cls=>body.classList.contains(cls);
+ const mainBack='#settings-back,#notifications-back,#split-back,#sq-bills-back,#sq-ng-back,#sqev-back-home,#dw-chat-home,#dw-polls-mobile-back,#sq-sidebar-back,.dw-mobile-section-back button,.dw-mobile-more-back,.dw-trip-directory-back';
+ const innerBack='#sq-ng-workspace-back,#sqev-back-events,#dw-chat-back,#dw-people-back,.dw-standalone-back';
+ const routes=[
+  ['dw-mobile-legal-view','legal'],['dw-mobile-social-view','social'],
+  ['dw-polls-open','polls'],['sqev-page-open','events'],['dw-chats-open','chat'],
+  ['chat-view','chat'],['split-view','split'],['notifications-view','notifications'],
+  ['sq-bills-open','bills'],['sq-finance-open','finance'],['settings-view','settings'],
+  ['analytics-view','analytics'],['friends-view','friends'],['sq-help-view','help'],
+  ['about-view','about'],['trackers-view','trackers']
+ ];
+ let pending=null, restoring=false, restoreSerial=0;
+ const click=id=>{const el=get(id);if(el){el.click();return true}return false};
+ const select=s=>document.querySelector(s);
+ function snapshot(){
+  if(active('sq-auth-guest')||active('sq-auth-loading'))return null;
+  const dash=get('tracker-dashboard'),hub=get('sq-nextgen');
+  const legal=get('dw-legal-standalone');
+  let page=legal&&!legal.hidden?'legal':(routes.find(([cls])=>active(cls))?.[1]||'dashboard');
+  let sub='',id='';
+  if(page==='dashboard'){
+   sub=['overview','expenses','members','chat','budget'].find(t=>dash?.classList.contains('sq-tab-'+t))||'overview';
+   id=window.sqLastOpenedTrackerDetail?.id||get('tracker-select')?.value||'';
+  }
+  if(page==='finance'){
+   sub=hub?.dataset.section||'finance';
+   if(sub==='finance')sub=active('dw-mobile-cashflow')||get('nav-cashflow')?.classList.contains('active')?'cashflow':'wallet';
+   if(hub?.hasAttribute('data-dw-trip-detail'))id=hub.querySelector('#sq-ng-workform [name="tracker_id"]')?.value||'';
+  }
+  return {page,sub,id,scroll:window.scrollY||0,hubScroll:hub?.scrollTop||0};
+ }
+ const same=(a,b)=>!!a&&!!b&&a.page===b.page&&a.sub===b.sub&&a.id===b.id;
+ function push(route){
+  if(!route||same(stack.at(-1),route))return;
+  stack.push(route);if(stack.length>60)stack.shift();
+ }
+ function settle(){
+  if(!pending||restoring)return;
+  const now=snapshot();
+  if(!now){stack.length=0;pending=null;return}
+  if(same(pending.from,now))return;
+  if(!pending.recorded){
+   if(pending.localBack&&same(stack.at(-1),now))stack.pop();
+   else push(pending.from);
+   pending.recorded=true;
+  }
+ }
+ function closeMore(){
+  const more=get('sq-mobile-more-sheet');
+  if(more&&!more.hidden)more.querySelector('[data-sq-close]')?.click();
+ }
+ function openTab(tab){
+  if(!tab||tab==='overview')return;
+  select('#tracker-dashboard > .sq-workspace-tabs [data-sq-tab="'+tab+'"]')?.click();
+ }
+ function restore(route){
+  const serial=++restoreSerial;
+  restoring=true;pending=null;
+  try{
+   closeMore();
+   // Run the original navigation/reset handlers before restoring a destination.
+   // Their internal Home clicks are not separate history entries.
+   click('nav-home');
+   get('notifications-toggle')?.setAttribute('aria-expanded','false');
+   switch(route.page){
+    case 'dashboard':{
+     const picker=get('tracker-select');
+     if(route.id&&picker&&picker.value!==route.id&&[...picker.options].some(o=>o.value===route.id)){
+      picker.value=route.id;picker.dispatchEvent(new Event('change',{bubbles:true}));
+     }
+     openTab(route.sub);break;
+    }
+    case 'finance':
+     if(route.id&&['trip','home'].includes(route.sub)&&window.dwOpenSelectedTrackerWorkspace)
+      window.dwOpenSelectedTrackerWorkspace(route.sub==='home'?'household':'trip',route.id);
+     else if(route.sub==='cashflow')click('nav-cashflow');
+     else if(route.sub==='wallet'&&window.dwOpenMyWallet)window.dwOpenMyWallet();
+     else window.squareUpOpenFinanceHub?.(route.sub||'finance');
+     break;
+    case 'bills':click('sq-bills-open');break;
+    case 'events':click('sqev-nav');break;
+    case 'chat':click('nav-chat');break;
+    case 'polls':if(window.dwOpenPollsPage)window.dwOpenPollsPage();else click('nav-polls');break;
+    case 'split':click('quick-split');break;
+    case 'notifications':click('notifications-toggle');break;
+    case 'settings':click('nav-profile');break;
+    case 'analytics':click('nav-analytics');break;
+    case 'friends':click('nav-friends');break;
+    case 'trackers':click('nav-trackers');break;
+    case 'about':click('nav-about');break;
+    case 'help':click('nav-help-center');break;
+    case 'legal':
+     if(matchMedia('(max-width:900px)').matches)select('#sq-mobile-more-sheet [data-sq-destination="nav-privacy-terms"]')?.click();
+     else click('nav-privacy-terms');
+     break;
+    case 'social':select('#sq-mobile-more-sheet [data-sq-social-open]')?.click();break;
+   }
+  }finally{
+   requestAnimationFrame(()=>{
+    if(serial!==restoreSerial)return;
+    window.scrollTo(0,route.scroll||0);
+    if(route.page==='finance'&&get('sq-nextgen'))get('sq-nextgen').scrollTop=route.hubScroll||0;
+    restoring=false;
+   });
+  }
+ }
+ function goBack(){
+  settle();pending=null;
+  const current=snapshot();let previous;
+  while(stack.length){const entry=stack.pop();if(!same(entry,current)){previous=entry;break}}
+  if(!previous)return false;
+  restore(previous);return true;
+ }
+ // Window capture runs before the existing document/element back handlers.
+ // Only actual user clicks start a history transaction: forwarded .click()
+ // calls from the More menu, sidebar and header are part of that same action.
+ window.addEventListener('click',event=>{
+  if(!event.isTrusted||restoring||!(event.target instanceof Element))return;
+  const button=event.target.closest('button,a,[role="button"]');
+  if(!button)return;
+  settle();pending=null;
+  if(button.matches(mainBack)){
+   // A standalone desktop overlay has its own correct close action.
+   if(!(button.id==='sq-sidebar-back'&&active('dw-standalone-active'))&&goBack()){
+    event.preventDefault();event.stopImmediatePropagation();return;
+   }
+  }
+  const from=snapshot();if(!from)return;
+  const transaction={from,recorded:false,localBack:button.matches(innerBack)||button.matches(mainBack)};
+  pending=transaction;
+  // Existing routes sometimes complete on the next animation frame or after
+  // asynchronous tracker/event rendering; keep one entry per user action.
+  for(const delay of [0,80,300,1000,2500])setTimeout(()=>{
+   if(pending===transaction)settle();
+  },delay);
+ },true);
+ const observer=new MutationObserver(()=>{
+  if(active('sq-auth-guest')){stack.length=0;pending=null;}
+  // Clear stale Home labels only on page-level back controls, not form steps.
+  for(const el of document.querySelectorAll(mainBack)){
+   if(el.id==='sq-sidebar-back')continue;
+   if(el.getAttribute('aria-label')!=='Back')el.setAttribute('aria-label','Back');
+   if(el.hasAttribute('title')&&/^Back to /i.test(el.title))el.title='Back';
+   const span=el.querySelector('span:not([aria-hidden="true"])');
+   if(span&&/^(?:Back to (?:Home|Dashboard|More)|Home|More)$/i.test(span.textContent.trim()))span.textContent='Back';
+   else if(!el.querySelector('svg')&&/^[←‹]\s*(?:Back to (?:Home|Dashboard|More)|Home|More)$/i.test(el.textContent.trim()))el.textContent='← Back';
+   else if(el.closest('.dw-mobile-section-back')){
+    for(const node of el.childNodes)if(node.nodeType===3&&/\bHome\b/.test(node.textContent))node.textContent=' Back';
+   }
+  }
+ });
+ observer.observe(body,{attributes:true,attributeFilter:['class']});
+ window.addEventListener('pageshow',()=>{if(active('sq-auth-guest')){stack.length=0;pending=null}});
+ window.dwPageBackHistory={back:goBack,depth:()=>stack.length};
+})();
+</script>
 </body>
 </html>
 
