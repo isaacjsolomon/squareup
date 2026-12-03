@@ -244,6 +244,27 @@ export function initEvents({api,getTrackers,getUser}){
  #sqev-view .sqev-manage-wide .sqev-actions button small{display:block;font-size:12px;font-weight:400;color:#ABC6D7}
  #sqev-view .sqev-mobile-sections button.active{background:#60F1AD;color:#0A1B2E;border-color:#60F1AD}
  `;
+ css.textContent+=`
+ @layer dwNightShell {
+ @media(max-width:680px){
+  body.sqev-page-open #sqev-view{box-sizing:border-box;width:100%!important;min-width:0;padding:12px 12px calc(100px + env(safe-area-inset-bottom))!important}
+  #sqev-view .sqev-shell .sqev-toolbar{display:grid!important;grid-template-columns:minmax(0,1fr);gap:12px!important;margin-bottom:12px;padding:16px!important}
+  #sqev-view .sqev-toolbar .sqev-toolbar-actions{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;width:100%}
+  #sqev-view .sqev-toolbar-actions #sqev-back-home{display:block!important}
+  #sqev-view .sqev-toolbar-actions button,#sqev-view .sqev-filters button,#sqev-view .sqev-save{min-height:44px!important}
+  #sqev-view .sqev-shell .sqev-feed{padding:14px!important}
+  #sqev-view .sqev-feed .sqev-filters{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;gap:3px;overflow:visible}
+  #sqev-view .sqev-feed .sqev-filters button{min-width:0;padding:5px 2px!important;white-space:normal;line-height:1.2;border-radius:999px!important}
+  #sqev-view .sqev-headrow{flex-wrap:wrap;gap:6px}
+  #sqev-view .sqev-events-grid{grid-template-columns:minmax(0,1fr)!important}
+  #sqev-view .sqev-event-card{grid-template-columns:clamp(64px,19vw,108px) minmax(0,1fr)!important;padding:0!important}
+  #sqev-view .sqev-card-copy h4{padding-right:34px!important}
+  #sqev-view .sqev-date-tile :is(small,strong){color:#102838!important;-webkit-text-fill-color:currentColor!important}
+  #sqev-view .sqev-date-tile{background:#d8f5ea!important}
+  #sqev-view .sqev-calendar-grid{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:2px}
+  #sqev-view .sqev-calendar-grid button{min-width:0!important;padding-inline:0!important}
+ }
+ }`;
  document.head.append(css);
  const modalPageStyle=document.createElement('style');
  modalPageStyle.textContent='body.sqev-creating-event{overflow:hidden!important}body.sqev-creating-event .sq-mobile-nav{visibility:hidden!important}';
