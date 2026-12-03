@@ -92,6 +92,37 @@ body {
 #sq-nextgen .dw-cash-header #sq-ng-open-transaction{background:#74edbd!important;color:#092827!important;-webkit-text-fill-color:currentColor!important}
 }
 
+@layer dwNightShell {
+html body :is(#dw-all-top-tabs,.sq-workspace-tabs) button:is(.active,[aria-current=page],[aria-selected=true]){border-radius:999px!important}
+#friends-page .sq-feature-head,#sqev-view .sqev-toolbar,#friends-page .sq-friends-layout>.card,#sqev-view .sqev-feed,#dw-legal-links-dialog[open]{
+ background:#102633!important;border:1px solid #395664!important;border-radius:16px!important;
+ color:#f2f8fc!important;padding:clamp(16px,2vw,28px)!important;box-sizing:border-box;
+}
+#sqev-view .sqev-toolbar,#friends-page .sq-feature-head{gap:14px;flex-wrap:wrap}
+#sqev-view .sqev-feed .sqev-searchrow{margin:16px 0 22px!important}
+#sqev-view .sqev-events-grid{gap:16px!important}
+#friends-page :is(h2,h2 span,label,.sq-friend-info strong),#sqev-view .sqev-toolbar h2,#dw-legal-standalone :is(h1,h2,strong),#dw-legal-links-dialog h2{
+ color:#f2f8fc!important;-webkit-text-fill-color:currentColor!important;
+}
+#friends-page :is(.sq-feature-status,.sq-friend-info small),#sqev-view .sqev-subtitle,#dw-legal-standalone .dw-standalone-head p,#dw-legal-links-dialog p{
+ color:#c0d4e0!important;-webkit-text-fill-color:currentColor!important;
+}
+#friends-page #sq-friend-query,#sqev-view .sqev-searchrow :is(input,select){background:#0c202d!important;border:1px solid #527382!important;color:#f2f8fc!important;min-width:0}
+#friends-page .sq-friend-row{padding:14px 0!important;border-bottom:1px solid #385463!important;gap:12px;flex-wrap:wrap}
+#friends-page .sq-friend-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}
+#friends-page .sq-friend-tabs button{border-radius:999px!important;background:#193642!important;color:#e6f4fb!important;-webkit-text-fill-color:currentColor!important}
+#friends-page .sq-friend-tabs button[aria-selected=true]{background:#68e7b8!important;color:#092827!important}
+#dw-legal-standalone.dw-desktop-standalone{background:#0c202c!important;color:#f2f8fc!important}
+#dw-legal-standalone .dw-standalone-eyebrow{display:none!important}
+#dw-legal-standalone .dw-legal-document-cards>a,#dw-legal-links-dialog .dw-legal-links a{background:#142f3e!important;border:1px solid #395664!important;border-radius:14px!important;min-height:0!important;padding:clamp(16px,2vw,26px)!important;color:#f2f8fc!important}
+#dw-legal-standalone .dw-legal-document-cards>a span:last-child{color:#75edbf!important;margin-top:18px!important}
+@media(max-width:600px){
+ #sqev-view .sqev-searchrow{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px}
+ #friends-page .sq-friend-actions{flex-wrap:wrap}
+ #friends-page .sq-friend-tabs button{min-height:44px}
+}
+}
+
 /* UI_RELEASE: doweo-wrapped-stories-20261201-v1 */
 @layer dwWrappedStories{
 #sq-social-modal{--wr-navy:#0A1B2E;--wr-panel:#102B40;--wr-border:#355E72;--wr-text:#F3F8FC;--wr-muted:#ABC6D7;--wr-mint:#60F1AD}
@@ -1938,7 +1969,7 @@ html body #dw-household-create-dialog .dw-household-nav .dw-trip-create-feedback
 <div id="trackers-gallery" class="trackers-grid" aria-live="polite"><div class="sq-create-tracker-row"><button type="button" id="tracker-gallery-new" class="tracker-create">＋ Create new tracker</button><span>Choose from 7 templates or start with a blank tracker.</span></div></div>
 </section>
 <section id="friends-page" aria-label="Friends">
- <div class="sq-friends-layout"><div class="sq-feature-head dw-page-header"><div><h2>Friends <span style="color:#ABC6D7">System</span></h2></div><button type="button" id="sq-friends-refresh" class="sq-feature-btn">↻ Refresh</button></div>
+ <div class="sq-friends-layout"><div class="sq-feature-head dw-page-header"><div><h2>Friends</h2></div><button type="button" id="sq-friends-refresh" class="sq-feature-btn">↻ Refresh</button></div>
  <div class="card"><label for="sq-friend-query">Search for DoWeo users</label><input id="sq-friend-query" class="sq-friend-search" maxlength="24" placeholder="Enter at least 3 username characters" autocomplete="off"/><div class="sq-friend-tabs"><button type="button" data-friends-tab="friends" aria-selected="true">My Friends</button><button type="button" data-friends-tab="pending" aria-selected="false">Pending Requests</button><button type="button" data-friends-tab="find" aria-selected="false">Find Friends</button></div><p id="sq-friends-status" class="sq-feature-status" role="status"></p><div id="sq-friends-results" class="sq-friend-list"></div></div></div>
 </section>
 <section id="about-page" aria-label="About DoWeo">
@@ -8782,12 +8813,6 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const active=()=>{const t=window.sqLastOpenedTrackerDetail;return t&&t.id&&t.id!=='local'?t:null};
 const endpoint=(kind)=>'trackers/'+encodeURIComponent(active().id)+'/'+kind;
 const call=(kind,method='GET',body)=>window.squareUpApi(endpoint(kind),method,body);
-const friends=document.getElementById('friends-page');
-if(friends){const section=document.createElement('section');section.id='sq-wishlist';section.className='sq-collab-panel';section.innerHTML='<h3>Shared wishlist</h3><p>Save ideas with your tracker members. Everyone in the tracker can add and vote on ideas.</p><form id="sq-wish-form" class="sq-collab-form"><input id="sq-wish-title" required maxlength="100" placeholder="Idea (e.g. weekend trip)" aria-label="Wishlist idea"><input id="sq-wish-link" type="url" maxlength="500" placeholder="Optional link" aria-label="Optional link"><button class="sq-collab-primary" type="submit">Add idea</button></form><div id="sq-wish-list" class="sq-collab-list"></div><p id="sq-wish-status" class="sq-collab-status" role="status"></p>';friends.querySelector('.sq-friends-layout')?.appendChild(section);
-async function loadWishlist(){const list=document.getElementById('sq-wish-list'),status=document.getElementById('sq-wish-status');if(!active()){list.innerHTML='<p>Open a tracker to see its shared wishlist.</p>';return}try{const id=active().id;const rows=await call('wishlist');if(active()?.id!==id)return;list.innerHTML=rows.map(x=>'<article class="sq-collab-item '+(x.completed?'is-done':'')+'"><div><strong>'+esc(x.title)+'</strong><small>'+esc(x.created_by_name||'Group idea')+(x.completed?' · Completed':'')+'</small>'+(x.link?'<div><a href="'+esc(x.link)+'" target="_blank" rel="noopener noreferrer">View link</a></div>':'')+'</div><div class="sq-collab-actions"><button type="button" data-wish-vote="'+esc(x.id)+'">♥ '+Number(x.votes||0)+'</button><button type="button" data-wish-done="'+esc(x.id)+'">'+(x.completed?'Reopen':'Complete')+'</button></div></article>').join('')||'<p>No ideas yet. Add the first one.</p>';status.textContent=''}catch(e){status.textContent='Wishlist unavailable: '+e.message}}
-section.querySelector('#sq-wish-form').onsubmit=async e=>{e.preventDefault();const btn=e.target.querySelector('button');btn.disabled=true;try{await call('wishlist','POST',{title:section.querySelector('#sq-wish-title').value,link:section.querySelector('#sq-wish-link').value});e.target.reset();await loadWishlist()}catch(err){section.querySelector('#sq-wish-status').textContent=err.message}finally{btn.disabled=false}};
-section.querySelector('#sq-wish-list').onclick=async e=>{const vote=e.target.closest('[data-wish-vote]'),done=e.target.closest('[data-wish-done]');if(!vote&&!done)return;const btn=vote||done;btn.disabled=true;try{await call('wishlist/'+encodeURIComponent(vote?vote.dataset.wishVote:done.dataset.wishDone), 'PATCH',{action:vote?'vote':'toggle'});await loadWishlist()}catch(err){section.querySelector('#sq-wish-status').textContent=err.message}finally{btn.disabled=false}};
-window.sqLoadWishlist=loadWishlist;document.getElementById('nav-friends')?.addEventListener('click',()=>setTimeout(loadWishlist,250));document.getElementById('sq-mobile-friends')?.addEventListener('click',()=>setTimeout(loadWishlist,250));document.querySelectorAll('[data-sq-tab="friends"]').forEach(b=>b.addEventListener('click',()=>setTimeout(loadWishlist,250)));}
 const chat=document.querySelector('#chat-card .tracker-collapsible-body');if(chat){const panel=document.createElement('section');panel.id='sq-chat-polls';panel.className='sq-collab-panel';panel.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div><h3>Group polls</h3><p>Make decisions together in chat.</p></div><button type="button" id="sq-poll-toggle" class="sq-collab-primary">+ New poll</button></div><form id="sq-poll-compose" class="sq-poll-compose"><input id="sq-poll-question" maxlength="160" required placeholder="What should we decide?" aria-label="Poll question"><input id="sq-poll-opt1" maxlength="100" required placeholder="Option 1" aria-label="First option"><input id="sq-poll-opt2" maxlength="100" required placeholder="Option 2" aria-label="Second option"><input id="sq-poll-opt3" maxlength="100" placeholder="Option 3 (optional)" aria-label="Third option"><input id="sq-poll-opt4" maxlength="100" placeholder="Option 4 (optional)" aria-label="Fourth option"><button class="sq-collab-primary" type="submit">Post poll to chat</button></form><div id="sq-poll-list" class="sq-poll-grid"></div><p id="sq-poll-status" class="sq-collab-status" role="status"></p>';const pollHeader=panel.firstElementChild;
 const pollExpand=document.createElement('button');pollExpand.type='button';pollExpand.id='sq-polls-expand';pollExpand.className='sq-polls-expand';pollExpand.setAttribute('aria-expanded','false');pollExpand.setAttribute('aria-controls','sq-polls-body');pollExpand.innerHTML='<span>Group polls <span class="sq-polls-chevron" aria-hidden="true">⌄</span></span>';
 const intro=pollHeader.querySelector('div');intro.querySelector('h3')?.remove();
