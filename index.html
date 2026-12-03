@@ -1760,23 +1760,28 @@ html body #dw-household-create-dialog .dw-household-nav .dw-trip-create-feedback
   </div><!-- /tracker-dashboard -->
 
   <section id="analytics-page" aria-label="Spending analytics">
-    <div class="sq-analytics-shell">
+    <div class="sq-analytics-shell dw-analytics-redesign">
       <div class="sq-analytics-header dw-page-header">
         <div><h2>Spending Analytics</h2><p id="analytics-tracker-title">Select a tracker to see its spending.</p></div>
-        <label class="sq-analytics-filter">Time range <select id="analytics-range" aria-label="Analytics time range"><option value="6">Last 6 months</option><option value="12">Last 12 months</option><option value="all">All time</option></select></label>
+        
       </div>
+      <nav class="dw-analytics-tabs" aria-label="Tracker sections"><button type="button" data-analytics-nav="overview" aria-current="page">Overview</button><button type="button" data-analytics-nav="expenses">Expenses</button><button type="button" data-analytics-nav="bills">Bills</button><button type="button" data-analytics-nav="members">Members</button></nav>
+      <div class="dw-analytics-rangebar"><label class="sq-analytics-filter">Time range <select id="analytics-range" aria-label="Analytics time range"><option value="1">This month</option><option value="previous">Last month</option><option value="3">Last 3 months</option><option value="6" selected>Last 6 months</option><option value="12">Last 12 months</option><option value="ytd">Year to date</option><option value="all">All time</option><option value="custom">Custom</option></select></label><div class="dw-analytics-presets" role="group" aria-label="Quick time ranges"><button type="button" data-analytics-range="1">This month</button><button type="button" data-analytics-range="previous">Last month</button><button type="button" data-analytics-range="3">Last 3 months</button><button type="button" data-analytics-range="ytd">Year to date</button><button type="button" data-analytics-range="custom">Custom</button></div><div id="dw-analytics-custom" hidden><label>From <input id="dw-analytics-start" type="date"></label><label>To <input id="dw-analytics-end" type="date"></label></div><p id="dw-analytics-range-note" role="status"></p></div>
+      <div class="dw-analytics-layout"><div class="dw-analytics-main"><div class="analytics-stats" id="analytics-stats" aria-live="polite"></div>
       <section class="sq-analytics-panel" id="sq-monthly-recap" aria-label="Monthly spending recap">
-        <div class="sq-analytics-panel-heading"><div><h3>Monthly spending recap</h3></div><div class="sq-recap-controls"><label class="sq-analytics-filter">Month <input type="month" id="sq-recap-month" aria-label="Choose recap month"></label><button type="button" id="sq-recap-export" class="small-btn" aria-label="Export this month's expenses as CSV">Export CSV</button></div></div>
+        <div class="sq-analytics-panel-heading"><div><h3>Monthly spending recap</h3><p>Compare a calendar month with the previous month.</p></div><div class="sq-recap-controls"><label class="sq-analytics-filter">Month <input type="month" id="sq-recap-month" aria-label="Choose recap month"></label></div></div>
         <div id="sq-recap-summary" class="sq-recap-grid" aria-live="polite"><p>Open a tracker to see its monthly recap.</p></div>
         <div id="sq-recap-breakdown" class="sq-recap-breakdown"></div>
       </section>
-      <div class="analytics-stats" id="analytics-stats"></div>
+
       <div class="sq-analytics-charts">
-        <section class="sq-analytics-panel"><div class="sq-analytics-panel-heading"><div><h3>Monthly spending</h3></div></div><div id="analytics-months" class="sq-month-chart"></div></section>
-        <section class="sq-analytics-panel"><div class="sq-analytics-panel-heading"><div><h3>Expenses by person</h3></div></div><div id="analytics-people" class="sq-person-chart"></div></section>
+        <section class="sq-analytics-panel"><div class="sq-analytics-panel-heading"><div><h3>Spending trend</h3><p id="dw-analytics-trend-caption">Recorded expenses over time</p></div><div class="dw-analytics-granularity" role="group" aria-label="Chart interval"><button type="button" data-analytics-grain="day">Daily</button><button type="button" data-analytics-grain="week">Weekly</button><button type="button" data-analytics-grain="month" aria-pressed="true">Monthly</button></div></div><div id="analytics-months" class="sq-month-chart"></div></section>
+        <section class="sq-analytics-panel"><div class="sq-analytics-panel-heading"><div><h3>Split by person</h3><p>Recorded expense shares</p></div></div><div id="analytics-people" class="sq-person-chart"></div></section>
       </div>
+      <section class="sq-analytics-panel"><div class="sq-analytics-panel-heading"><div><h3>Top categories</h3><p>Spending in the selected period</p></div><button type="button" id="dw-analytics-category-toggle" class="small-btn" hidden>View all categories</button></div><div id="dw-analytics-category-list"></div></section>
       <section class="sq-analytics-panel"><div class="sq-analytics-panel-heading"><div><h3>Recent expenses</h3></div></div><div id="analytics-recent" class="sq-analytics-recent"></div></section>
       <section class="sq-analytics-panel"><div class="sq-analytics-panel-heading"><div><h3>Tracker members</h3><p>Select a friend to view their profile and shared expense history</p></div></div><div id="analytics-friends" class="sq-analytics-friends"></div><div id="friend-profile-detail" hidden></div></section>
+      </div><aside class="sq-analytics-panel dw-analytics-insights" aria-label="Spending insights"><h3>Insights</h3><div class="dw-analytics-quick"><div class="dw-analytics-insight-heading"><strong>Quick stats</strong><small id="dw-analytics-insight-period">Selected period</small></div><small>Total spending</small><strong id="dw-analytics-insight-total">—</strong><small>Average per entry</small><strong id="dw-analytics-insight-avg">—</strong></div><div class="dw-analytics-insight-block"><h4>Largest expense share</h4><strong id="dw-analytics-top-person">—</strong><small id="dw-analytics-top-share"></small></div><div class="dw-analytics-insight-block"><h4>Month-over-month</h4><small id="dw-analytics-comparison-label"></small><strong id="dw-analytics-comparison">—</strong><small id="dw-analytics-comparison-values"></small></div><div class="dw-analytics-insight-block"><h4>Export</h4><p>Download the selected calendar month's expenses.</p><button type="button" id="sq-recap-export" class="small-btn" aria-label="Export this month's expenses as CSV">Export CSV</button></div></aside></div>
     </div>
   </section>
   <section id="split-page" aria-label="Split a Bill">
@@ -6667,17 +6672,60 @@ function squareUpBarList(target,values){
 function squareUpEntries(){return Array.isArray(current?.entries)?current.entries:[];}
 function squareUpConfirmedExpense(e){return e.type==='debt'&&(!e.paymentStatus||e.paymentStatus==='confirmed');}
 // Stage 1: read-only monthly recap, derived from existing tracker entries.
+var dwAnalyticsGrain='month',dwAnalyticsAllCategories=false;
+function dwAnalyticsDate(raw){if(!raw)return null;var str=String(raw),m=str.match(/^(\d{4})-(\d{2})-(\d{2})$/),d=m?new Date(+m[1],+m[2]-1,+m[3]):new Date(raw);return Number.isNaN(d.getTime())||(m&&dwAnalyticsKey(d)!==str)?null:d;}
+function dwAnalyticsKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function dwAnalyticsEntryDate(e){return dwAnalyticsDate(e.date||e.dateLabel||e.createdAt||e.created_at||'');}
+function dwAnalyticsAmount(e){var n=Number(e.amount);return Number.isFinite(n)&&n>0?n:0;}
+function dwAnalyticsText(id,value){var el=document.getElementById(id);if(el)el.textContent=value;}
+function dwAnalyticsRange(){
+ var select=document.getElementById('analytics-range'),key=select.value,now=new Date(),start=null,end=new Date(now.getFullYear(),now.getMonth()+1,0,23,59,59,999),from=document.getElementById('dw-analytics-start'),to=document.getElementById('dw-analytics-end');
+ if(!from.value)from.value=dwAnalyticsKey(new Date(now.getFullYear(),now.getMonth(),1));if(!to.value)to.value=dwAnalyticsKey(now);
+ document.getElementById('dw-analytics-custom').hidden=key!=='custom';
+ document.querySelectorAll('[data-analytics-range]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.analyticsRange===key)));
+ if(key==='previous'){start=new Date(now.getFullYear(),now.getMonth()-1,1);end=new Date(now.getFullYear(),now.getMonth(),0,23,59,59,999);}
+ else if(key==='ytd'){start=new Date(now.getFullYear(),0,1);end=new Date(now.getFullYear(),now.getMonth(),now.getDate(),23,59,59,999);}
+ else if(key==='custom'){start=dwAnalyticsDate(from.value);end=dwAnalyticsDate(to.value);if(end)end.setHours(23,59,59,999);}
+ else if(key!=='all')start=new Date(now.getFullYear(),now.getMonth()-(Number(key)||6)+1,1);
+ return {key,start,end,valid:key==='all'||!!(start&&end&&start<=end),label:select.options[select.selectedIndex]?.textContent||'Selected period'};
+}
+function dwAnalyticsBucket(d,grain){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());if(grain==='month')x.setDate(1);if(grain==='week')x.setDate(x.getDate()-(x.getDay()+6)%7);return x;}
+function dwAnalyticsNext(d,grain){var x=new Date(d);if(grain==='month')x.setMonth(x.getMonth()+1);else x.setDate(x.getDate()+(grain==='week'?7:1));return x;}
+function dwAnalyticsTrend(el,entries,range){
+ var dated=entries.map(e=>[dwAnalyticsEntryDate(e),dwAnalyticsAmount(e)]).filter(x=>x[0]),grain=dwAnalyticsGrain;
+ document.querySelectorAll('[data-analytics-grain]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.analyticsGrain===grain)));
+ dwAnalyticsText('dw-analytics-trend-caption',({day:'Daily',week:'Weekly (Monday start)',month:'Monthly'})[grain]+' totals · '+range.label);
+ if(!range.valid){el.innerHTML='<p class="sq-analytics-empty">Choose a valid date range.</p>';return;}
+ var first=range.start,last=range.end;if(range.key==='all'){first=null;last=null;dated.forEach(([d])=>{if(!first||d<first)first=d;if(!last||d>last)last=d;});}
+ if(!first||!last){el.innerHTML='<p class="sq-analytics-empty">No dated expenses to chart yet.</p>';return;}
+ var buckets=[],totals=new Map();for(var d=dwAnalyticsBucket(first,grain);d<=last&&buckets.length<=366;d=dwAnalyticsNext(d,grain))buckets.push(d);
+ if(buckets.length>366){el.innerHTML='<p class="sq-analytics-empty">Choose a shorter time range or larger chart interval.</p>';return;}
+ dated.forEach(([date,n])=>{var key=dwAnalyticsKey(dwAnalyticsBucket(date,grain));totals.set(key,(totals.get(key)||0)+n);});
+ var max=Math.max(0,...buckets.map(d=>totals.get(dwAnalyticsKey(d))||0)),rough=Math.max(max/4,.25),power=Math.pow(10,Math.floor(Math.log10(rough))),step=([1,2,2.5,5,10].find(n=>n*power>=rough)||10)*power,ceiling=step*4;
+ var axis=[4,3,2,1,0].map(i=>'<span>'+esc(squareUpMoney(step*i))+'</span>').join('');
+ var columns=buckets.map((d,i)=>{var amount=totals.get(dwAnalyticsKey(d))||0,label=d.toLocaleDateString(undefined,grain==='month'?{month:'short',year:'2-digit'}:{month:'short',day:'numeric'}),detail=(grain==='week'?'Week of ':'')+d.toLocaleDateString(undefined,grain==='month'?{month:'long',year:'numeric'}:{month:'short',day:'numeric',year:'numeric'})+' · '+squareUpMoney(amount);
+ return '<div class="sq-month-column"><div class="sq-month-bar-space"><div class="sq-month-bar'+(i===buckets.length-1?' dw-analytics-latest':'')+'" style="height:'+(amount/ceiling*100).toFixed(4)+'%;min-height:0!important" role="img" aria-label="'+esc(detail)+'" title="'+esc(detail)+'">'+(amount&&buckets.length<=12?'<span class="sq-month-value">'+esc(squareUpMoney(amount))+'</span>':'')+'</div></div><span class="sq-month-label">'+esc(label)+'</span></div>';}).join('');
+ el.innerHTML='<div class="dw-analytics-axis" aria-hidden="true">'+axis+'</div><div class="dw-analytics-plot-scroll"><div class="dw-analytics-plot">'+columns+'</div></div>';
+}
+function dwAnalyticsCategory(e){var direct=e.category||e.expenseCategory||e.expense_category,tag=String(e.note||'').match(/^\[Category: ([^\]]+)\]\s*/);return String(direct||tag?.[1]||'Other').trim()||'Other';}
+function dwAnalyticsCategories(entries,total){
+ var el=document.getElementById('dw-analytics-category-list'),toggle=document.getElementById('dw-analytics-category-toggle'),map=new Map();
+ entries.forEach(e=>{var name=dwAnalyticsCategory(e),r=map.get(name)||{amount:0,count:0};r.amount+=dwAnalyticsAmount(e);r.count++;map.set(name,r);});
+ var rows=[...map].sort((a,b)=>b[1].amount-a[1].amount);toggle.hidden=rows.length<=5;toggle.textContent=dwAnalyticsAllCategories?'Show fewer':'View all categories';toggle.setAttribute('aria-expanded',String(dwAnalyticsAllCategories));
+ if(!rows.length){el.innerHTML='<p class="sq-analytics-empty">No categorized expenses in this period.</p>';return;}
+ el.innerHTML='<div class="dw-analytics-table-wrap"><table class="dw-analytics-category-table"><thead><tr><th scope="col">Category</th><th scope="col">Total spent</th><th scope="col">Share</th><th scope="col">Entries</th><th scope="col" class="dw-analytics-bar-heading">Distribution</th></tr></thead><tbody>'+(dwAnalyticsAllCategories?rows:rows.slice(0,5)).map(([name,r])=>{var share=total?r.amount/total*100:0;return '<tr><th scope="row">'+esc(name)+'</th><td>'+esc(squareUpMoney(r.amount))+'</td><td>'+share.toFixed(1)+'%</td><td>'+r.count+'</td><td class="dw-analytics-bar-cell"><span class="dw-analytics-category-track"><span style="width:'+Math.min(100,share).toFixed(2)+'%"></span></span></td></tr>';}).join('')+'</tbody></table></div>';
+}
 function sqRenderMonthlyRecap(){
  var out=document.getElementById('sq-recap-summary'),breakdown=document.getElementById('sq-recap-breakdown'),picker=document.getElementById('sq-recap-month');
  if(!out||!breakdown||!picker)return;
  var now=new Date();if(!picker.value)picker.value=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
- if(!current){out.textContent='Open a tracker to view its recap.';breakdown.textContent='';return;}
+ if(!current){out.textContent='Open a tracker to view its recap.';breakdown.textContent='';dwAnalyticsText('dw-analytics-comparison','—');dwAnalyticsText('dw-analytics-comparison-label','');dwAnalyticsText('dw-analytics-comparison-values','');return;}
  var selected=picker.value,prevDate=new Date(Number(selected.slice(0,4)),Number(selected.slice(5,7))-2,1);
  var prev=prevDate.getFullYear()+'-'+String(prevDate.getMonth()+1).padStart(2,'0');
  var totals={},counts={};
  squareUpEntries().filter(squareUpConfirmedExpense).forEach(function(e){
   var raw=e.date||e.dateLabel||e.createdAt||e.created_at;if(!raw)return;
-  var d=new Date(raw);if(Number.isNaN(d.getTime()))return;
+  var d=dwAnalyticsDate(raw);if(!d)return;
   var key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
   var amount=Number(e.amount);if(!Number.isFinite(amount)||amount<=0)return;
   totals[key]=(totals[key]||0)+amount;counts[key]=(counts[key]||0)+1;
@@ -6686,18 +6734,18 @@ function sqRenderMonthlyRecap(){
  var desktopAnalytics=window.matchMedia('(min-width:901px)').matches;
  var cards=[[desktopAnalytics?'Selected month spending':'Recorded expenses',squareUpMoney(amount)],[desktopAnalytics?'Selected month entries':'Expense entries',String(count)],['Previous month',squareUpMoney(previous)],['Month-over-month',previous?((amount-previous)/previous*100).toFixed(1)+'%':'Not available']];
  out.innerHTML=cards.map(function(c){return '<div class="sq-recap-stat"><span>'+esc(c[0])+'</span><strong>'+esc(c[1])+'</strong></div>';}).join('');
- breakdown.textContent='Based on recorded debt entries dated in this month. Split bills can create multiple entries; totals reflect entries, not unique receipts. Undated and pending/disputed entries are excluded.';
+ breakdown.textContent='Based on dated, confirmed expense entries in this month. Split bills can create multiple entries; undated and pending/disputed entries are excluded.';
+ dwAnalyticsText('dw-analytics-comparison-label',selected+' vs. '+prev);dwAnalyticsText('dw-analytics-comparison',previous?((amount-previous)/previous*100).toFixed(1)+'%':'Not available');dwAnalyticsText('dw-analytics-comparison-values',squareUpMoney(previous)+' → '+squareUpMoney(amount));
 }
 function renderSquareUpAnalytics(){
  var title=document.getElementById('analytics-tracker-title'),stats=document.getElementById('analytics-stats'),friends=document.getElementById('analytics-friends'),monthsEl=document.getElementById('analytics-months'),peopleEl=document.getElementById('analytics-people'),recentEl=document.getElementById('analytics-recent');
- sqRenderMonthlyRecap();
- if(!current){title.textContent='Open a shared tracker first, then choose Analytics.';stats.innerHTML='';monthsEl.innerHTML=peopleEl.innerHTML=recentEl.innerHTML='<p class="sq-analytics-empty">Open a tracker to view analytics.</p>';friends.innerHTML='';document.getElementById('friend-profile-detail').hidden=true;return;}
+ var period=dwAnalyticsRange();sqRenderMonthlyRecap();
+ if(!current){title.textContent='Open a shared tracker first, then choose Analytics.';stats.innerHTML='';monthsEl.innerHTML=peopleEl.innerHTML=recentEl.innerHTML='<p class="sq-analytics-empty">Open a tracker to view analytics.</p>';friends.innerHTML='';document.getElementById('friend-profile-detail').hidden=true;dwAnalyticsCategories([],0);['dw-analytics-insight-total','dw-analytics-insight-avg','dw-analytics-top-person'].forEach(id=>dwAnalyticsText(id,'—'));dwAnalyticsText('dw-analytics-top-share','');dwAnalyticsText('dw-analytics-range-note','');return;}
  title.textContent='Showing data for '+current.name+' only';
- var range=document.getElementById('analytics-range').value;
- var now=new Date(),start=new Date(now.getFullYear(),now.getMonth()-(range==='all'?0:Number(range)-1),1);
- var all=squareUpEntries().filter(squareUpConfirmedExpense);
- function entryDate(e){var raw=e.date||e.dateLabel||e.createdAt||e.created_at||'';var d=new Date(raw);return Number.isNaN(d.getTime())?null:d;}
- var entries=all.filter(e=>{var d=entryDate(e);return range==='all'||!d||d>=start;});
+ var now=new Date(),all=squareUpEntries().filter(e=>squareUpConfirmedExpense(e)&&dwAnalyticsAmount(e)>0);
+ function entryDate(e){return dwAnalyticsEntryDate(e);}
+ var entries=period.valid?all.filter(e=>{var d=entryDate(e);return period.key==='all'||(d&&d>=period.start&&d<=period.end);}):[];
+ dwAnalyticsText('dw-analytics-range-note',!period.valid?'Choose a valid start and end date.':period.key==='all'?'All recorded expense entries; undated entries are excluded from the trend only.':period.start.toLocaleDateString()+' – '+period.end.toLocaleDateString()+' · Dated, confirmed expense entries.');
  var people=Object.create(null),total=0,months={};
  entries.forEach(e=>{
   var n=Number(e.amount)||0;if(n<=0)return;
@@ -6715,7 +6763,7 @@ function renderSquareUpAnalytics(){
  var personRows=Object.entries(people).sort((a,b)=>b[1]-a[1]);
  var colors=window.matchMedia("(max-width:900px)").matches
    ? ['#60F1AD','#ABC6D7','#355E72','#3878B5','#168A87','#7965A9','#D39645','#CF6980']
-   : ['#173750','#60F1AD','#3878B5','#168A87','#7965A9','#D39645','#CF6980','#ABC6D7'];
+   : ['#60F1AD','#3878B5','#ABC6D7','#168A87','#7965A9','#355E72','#CF6980'];
  var personColors=new Map(personRows.map(([person],i)=>[person,colors[i%colors.length]]));
  function shareStops(rows,sum){
   var running=0;
@@ -6727,27 +6775,11 @@ function renderSquareUpAnalytics(){
  }
  var avg=entries.length?total/entries.length:0;
  var desktopAnalytics=window.matchMedia('(min-width:901px)').matches;
- var cards=[['◈',desktopAnalytics?'Period spending':'Total expenses',squareUpMoney(total),'Recorded in this period'],['▤',desktopAnalytics?'Period entries':'Expense entries',String(entries.length),desktopAnalytics?'In the selected time range':'Recorded expenses'],['♧','Members',String(current.members.length),'In this tracker'],['▥','Average expense',squareUpMoney(avg),'Per expense entry']];
+ var cards=[['◈','Total spending',squareUpMoney(total),period.label],['▤','Entries',String(entries.length),'Recorded expenses'],['♧','Members',String(current.members.length),'In this tracker'],['▥','Average expense',squareUpMoney(avg),'Per expense entry']];
  stats.innerHTML=cards.map(c=>'<div class="analytics-stat"><div class="sq-stat-label"><span class="sq-stat-icon">'+c[0]+'</span>'+c[1]+'</div><strong>'+c[2]+'</strong><small>'+c[3]+'</small></div>').join('');
- var keys=[];
- if(range==='all')keys=Object.keys(months).sort();
- else{var count=Number(range);for(var i=count-1;i>=0;i--){var d=new Date(now.getFullYear(),now.getMonth()-i,1);keys.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'));}}
- if(!keys.length){monthsEl.innerHTML='<p class="sq-analytics-empty">No dated expenses to chart yet.</p>';}
- else{
-  var max=Math.max(1,...keys.map(k=>months[k]?.total||0));
-  monthsEl.innerHTML=keys.map(k=>{
-   var parts=k.split('-');
-   var d=new Date(Number(parts[0]),Number(parts[1])-1,1);
-   var month=months[k],amount=month?.total||0;
-   var rows=month?personRows.filter(([person])=>month.people[person]).map(([person])=>[person,month.people[person]]):[];
-   var label=d.toLocaleDateString(undefined,{month:'short'});
-   var detail=[d.toLocaleDateString(undefined,{month:'long',year:'numeric'}),squareUpMoney(amount),
-     ...rows.map(([person,value])=>person+': '+squareUpMoney(value))].join(' · ');
-   var fill=amount?'linear-gradient(to top,'+shareStops(rows,amount)+')':'transparent';
-   var height=amount?Math.max(3,amount/max*100):0;
-   return '<div class="sq-month-column"><div class="sq-month-bar-space"><div class="sq-month-bar" style="height:'+height.toFixed(1)+'%;min-height:0!important;background:'+fill+'!important" role="img" aria-label="'+esc(detail)+'" title="'+esc(detail)+'">'+(amount?'<span class="sq-month-value">'+esc(squareUpMoney(amount))+'</span>':'')+'</div></div><span class="sq-month-label">'+esc(label)+'</span></div>';
-  }).join('');
- }
+ var art=document.getElementById('backdrop');stats.style.setProperty('--dw-analytics-art',art?getComputedStyle(art).backgroundImage:'none');
+ dwAnalyticsTrend(monthsEl,entries,period);dwAnalyticsCategories(entries,total);
+ dwAnalyticsText('dw-analytics-insight-period',period.label);dwAnalyticsText('dw-analytics-insight-total',squareUpMoney(total));dwAnalyticsText('dw-analytics-insight-avg',squareUpMoney(avg));dwAnalyticsText('dw-analytics-top-person',personRows[0]?.[0]||'No expenses yet');dwAnalyticsText('dw-analytics-top-share',personRows.length?squareUpMoney(personRows[0][1])+' ('+(personRows[0][1]/total*100).toFixed(1)+'% of total)':'');
  if(!personRows.length){peopleEl.innerHTML='<p class="sq-analytics-empty">No expenses recorded for this period.</p>';}
  else{
   peopleEl.innerHTML='<div class="sq-person-donut" style="background:conic-gradient('+shareStops(personRows,total)+')"><div class="sq-person-donut-hole"><strong>'+squareUpMoney(total)+'</strong><span>Total</span></div></div><div class="sq-person-legend">'+personRows.map(r=>'<div class="sq-person-legend-item"><span class="sq-person-dot" style="background:'+personColors.get(r[0])+'"></span><div><span>'+esc(r[0])+'</span><strong>'+squareUpMoney(r[1])+'</strong><small>'+(r[1]/total*100).toFixed(0)+'% of total</small></div></div>').join('')+'</div>';
@@ -6763,7 +6795,12 @@ function openSquareUpFriendProfile(index){
 }
 document.getElementById('analytics-friends').addEventListener('click',e=>{var btn=e.target.closest('[data-friend-index]');if(btn)openSquareUpFriendProfile(Number(btn.dataset.friendIndex));});
 document.getElementById('nav-analytics').addEventListener('click',()=>settingsRoute('analytics'));
-document.getElementById('analytics-range').addEventListener('change',renderSquareUpAnalytics);
+document.getElementById('analytics-range').addEventListener('change',()=>{dwAnalyticsAllCategories=false;var key=document.getElementById('analytics-range').value;dwAnalyticsGrain=key==='1'||key==='previous'?'day':'month';renderSquareUpAnalytics();});
+document.querySelectorAll('[data-analytics-range]').forEach(b=>b.addEventListener('click',()=>{var select=document.getElementById('analytics-range');select.value=b.dataset.analyticsRange;select.dispatchEvent(new Event('change'));}));
+document.querySelectorAll('[data-analytics-grain]').forEach(b=>b.addEventListener('click',()=>{dwAnalyticsGrain=b.dataset.analyticsGrain;renderSquareUpAnalytics();}));
+['dw-analytics-start','dw-analytics-end'].forEach(id=>document.getElementById(id).addEventListener('change',renderSquareUpAnalytics));
+document.getElementById('dw-analytics-category-toggle').addEventListener('click',()=>{dwAnalyticsAllCategories=!dwAnalyticsAllCategories;renderSquareUpAnalytics();});
+document.querySelectorAll('[data-analytics-nav]').forEach(b=>b.addEventListener('click',()=>{var key=b.dataset.analyticsNav,original=document.querySelector('#dw-all-top-tabs [data-dw-all-tab="'+key+'"]');if(original){original.click();return;}document.getElementById('nav-home')?.click();if(key!=='overview')requestAnimationFrame(()=>document.querySelector('#tracker-dashboard [data-sq-tab="'+key+'"]')?.click());}));
 document.getElementById('sq-recap-month').addEventListener('change',sqRenderMonthlyRecap);
 document.getElementById('sq-recap-export').addEventListener('click',function(){
  if(!current){alert('Open a tracker before exporting its monthly recap.');return;}
@@ -6772,8 +6809,8 @@ document.getElementById('sq-recap-export').addEventListener('click',function(){
  var rows=[['Date','Description','From','To','Amount']];
  squareUpEntries().filter(squareUpConfirmedExpense).forEach(function(e){
   var raw=e.date||e.dateLabel||e.createdAt||e.created_at;if(!raw)return;
-  var d=new Date(raw);if(Number.isNaN(d.getTime()))return;
-  var key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+  var d=dwAnalyticsDate(raw);if(!d)return;
+  var key=dwAnalyticsKey(d).slice(0,7);
   var amount=Number(e.amount);
   if(key!==month||!Number.isFinite(amount)||amount<=0)return;
   rows.push([key+'-'+String(d.getDate()).padStart(2,'0'),e.description||e.title||'',e.from||'',e.to||'',amount.toFixed(2)]);
@@ -16644,6 +16681,145 @@ html body.notifications-view #notifications-page :is(button,summary,[tabindex]):
  html body.notifications-view #notifications-page#notifications-page .dw-smart-inbox-top{margin-bottom:18px!important}
 }
 @media(max-width:355px){html body.notifications-view #notifications-page#notifications-page{padding-left:11px!important;padding-right:11px!important}html body.notifications-view #notifications-page#notifications-page .dw-inbox-summary{gap:6px!important}html body.notifications-view #notifications-page#notifications-page .dw-inbox-summary>div{padding:10px 8px!important}html body.notifications-view #notifications-page .dw-inbox-summary small{font-size:10px!important}}
+
+
+/* UI_RELEASE: doweo-spending-analytics-insights-20261202-v1 */
+html body.analytics-view #analytics-page#analytics-page{--text:#F3F8FC;--text-muted:#ABC6D7;--muted:#ABC6D7;--surface-1:#0A1B2E;--surface-2:#102B40;--surface-3:#204158;--border:#355E72;--accent:#60F1AD;background:#0A1B2E!important;color:#F3F8FC!important;color-scheme:dark;box-sizing:border-box!important;min-width:0!important}
+html body.analytics-view #analytics-page#analytics-page .dw-analytics-redesign{width:100%!important;max-width:1600px!important;margin:0 auto!important;padding:24px clamp(16px,2vw,32px) 48px!important;box-sizing:border-box!important}
+html body.analytics-view #analytics-page#analytics-page .sq-analytics-header{display:flex!important;position:relative!important;align-items:flex-start!important;flex-direction:row!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0 0 12px!important}
+html body.analytics-view #analytics-page#analytics-page .sq-analytics-header h2{font-size:clamp(27px,2.4vw,36px)!important;letter-spacing:-.035em!important;line-height:1.15!important;margin:0 0 5px!important}
+html body.analytics-view #analytics-page#analytics-page :is(h2,h3,h4,strong,b,th,.sq-month-value,.sq-recent-amount){color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important}
+html body.analytics-view #analytics-page#analytics-page :is(p,small,label,.sq-stat-label,.sq-recap-stat span,.sq-month-label,.sq-recent-date,.sq-person-legend-item span,.sq-person-donut-hole span,.feature-muted){color:#ABC6D7!important;-webkit-text-fill-color:#ABC6D7!important}
+html body.analytics-view #analytics-page#analytics-page .sq-analytics-header p{font-size:14px!important;margin:0!important;line-height:1.5!important}
+html body.analytics-view #analytics-page#analytics-page .dw-analytics-tabs{display:none;gap:0;border-bottom:1px solid #355E72;margin:0 0 15px}
+html body.analytics-view #analytics-page#analytics-page .dw-analytics-tabs button{flex:0 1 145px;background:transparent!important;border:0!important;border-bottom:3px solid transparent!important;border-radius:0!important;box-shadow:none!important;color:#ABC6D7!important;font-size:14px!important;font-weight:600!important;padding:12px 16px!important;min-height:42px!important;margin:0!important}
+html body.analytics-view #analytics-page#analytics-page .dw-analytics-tabs button[aria-current=page]{border-bottom-color:#60F1AD!important;color:#F3F8FC!important}
+html body.analytics-view #analytics-page#analytics-page .dw-analytics-rangebar{display:flex;align-items:center;gap:9px 12px;flex-wrap:wrap;margin:0 0 16px}
+html body.analytics-view #analytics-page#analytics-page .sq-analytics-filter{display:flex!important;align-items:center;gap:8px;white-space:nowrap;font-size:13px!important}
+html body.analytics-view #analytics-page#analytics-page :is(select,input[type=month],input[type=date]){background:#102B40!important;color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important;border:1px solid #355E72!important;border-radius:8px!important;min-height:36px!important;padding:6px 9px!important;font-size:13px!important;box-shadow:none!important;color-scheme:dark!important;max-width:100%}
+html body.analytics-view #analytics-page#analytics-page .dw-analytics-presets,html body.analytics-view #analytics-page#analytics-page .dw-analytics-granularity{display:flex;gap:6px;flex-wrap:wrap}
+html body.analytics-view #analytics-page#analytics-page :is(.dw-analytics-presets,.dw-analytics-granularity) button{border:1px solid #355E72!important;border-radius:999px!important;min-height:33px!important;margin:0!important;padding:6px 12px!important;font-size:12px!important;font-weight:550!important;background:#102B40!important;color:#ABC6D7!important;-webkit-text-fill-color:#ABC6D7!important;box-shadow:none!important;white-space:nowrap}
+html body.analytics-view #analytics-page#analytics-page :is(.dw-analytics-presets,.dw-analytics-granularity) button[aria-pressed=true]{background:#60F1AD!important;color:#0A1B2E!important;-webkit-text-fill-color:#0A1B2E!important;border-color:#60F1AD!important}
+html body.analytics-view #analytics-page#analytics-page #dw-analytics-custom:not([hidden]){display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+html body.analytics-view #analytics-page#analytics-page #dw-analytics-custom label{display:flex;gap:6px;align-items:center;font-size:12px}
+html body.analytics-view #analytics-page#analytics-page #dw-analytics-range-note{flex-basis:100%;font-size:12px!important;line-height:1.4!important;margin:0!important}
+html body.analytics-view #analytics-page#analytics-page .dw-analytics-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,26%);align-items:start;gap:18px}
+html body.analytics-view #analytics-page#analytics-page .dw-analytics-main{display:grid;gap:14px;min-width:0}
+html body.analytics-view #analytics-page#analytics-page .sq-analytics-panel{min-width:0!important;background:#102B40!important;color:#F3F8FC!important;border:1px solid #355E72!important;border-radius:12px!important;box-shadow:none!important;padding:16px!important;margin:0!important;overflow:visible!important}
+html body.analytics-view #analytics-page#analytics-page .sq-analytics-panel-heading{display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:10px!important;flex-wrap:wrap!important;margin:0 0 12px!important}
+html body.analytics-view #analytics-page#analytics-page .sq-analytics-panel-heading h3{font-size:17px!important;line-height:1.3!important;margin:0 0 3px!important;letter-spacing:-.015em!important}
+html body.analytics-view #analytics-page#analytics-page .sq-analytics-panel-heading p{font-size:12px!important;line-height:1.45!important;margin:0!important}
+html body.analytics-view #analytics-page#analytics-page #analytics-stats{position:relative;isolation:isolate;display:grid!important;grid-template-columns:1.4fr repeat(3,minmax(0,1fr))!important;gap:0!important;border:1px solid #355E72!important;border-radius:12px!important;background:linear-gradient(90deg,#102B40 20%,#102B40ed 57%,#102B40b0),var(--dw-analytics-art,none),#102B40!important;background-size:cover!important;background-position:center!important;padding:17px 8px!important;overflow:hidden!important;margin:0!important;box-shadow:none!important}
+html body.analytics-view #analytics-page#analytics-page #analytics-stats .analytics-stat{display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-start!important;gap:4px!important;background:transparent!important;border:0!important;border-right:1px solid #355E72!important;border-radius:0!important;min-width:0!important;min-height:90px!important;padding:6px 12px!important;margin:0!important;box-shadow:none!important}
+html body.analytics-view #analytics-page#analytics-page #analytics-stats .analytics-stat:last-child{border-right:0!important}
+html body.analytics-view #analytics-page#analytics-page #analytics-stats .sq-stat-label{display:flex!important;align-items:center!important;gap:6px!important;font-size:12px!important;line-height:1.25!important;white-space:normal!important}
+html body.analytics-view #analytics-page#analytics-page #analytics-stats .sq-stat-icon{display:inline-grid!important;place-items:center;width:21px!important;height:21px!important;background:none!important;color:#ABC6D7!important;padding:0!important}
+html body.analytics-view #analytics-page#analytics-page #analytics-stats .analytics-stat strong{font-size:clamp(18px,2vw,26px)!important;font-weight:750!important;letter-spacing:-.025em!important;line-height:1.15!important;margin:3px 0 0!important;overflow-wrap:anywhere}
+html body.analytics-view #analytics-page#analytics-page #analytics-stats .analytics-stat:first-child strong{font-size:clamp(25px,3vw,38px)!important}
+html body.analytics-view #analytics-page#analytics-page #analytics-stats small{font-size:11px!important;line-height:1.3!important}
+html body.analytics-view #analytics-page#analytics-page #sq-monthly-recap{background:transparent!important;border:0!important;padding:0!important}
+html body.analytics-view #analytics-page#analytics-page #sq-recap-summary{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:9px!important;margin:0!important}
+html body.analytics-view #analytics-page#analytics-page #sq-recap-summary .sq-recap-stat{display:flex!important;flex-direction:column!important;justify-content:center!important;gap:4px!important;min-width:0!important;min-height:70px!important;background:#102B40!important;border:1px solid #355E72!important;border-radius:11px!important;padding:10px 11px!important;box-shadow:none!important}
+html body.analytics-view #analytics-page#analytics-page #sq-recap-summary .sq-recap-stat:first-child{border-color:#60F1AD!important}
+html body.analytics-view #analytics-page#analytics-page #sq-recap-summary .sq-recap-stat span{font-size:11px!important;line-height:1.3!important}
+html body.analytics-view #analytics-page#analytics-page #sq-recap-summary .sq-recap-stat strong{font-size:clamp(16px,1.7vw,22px)!important;line-height:1.2!important;overflow-wrap:anywhere}
+html body.analytics-view #analytics-page#analytics-page #sq-recap-breakdown{font-size:11px!important;line-height:1.45!important;margin:8px 0 0!important;color:#ABC6D7!important;-webkit-text-fill-color:#ABC6D7!important}
+html body.analytics-view #analytics-page#analytics-page .sq-analytics-charts{display:grid!important;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)!important;gap:12px!important;margin:0!important;align-items:stretch}
+html body.analytics-view #analytics-page#analytics-page .dw-analytics-granularity button{min-height:29px!important;padding:4px 9px!important;font-size:11px!important}
+html body.analytics-view #analytics-page#analytics-page #analytics-months{display:flex!important;align-items:stretch!important;gap:9px!important;height:auto!important;min-height:180px!important;padding:10px 0 0!important;overflow:visible!important;width:100%!important;min-width:0!important}
+html body.analytics-view #analytics-page#analytics-page .dw-analytics-axis{height:156px;display:flex;flex-direction:column;justify-content:space-between;text-align:right;flex:none;font-size:10px;line-height:1;color:#ABC6D7;padding:0 0 1px;white-space:nowrap}
+html body.analytics-view #analytics-page#analytics-page .dw-analytics-plot-scroll{min-width:0;flex:1;overflow-x:auto;overflow-y:hidden;padding-top:14px;margin-top:-14px;scrollbar-width:thin}
+html body.analytics-view #analytics-page#analytics-page .dw-analytics-plot{display:flex;align-items:stretch;gap:7px;min-width:100%;width:max-content;min-height:180px}
+html body.analytics-view #analytics-page#analytics-page .sq-month-column{flex:1 0 41px!important;min-width:41px!important;max-width:none!important;gap:7px!important;justify-content:flex-start!important}
+html body.analytics-view #analytics-page#analytics-page .sq-month-bar-space{height:156px!important;min-height:156px!important;background:repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),#355E72 calc(25% - 1px),#355E72 25%)!important;border-bottom:1px solid #355E72!important}
+html body.analytics-view #analytics-page#analytics-page .sq-month-bar{background:#355E72!important;border-radius:4px 4px 0 0!important;width:min(72%,60px)!important;box-shadow:none!important;position:relative}
+html body.analytics-view #analytics-page#analytics-page .sq-month-bar.dw-analytics-latest{background:#60F1AD!important}
+html body.analytics-view #analytics-page#analytics-page .sq-month-value{position:absolute!important;bottom:100%!important;left:50%!important;transform:translateX(-50%)!important;font-size:9px!important;white-space:nowrap;line-height:1.2!important;background:#102B40!important;padding:1px 3px!important;border-radius:3px!important}
+html body.analytics-view #analytics-page#analytics-page .sq-month-label{font-size:10px!important;white-space:nowrap!important}
+html body.analytics-view #analytics-page#analytics-page .sq-person-chart{display:flex!important;align-items:center!important;justify-content:center!important;gap:12px!important;min-height:180px!important;flex-wrap:wrap!important}
+html body.analytics-view #analytics-page#analytics-page .sq-person-donut{width:clamp(105px,11vw,166px)!important;max-width:100%!important;flex:none!important;box-shadow:none!important}
+html body.analytics-view #analytics-page#analytics-page .sq-person-donut-hole{background:#102B40!important}
+html body.analytics-view #analytics-page#analytics-page .sq-person-donut-hole strong{font-size:clamp(14px,1.4vw,20px)!important;overflow-wrap:anywhere;text-align:center}
+html body.analytics-view #analytics-page#analytics-page .sq-person-legend{flex:1 1 92px!important;min-width:90px!important;max-width:100%!important}
+html body.analytics-view #analytics-page#analytics-page .sq-person-legend-item{align-items:flex-start!important;gap:7px!important;margin:6px 0!important}
+html body.analytics-view #analytics-page#analytics-page .sq-person-legend-item>div{min-width:0;overflow-wrap:anywhere;font-size:12px}
+html body.analytics-view #analytics-page#analytics-page .sq-person-legend-item strong{font-size:13px!important;display:block}
+html body.analytics-view #analytics-page#analytics-page .sq-person-legend-item small{font-size:11px!important}
+html body.analytics-view #analytics-page#analytics-page .dw-analytics-table-wrap{width:100%;overflow-x:auto}
+html body.analytics-view #analytics-page#analytics-page .dw-analytics-category-table{width:100%;border-collapse:collapse;table-layout:auto;font-size:13px;color:#F3F8FC;background:transparent}
+html body.analytics-view #analytics-page#analytics-page .dw-analytics-category-table :is(th,td){text-align:left;padding:9px 7px;border-bottom:1px solid #355E72;white-space:nowrap;font-variant-numeric:tabular-nums;color:#F3F8FC}
+html body.analytics-view #analytics-page#analytics-page .dw-analytics-category-table thead th{font-size:11px;font-weight:500;color:#ABC6D7!important;-webkit-text-fill-color:#ABC6D7!important}
+html body.analytics-view #analytics-page#analytics-page .dw-analytics-category-table tbody th{font-weight:600;white-space:normal;overflow-wrap:anywhere}
+html body.analytics-view #analytics-page#analytics-page .dw-analytics-category-table tbody tr:last-child :is(th,td){border-bottom:0}
+html body.analytics-view #analytics-page#analytics-page .dw-analytics-bar-cell{width:23%;min-width:70px}
+html body.analytics-view #analytics-page#analytics-page .dw-analytics-category-track{display:block;width:100%;height:8px;border-radius:99px;background:#204158;overflow:hidden}
+html body.analytics-view #analytics-page#analytics-page .dw-analytics-category-track span{display:block;height:100%;border-radius:99px;background:#60F1AD}
+html body.analytics-view #analytics-page#analytics-page #dw-analytics-category-toggle{background:transparent!important;color:#ABC6D7!important;border:0!important;box-shadow:none!important;padding:4px!important;font-size:12px!important}
+html body.analytics-view #analytics-page#analytics-page .dw-analytics-insights{display:grid!important;gap:0;align-content:start;padding:16px!important}
+html body.analytics-view #analytics-page#analytics-page .dw-analytics-insights>h3{font-size:21px!important;letter-spacing:-.025em!important;margin:0 0 14px!important}
+html body.analytics-view #analytics-page#analytics-page .dw-analytics-quick{display:grid;gap:6px;padding:13px;background:#0A1B2E55;border:1px solid #355E72;border-radius:10px}
+html body.analytics-view #analytics-page#analytics-page .dw-analytics-quick>strong{font-size:21px;line-height:1.15;overflow-wrap:anywhere;margin-bottom:6px}
+html body.analytics-view #analytics-page#analytics-page .dw-analytics-quick>small{font-size:12px}
+html body.analytics-view #analytics-page#analytics-page .dw-analytics-insight-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;margin-bottom:5px}
+html body.analytics-view #analytics-page#analytics-page .dw-analytics-insight-heading small{font-size:11px}
+html body.analytics-view #analytics-page#analytics-page .dw-analytics-insight-block{border-top:1px solid #355E72;margin-top:16px;padding-top:15px;display:flex;flex-direction:column;gap:6px;overflow-wrap:anywhere}
+html body.analytics-view #analytics-page#analytics-page .dw-analytics-insight-block h4{font-size:14px!important;margin:0 0 3px!important}
+html body.analytics-view #analytics-page#analytics-page .dw-analytics-insight-block strong{font-size:16px;font-weight:700}
+html body.analytics-view #analytics-page#analytics-page .dw-analytics-insight-block :is(small,p){font-size:12px!important;line-height:1.4!important;margin:0!important}
+html body.analytics-view #analytics-page#analytics-page #dw-analytics-comparison{font-size:26px!important;color:#60F1AD!important;-webkit-text-fill-color:#60F1AD!important}
+html body.analytics-view #analytics-page#analytics-page #sq-recap-export{display:block!important;width:100%!important;min-height:40px!important;margin:7px 0 0!important;border:1px solid #ABC6D7!important;border-radius:8px!important;background:#102B40!important;color:#F3F8FC!important;box-shadow:none!important}
+html body.analytics-view #analytics-page#analytics-page :is(.sq-recent-row,.friend-card,#friend-profile-detail){background:#102B40!important;border-color:#355E72!important;color:#F3F8FC!important;box-shadow:none!important}
+html body.analytics-view #analytics-page#analytics-page :is(button,input,select):focus-visible{outline:2px solid #60F1AD!important;outline-offset:2px}
+html body.analytics-view #analytics-page#analytics-page [hidden]{display:none!important}
+@media(min-width:901px){
+ html body.analytics-view #analytics-page#analytics-page{top:0!important;padding:0!important;overflow-y:auto!important;overflow-x:hidden!important}
+ html body.analytics-view #analytics-page#analytics-page .sq-analytics-header{padding-right:180px!important;min-height:59px!important}
+ html body.analytics-view #analytics-page#analytics-page .dw-analytics-tabs{display:flex!important}
+ html body.analytics-view #dw-all-topbar#dw-all-topbar{left:auto!important;right:clamp(16px,2vw,32px)!important;top:19px!important;width:166px!important;height:52px!important;pointer-events:none!important}
+ html body.analytics-view #dw-all-top-tabs#dw-all-top-tabs{display:none!important;visibility:hidden!important;pointer-events:none!important}
+ html body.analytics-view #dw-all-topbar#dw-all-topbar #dw-all-top-tools{position:relative!important;inset:auto!important;justify-content:flex-end!important;gap:8px!important;width:100%!important;height:52px!important}
+ html body.analytics-view #dw-all-topbar #dw-all-top-tools .dw-all-tool{background-color:#102B40!important;color:#F3F8FC!important;border:1px solid #355E72!important;box-shadow:none!important;width:40px!important;height:40px!important;flex-basis:40px!important;border-radius:50%!important}
+ html body.analytics-view #dw-all-topbar #dw-all-top-tools .dw-all-tool svg{width:21px!important;height:21px!important}
+}
+@media(min-width:901px) and (max-width:1250px){
+ html body.analytics-view #analytics-page#analytics-page .dw-analytics-layout{grid-template-columns:minmax(0,1fr)!important}
+ html body.analytics-view #analytics-page#analytics-page .dw-analytics-insights{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+ html body.analytics-view #analytics-page#analytics-page .dw-analytics-insights>h3{grid-column:1/-1;margin:0!important}
+ html body.analytics-view #analytics-page#analytics-page .dw-analytics-insight-block{margin:0}
+}
+@media(max-width:900px){
+ html body.analytics-view #analytics-page#analytics-page{width:100%!important;max-width:100%!important;position:relative!important;inset:auto!important;margin:0!important;padding:0!important;overflow:visible!important}
+ html body.analytics-view #analytics-page#analytics-page .dw-analytics-redesign{padding:14px 13px calc(100px + env(safe-area-inset-bottom,0px))!important}
+ html body.analytics-view #analytics-page#analytics-page .dw-analytics-layout{grid-template-columns:minmax(0,1fr)!important}
+ html body.analytics-view #analytics-page#analytics-page #analytics-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;padding:8px!important}
+ html body.analytics-view #analytics-page#analytics-page #analytics-stats .analytics-stat{min-height:78px!important}
+ html body.analytics-view #analytics-page#analytics-page #analytics-stats .analytics-stat:nth-child(2){border-right:0!important}
+ html body.analytics-view #analytics-page#analytics-page #analytics-stats .analytics-stat:nth-child(-n+2){border-bottom:1px solid #355E72!important}
+ html body.analytics-view #analytics-page#analytics-page #sq-recap-summary{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ html body.analytics-view #analytics-page#analytics-page .sq-analytics-charts{grid-template-columns:minmax(0,1fr)!important}
+ html body.analytics-view #analytics-page#analytics-page .sq-analytics-panel{padding:13px!important}
+ html body.analytics-view #analytics-page#analytics-page #sq-monthly-recap{padding:0!important}
+ html body.analytics-view #analytics-page#analytics-page .dw-analytics-presets button{min-height:40px!important}
+ html body.analytics-view #analytics-page#analytics-page .dw-analytics-category-table :is(th,td){padding:9px 5px;font-size:12px}
+ html body.analytics-view #analytics-page#analytics-page :is(.dw-analytics-bar-cell,.dw-analytics-bar-heading){display:none}
+ html body.analytics-view #analytics-page#analytics-page .sq-person-donut{width:152px!important}
+}
+@layer trackerMobile{
+ html body.analytics-view #analytics-page#analytics-page .sq-analytics-header{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+ html body.analytics-view #analytics-page#analytics-page :is(h2,h3,h4,strong,b,th,.sq-month-value,.sq-recent-amount){color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important}
+ html body.analytics-view #analytics-page#analytics-page :is(p,small,label,.sq-stat-label,.sq-recap-stat span,.sq-month-label,.sq-recent-date,.sq-person-legend-item span,.feature-muted){color:#ABC6D7!important;-webkit-text-fill-color:#ABC6D7!important}
+ html body.analytics-view #analytics-page#analytics-page .sq-analytics-panel{background:#102B40!important;color:#F3F8FC!important;border:1px solid #355E72!important;border-radius:12px!important;box-shadow:none!important}
+ html body.analytics-view #analytics-page#analytics-page #sq-monthly-recap{background:transparent!important;border:0!important}
+ html body.analytics-view #analytics-page#analytics-page #analytics-stats .analytics-stat{background:transparent!important;color:#F3F8FC!important;border:0!important;border-right:1px solid #355E72!important;border-radius:0!important}
+ html body.analytics-view #analytics-page#analytics-page #analytics-stats .analytics-stat:last-child{border-right:0!important}
+ html body.analytics-view #analytics-page#analytics-page #analytics-range{background:#102B40!important;color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important;border-color:#355E72!important}
+ html body.analytics-view #analytics-page#analytics-page #sq-recap-summary .sq-recap-stat{background:#102B40!important;color:#F3F8FC!important;border-color:#355E72!important}
+ html body.analytics-view #analytics-page#analytics-page #sq-recap-summary .sq-recap-stat:first-child{border-color:#60F1AD!important}
+ html body.analytics-view #analytics-page#analytics-page #sq-recap-summary .sq-recap-stat strong{color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important}
+ html body.analytics-view #analytics-page#analytics-page #sq-recap-summary .sq-recap-stat span{color:#ABC6D7!important;-webkit-text-fill-color:#ABC6D7!important}
+ @media(min-width:901px){html body.analytics-view #analytics-page#analytics-page .sq-analytics-header{padding-right:180px!important}}
+ @media(max-width:900px){html body.analytics-view #analytics-page#analytics-page #analytics-stats .analytics-stat:nth-child(2){border-right:0!important}html body.analytics-view #analytics-page#analytics-page #analytics-stats .analytics-stat:nth-child(-n+2){border-bottom:1px solid #355E72!important}}
+}
 
 </style>
 <script defer src="/doweo-mobile-more-pages.js?v=20261129-space-repair-v2"></script>
