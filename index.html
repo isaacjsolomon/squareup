@@ -67,6 +67,31 @@ body {
 }
 }
 
+/* Cash Flow uses the same readable foregrounds on the recap, charts and ledger. */
+@layer dwNightShell {
+#sq-nextgen :is(.dw-cash-header,.dw-cash-footnote){
+ background:#102834!important;border:1px solid #385664!important;border-radius:12px;padding:12px 16px;
+}
+#sq-nextgen :is(.dw-cash-panel,.dw-cash-kpis,.dw-cash-header,.dw-cash-footnote,#dw-cf-mobile){
+ --flow-text:#f2f8fc;--flow-detail:#c0d4e0;--flow-income:#74edbd;--flow-spend:#92beff;
+}
+#sq-nextgen :is(.dw-cash-header,.dw-cash-panel,.dw-cash-kpis,#dw-cf-mobile .cf-card) :is(h2,h3,h4,strong,b,th,td,.sq-stat-label,.dw-cash-person-row div>span),
+#sq-nextgen #dw-cf-mobile .cf-card{
+ color:var(--flow-text)!important;-webkit-text-fill-color:currentColor!important;
+}
+#sq-nextgen :is(.dw-cash-header,.dw-cash-panel,.dw-cash-kpis) :is(label,p,small,.sq-month-label,.sq-recent-date,.sq-recap-stat>span,.sq-person-donut-hole>span),
+#sq-nextgen .dw-cash-footnote,#sq-nextgen #dw-cf-mobile .cf-muted{
+ color:var(--flow-detail)!important;-webkit-text-fill-color:currentColor!important;opacity:1!important;
+}
+#sq-nextgen .dw-cash-panel :is(th,td){background-color:#122d3b!important;border-color:#395868!important}
+#sq-nextgen .dw-cash-panel .sq-person-donut-hole{background:#102834!important}
+#sq-nextgen .dw-cash-panel :is(.dw-cash-bar,.dw-cash-key i).income{background:var(--flow-income)!important}
+#sq-nextgen .dw-cash-panel :is(.dw-cash-bar,.dw-cash-key i).spending{background:var(--flow-spend)!important}
+#sq-nextgen .dw-cash-kpis .analytics-stat:nth-child(2)>strong,#sq-nextgen .dw-cash-panel .sq-recap-stat:first-child>strong,#sq-nextgen .dw-cash-panel .sq-recent-amount.income{color:var(--flow-income)!important}
+#sq-nextgen .dw-cash-kpis .analytics-stat:nth-child(3)>strong,#sq-nextgen .dw-cash-panel .sq-recap-stat:nth-child(2)>strong,#sq-nextgen .dw-cash-panel .sq-recent-amount.expense{color:var(--flow-spend)!important}
+#sq-nextgen .dw-cash-header #sq-ng-open-transaction{background:#74edbd!important;color:#092827!important;-webkit-text-fill-color:currentColor!important}
+}
+
 /* UI_RELEASE: doweo-wrapped-stories-20261201-v1 */
 @layer dwWrappedStories{
 #sq-social-modal{--wr-navy:#0A1B2E;--wr-panel:#102B40;--wr-border:#355E72;--wr-text:#F3F8FC;--wr-muted:#ABC6D7;--wr-mint:#60F1AD}
