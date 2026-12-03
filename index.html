@@ -95,16 +95,22 @@ body {
    Reserve the fixed desktop tabs once, and keep the report heading and controls inside the card. */
 @media(min-width:901px){
  html body.sq-finance-open #sq-nextgen#sq-nextgen[data-section="finance"]:has(#sq-ng-content > .dw-cash-header){
-  top:var(--dw-cash-nav-clearance,100px)!important;bottom:0!important;
+  top:0!important;bottom:0!important;
   height:auto!important;min-height:0!important;max-height:none!important;
-  padding:0!important;margin:0!important;box-sizing:border-box!important;
-  overflow-y:auto!important;overflow-x:hidden!important;scrollbar-gutter:stable;
+  padding:max(90px,var(--dw-cash-nav-clearance,100px)) 0 0!important;margin:0!important;box-sizing:border-box!important;
+  overflow:hidden!important;
+  /* Paint one continuous tracker wallpaper across the entire workspace, including behind the fixed tabs. */
+  background-color:#102B40!important;
+  background-image:linear-gradient(rgba(10,27,46,.72),rgba(10,27,46,.78)),var(--dw-selected-tracker-wallpaper,linear-gradient(145deg,#204158,#0A1B2E))!important;
+  background-size:cover,cover!important;background-position:center,center!important;
+  background-repeat:no-repeat,no-repeat!important;background-attachment:fixed,fixed!important;
  }
  html body.sq-finance-open #sq-nextgen#sq-nextgen[data-section="finance"]:has(#sq-ng-content > .dw-cash-header)>.sq-ng-shell{
   box-sizing:border-box!important;width:100%!important;max-width:1440px!important;
-  min-height:0!important;height:auto!important;max-height:none!important;
+  min-height:0!important;height:100%!important;max-height:100%!important;
   margin:0 auto!important;padding:8px clamp(18px,2.5vw,40px) 60px!important;
-  overflow:visible!important;
+  background:transparent!important;box-shadow:none!important;border:0!important;
+  overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;scrollbar-gutter:stable;
  }
  html body.sq-finance-open #sq-nextgen#sq-nextgen[data-section="finance"]:has(#sq-ng-content > .dw-cash-header)>.sq-ng-shell>.sq-ng-header{display:none!important}
  html body.sq-finance-open #sq-nextgen#sq-nextgen[data-section="finance"]:has(#sq-ng-content > .dw-cash-header) #sq-ng-content{margin:0!important;padding:0!important;min-width:0!important;width:100%!important}
@@ -149,6 +155,20 @@ body {
  }
  html body.sq-finance-open #sq-nextgen#sq-nextgen[data-section="finance"]:has(#sq-ng-content > .dw-cash-header) .dw-cash-header-actions #sq-ng-open-transaction{
   padding:10px 16px!important;white-space:normal!important;border-radius:9px!important;
+ }
+}
+@media(min-width:901px){
+ /* UI_RELEASE: doweo-cash-flow-continuous-wallpaper-20261202-v1 */
+ html body.sq-finance-open:has(#sq-nextgen[data-section="finance"]:not([hidden]) #sq-ng-content > .dw-cash-header) #dw-all-topbar#dw-all-topbar,
+ html body.sq-finance-open:has(#sq-nextgen[data-section="finance"]:not([hidden]) #sq-ng-content > .dw-cash-header) #dw-all-topbar#dw-all-topbar #dw-all-top-tools{
+  background:transparent!important;background-image:none!important;
+  border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ }
+ html body.sq-finance-open:has(#sq-nextgen[data-section="finance"]:not([hidden]) #sq-ng-content > .dw-cash-header) #dw-all-topbar#dw-all-topbar #dw-all-top-tabs{
+  background:#0A1B2E!important;border:1px solid #355E72!important;
+ }
+ html body.sq-finance-open:has(#sq-nextgen[data-section="finance"]:not([hidden]) #sq-ng-content > .dw-cash-header) #dw-all-topbar#dw-all-topbar #dw-all-top-tools .dw-all-tool:not([data-dw-all-tool="account"]){
+  background:#102B40!important;color:#F3F8FC!important;border:1px solid #355E72!important;
  }
 }
 @media(min-width:901px) and (max-width:1150px){
