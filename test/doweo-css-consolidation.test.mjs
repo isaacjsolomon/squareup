@@ -304,3 +304,14 @@ test('smart inbox categories, preferences, unread filters and seven-day digest',
  assert.match(html,/id="dw-inbox-reminder-window"/);
  assert.match(html,/doweo-smart-notifications-20261201-v1/);
 });
+
+
+test('Robotics editorial chat uses an external stylesheet isolated from personal DoWeo',()=>{
+ const chat=read('robotics/editorial-chat.css');
+ assert.ok(html.includes('<link rel="stylesheet" href="/robotics/editorial-chat.css?v=1">'));
+ assert.ok(html.includes("if(roboticsChatRoute)document.documentElement.classList.add('dw-robotics-editorial-chat')"));
+ const rules=[...chat.matchAll(/([^{}]+)\{[^{}]*\}/g)];
+ assert.ok(rules.length>=10);
+ for(const rule of rules)assert.ok(rule[1].trim().startsWith('html.dw-robotics-editorial-chat #dw-chats#dw-chats'),'Unscoped Robotics chat rule: '+rule[1]);
+ assert.ok(deploy.includes('test -s .pages-output/robotics/editorial-chat.css'));
+});
