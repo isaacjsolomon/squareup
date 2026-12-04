@@ -3020,6 +3020,8 @@ function openRobotics(){
 }
 const roboticsChatRoute=new URLSearchParams(location.search).get('roboticsChat')==='1';
 if(roboticsChatRoute)document.documentElement.classList.add('dw-robotics-editorial-chat');
+const roboticsChatDark=roboticsChatRoute&&new URLSearchParams(location.search).get('roboticsTheme')==='dark';
+if(roboticsChatDark)document.documentElement.classList.remove('dw-robotics-editorial-chat');
 function applyExperience(user){
  if(!user||authMode==='reset'||location.hash.includes('type=recovery')||new URLSearchParams(location.search).get('type')==='recovery')return;
  if(user.experience==='robotics'&&!roboticsChatRoute)openRobotics();
@@ -6416,7 +6418,7 @@ function initMobileChatInbox(){
  const infoButton=document.createElement('button');infoButton.type='button';infoButton.className='dw-chat-v4-only dw-chat-info-toggle';infoButton.textContent='ⓘ';infoButton.title='Conversation details';infoButton.setAttribute('aria-label','Conversation details');threadHead.append(infoButton);
  const dmSearch=document.createElement('input');dmSearch.type='search';dmSearch.className='dw-chat-v4-only dw-dm-search';dmSearch.placeholder='Search messages';dmSearch.hidden=true;dmPanel.prepend(dmSearch);
  let detailsOpen=true;
- const wallThemes=roboticsChatRoute?{navy:'#f5f2eb',ocean:'linear-gradient(145deg,#f5f2eb,#dcebf0)',forest:'linear-gradient(145deg,#f5f2eb,#e1eee2)',dusk:'linear-gradient(145deg,#f5f2eb,#e9e4f0)'}:{navy:'#0A1B2E',ocean:'linear-gradient(145deg,#0A1B2E,#204158)',forest:'linear-gradient(145deg,#0A1B2E,#194638)',dusk:'linear-gradient(145deg,#102B40,#3b305b)'};
+ const wallThemes=roboticsChatRoute&&!roboticsChatDark?{navy:'#f5f2eb',ocean:'linear-gradient(145deg,#f5f2eb,#dcebf0)',forest:'linear-gradient(145deg,#f5f2eb,#e1eee2)',dusk:'linear-gradient(145deg,#f5f2eb,#e9e4f0)'}:{navy:'#0A1B2E',ocean:'linear-gradient(145deg,#0A1B2E,#204158)',forest:'linear-gradient(145deg,#0A1B2E,#194638)',dusk:'linear-gradient(145deg,#102B40,#3b305b)'};
  function roboticsConversationLogo(x){const logo=x?.teamLogo;return roboticsChatRoute&&!x?.direct&&typeof logo==='string'&&/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(logo)?logo:null}
  function applyRoboticsConversationLogo(el,x){const logo=roboticsConversationLogo(x);if(!logo)return false;setAvatarPhoto(el,logo);el.textContent='';el.classList.add('dw-team-chat-logo');return true}
  const colorThemes={mint:'#60F1AD',blue:'#8BC5F0',lavender:'#C2B5F5',rose:'#F4A5BF'};
