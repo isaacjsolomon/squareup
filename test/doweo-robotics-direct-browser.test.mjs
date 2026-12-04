@@ -20,19 +20,21 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
  try{
   for(const viewport of [{width:390,height:844},{width:1440,height:900}]){
    const tracker={id,name:'FTC #1234 · Test Team · 2026–27',currency:'USD',budget:3000,role:'owner',members:[{id:uid,name:'Test',role:'owner'}],memberCount:1};
-   const records=[];let empty=false;const events=[];
+   const records=[];let empty=false,multi=false;const events=[];const second={...tracker,id:'33333333-3333-4333-8333-333333333333',name:'FTC #5678 · Second Team · 2026–27',budget:2000};
    const ctx=await browser.newContext({viewport,locale:'en-US'});
    await ctx.route('https://esm.sh/**',r=>r.fulfill({contentType:'text/javascript',body:'export function createClient(){return {auth:{getSession:async()=>({data:{session:{user:{id:"'+uid+'",email:"test@example.test",user_metadata:{doweo_experience:"'+(viewport.width<760?'both':'robotics')+'"}},access_token:"test"}}}),onAuthStateChange:()=>({}),signOut:async()=>({})}}}'}));
    await ctx.route(origin+'/api/**',async r=>{
     const path=new URL(r.request().url()).pathname.slice(5),method=r.request().method();let data=[];
     if(path==='events'&&method==='GET')data=events;
     else if(path==='events'&&method==='POST'){data={...r.request().postDataJSON(),id:'event-1',created_by:uid};events.push(data)}
-    else if(path==='trackers'){await new Promise(resolve=>setTimeout(resolve,650));data=empty?[]:[tracker];}
+    else if(path==='trackers'){await new Promise(resolve=>setTimeout(resolve,650));data=empty?[]:multi?[tracker,second]:[tracker];}
     else if(path==='trackers/'+id&&method==='PATCH'){Object.assign(tracker,r.request().postDataJSON());data=tracker}
     else if(path==='trackers/'+id&&method==='DELETE'){empty=true;data={ok:true}}
     else if(path==='trackers/'+id)data=tracker;
+    else if(path==='trackers/'+second.id)data=second;
+    else if(path==='trackers/'+second.id+'/robotics')data=records.filter(x=>x.funding_team_ids?.includes(second.id));
     else if(path==='trackers/'+id+'/permissions')data={members:[{id:uid,role:'owner',permissions:{}}]};
-    else if(path==='trackers/'+id+'/robotics'&&method==='POST'){await new Promise(resolve=>setTimeout(resolve,650));const body=r.request().postDataJSON();data={...body,id:String(records.length+1),status:body.kind==='request'?'pending':body.kind==='funding'?body.status:'recorded'};records.unshift(data)}
+    else if(path==='trackers/'+id+'/robotics'&&method==='POST'){await new Promise(resolve=>setTimeout(resolve,650));const body=r.request().postDataJSON();data={...body,tracker_id:id,id:String(records.length+1),status:body.kind==='request'?'pending':body.kind==='funding'?body.status:'recorded'};records.unshift(data)}
     else if(path==='trackers/'+id+'/robotics')data=records;
     else if(path.startsWith('trackers/'+id+'/robotics/')&&method==='PATCH'){data=records.find(x=>x.id===path.split('/').at(-1));Object.assign(data,r.request().postDataJSON())}
     await r.fulfill({json:data});
@@ -99,9 +101,31 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await page.locator('dialog').getByRole('button',{name:'Save',exact:true}).click();
    await page.locator('.r-home-activity').filter({hasText:'Season grant'}).click();
    await page.getByRole('heading',{name:'Sponsorships',exact:true}).waitFor();
+   await page.getByRole('button',{name:'Dashboard',exact:true}).click();
    await page.locator('.r-sponsor-record').filter({hasText:'Season grant'}).getByRole('button',{name:'Mark received'}).click();
    await page.locator('.r-sponsor-record').filter({hasText:'Season grant'}).locator('[data-state="received"]').waitFor();
    assert.equal(await page.locator('.r-sponsor-directory .r-sponsor-tile').count(),1);
+   await page.getByRole('button',{name:'Kanban',exact:true}).click();
+   await page.locator('.r-kanban-col[data-stage=received] .r-kanban-tile').waitFor();
+   assert.equal(await page.locator('.r-kanban-col').count(),4);
+   multi=true;
+   await page.goto(origin+'/robotics/?team='+id+'#sponsors');
+   await page.locator('.r-fund-metrics').waitFor();
+   await page.locator('.r-fund-picker-toggle').click();
+   await page.locator('.r-fund-picker-panel input[value="'+second.id+'"]').check();
+   await page.locator('.r-fund-picker-panel').getByRole('button',{name:'Apply',exact:true}).click();
+   await page.locator('.r-fund-metrics').waitFor();
+   await page.locator('.r-titlebar').getByRole('button',{name:'Add sponsorship',exact:true}).click();
+   await page.locator('dialog input[name=title]').fill('Shared award');
+   await page.locator('dialog input[name=amount]').fill('1000');
+   assert.equal(await page.locator('dialog input[name=funding-team]:checked').count(),2);
+   await page.locator('dialog select[name=status]').selectOption('received');
+   await page.locator('dialog').getByRole('button',{name:'Save',exact:true}).click();
+   await page.locator('.r-fund-metrics .r-value').first().filter({hasText:'$1,500.00'}).waitFor();
+   assert.equal(records.filter(x=>x.title==='Shared award').length,1);
+   await page.getByRole('button',{name:'Kanban',exact:true}).click();
+   assert.equal(await page.locator('.r-kanban-col[data-stage=received] .r-kanban-tile').count(),2);
+   multi=false;
    await page.goto(origin+'/robotics/?team='+id+'#teams');
    await page.locator('.r-team-menu-toggle').click();
    await page.getByRole('button',{name:'Edit team',exact:true}).click();

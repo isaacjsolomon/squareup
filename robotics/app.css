@@ -370,3 +370,46 @@ body.dw-robotics{background:#0a1d2e}
  .dw-robotics .r-settings-profile img{width:48px;height:48px}
  .dw-robotics .r-settings-profile{padding:14px!important;gap:10px}
 }
+
+/* Sponsorship workspace — shared team pool, Summary, Kanban and Dashboard. */
+.dw-robotics [data-page=sponsors] .r-titlebar{flex-wrap:wrap;align-items:center;gap:12px}
+.dw-robotics [data-page=sponsors] .r-titlebar .r-actions{flex-wrap:wrap;gap:8px}
+.dw-robotics .r-fund-picker{position:relative;z-index:12;min-width:0}
+.dw-robotics .r-fund-picker-toggle{display:flex;align-items:center;gap:8px;list-style:none;border:1px solid #355E72;background:#102B40;border-radius:10px;padding:11px 13px;font-weight:650;cursor:pointer;min-height:43px;box-sizing:border-box}
+.dw-robotics .r-fund-picker-toggle::-webkit-details-marker{display:none}
+.dw-robotics .r-fund-picker-toggle svg,.dw-robotics .r-fund-date-row svg{width:19px;height:19px;flex:none;color:#ABC6D7}
+.dw-robotics .r-fund-picker-panel{position:absolute;inset-inline-end:0;top:calc(100% + 6px);width:min(320px,85vw);max-height:55vh;overflow:auto;background:#102B40;border:1px solid #355E72;border-radius:12px;padding:14px;box-shadow:0 10px 28px #071522aa;display:grid;gap:10px}
+.dw-robotics .r-fund-check{display:flex;align-items:center;gap:9px;padding:6px 0;color:#F3F8FC}
+.dw-robotics .r-fund-check input[type=checkbox]{width:20px;height:20px;min-height:20px;accent-color:#60F1AD;flex:none}
+.dw-robotics .r-fund-tabs{display:flex;gap:3px;border:1px solid #355E72;background:#102B40;border-radius:999px;padding:4px;width:min(520px,100%);margin:16px 0 20px}
+.dw-robotics .r-fund-tabs .r-button{flex:1;min-width:0;border:0;background:transparent;border-radius:999px;justify-content:center;padding:8px 6px;min-height:38px}
+.dw-robotics .r-fund-tabs [aria-current=page]{background:#28536B;color:#F3F8FC}
+.dw-robotics .r-fund-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 16px}
+.dw-robotics .r-fund-metrics .r-card{min-width:0;padding:16px}
+.dw-robotics .r-fund-metrics .r-value{font-size:clamp(19px,2.1vw,29px);overflow-wrap:anywhere}
+.dw-robotics .r-fund-summary-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;margin:0 0 14px}
+.dw-robotics [data-page=sponsors] .r-fund-summary-grid .r-home-section{margin:0;min-width:0;border:1px solid #355E72;background:#102B40;padding:16px}
+.dw-robotics .r-fund-progress-value{font-size:clamp(19px,2.2vw,26px);font-weight:750}
+.dw-robotics .r-fund-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dw-robotics .r-fund-quick .r-button{justify-content:center;white-space:normal;min-height:50px}
+.dw-robotics .r-fund-due-grid{display:grid;gap:12px;min-width:0}
+.dw-robotics .r-fund-date-row{display:grid;grid-template-columns:19px minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;background:none;border:0;border-bottom:1px solid #355E72;color:#F3F8FC;text-align:start;font:inherit;font-size:13px;padding:10px 0;cursor:pointer}
+.dw-robotics .r-fund-date-row:last-child{border:0}
+.dw-robotics .r-fund-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
+.dw-robotics .r-fund-tags span{font-size:11px;border:1px solid #355E72;background:#204158;border-radius:6px;padding:2px 6px;color:#ABC6D7}
+.dw-robotics .r-fund-tags .r-fund-shared{color:#60F1AD}
+.dw-robotics .r-kanban{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start}
+.dw-robotics .r-kanban-col{display:flex;flex-direction:column;gap:9px;min-width:0;min-height:245px;border:1px solid #355E72;border-radius:12px;background:#102B40;padding:10px}
+.dw-robotics .r-kanban-col[data-stage=contacted]{border-top:3px solid #77B8E4}
+.dw-robotics .r-kanban-col[data-stage=pledged]{border-top:3px solid #B3A8E3}
+.dw-robotics .r-kanban-col[data-stage=received]{border-top:3px solid #60F1AD}
+.dw-robotics .r-kanban-head{display:grid;gap:6px;padding:5px 3px 9px;border-bottom:1px solid #355E72}
+.dw-robotics .r-kanban-head span{color:#ABC6D7;font-weight:650}
+.dw-robotics .r-kanban-tile,.dw-robotics .r-directory-tile{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;text-align:start;color:#F3F8FC;font:inherit;border:1px solid #355E72;background:#173750;border-radius:10px;padding:12px;cursor:pointer;overflow-wrap:anywhere}
+.dw-robotics .r-kanban-tile:hover,.dw-robotics .r-directory-tile:hover{border-color:#60F1AD}
+.dw-robotics .r-directory-tile .r-value{font-size:22px}
+.dw-robotics .r-tag[data-state=contacted]{color:#9CD9F9}.dw-robotics .r-tag[data-state=potential]{color:#ABC6D7}.dw-robotics .r-tag[data-state=pledged]{color:#CBC1FA}
+@media(max-width:1000px){.dw-robotics .r-fund-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.dw-robotics .r-fund-summary-grid{grid-template-columns:1fr}.dw-robotics .r-kanban{grid-template-columns:repeat(4,minmax(180px,1fr));overflow-x:auto;scroll-snap-type:x proximity}.dw-robotics .r-kanban-col{scroll-snap-align:start}}
+@media(max-width:760px){.dw-robotics [data-page=sponsors] .r-titlebar .r-actions{width:100%;justify-content:flex-start}.dw-robotics .r-fund-picker-panel{inset-inline-start:0;inset-inline-end:auto}.dw-robotics .r-fund-metrics .r-card{padding:12px}.dw-robotics .r-fund-tabs{margin:12px 0 16px}.dw-robotics .r-kanban{grid-template-columns:repeat(4,minmax(235px,1fr))}.dw-robotics .r-fund-summary-grid{gap:10px}}
+
+.dw-robotics .r-fund-scope-note{font-size:12px;color:#ABC6D7;margin:0 0 12px}

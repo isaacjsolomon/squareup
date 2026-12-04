@@ -99,6 +99,8 @@ jobs:
           test -s .pages-output/robotics/loading-logo.svg
           test -s .pages-output/robotics/brand.svg
           test -s .pages-output/robotics/chassis.svg
+          grep -Fq 'r-fund-picker' .pages-output/robotics/app.js
+          grep -Fq 'funding_team_ids' functions/api/\[\[path\]\].js
           test -s .pages-output/robotics/manifest.webmanifest
           node -e "const m=require('./robotics/workspace.js');const s=m.summarize({budget:3000,entries:[{type:'debt',amount:1400,note:'[Category: Mechanics] Parts'},{type:'payment',amount:100}]});if(s.remaining!==1600||s.groups.mechanics!==1400||!m.parse(m.teamName('FTC','18657','Team','2026–27')))process.exit(1)"
           test -s .pages-output/images/instagram-app-icon.svg
@@ -245,7 +247,7 @@ jobs:
                   if(hash(await get(base+'/'+url))!==hash(readFileSync('.pages-output/'+file,'utf8')))throw Error('Stale or incorrect '+file+' at '+base);
                 }
                 const robotics=await get(base+'/robotics/?release='+release);
-                if(!robotics.includes('/robotics/app.js?v=9-reference-design')||!robotics.includes('/robotics/app.css?v=9-reference-design'))throw Error('Robotics route missing at '+base);
+                if(!robotics.includes('/robotics/app.js?v=10-shared-sponsorships')||!robotics.includes('/robotics/app.css?v=10-shared-sponsorships'))throw Error('Robotics route missing at '+base);
                 for(const file of ['robotics/theme.css','robotics/locales.js','robotics/app.js','robotics/app.css','robotics/manifest.webmanifest','robotics/loading-logo.svg','robotics/brand.svg','robotics/chassis.svg']){
                   if(hash(await get(base+'/'+file+'?release='+release))!==hash(readFileSync('.pages-output/'+file,'utf8')))throw Error('Stale robotics asset '+file+' at '+base);
                 }
