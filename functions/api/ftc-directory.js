@@ -29,6 +29,60 @@ async function currentSeason(env){return cache(env,'current-season',86400000,asy
 function teamRows(x,season){return (Array.isArray(x.teams)?x.teams:[]).filter(a=>validNum(a.teamNumber)).map(a=>({season,team_number:Number(a.teamNumber),name:clean(a.nameShort||a.nameFull||('Team '+a.teamNumber),160),updated_at:new Date().toISOString()}))}
 async function store(env,rows){if(rows.length)await db(env,'ftc_directory_teams',{on_conflict:'season,team_number'},rows)}
 export function eventRows(x){return (Array.isArray(x.events)?x.events:[]).filter(a=>validEvent(a.code)).map(a=>({code:clean(a.code,40),name:clean(a.name,160),type:clean(a.typeName||a.type),region:clean(a.regionCode,30),country:clean(a.country,100),city:clean(a.city,100),state:clean(a.stateprov||a.stateProv||a.state,100),venue:clean(a.venue,150),start:clean(a.dateStart,40),end:clean(a.dateEnd,40)}))}
+
+const countryAliases=new Map(Object.entries({
+ 'us':'United States','usa':'United States','u.s.a.':'United States','united states of america':'United States',
+ 'uk':'United Kingdom','u.k.':'United Kingdom','great britain':'United Kingdom','gb':'United Kingdom','gbr':'United Kingdom',
+ 'kor':'South Korea','republic of korea':'South Korea','korea, republic of':'South Korea','korea':'South Korea',
+ 'turkey':'Türkiye','turkiye':'Türkiye','türkiye':'Türkiye','czech republic':'Czechia',
+ 'the netherlands':'Netherlands','viet nam':'Vietnam','hong kong sar':'Hong Kong'
+}));
+const displayCountries=new Intl.DisplayNames(['en'],{type:'region',fallback:'none'});
+export function countryName(value){
+ const v=clean(value,100);if(!v)return '';
+ const alias=countryAliases.get(v.toLowerCase());if(alias)return alias;
+ if(/^[A-Za-z]{2}$/.test(v)){try{return displayCountries.of(v.toUpperCase())||v}catch{}}
+ return v;
+}
+const regionCode=value=>clean(value,80).toUpperCase();
+const uniqueValues=values=>[...new Set(values.filter(Boolean))].sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base'}));
+export function teamGeography(data){
+ const teams=Array.isArray(data?.teams)?data.teams:[];
+ return {countries:uniqueValues(teams.map(a=>countryName(a.country))),regions:uniqueValues(teams.map(a=>regionCode(a.homeRegion)))};
+}
+export function geographyOptions(eventGroups=[],extras=[]){
+ const countries=[],regions=[],types=[];
+ for(const group of eventGroups)for(const event of group||[]){
+  countries.push(countryName(event.country));regions.push(regionCode(event.region));types.push(clean(event.type,80));
+ }
+ for(const extra of extras){countries.push(...(extra?.countries||[]).map(countryName));regions.push(...(extra?.regions||[]).map(regionCode))}
+ return {countries:uniqueValues(countries),regions:uniqueValues(regions),types:uniqueValues(types)};
+}
+async function seasonEvents(env,season,number=''){
+ return cache(env,season+':events-v3:'+(number||'all'),21600000,async()=>eventRows(await first(env,'/'+season+'/events',number?{teamNumber:number}:{})));
+}
+// Supplement worldwide current-season events with official region allocations, leagues,
+// and the preceding season. These are filter options only; event results remain current-season.
+async function extraGeography(env,season){
+ return cache(env,season+':geography-supplement-v1',86400000,async()=>{
+  const sources=await Promise.allSettled([
+   seasonEvents(env,season-1),
+   first(env,'/'+season+'/advancement'),
+   first(env,'/'+season+'/leagues')
+  ]);
+  const past=sources[0].status==='fulfilled'?sources[0].value:[];
+  const allocations=sources[1].status==='fulfilled'&&Array.isArray(sources[1].value)?sources[1].value:[];
+  const leagues=sources[2].status==='fulfilled'&&Array.isArray(sources[2].value?.leagues)?sources[2].value.leagues:[];
+  return geographyOptions([past],[{regions:[...allocations.map(x=>x.regionCode),...leagues.map(x=>x.region)]}]);
+ });
+}
+// The existing authorized team sync records only country and region sets per page.
+// Browsing competitions never triggers a bulk import or exposes private team trackers.
+async function registeredGeography(env,season){
+ const rows=await db(env,'ftc_directory_cache',{cache_key:'like.'+season+':geo-team-page:*',select:'payload',order:'cache_key.asc',limit:'1000'});
+ return rows.map(row=>row.payload).filter(Boolean);
+}
+
 export async function onRequest(context){
  try{return await handleRequest(context)}catch{console.error('FTC directory: unexpected request failure');return json({error:'FTC directory server encountered an unexpected error.'},502)}
 }
@@ -43,7 +97,7 @@ async function handleRequest({request,env}){
    if(request.method!=='POST'||!env.FTC_DIRECTORY_SYNC_SECRET||bearer!=='Bearer '+env.FTC_DIRECTORY_SYNC_SECRET)return json({error:'Not authorized.'},403);
    if(env.FTC_DIRECTORY_ENABLED!=='true')return json({error:'Full import is disabled pending FIRST usage notification.'},503);
    if(!limit('operator'))return json({error:'Please slow down.'},429);
-   try{const season=await currentSeason(env),page=Number(u.searchParams.get('page')||1);if(!Number.isInteger(page)||page<1||page>5000)return json({error:'Invalid page.'},400);const data=await first(env,'/'+season+'/teams',{page});const rows=teamRows(data,season);await store(env,rows);return json({season,page,pageTotal:data.pageTotal,imported:rows.length})}catch(err){return json({error:err.message},502)}
+   try{const season=await currentSeason(env),page=Number(u.searchParams.get('page')||1);if(!Number.isInteger(page)||page<1||page>5000)return json({error:'Invalid page.'},400);const data=await first(env,'/'+season+'/teams',{page});const rows=teamRows(data,season);await store(env,rows);await db(env,'ftc_directory_cache',{on_conflict:'cache_key'},[{cache_key:season+':geo-team-page:'+page,payload:teamGeography(data),updated_at:new Date().toISOString()}]);return json({season,page,pageTotal:data.pageTotal,imported:rows.length})}catch(err){return json({error:err.message},502)}
  }
  if(request.method!=='GET')return json({error:'Method not allowed'},405);
  if(!bearer.startsWith('Bearer '))return json({error:'Sign in first.'},401);
@@ -72,12 +126,13 @@ async function handleRequest({request,env}){
   }
   if(mode==='events'){
    const number=u.searchParams.get('number')||'';if(number&&!validNum(number))return json({error:'Invalid team number.'},400);
-   const events=await cache(env,season+':events-v3:'+(number||'all'),21600000,async()=>eventRows(await first(env,'/'+season+'/events',number?{teamNumber:number}:{})));
-   const q=clean(u.searchParams.get('q'),80).toLowerCase(),country=clean(u.searchParams.get('country'),100),region=clean(u.searchParams.get('region'),30),type=clean(u.searchParams.get('type'),80);
+   const events=await seasonEvents(env,season,number);
+   const [worldwide,supplement,registered]=await Promise.allSettled([number?seasonEvents(env,season):Promise.resolve(events),extraGeography(env,season),registeredGeography(env,season)]);
+   const geo=geographyOptions([events,worldwide.status==='fulfilled'?worldwide.value:[]],[...(supplement.status==='fulfilled'?[supplement.value]:[]),...(registered.status==='fulfilled'?registered.value:[])]);
+   const q=clean(u.searchParams.get('q'),80).toLowerCase(),country=countryName(u.searchParams.get('country')),region=regionCode(u.searchParams.get('region')),type=clean(u.searchParams.get('type'),80);
    const scope=u.searchParams.get('scope')||(u.searchParams.get('past')==='1'?'past':'upcoming'),today=new Date().toISOString().slice(0,10);
-   const unique=key=>[...new Set(events.map(a=>a[key]).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
-   const filtered=events.filter(a=>(scope==='all'||(scope==='past'?(a.end||a.start).slice(0,10)<today:(a.end||a.start).slice(0,10)>=today))&&(!country||a.country===country)&&(!region||a.region===region)&&(!type||a.type===type)&&(!q||[a.name,a.code,a.region,a.country,a.city,a.state,a.venue].join(' ').toLowerCase().includes(q))).sort((a,b)=>scope==='past'?b.start.localeCompare(a.start):a.start.localeCompare(b.start));
-   const page=Math.max(1,Math.min(1000,Math.floor(Number(u.searchParams.get('page'))||1)));return json({season,events:filtered.slice((page-1)*30,page*30),total:filtered.length,page,countries:unique('country'),regions:unique('region'),types:unique('type')});
+   const filtered=events.filter(a=>(scope==='all'||(scope==='past'?(a.end||a.start).slice(0,10)<today:(a.end||a.start).slice(0,10)>=today))&&(!country||countryName(a.country)===country)&&(!region||regionCode(a.region)===region)&&(!type||a.type===type)&&(!q||[a.name,a.code,a.region,a.country,a.city,a.state,a.venue].join(' ').toLowerCase().includes(q))).sort((a,b)=>scope==='past'?b.start.localeCompare(a.start):a.start.localeCompare(b.start));
+   const page=Math.max(1,Math.min(1000,Math.floor(Number(u.searchParams.get('page'))||1)));return json({season,events:filtered.slice((page-1)*30,page*30),total:filtered.length,page,countries:geo.countries,regions:geo.regions,types:geo.types});
   }
   if(mode==='roster'){
    const code=u.searchParams.get('code')||'';if(!validEvent(code))return json({error:'Invalid event code.'},400);
