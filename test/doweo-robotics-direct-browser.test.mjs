@@ -23,6 +23,7 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    const records=[];let empty=false,multi=false;const events=[];const second={...tracker,id:'33333333-3333-4333-8333-333333333333',name:'FTC #5678 · Second Team · 2026–27',budget:2000};
    const ctx=await browser.newContext({viewport,locale:'en-US'});
    await ctx.route('https://esm.sh/**',r=>r.fulfill({contentType:'text/javascript',body:'export function createClient(){return {auth:{getSession:async()=>({data:{session:{user:{id:"'+uid+'",email:"test@example.test",user_metadata:{doweo_experience:"'+(viewport.width<760?'both':'robotics')+'"}},access_token:"test"}}}),onAuthStateChange:()=>({}),signOut:async()=>({})}}}'}));
+   await ctx.route('https://photon.komoot.io/api/**',r=>r.fulfill({json:{features:[{properties:{name:'Example High School',housenumber:'100',street:'Example Avenue',city:'Brooklyn',state:'New York',postcode:'11223',country:'United States'}}]}}));
    await ctx.route(origin+'/api/**',async r=>{
     const path=new URL(r.request().url()).pathname.slice(5),method=r.request().method();let data=[];
     if(path==='events'&&method==='GET')data=events;
@@ -94,10 +95,17 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await page.getByRole('heading',{name:'Events',exact:true}).waitFor();
    await page.getByRole('button',{name:'Create Event',exact:true}).click();
    await page.locator('dialog input[name=title]').fill('Build session');
-   await page.locator('dialog input[name=starts_at]').fill('2099-05-01T10:00');
-   await page.locator('dialog input[name=ends_at]').fill('2099-05-01T12:00');
+   await page.locator('dialog input[name=starts_at]').fill('2099-05-01T08:00');
+   await page.locator('dialog input[name=ends_at]').fill('2099-05-01T17:30');
+   await page.locator('dialog input[name=location]').fill('Example High School');
+   await page.locator('.r-venue-option').filter({hasText:'Example High School'}).click();
+   assert.match(await page.locator('dialog input[name=location]').inputValue(),/100 Example Avenue/);
    await page.locator('dialog').getByRole('button',{name:'Save',exact:true}).click();
    await page.locator('.r-schedule-row').filter({hasText:'Build session'}).waitFor();
+   assert.equal(Date.parse(events[0].ends_at)-Date.parse(events[0].starts_at),9.5*3600000);
+   assert.equal(await page.locator('.r-sidebar-nav .r-finance-nav').count(),1);
+   assert.equal(await page.locator('.r-sidebar-nav').getByRole('button',{name:'Purchases',exact:true}).count(),0);
+   assert.equal(await page.locator('.r-sidebar-nav').getByRole('button',{name:'Outreach',exact:true}).count(),0);
    if(viewport.width<760)await page.locator('.r-mobile-nav').getByRole('button',{name:'Overview',exact:true}).click();else await page.locator('.r-sidebar-nav').getByRole('button',{name:'Overview',exact:true}).click();
    await page.getByRole('heading',{name:'Test Team',exact:true}).waitFor();
    await page.locator('.r-home-actions').getByRole('button',{name:'Add sponsorship',exact:true}).click();
@@ -115,8 +123,7 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await page.locator('.r-kanban-col[data-stage=received] .r-kanban-tile').waitFor();
    assert.equal(await page.locator('.r-kanban-col').count(),4);
    multi=true;
-   // Force a real document reload: the previous Kanban screen already uses this hash.
-   // Merely navigating to the same hash can preserve both the old tab and cached team list.
+   // Force a document reload to load the newly available teams and reset the sponsorship view.
    await page.goto(origin+'/robotics/?team='+id+'#sponsors');
    await page.reload({waitUntil:'domcontentloaded'});
    await page.getByRole('heading',{name:'Sponsorships',exact:true}).waitFor();
@@ -138,6 +145,7 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    assert.equal(await page.locator('.r-kanban-col[data-stage=received] .r-kanban-tile').count(),2);
    multi=false;
    await page.goto(origin+'/robotics/?team='+id+'#teams');
+   await page.reload();
    await page.locator('.r-team-menu-toggle').click();
    await page.getByRole('button',{name:'Edit team',exact:true}).click();
    await page.locator('dialog input[name=name]').fill('Renamed team');

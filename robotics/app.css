@@ -493,3 +493,17 @@ body.dw-robotics{background:#0a1d2e}
  .dw-robotics [data-page=overview] .r-wide-quick .r-quick-action{min-height:56px;font-size:12px}
  .dw-robotics [data-page=overview] .r-wide-chart-svg{height:120px}
 }
+
+/* One finance navigation entry and venue search in the event form. */
+.dw-robotics .r-sidebar-nav .r-finance-nav{width:100%;min-width:0}
+.dw-robotics .r-sidebar-nav .r-finance-nav span{white-space:normal;line-height:1.25}
+.dw-robotics .r-venue-wrap{position:relative;display:grid;gap:4px;min-width:0}
+.dw-robotics .r-venue-suggestions{position:relative;display:grid;max-height:220px;overflow:auto;z-index:5;background:#102B40;border:1px solid #355E72;border-radius:10px;box-shadow:0 8px 20px #07152266}
+.dw-robotics .r-venue-suggestions[hidden]{display:none}
+.dw-robotics .r-venue-option{display:grid;gap:3px;padding:10px 12px;cursor:pointer;border-bottom:1px solid #355E72;color:#F3F8FC}
+.dw-robotics .r-venue-option:last-child{border:0}
+.dw-robotics .r-venue-option:hover,.dw-robotics .r-venue-option[aria-selected=true]{background:#204158}
+.dw-robotics .r-venue-option small,.dw-robotics .r-venue-status,.dw-robotics .r-venue-credit{font-size:11px;color:#ABC6D7;overflow-wrap:anywhere;font-weight:400}
+.dw-robotics .r-venue-status:empty{display:none}
+.dw-robotics .r-venue-credit a{color:#ABC6D7;text-decoration:underline}
+@media(max-width:760px){.dw-robotics .r-mobile-nav .r-finance-nav span{max-width:78px;white-space:normal;font-size:9px;line-height:1.1;text-align:center}.dw-robotics .r-venue-suggestions{max-height:160px}}
