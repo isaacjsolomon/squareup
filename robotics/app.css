@@ -954,3 +954,22 @@ body.dw-robotics{--r-bg:#f5f2eb;--r-panel:#fcfaf6;--r-soft:#f0eee8;--r-hover:#e6
 @media(max-width:1050px){.dw-robotics :is(.r-roster-line,.r-roster-table-head){grid-template-columns:minmax(0,1.6fr) minmax(100px,.7fr) minmax(70px,.45fr)}.dw-robotics .r-roster-table-head>span:nth-child(3),.dw-robotics .r-roster-table-head>span:nth-child(4),.dw-robotics .r-roster-joined,.dw-robotics .r-roster-departments{display:none}}
 @media(max-width:900px){.dw-robotics .r-roster-line{grid-template-columns:minmax(0,1fr) auto}.dw-robotics .r-roster-line .r-roster-departments{display:flex;grid-column:1/-1;padding-inline-start:54px}.dw-robotics .r-roster-title{flex-wrap:wrap}.dw-robotics .r-roster-title .r-actions{flex-wrap:wrap}.dw-robotics .r-roster-tools{flex-wrap:wrap}.dw-robotics .r-roster-tools .r-roster-search{flex-basis:100%}.dw-robotics .r-roster-tools select{flex:1;max-width:100%}}
 @media(max-width:760px){.dw-robotics .r-main.r-page :is(.r-wide-hero,.r-roster-hero){min-height:110px}.dw-robotics .r-main.r-page :is(.r-wide-hero,.r-roster-hero) h1{font-size:29px}.dw-robotics .r-page h2{font-size:18px}.dw-robotics .r-main.r-page :is(.r-card,.r-home-section):not(.r-roster-stat):not(.r-wide-metric):not(.r-finance-metric){padding:13px}.dw-robotics .r-main.r-page .r-roster-card{padding:4px 0!important}}
+
+/* FTC directory: isolated styles; existing workspace palette and controls remain unchanged. */
+.dw-robotics .r-ftc-search,.dw-robotics .r-ftc-events,.dw-robotics .r-ftc-autocomplete{display:grid;gap:10px;min-width:0;align-content:start}
+.dw-robotics .r-ftc-autocomplete{padding:12px;border:1px solid #355E72;border-radius:12px;background:#102B40;color:#F3F8FC}
+.dw-robotics .r-ftc-autocomplete[hidden]{display:none}
+.dw-robotics .r-ftc-list{display:grid;grid-auto-rows:max-content;align-content:start;gap:8px;max-height:46vh;overflow:auto;overscroll-behavior:contain;padding:2px}
+.dw-robotics .r-ftc-row{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;box-sizing:border-box;padding:10px 12px;text-align:start;border:1px solid #355E72;border-radius:10px;background:#173750;color:#F3F8FC;font:inherit;white-space:normal}
+.dw-robotics button.r-ftc-row{cursor:pointer}
+.dw-robotics button.r-ftc-row:hover,.dw-robotics button.r-ftc-row:focus-visible{border-color:#60F1AD}
+.dw-robotics .r-ftc-row>strong,.dw-robotics .r-ftc-row>div{min-width:0;flex:1;overflow-wrap:anywhere}
+.dw-robotics .r-ftc-row small{display:block;color:#ABC6D7;font-size:12px;margin-top:4px}
+.dw-robotics .r-ftc-number{color:#60F1AD;font-weight:750;min-width:64px}
+.dw-robotics .r-ftc-status,.dw-robotics .r-ftc-credit{font-size:12px;line-height:1.45;margin:0;color:inherit}
+.dw-robotics .r-ftc-credit a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.dw-robotics .r-ftc-filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dw-robotics .r-ftc-filters input{flex:1;min-width:140px}
+.dw-robotics .r-ftc-filters select{width:auto;max-width:100%}
+.dw-robotics .r-ftc-events .r-actions{justify-content:space-between}
+@media(max-width:760px){.dw-robotics .r-ftc-filters input,.dw-robotics .r-ftc-filters select{width:100%}.dw-robotics .r-ftc-row{gap:8px;padding:9px;min-height:52px}}
