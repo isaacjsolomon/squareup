@@ -111,7 +111,7 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    assert.equal(await page.locator('.r-sidebar-nav').getByRole('button',{name:'Outreach',exact:true}).count(),0);
    if(viewport.width<760)await page.locator('.r-mobile-nav').getByRole('button',{name:'Overview',exact:true}).click();else await page.locator('.r-sidebar-nav').getByRole('button',{name:'Overview',exact:true}).click();
    await page.getByRole('heading',{name:'Test Team',exact:true}).waitFor();
-   await page.goto(origin+'/robotics/?team='+id+'#budgets');
+   if(viewport.width<760)await page.locator('.r-mobile-nav .r-finance-nav').click();else await page.locator('.r-sidebar-nav .r-finance-nav').click();
    await page.getByRole('button',{name:'Add department',exact:true}).click();
    await page.locator('dialog input[name=title]').fill('Programming');
    await page.locator('dialog input[name=amount]').fill('300');
@@ -119,7 +119,7 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await page.locator('dialog').getByRole('button',{name:'Save',exact:true}).click();
    await page.locator('dialog').waitFor({state:'detached'});
    assert.deepEqual(records.find(x=>x.kind==='department').member_ids,[uid]);
-   await page.goto(origin+'/robotics/?team='+id+'#overview');
+   if(viewport.width<760)await page.locator('.r-mobile-nav').getByRole('button',{name:'Overview',exact:true}).click();else await page.locator('.r-sidebar-nav').getByRole('button',{name:'Overview',exact:true}).click();
    await page.locator('.r-wide-hero').getByRole('button',{name:'Add',exact:true}).click();
    await page.locator('dialog').getByRole('button',{name:'Add sponsorship',exact:true}).click();
    await page.locator('dialog input[name=title]').fill('Season grant');

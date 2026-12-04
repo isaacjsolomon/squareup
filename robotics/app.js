@@ -332,35 +332,7 @@ function fundingPicker(){
  const status=e('small');status.setAttribute('role','status');panel.append(status,apply);n.append(panel);return n;
 }
 function sponsorCSV(rows){
- const quote=x=>'"'+String(x??'').replace(/^[=+\-@\t\r]/,"'function sponsorLogoField(f,existing){
- const section=e('div',undefined,'r-wide r-logo-upload'),title=e('strong',t('Sponsor logo')),controls=e('div',undefined,'r-logo-controls'),preview=e('div',undefined,'r-logo-preview'),file=input('sponsor-logo','file',{accept:'image/png,image/jpeg,image/webp'}),status=e('small',undefined,'r-logo-status');
- file.setAttribute('aria-label',t('Sponsor logo'));status.setAttribute('role','status');
- let value=existing?.sponsor_logo||null,dirty=false,pending=null,serial=0,error='';
- const remove=b('Remove logo',()=>{serial++;value=null;dirty=true;pending=null;error='';file.value='';status.textContent='';paint()});
- function paint(){preview.replaceChildren(sponsorLogo({sponsor_logo:value},true));remove.hidden=!value}
- file.onchange=()=>{const chosen=file.files?.[0];if(!chosen)return;const ticket=++serial;error='';status.textContent=t('Preparing logo…');pending=encodeSponsorLogo(chosen).then(encoded=>{if(ticket!==serial)return;value=encoded;dirty=true;status.textContent=t('Logo ready');paint()}).catch(err=>{if(ticket===serial){error=err.message;status.textContent=error;file.value=''}}).finally(()=>{if(ticket===serial)pending=null})};
- controls.append(file,remove,e('small',t('Optional · PNG, JPEG or WebP · up to 5 MB')),status);section.append(title,preview,controls);f.append(section);paint();
- return {async payload(){if(pending)await pending;if(error)throw Error(error);return dirty?{sponsor_logo:value}:{}}};
-}
-function sponsorTeamTags(r){const tags=e('div',undefined,'r-fund-tags');for(const id of fundScope(r)){const x=teams.find(x=>x.id===id);if(x)tags.append(e('span',parse(x.name)?.number||teamLabel(x)))}if(fundScope(r).length>1)tags.append(e('span',t('Shared funding'),'r-fund-shared'));return tags}
-function sponsorStatus(r){const tag=e('span',t(stages.find(([v])=>v===r.status)?.[1]||r.status),'r-tag');tag.dataset.state=r.status;return tag}
-function fundingPicker(){
- const n=e('details',undefined,'r-fund-picker'),label=e('summary',undefined,'r-fund-picker-toggle');label.append(icon('teams'),e('span',t('Funding for')+': '+effectiveScope().length+' '+t(effectiveScope().length===1?'Team':'Teams')),e('span','⌄'));n.append(label);
- const panel=e('div',undefined,'r-fund-picker-panel');panel.append(e('strong',t('Select funding teams')),e('small',t('Same currency teams only')));
- const picks=new Map();
- for(const x of scopeTeams()){const check=input('funding-team','checkbox',{value:x.id,checked:effectiveScope().includes(x.id)}),l=e('label',undefined,'r-fund-check');l.append(check,e('span',teamLabel(x)+' · '+parse(x.name)?.program+' #'+parse(x.name)?.number));panel.append(l);picks.set(x.id,check)}
- const apply=b('Apply',()=>{const ids=[...picks].filter(([,check])=>check.checked).map(([id])=>id);if(!ids.length){status.textContent=t('Select at least one team');return}n.open=false;sponsorScope=ids;resetSponsors();render()},true);
- const status=e('small');status.setAttribute('role','status');panel.append(status,apply);n.append(panel);return n;
-}
-function sponsorCSV(rows){
  const quote=x=>'"'+String(x??'').replace(/^[=+\-@\t\r]/,"'$&").replaceAll('"','""')+'"';
- const data=[['Sponsor','Title','Amount','Currency','Status','Date','Teams','Contact','Tier','Follow-up','Grant deadline','Notes'],...rows.map(r=>[sponsorName(r),r.title,r.amount,team?.currency||'USD',r.status,r.date,fundScope(r).map(id=>teamLabel(teams.find(x=>x.id===id)||{name:'Shared team'})).join('; '),fundMeta(r).contact,fundMeta(r).tier,fundMeta(r).followUp,fundMeta(r).deadline,r.notes])];
- const url=URL.createObjectURL(new Blob([data.map(r=>r.map(quote).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'})),link=e('a');link.href=url;link.download='doweo-sponsorships.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
-async function refreshSponsorships(){resetSponsors();await refresh()}
-function sponsorPath(r){return 'trackers/'+(fundScope(r).find(id=>teams.some(x=>x.id===id))||team.id)+'/robotics/'+r.id}
-function moveSponsor(r,status){if(!editableSponsor(r)||r.status===status||r.status==='received')return;task(async()=>{await api(sponsorPath(r),'PATCH',{status});await refreshSponsorships()})}
-").replaceAll('"','""')+'"';
  const data=[['Sponsor','Title','Amount','Currency','Status','Date','Teams','Contact','Tier','Follow-up','Grant deadline','Notes'],...rows.map(r=>[sponsorName(r),r.title,r.amount,team?.currency||'USD',r.status,r.date,fundScope(r).map(id=>teamLabel(teams.find(x=>x.id===id)||{name:'Shared team'})).join('; '),fundMeta(r).contact,fundMeta(r).tier,fundMeta(r).followUp,fundMeta(r).deadline,r.notes])];
  const url=URL.createObjectURL(new Blob([data.map(r=>r.map(quote).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'})),link=e('a');link.href=url;link.download='doweo-sponsorships.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
