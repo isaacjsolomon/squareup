@@ -6721,7 +6721,7 @@ function initMobileChatInbox(){
    await groupsReady;
    if(generation!==inboxGeneration||pane.hidden||choosing)return;
    items.sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0));paint();
-   if(seq===version&&!query.value&&!filterIndex){const requested=roboticsChatRoute?new URLSearchParams(location.search).get('team'):null;const selected=requested&&items.find(x=>!x.direct&&x.id===requested);const first=selected||(!media.matches&&items.find(x=>!isChatHidden(x)));if(first)openConversation(first);}
+   if(seq===version&&!query.value&&!filterIndex){const params=new URLSearchParams(location.search),requested=roboticsChatRoute?params.get('team'):null,member=roboticsChatRoute?params.get('member'):null;const contact=member&&contactDirectory.find(x=>x.id===member&&x.eligible);const selected=contact||(requested&&items.find(x=>!x.direct&&x.id===requested));const first=selected||(!media.matches&&items.find(x=>!isChatHidden(x)));if(first)openConversation(first);}
   }catch{if(seq===version)rows.textContent='Could not load chats. Tap Chat to retry.'}
  }
  window.dwOpenMemberMessage=async function(memberId){
@@ -6779,7 +6779,7 @@ function initMobileChatInbox(){
  if(desktop())desktopFilters();media.addEventListener('change',desktopFilters);
  document.addEventListener('keydown',e=>{if(!desktop()||pane.hidden)return;if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();query.focus()}if(e.key==='Escape'&&detailsOpen&&activeConversation&&!thread.hidden){detailsOpen=false;renderDetails(activeConversation)}});
 
- let roboticsChatOwner=null;window.dwOpenRoboticsChat=async()=>{if(!roboticsChatRoute||!currentUser||roboticsChatOwner===currentUser.id)return;roboticsChatOwner=currentUser.id;const member=new URLSearchParams(location.search).get('member');await menu();if(member&&member!==currentUser.id)await window.dwOpenMemberMessage(member)};if(roboticsChatRoute&&currentUser)void window.dwOpenRoboticsChat();
+ let roboticsChatOwner=null;window.dwOpenRoboticsChat=async()=>{if(!roboticsChatRoute||!currentUser||roboticsChatOwner===currentUser.id)return;roboticsChatOwner=currentUser.id;await menu()};if(roboticsChatRoute&&currentUser)void window.dwOpenRoboticsChat();
  const observer=new ResizeObserver(fit);for(const el of document.querySelectorAll('.wrap > .sq-mobile-top,.sq-mobile-nav'))observer.observe(el);
 }
 initMobileChatInbox();
