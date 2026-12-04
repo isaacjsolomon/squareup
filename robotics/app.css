@@ -123,3 +123,37 @@
   .dw-robotics .r-page .r-section {padding-block:15px}
   .dw-robotics .r-page .r-home-section {padding:0}
 }
+
+/* Compact dashboard and dedicated sponsorship portal. */
+.dw-robotics .r-sidebar-nav .r-nav-item:nth-child(3),.dw-robotics .r-sidebar-nav .r-nav-item:nth-child(9){margin-top:0}
+.dw-robotics .r-group-toggle{width:100%;text-align:start}
+.dw-robotics .r-group-toggle .r-group-chevron{margin-inline-start:auto;font-size:15px}
+.dw-robotics .r-group-toggle[aria-expanded=true] .r-group-chevron{transform:rotate(180deg)}
+.dw-robotics .r-group-links{padding-inline-start:14px;border-inline-start:1px solid #355E72;margin-inline-start:17px}
+.dw-robotics .r-group-links[hidden]{display:none!important}
+.dw-robotics .r-group-links .r-nav-item{min-height:36px;font-size:13px;padding:6px 8px}
+.dw-robotics .r-group-links .r-nav-item svg{width:16px;height:16px}
+.dw-robotics .r-home-hero{min-height:108px;padding:17px 24px}
+.dw-robotics .r-home-page{gap:18px}
+.dw-robotics .r-summary-layout{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.dw-robotics .r-summary-layout>.r-card,.dw-robotics .r-home-lower>.r-card{border:1px solid #355E72;background:#102B40;border-radius:14px;padding:18px}
+.dw-robotics .r-budget-focus .r-hero-metric{color:#60F1AD;font-size:clamp(29px,3vw,40px);font-weight:750;line-height:1.15;overflow-wrap:anywhere}
+.dw-robotics .r-budget-focus .r-over{color:#FFB4B4}
+.dw-robotics .r-budget-focus .r-track{margin:14px 0 3px}
+.dw-robotics .r-budget-mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-top:1px solid #355E72;margin-top:12px;padding-top:12px}
+.dw-robotics .r-budget-mini-item{min-width:0;background:none;border:0;color:#F3F8FC;font:inherit;text-align:start;cursor:pointer;padding:4px}
+.dw-robotics .r-budget-mini-item strong{display:block;font-size:clamp(13px,1.5vw,19px);overflow-wrap:anywhere}
+.dw-robotics .r-attention-row{width:100%;display:grid;grid-template-columns:21px minmax(0,1fr) auto auto;align-items:center;gap:10px;text-align:start;min-height:54px;background:none;border:0;border-bottom:1px solid #355E72;color:#F3F8FC;font:inherit;cursor:pointer;padding:10px 0}
+.dw-robotics .r-attention-row:last-child{border:0}.dw-robotics .r-attention-row svg{width:20px;color:#ABC6D7}.dw-robotics .r-attention-row strong{color:#60F1AD}
+.dw-robotics .r-sponsor-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0 26px}
+.dw-robotics .r-sponsor-directory{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px}
+.dw-robotics .r-sponsor-tile{background:#102B40;border:1px solid #355E72;border-radius:12px;padding:15px;min-width:0}
+.dw-robotics .r-sponsor-tile-head{display:flex;align-items:center;gap:10px;overflow-wrap:anywhere}
+.dw-robotics .r-sponsor-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,180px);gap:10px;margin-bottom:12px}
+.dw-robotics .r-sponsor-record{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #355E72}
+.dw-robotics .r-sponsor-info{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;text-align:start;border:0;background:transparent;color:#F3F8FC;font:inherit;cursor:pointer;min-width:0;padding:8px 0}
+.dw-robotics .r-sponsor-info small{display:block;color:#ABC6D7;overflow-wrap:anywhere}
+.dw-robotics .r-sponsor-info strong{overflow-wrap:anywhere}
+.dw-robotics .r-sponsor-notes{white-space:pre-wrap;overflow-wrap:anywhere}
+.dw-robotics .r-sponsor-record .r-actions .r-button{min-height:36px;padding:6px 10px;font-size:12px}
+@media(max-width:760px){.dw-robotics .r-summary-layout{grid-template-columns:1fr}.dw-robotics .r-home-hero{min-height:100px;padding:15px;flex-direction:row;align-items:center}.dw-robotics .r-home-hero .r-actions{flex-direction:column;align-items:stretch;gap:4px}.dw-robotics .r-home-hero h1{font-size:24px}.dw-robotics .r-home-page{gap:14px}.dw-robotics .r-sponsor-summary{gap:7px}.dw-robotics .r-sponsor-summary>.r-card{padding:11px 8px}.dw-robotics .r-sponsor-summary .r-value{font-size:16px;overflow-wrap:anywhere}.dw-robotics .r-sponsor-record{align-items:stretch;flex-direction:column;gap:2px}.dw-robotics .r-sponsor-record .r-actions{justify-content:flex-end}.dw-robotics .r-sponsor-info{grid-template-columns:minmax(0,1fr) auto}.dw-robotics .r-sponsor-info .r-tag{grid-row:2}.dw-robotics .r-sponsor-info>strong{grid-column:2;grid-row:1}}
