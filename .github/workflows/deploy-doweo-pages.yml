@@ -83,7 +83,7 @@ jobs:
           test -s .pages-output/robotics/index.html
           test -s .pages-output/robotics/theme.css
           test -s .pages-output/robotics/editorial-chat.css
-          grep -Fq '/robotics/editorial-chat.css?v=1' .pages-output/index.html
+          grep -Fq '/robotics/editorial-chat.css?v=2' .pages-output/index.html
           node --check .pages-output/robotics/locales.js
           node --check .pages-output/robotics/landing.js
           node --check .pages-output/robotics/workspace.js

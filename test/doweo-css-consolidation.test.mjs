@@ -308,10 +308,26 @@ test('smart inbox categories, preferences, unread filters and seven-day digest',
 
 test('Robotics editorial chat uses an external stylesheet isolated from personal DoWeo',()=>{
  const chat=read('robotics/editorial-chat.css');
- assert.ok(html.includes('<link rel="stylesheet" href="/robotics/editorial-chat.css?v=1">'));
+ assert.ok(html.includes('<link rel="stylesheet" href="/robotics/editorial-chat.css?v=2">'));
  assert.ok(html.includes("if(roboticsChatRoute)document.documentElement.classList.add('dw-robotics-editorial-chat')"));
  const rules=[...chat.matchAll(/([^{}]+)\{[^{}]*\}/g)];
  assert.ok(rules.length>=10);
  for(const rule of rules)assert.ok(rule[1].trim().startsWith('html.dw-robotics-editorial-chat #dw-chats#dw-chats'),'Unscoped Robotics chat rule: '+rule[1]);
  assert.ok(deploy.includes('test -s .pages-output/robotics/editorial-chat.css'));
+});
+
+
+test('Robotics team conversation logos are scoped to Robotics and validated',()=>{
+ const code=html.slice(html.indexOf(' function roboticsConversationLogo('),html.indexOf(' function faceFor('));
+ const logo='data:image/png;base64,AAAA';
+ const resolve=new Function('roboticsChatRoute',code+';return roboticsConversationLogo;');
+ assert.equal(resolve(true)({teamLogo:logo}),logo);
+ assert.equal(resolve(false)({teamLogo:logo}),null);
+ assert.equal(resolve(true)({direct:true,teamLogo:logo}),null);
+ assert.equal(resolve(true)({teamLogo:'https://example.com/logo.png'}),null);
+ assert.equal(resolve(true)({teamLogo:'data:image/svg+xml;base64,AAAA'}),null);
+ assert.ok(html.includes('teamLogo:roboticsChatRoute?t.robotics_profile?.logo:null'));
+ assert.ok(html.includes('applyRoboticsConversationLogo(b.firstElementChild,x)'));
+ assert.ok(html.includes('applyRoboticsConversationLogo(face,x)'));
+ assert.ok(html.includes('applyRoboticsConversationLogo(el,x)'));
 });

@@ -6416,17 +6416,19 @@ function initMobileChatInbox(){
  const infoButton=document.createElement('button');infoButton.type='button';infoButton.className='dw-chat-v4-only dw-chat-info-toggle';infoButton.textContent='ⓘ';infoButton.title='Conversation details';infoButton.setAttribute('aria-label','Conversation details');threadHead.append(infoButton);
  const dmSearch=document.createElement('input');dmSearch.type='search';dmSearch.className='dw-chat-v4-only dw-dm-search';dmSearch.placeholder='Search messages';dmSearch.hidden=true;dmPanel.prepend(dmSearch);
  let detailsOpen=true;
- const wallThemes={navy:'#0A1B2E',ocean:'linear-gradient(145deg,#0A1B2E,#204158)',forest:'linear-gradient(145deg,#0A1B2E,#194638)',dusk:'linear-gradient(145deg,#102B40,#3b305b)'};
+ const wallThemes=roboticsChatRoute?{navy:'#f5f2eb',ocean:'linear-gradient(145deg,#f5f2eb,#dcebf0)',forest:'linear-gradient(145deg,#f5f2eb,#e1eee2)',dusk:'linear-gradient(145deg,#f5f2eb,#e9e4f0)'}:{navy:'#0A1B2E',ocean:'linear-gradient(145deg,#0A1B2E,#204158)',forest:'linear-gradient(145deg,#0A1B2E,#194638)',dusk:'linear-gradient(145deg,#102B40,#3b305b)'};
+ function roboticsConversationLogo(x){const logo=x?.teamLogo;return roboticsChatRoute&&!x?.direct&&typeof logo==='string'&&/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(logo)?logo:null}
+ function applyRoboticsConversationLogo(el,x){const logo=roboticsConversationLogo(x);if(!logo)return false;setAvatarPhoto(el,logo);el.textContent='';el.classList.add('dw-team-chat-logo');return true}
  const colorThemes={mint:'#60F1AD',blue:'#8BC5F0',lavender:'#C2B5F5',rose:'#F4A5BF'};
- function faceFor(el,x){el.textContent=x.name.trim().slice(0,2).toUpperCase();setAvatarPhoto(el,null);if(prefs(x).icon){setAvatarPhoto(el,prefs(x).icon);el.textContent=''}else if(x.photo){avatarUrl(x.id,x.photo).then(url=>{if(url&&activeConversation&&pinKey(activeConversation)===pinKey(x)){setAvatarPhoto(el,url);el.textContent=''}}).catch(()=>{})}else if(!x.direct){el.innerHTML=groupIcon}}
- function applyDesktopPrefs(x){if(!desktop())return;const p=prefs(x);thread.style.setProperty('--dw-chat-wall',wallThemes[p.wall]||wallThemes.navy);thread.style.setProperty('--dw-chat-bubble',colorThemes[p.bubble]||colorThemes.mint);faceFor(headFace,x)}
+ function faceFor(el,x){el.textContent=x.name.trim().slice(0,2).toUpperCase();setAvatarPhoto(el,null);el.classList.remove('dw-team-chat-logo');if(applyRoboticsConversationLogo(el,x))return;if(prefs(x).icon){setAvatarPhoto(el,prefs(x).icon);el.textContent=''}else if(x.photo){avatarUrl(x.id,x.photo).then(url=>{if(url&&activeConversation&&pinKey(activeConversation)===pinKey(x)){setAvatarPhoto(el,url);el.textContent=''}}).catch(()=>{})}else if(!x.direct){el.innerHTML=groupIcon}}
+ function applyDesktopPrefs(x){if(!desktop()&&!roboticsChatRoute)return;const p=prefs(x);thread.style.setProperty('--dw-chat-wall',wallThemes[p.wall]||wallThemes.navy);thread.style.setProperty('--dw-chat-bubble',colorThemes[p.bubble]||colorThemes.mint);faceFor(headFace,x)}
  function detailButton(label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;return b}
  function activeDetail(){return activeConversation&&!activeConversation.direct&&current?.id===activeConversation.id?current:null}
  function renderDetails(x){if(!desktop()||!x)return;
   applyDesktopPrefs(x);details.hidden=!detailsOpen;pane.classList.toggle('dw-chat-details-open',detailsOpen);
   infoButton.setAttribute('aria-expanded',String(detailsOpen));details.replaceChildren();
   const top=document.createElement('div');top.className='dw-detail-top';const heading=document.createElement('strong');heading.textContent='Conversation details';top.append(heading,detailButton('×',()=>{detailsOpen=false;renderDetails(x)}));details.append(top);
-  const hero=document.createElement('div');hero.className='dw-detail-hero';const face=document.createElement('i');faceFor(face,x);const name=document.createElement('h2');name.textContent=titleFor(x);const sub=document.createElement('small');const d=activeDetail();sub.textContent=x.direct?'Direct message':d?d.members.length+' members':'Tracker chat';hero.append(face,name,sub);details.append(hero);
+  const hero=document.createElement('div');hero.className='dw-detail-hero';const face=document.createElement('i');faceFor(face,x);const name=document.createElement('h2');name.textContent=titleFor(x);const sub=document.createElement('small');const d=activeDetail();sub.textContent=x.direct?'Direct message':d?d.members.length+(d.members.length===1?' member':' members'):'Tracker chat';hero.append(face,name,sub);details.append(hero);
   const quick=document.createElement('div');quick.className='dw-detail-quick';quick.append(detailButton('Search',()=>document.getElementById('dw-chat-find').click()),detailButton(pinIds().includes(pinKey(x))?'Unpin':'Pin',()=>{pinButton.click();renderDetails(x)}),detailButton('Edit',()=>customize(x)));details.append(quick);
   const content=document.createElement('div');content.className='dw-detail-content';details.append(content);
   function section(label,fn){const b=detailButton(label+'  ›',fn);b.className='dw-detail-row';content.append(b)}
@@ -6473,8 +6475,8 @@ function initMobileChatInbox(){
   });
   section('Customize chat',()=>customize(x));
   function customize(x){content.replaceChildren(detailButton('‹ Back',()=>renderDetails(x)));const h=document.createElement('h3');h.textContent='Customize conversation';content.append(h);
-   const name=document.createElement('input');name.value=titleFor(x);name.maxLength=100;name.setAttribute('aria-label','Chat name');content.append(name,detailButton('Save chat name',()=>{saveDisplay(x,{name:name.value.trim()});renderDetails(x)}),detailButton('Change chat icon',()=>{const picker=document.createElement('input');picker.type='file';picker.accept='image/*';picker.onchange=async()=>{if(picker.files[0]){await setChatIcon(x,picker.files[0]);renderDetails(x)}};picker.click()}));
-   for(const [label,key,options] of [['Wallpaper','wall',wallThemes],['Message color','bubble',colorThemes]]){const title=document.createElement('strong');title.textContent=label;content.append(title);const swatches=document.createElement('div');swatches.className='dw-detail-swatches';for(const [id,css] of Object.entries(options)){const b=detailButton(id,()=>{saveDisplay(x,{[key]:id});applyDesktopPrefs(x);customize(x)});b.style.background=css;b.setAttribute('aria-pressed',String((prefs(x)[key]||Object.keys(options)[0])===id));swatches.append(b)}content.append(swatches)}
+   const name=document.createElement('input');name.value=titleFor(x);name.maxLength=100;name.setAttribute('aria-label','Chat name');content.append(name,detailButton('Save chat name',()=>{saveDisplay(x,{name:name.value.trim()});renderDetails(x)}),...(roboticsConversationLogo(x)?[document.createTextNode('Team logo is managed in Robotics team settings.')]:[detailButton('Change chat icon',()=>{const picker=document.createElement('input');picker.type='file';picker.accept='image/*';picker.onchange=async()=>{if(picker.files[0]){await setChatIcon(x,picker.files[0]);renderDetails(x)}};picker.click()})]));
+   for(const [label,key,options] of [['Wallpaper','wall',wallThemes],['Message color','bubble',colorThemes]]){const title=document.createElement('strong');title.textContent=label;content.append(title);const swatches=document.createElement('div');swatches.className='dw-detail-swatches';for(const [id,css] of Object.entries(options)){const b=detailButton(id,()=>{saveDisplay(x,{[key]:id});applyDesktopPrefs(x);customize(x)});b.style.background=css;if(roboticsChatRoute)b.classList.add('dw-editorial-swatch');b.setAttribute('aria-pressed',String((prefs(x)[key]||Object.keys(options)[0])===id));swatches.append(b)}content.append(swatches)}
    const note=document.createElement('small');note.textContent='Your customization is saved in this browser.';content.append(note);
   }
  }
@@ -6538,7 +6540,7 @@ function initMobileChatInbox(){
   restoreChat(x);showHiddenChats=false;restore();
   activeConversation=x;updatePin();
   if(x.direct)direct(x);else enter(x);
-  if(desktop()){renderDetails(x);x.unread=0}
+  if(desktop()){renderDetails(x);x.unread=0}else if(roboticsChatRoute)applyDesktopPrefs(x);
   paint();
  }
  const favorites=document.getElementById('dw-chat-shortcuts');
@@ -6587,6 +6589,7 @@ function initMobileChatInbox(){
   paint();
  }
  async function setChatIcon(x,file){
+  if(roboticsConversationLogo(x))return;
   const url=URL.createObjectURL(file),image=new Image();
   try{
    image.src=url;await image.decode();
@@ -6600,7 +6603,7 @@ function initMobileChatInbox(){
  function showActions(x,anchor){
   actions.replaceChildren();
   const pinned=pinIds().includes(pinKey(x));
-  for(const label of ['Rename','Change chat icon',pinned?'Unpin':'Pin']){
+  for(const label of ['Rename',...(roboticsConversationLogo(x)?[]:['Change chat icon']),pinned?'Unpin':'Pin']){
    const command=document.createElement('button');command.type='button';command.textContent=label;
    command.onclick=()=>{
     actions.hidePopover();
@@ -6625,7 +6628,7 @@ function initMobileChatInbox(){
    const x=items.find(item=>pinKey(item)===id)||contactDirectory.find(item=>pinKey(item)===id);if(!x||isChatHidden(x))continue;
    const button=document.createElement('button'),face=document.createElement('i'),name=document.createElement('span');
    button.type='button';face.textContent=x.name.trim().slice(0,1);name.textContent=titleFor(x);
-   if(prefs(x).icon){setAvatarPhoto(face,prefs(x).icon);face.textContent=''}else if(x.photo)avatarUrl(x.id,x.photo).then(url=>{if(url){setAvatarPhoto(face,url);face.textContent=''}});
+   if(applyRoboticsConversationLogo(face,x)){}else if(prefs(x).icon){setAvatarPhoto(face,prefs(x).icon);face.textContent=''}else if(x.photo)avatarUrl(x.id,x.photo).then(url=>{if(url){setAvatarPhoto(face,url);face.textContent=''}});
    button.append(face,name);button.onclick=()=>openConversation(x);favorites.append(button);
   }
  }
@@ -6656,7 +6659,7 @@ function initMobileChatInbox(){
     const initial=x.name.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
     const tags=choosing&&key==='shared'?x.shared.map(n=>'<span class="dw-tracker-tag" data-user-content>'+esc(n)+'</span>').join(''):'';
     b.innerHTML='<i>'+(x.direct?esc(initial):groupIcon)+'</i><span><b data-user-content>'+esc(titleFor(x))+'</b><small'+(choosing||x.date?' data-user-content':'')+'>'+esc(choosing?(x.username?'@'+x.username:''):x.preview||'')+'</small>'+tags+'</span><small>'+(choosing?chatIcon:esc(x.date?new Date(x.date).toLocaleDateString([],{month:'short',day:'numeric'}):'')+(x.unread?'<em>'+x.unread+'</em>':''))+'</small>';
-    if(prefs(x).icon){setAvatarPhoto(b.firstElementChild,prefs(x).icon);b.firstElementChild.textContent=''}else if(x.photo){const avatar=b.firstElementChild;avatarUrl(x.id,x.photo).then(url=>{if(url){setAvatarPhoto(avatar,url);avatar.textContent=''}})}
+    if(applyRoboticsConversationLogo(b.firstElementChild,x)){}else if(prefs(x).icon){setAvatarPhoto(b.firstElementChild,prefs(x).icon);b.firstElementChild.textContent=''}else if(x.photo){const avatar=b.firstElementChild;avatarUrl(x.id,x.photo).then(url=>{if(url){setAvatarPhoto(avatar,url);avatar.textContent=''}})}
     b.setAttribute('aria-current',String(threadId===x.id));b.onclick=()=>openConversation(x);
      if(media.matches&&!choosing&&!showHiddenChats&&typeof window.dwBindChatSwipe==='function'){
       b.classList.add('dw-chat-swipe-card');const swipe=window.dwBindChatSwipe(b,()=>showActions(x,b),()=>deleteChat(x),()=>toggleChatPin(x),pinIds().includes(pinKey(x)));swipe.classList.add('dw-chat-swipe-row');rows.append(swipe);
@@ -6710,7 +6713,7 @@ function initMobileChatInbox(){
   try{
    const contactsRequest=directory().catch(()=>[]);
    const groups=await api('trackers');if(generation!==inboxGeneration||pane.hidden||choosing)return;
-   items=groups.map(t=>({id:t.id,name:t.name||'Tracker',preview:'Loading messages…',unread:0}));paint();
+   items=groups.map(t=>({id:t.id,name:t.name||'Tracker',teamLogo:roboticsChatRoute?t.robotics_profile?.logo:null,preview:'Loading messages…',unread:0}));paint();
    const groupsReady=Promise.all(items.map(async x=>{
     try{const messages=await api('trackers/'+encodeURIComponent(x.id)+'/chat');x.history=messages;x.historyTime=Date.now();const last=messages[messages.length-1];x.date=last?.createdAt;x.preview=last?(last.senderName||'Member')+': '+(last.message||'Photo').replace(/ \((Poll|Expense) ID: [^)]+\)/g,''):'Start a conversation';
     const read=Number(localStorage.getItem(seenKey(x.id))||0);x.unread=messages.filter(m=>String(m.senderId)!==String(currentUser?.id)&&Date.parse(m.createdAt)>read).length;
@@ -17156,7 +17159,7 @@ html body.analytics-view #analytics-page#analytics-page [hidden]{display:none!im
  document.addEventListener('doweo:languagechange',localizeExperience);
 })();
 </script>
-<link rel="stylesheet" href="/robotics/editorial-chat.css?v=1">
+<link rel="stylesheet" href="/robotics/editorial-chat.css?v=2">
 </body>
 </html>
 
