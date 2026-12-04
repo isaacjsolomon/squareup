@@ -3425,9 +3425,16 @@ if (sub === 'robotics') {
     return result;
   }
 
+  function validSponsorLogo(value){
+    return typeof value==='string'&&value.length<=100000&&/^data:image\/(?:png;base64,iVBORw0KGgo|jpeg;base64,\/9j\/|webp;base64,UklGR)[A-Za-z0-9+/]*={0,2}$/.test(value);
+  }
+  function publicRecord(row){
+    const {receipt,...result}=row;
+    return {...result,hasReceipt:row.kind!=='funding'&&!!receipt,...(row.kind==='funding'?{sponsor_logo:validSponsorLogo(receipt)?receipt:null}:{})};
+  }
   if(method==='GET'&&!recordId){
     const rows=await db(table,{select:fields+',receipt',filters,order:'created_at.desc',limit:2000});
-    return json(rows.map(({receipt,...row})=>({...row,hasReceipt:!!receipt})));
+    return json(rows.map(publicRecord));
   }
   if(method==='GET'&&recordId&&parts[4]==='receipt'){
     const row=(await db(table,{select:'receipt',filters,limit:1}))[0];
@@ -3443,7 +3450,8 @@ if (sub === 'robotics') {
     const date=String(body.date||new Date().toISOString().slice(0,10));
     if(!title||body.amount==null||body.amount===''||!Number.isFinite(amount)||amount<0||amount>1e10||(!['department'].includes(kind)&&amount===0)||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date+'T00:00:00Z')))return fail('Invalid finance record.',400);
     let receipt=null;
-    if(body.receipt){
+    if(kind==='funding'&&body.sponsor_logo!=null){if(!validSponsorLogo(body.sponsor_logo))return fail('Invalid sponsor logo. Choose a PNG, JPEG or WebP image.',400);receipt=body.sponsor_logo;}
+    if(kind!=='funding'&&body.receipt){
       receipt=String(body.receipt);
       if(receipt.length>1400000||!/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(receipt))return fail('Use a PNG, JPEG or WebP receipt under 1 MB.',400);
     }
@@ -3456,8 +3464,7 @@ if (sub === 'robotics') {
       extra={funding_team_ids:ids,funding_meta:meta};
     }
     const row=(await db(table,{method:'POST',body:{tracker_id:id,created_by:me.id,kind,title,department,amount:Math.round(amount*100)/100,status,notes,vendor,date,receipt,...extra}}))[0];
-    const {receipt:stored,...result}=row;
-    return json({...result,hasReceipt:!!stored},201);
+    return json(publicRecord(row),201);
   }
   if(recordId&&parts.length===4&&['PATCH','DELETE'].includes(method)){
     const row=(await db(table,{select:fields,filters,limit:1}))[0];
@@ -3476,6 +3483,7 @@ if (sub === 'robotics') {
       if(!ids)return fail('Choose at least one funding team.',400);
       if((ids.length>1||ids.some(x=>!originalScope.includes(x))||!ids.includes(row.tracker_id))&&!await canShare(ids))return fail('Shared funding requires teams you own in the same currency.',403);
       const patch={status};
+      if(body.sponsor_logo!==undefined){if(body.sponsor_logo!==null&&!validSponsorLogo(body.sponsor_logo))return fail('Invalid sponsor logo.',400);patch.receipt=body.sponsor_logo;}
       if(body.funding_team_ids!==undefined){patch.funding_team_ids=ids;if(!ids.includes(row.tracker_id))patch.tracker_id=ids[0];}
       if(body.funding_meta!==undefined){const meta=fundingMeta(body.funding_meta);if(!meta)return fail('Invalid sponsorship dates.',400);patch.funding_meta=meta;}
       for(const [key,max] of [['title',120],['vendor',120],['notes',1000]])if(body[key]!==undefined){const value=clean(body[key],max)||'';if(key==='title'&&!value)return fail('Enter a sponsorship name.',400);patch[key]=value;}
@@ -3483,7 +3491,7 @@ if (sub === 'robotics') {
       if(body.date!==undefined){if(!validDate(body.date))return fail('Invalid date.',400);patch.date=body.date;}
       const updated=await db(table,{method:'PATCH',filters:{...writeFilters,status:'eq.'+row.status},body:patch});
       if(!updated.length)return fail('Record changed. Refresh and try again.',409);
-      const {receipt,...result}=updated[0];return json({...result,hasReceipt:!!receipt});
+      return json(publicRecord(updated[0]));
     }
     const status=String(body.status||'');
     const transitions={
