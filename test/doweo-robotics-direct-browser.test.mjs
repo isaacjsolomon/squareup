@@ -10,7 +10,7 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
   const pathname=new URL(req.url,'http://localhost').pathname;
   const path=resolve(root,'.'+pathname.replace(/\/$/,'/index.html'));
   if(!path.startsWith(root+'/')||!existsSync(path)){res.writeHead(404);res.end();return}
-  res.setHeader('Content-Type',{'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png','.webmanifest':'application/manifest+json'}[extname(path)]||'application/octet-stream');
+  res.setHeader('Content-Type',{'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'}[extname(path)]||'application/octet-stream');
   res.end(readFileSync(path));
  });
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
@@ -25,18 +25,21 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await ctx.route('https://esm.sh/**',r=>r.fulfill({contentType:'text/javascript',body:'export function createClient(){return {auth:{getSession:async()=>({data:{session:{user:{id:"'+uid+'",email:"test@example.test",user_metadata:{doweo_experience:"'+(viewport.width<760?'both':'robotics')+'"}},access_token:"test"}}}),onAuthStateChange:()=>({}),signOut:async()=>({})}}}'}));
    await ctx.route(origin+'/api/**',async r=>{
     const path=new URL(r.request().url()).pathname.slice(5),method=r.request().method();let data=[];
-    if(path==='trackers')data=empty?[]:[tracker];
+    if(path==='trackers'){await new Promise(resolve=>setTimeout(resolve,650));data=empty?[]:[tracker];}
     else if(path==='trackers/'+id&&method==='PATCH'){Object.assign(tracker,r.request().postDataJSON());data=tracker}
     else if(path==='trackers/'+id&&method==='DELETE'){empty=true;data={ok:true}}
     else if(path==='trackers/'+id)data=tracker;
     else if(path==='trackers/'+id+'/permissions')data={members:[{id:uid,role:'owner',permissions:{}}]};
-    else if(path==='trackers/'+id+'/robotics'&&method==='POST'){const body=r.request().postDataJSON();data={...body,id:String(records.length+1),status:body.kind==='request'?'pending':body.kind==='funding'?body.status:'recorded'};records.unshift(data)}
+    else if(path==='trackers/'+id+'/robotics'&&method==='POST'){await new Promise(resolve=>setTimeout(resolve,650));const body=r.request().postDataJSON();data={...body,id:String(records.length+1),status:body.kind==='request'?'pending':body.kind==='funding'?body.status:'recorded'};records.unshift(data)}
     else if(path==='trackers/'+id+'/robotics')data=records;
     else if(path.startsWith('trackers/'+id+'/robotics/')&&method==='PATCH'){data=records.find(x=>x.id===path.split('/').at(-1));Object.assign(data,r.request().postDataJSON())}
     await r.fulfill({json:data});
    });
-   const page=await ctx.newPage();await page.goto(origin+'/robotics/');
+   const page=await ctx.newPage();await page.goto(origin+'/robotics/',{waitUntil:'domcontentloaded'});
+   await page.locator('#r-loading').waitFor({state:'visible'});
+   await page.waitForFunction(()=>document.querySelector('#r-loading img')?.naturalWidth>0);
    await page.getByRole('heading',{name:'Test Team',exact:true}).waitFor();
+   await page.locator('#r-loading').waitFor({state:'hidden'});
    assert.equal(new URL(page.url()).pathname,'/robotics/');
    assert.equal(await page.locator('.r-side-bottom .r-dual-switch').count(),viewport.width<760?1:0);
    if(viewport.width<760){await page.locator('.r-mobile-nav').getByRole('button',{name:'More',exact:true}).click();await page.locator('.r-page .r-dual-switch').waitFor();await page.locator('.r-mobile-nav').getByRole('button',{name:'Overview',exact:true}).click();await page.getByRole('heading',{name:'Test Team',exact:true}).waitFor();}
@@ -47,7 +50,9 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await page.locator('dialog input[name=amount]').fill('250');
    await page.locator('dialog select[name=department]').selectOption('Mechanics');
    await page.locator('dialog').getByRole('button',{name:'Save',exact:true}).click();
+   await page.locator('dialog #r-loading').waitFor({state:'visible'});
    await page.getByText('Motor',{exact:true}).waitFor();
+   await page.locator('#r-loading').waitFor({state:'hidden'});
    await page.locator('.r-home-activity').filter({hasText:'Motor'}).click();
    await page.getByRole('heading',{name:'Purchases',exact:true}).waitFor();
    await page.goBack();await page.getByRole('heading',{name:'Test Team',exact:true}).waitFor();

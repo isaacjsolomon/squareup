@@ -200,3 +200,14 @@
  .dw-robotics .r-team-switch {padding-inline-start:7px}
  .dw-robotics .r-top-tools .r-team-switch select {max-width:31vw}
 }
+
+/* DoWeo Robotics animated mark — only loaded by the dedicated robotics route. */
+.dw-robotics .r-loading[hidden]{display:none!important}
+.dw-robotics .r-loading{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:rgba(6,18,39,.68);pointer-events:none;isolation:isolate}
+.dw-robotics .r-loading-startup{background:#07162e}
+.dw-robotics .r-loading-content{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 30px 23px;border-radius:24px;background:#07162e;color:#abc6d7;font-size:13px;font-weight:600;letter-spacing:.035em;box-shadow:0 12px 48px #030b1b55}
+.dw-robotics .r-loading-startup .r-loading-content{background:transparent;box-shadow:none}
+.dw-robotics .r-loading img{display:block;width:clamp(106px,24vw,148px);height:auto;aspect-ratio:1;object-fit:contain}
+.dw-robotics .r-loading:not(.r-loading-startup) img{width:86px}
+.dw-robotics dialog.r-dialog .r-loading{position:fixed}
+.dw-robotics .r-loading span{line-height:1.4}
