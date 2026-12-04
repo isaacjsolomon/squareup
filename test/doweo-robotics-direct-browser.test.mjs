@@ -20,12 +20,12 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
  try{
   for(const viewport of [{width:390,height:844},{width:1440,height:900}]){
    const tracker={id,name:'FTC #1234 · Test Team · 2026–27',currency:'USD',budget:3000,role:'owner',members:[{id:uid,name:'Test',role:'owner'}],memberCount:1};
-   const records=[];
+   const records=[];let empty=false;
    const ctx=await browser.newContext({viewport,locale:'en-US'});
    await ctx.route('https://esm.sh/**',r=>r.fulfill({contentType:'text/javascript',body:'export function createClient(){return {auth:{getSession:async()=>({data:{session:{user:{id:"'+uid+'",email:"test@example.test"},access_token:"test"}}}),onAuthStateChange:()=>({}),signOut:async()=>({})}}}'}));
    await ctx.route(origin+'/api/**',async r=>{
     const path=new URL(r.request().url()).pathname.slice(5),method=r.request().method();let data=[];
-    if(path==='trackers')data=[tracker];
+    if(path==='trackers')data=empty?[]:[tracker];
     else if(path==='trackers/'+id)data=tracker;
     else if(path==='trackers/'+id+'/permissions')data={members:[{id:uid,role:'owner',permissions:{}}]};
     else if(path==='trackers/'+id+'/robotics'&&method==='POST'){const body=r.request().postDataJSON();data={...body,id:String(records.length+1),status:body.kind==='request'?'pending':'recorded'};records.unshift(data)}
@@ -37,20 +37,21 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await page.getByRole('heading',{name:'Test Team',exact:true}).waitFor();
    assert.equal(new URL(page.url()).pathname,'/robotics/');
    assert.equal(await page.locator('.r-hero-metric').textContent(),'$3,000.00');
-   await page.locator('.r-page').getByRole('button',{name:'Purchases',exact:true}).click();
-   await page.locator('.r-page').getByRole('button',{name:'Add',exact:true}).click();
+   await page.locator('.r-home-actions').getByRole('button',{name:'Purchases',exact:true}).click();
    await page.locator('dialog input[name=title]').fill('Motor');
    await page.locator('dialog input[name=amount]').fill('250');
    await page.locator('dialog select[name=department]').selectOption('Mechanics');
    await page.locator('dialog').getByRole('button',{name:'Save',exact:true}).click();
    await page.getByText('Motor',{exact:true}).waitFor();
+   await page.locator('.r-home-activity').filter({hasText:'Motor'}).click();
+   await page.getByRole('heading',{name:'Purchases',exact:true}).waitFor();
    await page.goBack();await page.getByRole('heading',{name:'Test Team',exact:true}).waitFor();
    assert.equal(await page.locator('.r-hero-metric').textContent(),'$2,750.00');
-   await page.locator('.r-page').getByRole('button',{name:'Approvals',exact:true}).click();
-   await page.locator('.r-page').getByRole('button',{name:'Add',exact:true}).click();
+   await page.locator('.r-home-actions').getByRole('button',{name:'Approvals',exact:true}).click();
    await page.locator('dialog input[name=title]').fill('Parts request');
    await page.locator('dialog input[name=amount]').fill('100');
    await page.locator('dialog').getByRole('button',{name:'Save',exact:true}).click();
+   await page.locator('.r-home-activity').filter({hasText:'Parts request'}).click();
    await page.getByRole('button',{name:'Approve',exact:true}).click();
    await page.getByRole('button',{name:'Complete',exact:true}).waitFor();
    await page.getByRole('button',{name:'Complete',exact:true}).click();
@@ -58,6 +59,14 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await page.goBack();await page.getByRole('heading',{name:'Test Team',exact:true}).waitFor();
    assert.equal(await page.locator('.r-hero-metric').textContent(),'$2,650.00');
    assert.equal(await page.locator('.r-mobile-nav').isVisible(),viewport.width<760);
+   assert.equal(await page.locator('.r-top-tabs').isVisible(),viewport.width>760);
+   assert.equal(await page.locator('.r-home-stats > button').count(),3);
+   assert.equal(await page.locator('.r-flow-col').count(),6);
+   empty=true;await page.goto(origin+'/robotics/');
+   await page.locator('.r-home-hero h1').filter({hasText:'Overview'}).waitFor();
+   assert.equal(await page.locator('.r-home-stat-primary .r-hero-metric').textContent(),'—');
+   await page.locator('.r-team-create').click();
+   await page.locator('dialog input[name=name]').waitFor();
    await ctx.close();
   }
  }finally{await browser.close();await new Promise(r=>server.close(r))}
