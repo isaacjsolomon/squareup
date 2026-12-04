@@ -169,15 +169,16 @@ function removeTeam(x){
  const submit=f.querySelector('[type=submit]');submit.textContent=t('Delete team');submit.classList.add('r-danger');
 }
 /* UI_RELEASE: doweo-robotics-home-20261203-v4. All finance values come from the selected team's ledger. */
+/* UI_RELEASE: doweo-robotics-overview-wide-v1 */
 function homeHero(main){
- const hero=e('section',undefined,'r-home-hero'),copy=e('div',undefined,'r-home-copy');
- const info=team?parse(team.name):null,backdrop=window.DoWeoBackdropCatalog?.[team?.backdrop?.preset]||window.DoWeoBackdropCatalog?.alpineLakeScenic;
- const local=localStorage.getItem('doweo-robotics-bg');
- if(local&&['r-bg-ocean','r-bg-forest','r-bg-night'].includes(local)){hero.style.backgroundImage=({ 'r-bg-ocean':'linear-gradient(120deg,#102B40,#245472)', 'r-bg-forest':'linear-gradient(120deg,#102B40,#245343)', 'r-bg-night':'linear-gradient(120deg,#102B40,#3c4568)' })[local]}else if(team?.backdrop?.preset&&backdrop)hero.style.backgroundImage='linear-gradient(90deg,rgba(10,27,46,.96),rgba(10,27,46,.78) 50%,rgba(10,27,46,.39)), '+backdrop.css;
- const dateText=new Intl.DateTimeFormat(loc(),{weekday:'long',month:'long',day:'numeric',year:'numeric'}).format(new Date());
- copy.append(e('h1',info?info.name:t('Overview')),e('div',info?info.program+' #'+info.number+' · '+info.season:'FTC · FRC · FLL','r-eyebrow'),e('p',dateText,'r-home-date'));
- if(!info)copy.append(e('p',t('intro'),'r-home-intro'));
- const actions=e('div',undefined,'r-actions');if(team){const refreshButton=b('refresh',()=>task(refresh));refreshButton.textContent='↻';refreshButton.title=t('refresh');refreshButton.setAttribute('aria-label',t('refresh'));actions.append(refreshButton,b('Add',newMenu,true))}else actions.append(b('create',createTeam,true),b('teams',()=>go('teams')));
+ const hero=e('section',undefined,'r-home-hero r-wide-hero'),copy=e('div',undefined,'r-home-copy');
+ const info=team?parse(team.name):null,backdrop=window.DoWeoBackdropCatalog?.[team?.backdrop?.preset],local=localStorage.getItem('doweo-robotics-bg');
+ if(local&&['r-bg-ocean','r-bg-forest','r-bg-night'].includes(local)){hero.style.backgroundImage=({'r-bg-ocean':'linear-gradient(120deg,#071b2b,#245472)','r-bg-forest':'linear-gradient(120deg,#071b2b,#245343)','r-bg-night':'linear-gradient(120deg,#071b2b,#3c4568)'})[local]}
+ else if(backdrop?.css)hero.style.backgroundImage='linear-gradient(90deg,rgba(7,23,39,.96),rgba(7,23,39,.80) 48%,rgba(7,23,39,.20)), '+backdrop.css;
+ copy.append(e('span',info?info.program+' #'+info.number:'FTC · FRC · FLL','r-wide-team-tag'),e('h1',info?info.name:t('Overview')));
+ if(info){copy.append(e('p',info.season.replace('–',' – 20')+' '+t('season')+'  ·  '+info.program,'r-wide-season'),e('p',t('Plan, build, compete.'),'r-wide-tagline'))}else copy.append(e('p',t('intro'),'r-home-intro'));
+ const actions=e('div',undefined,'r-actions');if(team){const refreshButton=b('refresh',()=>task(async()=>{await refresh();await loadSchedule()}));refreshButton.textContent='↻';refreshButton.title=t('refresh');refreshButton.setAttribute('aria-label',t('refresh'));actions.append(refreshButton,b('Add',newMenu,true))}else actions.append(b('create',createTeam,true),b('teams',()=>go('teams')));
+ if(info&&!local&&!backdrop)hero.append(e('span',info.number,'r-wide-hero-number'));
  hero.append(copy,actions);main.append(hero);
 }
 function homeSection(title,action,fn){const c=e('section',undefined,'r-card r-home-section'),head=e('div',undefined,'r-home-section-head');head.append(e('h2',t(title)));if(action){const link=b(action,fn);link.className='r-text-link';head.append(link)}c.append(head);return c}
@@ -193,7 +194,7 @@ function homeQuickActions(){
  const c=homeSection('Quick Actions'),grid=e('div',undefined,'r-home-actions');
  for(const [key,kind,label] of [['purchases','purchase','Log purchase'],['approvals','request','Request approval'],['sponsors','funding','Add sponsorship'],['reimbursements','reimbursement','Request reimbursement']]){
   const n=e('button',undefined,'r-quick-action');n.type='button';const symbol=e('span',undefined,'r-quick-icon');symbol.append(icon(key));n.append(symbol,e('span',t(label)));n.onclick=()=>{if(!team){if(teams.length)go('teams');else createTeam();return}if(kind==='funding'?manage():add())recordForm(kind);else go(key)};grid.append(n)
- }if(team&&add()){const n=e('button',undefined,'r-quick-action');n.type='button';const symbol=e('span',undefined,'r-quick-icon');symbol.append(icon('events'));n.append(symbol,e('span',t('Create Event')));n.onclick=()=>scheduleForm(false);grid.append(n)}c.append(grid);return c
+ }if(team&&add()){const n=e('button',undefined,'r-quick-action');n.type='button';const symbol=e('span',undefined,'r-quick-icon');symbol.append(icon('events'));n.append(symbol,e('span',t('Create Event')));n.onclick=()=>scheduleForm(false);grid.append(n)}if(team&&allowed('manage_members')){const n=e('button',undefined,'r-quick-action');n.type='button';const symbol=e('span',undefined,'r-quick-icon');symbol.append(icon('members'));n.append(symbol,e('span',t('invite')));n.onclick=()=>task(invite);grid.append(n)}c.append(grid);return c
 }
 function homeCashFlow(){
  const c=homeSection('Cash Flow','View all',()=>go('reports'));const months=[],today=new Date();for(let offset=5;offset>=0;offset--){const d=new Date(today.getFullYear(),today.getMonth()-offset,1),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');months.push({key,label:new Intl.DateTimeFormat(loc(),{month:'short'}).format(d),income:0,spent:0})}
@@ -206,7 +207,7 @@ function homeRecent(){
  const c=homeSection('Recent activity','View all',()=>go('purchases')),rows=records.filter(r=>r.kind!=='department').slice(0,5);
  if(!rows.length){c.append(e('p',t('noExpenses'),'r-home-empty'));return c}
  const kindRoute={purchase:'purchases',request:'approvals',reimbursement:'reimbursements',funding:'sponsors',saving:'reports'};
- for(const r of rows){const route=kindRoute[r.kind]||'reports',n=e('button',undefined,'r-home-activity'),symbol=e('span',undefined,'r-quick-icon');symbol.append(icon(route));const text=e('div');text.append(e('strong',r.title),e('small',[r.department?t(r.department):t(labels[route]),r.date].filter(Boolean).join(' · ')));n.append(symbol,text,e('strong',money(Number(r.amount)),r.kind==='funding'?'r-positive':''));n.type='button';n.onclick=()=>go(route);c.append(n)}
+ for(const r of rows){const route=kindRoute[r.kind]||'reports',n=e('button',undefined,'r-home-activity'),symbol=e('span',undefined,'r-quick-icon');symbol.append(icon(route));const text=e('div');text.append(e('strong',r.title),e('small',[r.department?t(r.department):t(labels[route]),r.date].filter(Boolean).join(' · ')));const sign=r.kind==='funding'&&r.status==='received'?'+':r.kind==='purchase'||(r.kind==='request'&&r.status==='completed')?'−':'';n.append(symbol,text,e('strong',sign+money(Number(r.amount)),r.kind==='funding'&&r.status==='received'?'r-positive':''));n.type='button';n.onclick=()=>go(route);c.append(n)}
  return c
 }
 function attentionCard(){
@@ -215,19 +216,38 @@ function attentionCard(){
   const button=e('button',undefined,'r-attention-row');button.type='button';button.append(icon(key),e('span',t(label)),e('strong',String(count)),e('span','›'));button.onclick=()=>go(key);c.append(button);
  }return c;
 }
-function renderOverview(main){
- homeHero(main);const s=stats(),budget=homeSection('budget','View all',()=>team?go('budgets'):createTeam());budget.classList.add('r-budget-focus');
- budget.append(e('div',team?money(s.remaining):'—','r-hero-metric'+(s.remaining<0?' r-over':'')),e('small',t('remaining')));
- if(team&&s.budget>0){progress(budget,s.spent,s.budget);budget.append(row('spent',money(s.spent)+' / '+money(s.budget)))}
- const metrics=e('div',undefined,'r-budget-mini');
- for(const [label,value,key] of [['spent',s.spent,'purchases'],[records.some(r=>r.kind==='funding'&&r.status==='received'&&fundScope(r).length>1)?'Funding received (includes shared)':'Funding received',s.funding,'sponsors'],['Committed funds',s.committed,'approvals']]){
-  const item=e('button',undefined,'r-budget-mini-item');item.type='button';item.append(e('small',t(label)),e('strong',team?money(value):'—'));item.onclick=()=>team?go(key):createTeam();metrics.append(item);
- }budget.append(metrics);
- if(!team){main.append(budget,homeTeamRail());return}
- const top=e('div',undefined,'r-reference-metrics'),spent=homeMetric('spent',money(s.spent),'purchases'),remaining=homeMetric('remaining',money(s.remaining),'budgets',true),use=e('button',undefined,'r-reference-use r-card');remaining.querySelector('.r-hero-metric').className='r-reference-remaining';use.type='button';use.onclick=()=>go('budgets');use.append(e('div',s.budget>0?Math.round(s.spent/s.budget*100)+'%':'—','r-reference-percent'),e('small',t('Budget Used')),budgetRing(s));top.append(spent,remaining,use);main.append(top);
- const layout=e('div',undefined,'r-reference-home-grid'),left=e('div',undefined,'r-reference-stack'),right=e('div',undefined,'r-reference-stack');
- left.append(upcomingCard(),homeRecent(),budget);right.append(homeQuickActions(),homeCashFlow(),attentionCard());layout.append(left,right);main.append(layout);
+
+function wideSection(c,key){const heading=c.querySelector('.r-home-section-head h2');if(heading)heading.prepend(icon(key));return c}
+function wideMetric(label,value,route,kind){const n=e('button',undefined,'r-card r-wide-metric r-wide-'+kind);n.type='button';const symbol=e('span',undefined,'r-wide-metric-icon');symbol.append(icon(route));const text=e('div',undefined,'r-wide-metric-copy');text.append(e('small',t(label)),e('strong',value,kind==='remaining'?'r-hero-metric':'r-value'));n.append(symbol,text);if(kind==='budget')n.append(e('span','›','r-wide-metric-arrow'));if(kind==='remaining'&&stats().remaining<0)text.lastChild.classList.add('r-over');n.onclick=()=>go(route);return n}
+function seasonChart(s){
+ const c=wideSection(homeSection('This Season','View all',()=>go('reports')),'reports');c.classList.add('r-wide-season-chart');
+ c.append(e('strong',money(s.spent),'r-wide-spend'),e('small',t('spent')));
+ const months=[],now=new Date(),startYear=Number(parse(team.name)?.season.slice(0,4)),start=new Date(startYear,6,1);
+ const expenseRows=records.filter(r=>r.kind==='purchase'||(r.kind==='request'&&r.status==='completed'));
+ const end=new Date(startYear+1,5,1);const last=new Date(Math.min(+end,Math.max(+start,+new Date(now.getFullYear(),now.getMonth(),1),...expenseRows.map(r=>{const d=new Date(String(r.date||'').slice(0,7)+'-01T00:00:00');return Number.isFinite(+d)?+d:+start}))));
+ for(let i=0;i<12;i++){const d=new Date(startYear,6+i,1);if(d>last&&i>0)break;months.push({key:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),label:new Intl.DateTimeFormat(loc(),{month:'short'}).format(d),value:0})}
+ for(const r of expenseRows){const m=months.find(x=>String(r.date||'').startsWith(x.key));if(m)m.value+=Number(r.amount)||0}
+ let sum=0;for(const m of months){sum+=m.value;m.value=sum}
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 600 148');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('role','img');svg.setAttribute('aria-label',months.map(m=>m.label+': '+money(m.value)).join('; '));svg.classList.add('r-wide-chart-svg');
+ const el=(tag,attrs)=>{const n=document.createElementNS(ns,tag);for(const [key,value] of Object.entries(attrs))n.setAttribute(key,String(value));return n};
+ const max=Math.max(1,...months.map(x=>x.value)),points=months.map((m,i)=>[8+(months.length===1?0:i/(months.length-1))*584,125-m.value/max*104]);if(points.length===1)points.push([592,points[0][1]]);
+ const defs=el('defs',{}),grad=el('linearGradient',{id:'r-wide-chart-fill',x1:'0',x2:'0',y1:'0',y2:'1'});grad.append(el('stop',{'stop-color':'#60f1ad','stop-opacity':'.30'}),el('stop',{offset:'100%','stop-color':'#60f1ad','stop-opacity':'0'}));defs.append(grad);svg.append(defs);
+ for(const y of [23,57,91,125])svg.append(el('path',{d:'M8 '+y+'H592',stroke:'#274a5c','stroke-width':'1','vector-effect':'non-scaling-stroke'}));
+ const d='M'+points.map(p=>p.join(',')).join(' L');svg.append(el('path',{d:d+' L592,125 L8,125 Z',fill:'url(#r-wide-chart-fill)'}),el('path',{d,fill:'none',stroke:'#60f1ad','stroke-width':'2.5','stroke-linejoin':'round','stroke-linecap':'round','vector-effect':'non-scaling-stroke'}));for(const [i,p] of points.entries())svg.append(el('circle',{cx:p[0],cy:p[1],r:3,fill:'#60f1ad'}));
+ const dates=e('div',undefined,'r-wide-chart-dates');for(const m of months)dates.append(e('span',m.label));c.append(svg,dates);return c
 }
+function renderOverview(main){
+ homeHero(main);const s=stats();
+ if(!team){const budget=homeSection('budget','View all',createTeam);budget.classList.add('r-budget-focus');budget.append(e('div','—','r-hero-metric'),e('small',t('remaining')));main.append(budget,homeTeamRail());return}
+ const top=e('div',undefined,'r-reference-metrics r-wide-metrics'),use=e('button',undefined,'r-card r-wide-metric r-wide-use'),copy=e('div',undefined,'r-wide-metric-copy');use.type='button';copy.append(e('small',t('Budget Used')),e('strong',s.budget>0?Math.round(s.spent/s.budget*100)+'%':'—','r-value'));use.append(budgetRing(s),copy);use.onclick=()=>go('budgets');
+ top.append(wideMetric('budget',money(s.budget),'budgets','budget'),wideMetric('spent',money(s.spent),'purchases','spent'),use,wideMetric('remaining',money(s.remaining),'budgets','remaining'));main.append(top);
+ const grid=e('div',undefined,'r-wide-home-grid');const events=wideSection(upcomingCard(),'events'),season=seasonChart(s),recent=wideSection(homeRecent(),'overview'),quick=wideSection(homeQuickActions(),'approvals');events.classList.add('r-wide-upcoming');recent.classList.add('r-wide-recent');quick.classList.add('r-wide-quick');grid.append(events,season,recent,quick);main.append(grid);
+ const footer=e('div',undefined,'r-wide-footer'),funding=homeSection('Funding & commitments','View all',()=>go('budgets')),mini=e('div',undefined,'r-budget-mini');
+ for(const [label,value,key] of [[records.some(r=>r.kind==='funding'&&r.status==='received'&&fundScope(r).length>1)?'Funding received (includes shared)':'Funding received',s.funding,'sponsors'],['Committed funds',s.committed,'approvals'],['Available after commitments',s.available,'budgets']]){
+  const n=e('button',undefined,'r-budget-mini-item');n.type='button';n.append(e('small',t(label)),e('strong',money(value)));n.onclick=()=>go(key);mini.append(n)
+ }funding.append(mini);footer.append(funding,attentionCard());main.append(footer);
+}
+
 let sponsorTab='summary',sponsorScope=[],sponsorSnapshot=null,sponsorTicket=0,sponsorPending=false,sponsorError='';
 const stages=[['potential','Potential'],['contacted','Contacted'],['pledged','Pledged'],['received','Confirmed']];
 const teamLabel=x=>parse(x.name)?.name||x.name;
@@ -403,7 +423,11 @@ async function loadSchedule(){
  catch(err){if(ticket!==scheduleRequest||team?.id!==id||session?.user?.id!==who)return;scheduleError=err.message;}
  if(['overview','events','outreach'].includes(page)&&!dialog?.open)render();
 }
-function upcomingCard(){const c=homeSection('Upcoming','View all',()=>go('events'));const events=(scheduleTeam===team?.id?scheduleRows:[]).filter(r=>!eventType(r)&&Date.parse(r.ends_at)>=Date.now()).sort((a,b)=>Date.parse(a.starts_at)-Date.parse(b.starts_at));if(!events.length)c.append(e('p',scheduleError?t('Unable to load events'):t('No upcoming events')));else c.append(scheduleRow(events[0],false));return c}
+function upcomingCard(){
+ const c=homeSection('Upcoming Events','View all',()=>go('events')),events=(scheduleTeam===team?.id?scheduleRows:[]).filter(r=>!eventType(r)&&Date.parse(r.ends_at)>=Date.now()).sort((a,b)=>Date.parse(a.starts_at)-Date.parse(b.starts_at)).slice(0,3);
+ if(!events.length){const empty=e('div',undefined,'r-wide-empty-event');const symbol=e('span',undefined,'r-wide-empty-icon');symbol.append(icon('events'));empty.append(symbol,e('p',scheduleError?t('Unable to load events'):t('No upcoming events')));if(add())empty.append(b('Create Event',()=>scheduleForm(false)));c.append(empty);return c}
+ for(const r of events){const n=scheduleRow(r,false),d=new Date(r.starts_at),art=n.querySelector('.r-schedule-art');art.replaceChildren(e('small',new Intl.DateTimeFormat(loc(),{month:'short'}).format(d)),e('strong',String(d.getDate())));art.classList.add('r-wide-date-tile');c.append(n)}return c
+}
 function scheduleRow(r,outreach){const n=e('button',undefined,'r-schedule-row');n.type='button';const art=e('span',undefined,'r-schedule-art'+(outreach?' r-outreach-art':''));art.append(icon(outreach?'outreach':'events'));const copy=e('div');copy.append(e('strong',r.title),e('small',scheduleDate(r)+(r.location?' · '+r.location:'')));if(outreach)copy.append(e('small',t(outreachTypes.find(x=>x[0]===eventType(r))?.[1]||'Programs')));n.append(art,copy,e('span','›','r-schedule-chevron'));n.onclick=()=>scheduleDetails(r,outreach);return n}
 function renderSchedule(main,outreach){
  heading(main,t(outreach?'Outreach':'Events'),b('refresh',()=>task(loadSchedule)),...(add()?[b(outreach?'Add Program':'Create Event',()=>scheduleForm(outreach),true)]:[]));

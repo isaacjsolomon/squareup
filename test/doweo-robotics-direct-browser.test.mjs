@@ -45,6 +45,12 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await page.getByRole('heading',{name:'Test Team',exact:true}).waitFor();
    await page.locator('#r-loading').waitFor({state:'hidden'});
    assert.equal(await page.locator('.r-reference-metrics').count(),1);
+   assert.equal(await page.locator('.r-wide-metrics > button').count(),4);
+   assert.equal(await page.locator('.r-wide-home-grid > section').count(),4);
+   const geometry=await page.locator('[data-page=overview]').evaluate(el=>({width:el.getBoundingClientRect().width,parent:el.parentElement.getBoundingClientRect().width,scroll:el.scrollWidth}));
+   assert.ok(geometry.width>=geometry.parent-3,'overview must fill available workspace');
+   assert.ok(geometry.scroll<=geometry.width+3,'overview should not overflow horizontally');
+   assert.equal(await page.locator('.r-wide-chart-svg').count(),1);
    assert.equal(new URL(page.url()).pathname,'/robotics/');
    assert.equal(await page.locator('.r-side-bottom .r-dual-switch').count(),viewport.width<760?1:0);
    if(viewport.width<760){await page.locator('.r-mobile-nav').getByRole('button',{name:'More',exact:true}).click();await page.locator('.r-page .r-dual-switch').waitFor();await page.locator('.r-mobile-nav').getByRole('button',{name:'Overview',exact:true}).click();await page.getByRole('heading',{name:'Test Team',exact:true}).waitFor();}
