@@ -21,14 +21,15 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
   for(const viewport of [{width:390,height:844},{width:1440,height:900}]){
    const tracker={id,name:'FTC #1234 · Test Team · 2026–27',currency:'USD',budget:3000,role:'owner',members:[{id:uid,name:'Test',role:'owner'}],memberCount:1};
    const records=[];let empty=false,multi=false;const events=[];const second={...tracker,id:'33333333-3333-4333-8333-333333333333',name:'FTC #5678 · Second Team · 2026–27',budget:2000};
-   const ctx=await browser.newContext({viewport,locale:'en-US'});
+   const ctx=await browser.newContext({viewport,locale:'en-US',serviceWorkers:'block'});
+   let releaseStartup;const startupGate=new Promise(resolve=>{releaseStartup=resolve});let firstTrackers=true;
    await ctx.route('https://esm.sh/**',r=>r.fulfill({contentType:'text/javascript',body:'export function createClient(){return {auth:{getSession:async()=>({data:{session:{user:{id:"'+uid+'",email:"test@example.test",user_metadata:{doweo_experience:"'+(viewport.width<760?'both':'robotics')+'"}},access_token:"test"}}}),onAuthStateChange:()=>({}),signOut:async()=>({})}}}'}));
    await ctx.route('https://photon.komoot.io/api/**',r=>r.fulfill({json:{features:[{properties:{name:'Example High School',housenumber:'100',street:'Example Avenue',city:'Brooklyn',state:'New York',postcode:'11223',country:'United States'}}]}}));
    await ctx.route(origin+'/api/**',async r=>{
     const path=new URL(r.request().url()).pathname.slice(5),method=r.request().method();let data=[];
     if(path==='events'&&method==='GET')data=events;
     else if(path==='events'&&method==='POST'){data={...r.request().postDataJSON(),id:'event-1',created_by:uid};events.push(data)}
-    else if(path==='trackers'){await new Promise(resolve=>setTimeout(resolve,650));data=empty?[]:multi?[tracker,second]:[tracker];}
+    else if(path==='trackers'){if(firstTrackers){firstTrackers=false;await startupGate}data=empty?[]:multi?[tracker,second]:[tracker];}
     else if(path==='trackers/'+id&&method==='PATCH'){Object.assign(tracker,r.request().postDataJSON());data=tracker}
     else if(path==='trackers/'+id&&method==='DELETE'){empty=true;data={ok:true}}
     else if(path==='trackers/'+id)data=tracker;
@@ -40,9 +41,13 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
     else if(path.startsWith('trackers/'+id+'/robotics/')&&method==='PATCH'){data=records.find(x=>x.id===path.split('/').at(-1));Object.assign(data,r.request().postDataJSON())}
     await r.fulfill({json:data});
    });
-   const page=await ctx.newPage();await page.goto(origin+'/robotics/',{waitUntil:'domcontentloaded'});
-   await page.locator('#r-loading').waitFor({state:'visible'});
-   await page.waitForFunction(()=>document.querySelector('#r-loading img')?.naturalWidth>0);
+   const page=await ctx.newPage();
+   // Hold the first API response until the live startup loader has been observed.
+   try{const request=page.waitForRequest(r=>new URL(r.url()).pathname==='/api/trackers');
+    await page.goto(origin+'/robotics/',{waitUntil:'commit'});await request;
+    await page.locator('#r-loading').waitFor({state:'visible'});
+    await page.waitForFunction(()=>document.querySelector('#r-loading img')?.naturalWidth>0);
+   }finally{releaseStartup()}
    await page.getByRole('heading',{name:'Test Team',exact:true}).waitFor();
    await page.locator('#r-loading').waitFor({state:'hidden'});
    assert.equal(await page.locator('.r-reference-metrics').count(),1);
