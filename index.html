@@ -3522,6 +3522,15 @@ window.dwSearchAccess = {
   }
 };
 // Expose only the existing tracker navigation to the Weo UI (no data writes).
+// Robotics opens the same authenticated tracker and original expense tools.
+window.dwRoboticsOpenTracker = async function(id) {
+  if (typeof id !== 'string' || !id || id === 'local' || !currentUser) throw new Error('Sign in and select a saved tracker.');
+  const account = currentUser.id;
+  await loadTrackers(id);
+  if(currentUser?.id!==account || current?.id!==id) throw new Error('Tracker unavailable.');
+  settingsRoute('dashboard');
+  document.getElementById('nav-home')?.click();
+};
 window.sqOpenTrackerForWeo = async function(id) {
   if (typeof id !== 'string' || !id || id === 'local') throw new Error('Select a saved tracker.');
   return openTracker(id);
@@ -17074,6 +17083,9 @@ html body.analytics-view #analytics-page#analytics-page [hidden]{display:none!im
  window.dwPageBackHistory={back:goBack,depth:()=>stack.length};
 })();
 </script>
+<link rel="stylesheet" href="/robotics/theme.css?v=1">
+<script defer src="/robotics/locales.js?v=1"></script>
+<script defer src="/robotics/workspace.js?v=1"></script>
 </body>
 </html>
 
