@@ -78,9 +78,24 @@ export function geographyOptions(eventGroups=[],extras=[]){
  for(const extra of extras){countries.push(...(extra?.countries||[]).map(countryName));regions.push(...(extra?.regions||[]).map(regionCode));types.push(...(extra?.types||[]))}
  return {countries:uniqueValues(countries),regions:uniqueValues(regions),types:eventTypeOptions([],types)};
 }
+export function uniqueSeasonEvents(rows){const byCode=new Map();for(const row of rows||[]){if(!row||!validEvent(row.code))continue;const key=row.code.toUpperCase();byCode.set(key,{...byCode.get(key),...row})}return [...byCode.values()]}
 async function seasonEvents(env,season,number=''){
- return cache(env,season+':events-v4:'+(number||'all'),1800000,async()=>eventRows(await first(env,'/'+season+'/events',number?{teamNumber:number}:{})));
+ const suffix=number||'all',key=season+':events-v5:'+suffix;
+ const cached=await db(env,'ftc_directory_cache',{cache_key:'eq.'+key,select:'payload,updated_at',limit:'1'});
+ if(cached[0]&&Date.now()-Date.parse(cached[0].updated_at)<900000)return uniqueSeasonEvents(cached[0].payload);
+ const old=async()=>{if(cached[0]?.payload?.length)return uniqueSeasonEvents(cached[0].payload);for(const version of ['v4','v3']){const rows=await db(env,'ftc_directory_cache',{cache_key:'eq.'+season+':events-'+version+':'+suffix,select:'payload',limit:'1'});if(rows[0]?.payload?.length)return uniqueSeasonEvents(rows[0].payload)}return []};
+ try{
+  const data=await first(env,'/'+season+'/events',number?{teamNumber:number}:{});
+  if(!Array.isArray(data.events))throw Error('FIRST returned an incomplete event listing.');
+  const events=uniqueSeasonEvents(eventRows(data));
+  if(!number&&!events.length)throw Error('FIRST returned an empty worldwide listing.');
+  await db(env,'ftc_directory_cache',{on_conflict:'cache_key'},[{cache_key:key,payload:events,updated_at:new Date().toISOString()}]);
+  return events;
+ }catch(err){const prior=await old();if(prior.length)return prior;throw err}
 }
+export function eventPeriod(event,today){const end=(event.end||event.start||'').slice(0,10);return !end?'undated':end>=today?'upcoming':'past'}
+export function seasonEventCounts(events,today){const counts={all:events.length,upcoming:0,past:0,undated:0};for(const event of events)counts[eventPeriod(event,today)]++;return counts}
+
 // Supplement worldwide current-season events with official region allocations, leagues,
 // and the preceding season. These are filter options only; event results remain current-season.
 async function extraGeography(env,season){
@@ -150,9 +165,9 @@ async function handleRequest({request,env}){
    const [worldwide,supplement,registered]=await Promise.allSettled([number?seasonEvents(env,season):Promise.resolve(events),extraGeography(env,season),registeredGeography(env,season)]);
    const geo=geographyOptions([events,worldwide.status==='fulfilled'?worldwide.value:[]],[...(supplement.status==='fulfilled'?[supplement.value]:[]),...(registered.status==='fulfilled'?registered.value:[])]);
    const q=clean(u.searchParams.get('q'),80).toLowerCase(),country=countryName(u.searchParams.get('country')),region=regionCode(u.searchParams.get('region')),type=clean(u.searchParams.get('type'),80);
-   const scope=u.searchParams.get('scope')||(u.searchParams.get('past')==='1'?'past':'upcoming'),today=new Date().toISOString().slice(0,10);
-   const filtered=events.filter(a=>(scope==='all'||(scope==='past'?(a.end||a.start).slice(0,10)<today:(a.end||a.start).slice(0,10)>=today))&&(!country||countryName(a.country)===country)&&(!region||regionCode(a.region)===region)&&(!type||a.type.toLowerCase()===type.toLowerCase())&&eventMatchesSearch(a,q)).sort((a,b)=>scope==='past'?b.start.localeCompare(a.start):a.start.localeCompare(b.start));
-   const page=Math.max(1,Math.min(1000,Math.floor(Number(u.searchParams.get('page'))||1)));return json({season,events:filtered.slice((page-1)*30,page*30),total:filtered.length,page,countries:geo.countries,regions:geo.regions,types:eventTypeOptions(worldwide.status==='fulfilled'?worldwide.value:events,events.map(a=>a.type))});
+   const scope=u.searchParams.get('scope')||(u.searchParams.get('past')==='1'?'past':'all'),today=new Date().toISOString().slice(0,10);
+   const filtered=events.filter(a=>(scope==='all'||eventPeriod(a,today)===scope)&&(!country||countryName(a.country)===country)&&(!region||regionCode(a.region)===region)&&(!type||a.type.toLowerCase()===type.toLowerCase())&&eventMatchesSearch(a,q)).sort((a,b)=>{if(scope==='all'){const order={upcoming:0,undated:1,past:2},x=eventPeriod(a,today),y=eventPeriod(b,today);if(x!==y)return order[x]-order[y];if(x==='past')return b.start.localeCompare(a.start)}return scope==='past'?b.start.localeCompare(a.start):a.start.localeCompare(b.start)});
+   const page=Math.max(1,Math.min(1000,Math.floor(Number(u.searchParams.get('page'))||1)));return json({season,events:filtered.slice((page-1)*30,page*30),total:filtered.length,page,seasonCounts:seasonEventCounts(events,today),worldwideCounts:seasonEventCounts(worldwide.status==='fulfilled'?worldwide.value:events,today),countries:geo.countries,regions:geo.regions,types:eventTypeOptions(worldwide.status==='fulfilled'?worldwide.value:events,events.map(a=>a.type))});
   }
   if(mode==='roster'){
    const code=u.searchParams.get('code')||'';if(!validEvent(code))return json({error:'Invalid event code.'},400);
