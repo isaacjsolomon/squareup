@@ -38,6 +38,7 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    assert.equal(new URL(page.url()).pathname,'/robotics/');
    assert.equal(await page.locator('.r-hero-metric').textContent(),'$3,000.00');
    await page.locator('.r-home-actions').getByRole('button',{name:'Purchases',exact:true}).click();
+   await page.getByRole('dialog').waitFor({ state: 'visible' });
    await page.locator('dialog input[name=title]').fill('Motor');
    await page.locator('dialog input[name=amount]').fill('250');
    await page.locator('dialog select[name=department]').selectOption('Mechanics');
@@ -48,6 +49,7 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await page.goBack();await page.getByRole('heading',{name:'Test Team',exact:true}).waitFor();
    assert.equal(await page.locator('.r-hero-metric').textContent(),'$2,750.00');
    await page.locator('.r-home-actions').getByRole('button',{name:'Approvals',exact:true}).click();
+   await page.getByRole('dialog').waitFor({ state: 'visible' });
    await page.locator('dialog input[name=title]').fill('Parts request');
    await page.locator('dialog input[name=amount]').fill('100');
    await page.locator('dialog').getByRole('button',{name:'Save',exact:true}).click();
