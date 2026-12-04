@@ -195,6 +195,8 @@ jobs:
         run: node --test test/doweo-events-form-browser.test.mjs
       - name: Browser-test Trips workspace before production deployment
         run: node --test test/doweo-trip-workspace-redesign.test.mjs test/doweo-space-navigation.test.mjs
+      - name: Browser-test direct Robotics finance on mobile and desktop
+        run: node --test test/doweo-robotics-direct-browser.test.mjs
       - name: Browser-test full-width account Settings
         run: node --test test/doweo-account-settings-redesign.test.mjs
       - name: Browser-test adaptive template Overview
