@@ -1041,3 +1041,31 @@ body.dw-robotics:where(:not(.r-theme-dark)){--r-bg:#f5f2eb;--r-panel:#fcfaf6;--r
 .dw-robotics .r-schedule-row[data-event-color=orange]{--event-color:#e89b50}
 .dw-robotics .r-schedule-row[data-event-color=red]{--event-color:#df6b72}
 @media(max-width:760px){.dw-robotics .r-expanded-event-dialog{max-height:calc(100dvh - 20px);padding:16px}.dw-robotics .r-event-options-body{padding-inline:10px}}
+
+/* Department creation: readable navy member panel and persistent icon catalog. */
+body.dw-robotics .r-department-dialog .r-dept-members{background:#0D2537!important;border-color:#355E72!important;color:#F3F8FC!important}
+body.dw-robotics .r-department-dialog .r-dept-member-heading>strong{color:#F3F8FC!important}
+body.dw-robotics .r-department-dialog .r-dept-count{color:#60F1AD!important;font-weight:600}
+body.dw-robotics .r-department-dialog .r-dept-members>small,body.dw-robotics .r-department-dialog .r-dept-member-list>.r-home-empty{color:#C4D9E6!important}
+body.dw-robotics .r-department-dialog .r-dept-member-option{background:#173750!important;border-color:#355E72!important;color:#F3F8FC!important}
+body.dw-robotics .r-department-dialog .r-dept-member-option strong{color:#F3F8FC!important}
+body.dw-robotics .r-department-dialog .r-dept-member-option small{color:#C4D9E6!important}
+body.dw-robotics .r-department-dialog .r-dept-member-option:has(input:checked){background:#204158!important;border-color:#60F1AD!important}
+body.dw-robotics .r-department-dialog .r-dept-members input[type=search]{background:#102B40!important;color:#F3F8FC!important;border-color:#355E72!important;color-scheme:dark!important}
+body.dw-robotics .r-department-dialog .r-dept-members input[type=search]::placeholder{color:#ABC6D7!important}
+body.dw-robotics .r-department-dialog .r-dept-icon-picker{display:grid;gap:8px;min-width:0}
+body.dw-robotics .r-department-dialog .r-dept-icon-label{font-size:13px;font-weight:600;color:var(--r-muted)}
+body.dw-robotics .r-department-dialog .r-dept-icon-toggle{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-height:44px}
+body.dw-robotics .r-department-dialog .r-dept-icon-toggle>span:last-child{margin-inline-start:auto}
+body.dw-robotics .r-department-dialog .r-dept-icon-toggle svg,body.dw-robotics .r-dept-allocation-icon svg{width:23px;height:23px;flex:none}
+body.dw-robotics .r-department-dialog .r-dept-icon-panel{border:1px solid var(--r-border);border-radius:10px;padding:10px;background:var(--r-panel)}
+body.dw-robotics .r-department-dialog .r-dept-icon-panel[hidden]{display:none!important}
+body.dw-robotics .r-department-dialog .r-dept-icon-tabs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:9px}
+body.dw-robotics .r-department-dialog .r-dept-icon-tabs .r-button{font-size:11px;min-height:28px;padding:5px 8px}
+body.dw-robotics .r-department-dialog .r-dept-icon-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-height:245px;overflow:auto}
+body.dw-robotics .r-department-dialog .r-dept-icon-option{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:72px;padding:6px 3px;font-size:10px;white-space:normal;text-align:center;overflow-wrap:anywhere}
+body.dw-robotics .r-department-dialog .r-dept-icon-option svg{width:24px;height:24px;flex:none}
+body.dw-robotics .r-department-dialog .r-dept-icon-picker [aria-pressed=true]{background:#60F1AD!important;color:#0D2537!important;border-color:#60F1AD!important}
+body.dw-robotics .r-department-dialog .r-dept-icon-picker button:focus-visible{outline:2px solid #41C992;outline-offset:2px}
+body.dw-robotics .r-dept-allocation-info{display:flex;align-items:center;gap:10px;min-width:0}
+body.dw-robotics .r-dept-allocation-icon{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border-radius:9px;background:#173750;color:#60F1AD}

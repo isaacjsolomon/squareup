@@ -3432,6 +3432,7 @@ if (sub === 'robotics') {
     const found=await db('trackers',{select:'id,owner_id,name,currency',filters:{id:'in.('+ids.join(',')+')'}});
     return found.length===ids.length&&found.every(t=>String(t.owner_id).toLowerCase()===String(me.id).toLowerCase()&&/^(FTC|FRC|FLL) #[0-9]{1,7} · .+ · [0-9]{4}–[0-9]{2}$/.test(t.name||'')&&(t.currency||'USD')===(trackerOwnerRecord.currency||'USD'));
   }
+  const departmentIcons=new Set(["mechanics","programming","operations","administrative","tools","bolt","chip","robot","design","cube","flask","wrench","teams","outreach","chat","events","sponsors","budgets","purchases","reports","approvals","camera","megaphone","book","trophy","truck","shield","box","more"]);
   async function departmentMeta(value){
     if(!Array.isArray(value)||value.length>150||value.some(x=>typeof x!=='string'||!uuid.test(x)))return null;
     const ids=[...new Set(value.map(x=>x.toLowerCase()))];
@@ -3481,7 +3482,7 @@ if (sub === 'robotics') {
     }
     const status=kind==='request'||kind==='reimbursement'?'pending':kind==='funding'?(fundingStages.includes(body.status)?body.status:'pledged'):'recorded';
     let extra={};
-    if(kind==='department'){const meta=await departmentMeta(body.member_ids??[]);if(!meta)return fail('Select current team members only.',400);extra.funding_meta=meta;}
+    if(kind==='department'){const meta=await departmentMeta(body.member_ids??[]);if(!meta)return fail('Select current team members only.',400);if(body.department_icon!==undefined&&!departmentIcons.has(body.department_icon))return fail('Invalid department icon.',400);extra.funding_meta={...meta,department_icon:body.department_icon||'more'};}
     if(kind==='funding'){
       const ids=scopeOf(body.funding_team_ids,[id]),meta=fundingMeta(body.funding_meta);
       if(!ids||!ids.includes(id)||!meta)return fail('Invalid sponsorship details or teams.',400);
@@ -3502,7 +3503,8 @@ if (sub === 'robotics') {
     }
     if(row.kind==='department'){
       const patch={};
-      if(body.member_ids!==undefined){const meta=await departmentMeta(body.member_ids);if(!meta)return fail('Select current team members only.',400);patch.funding_meta=meta;}
+      if(body.member_ids!==undefined){const meta=await departmentMeta(body.member_ids);if(!meta)return fail('Select current team members only.',400);patch.funding_meta={...(row.funding_meta||{}),...meta};}
+      if(body.department_icon!==undefined){if(!departmentIcons.has(body.department_icon))return fail('Invalid department icon.',400);patch.funding_meta={...(patch.funding_meta||row.funding_meta||{}),department_icon:body.department_icon};}
       if(body.notes!==undefined)patch.notes=clean(body.notes,1000)||'';
       if(body.amount!==undefined){const amount=Number(body.amount);if(body.amount===''||body.amount===null||!Number.isFinite(amount)||amount<0||amount>1e10)return fail('Invalid department budget.',400);patch.amount=Math.round(amount*100)/100;}
       if(!Object.keys(patch).length)return fail('Nothing to update.',400);
