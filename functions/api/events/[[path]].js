@@ -8,6 +8,19 @@ function validCover(cover){
  }
  try{return new URL(cover).protocol==='https:'&&cover.length<=1000}catch{return false}
 }
+
+// Optional Robotics metadata; personal events retain their original behavior.
+function roboticsOptions(raw,allowed){
+ if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('Invalid event options');
+ const str=(v,n)=>String(v??'').trim().slice(0,n);
+ const count=v=>Math.max(0,Math.min(1000000,Number(v)||0));
+ const url=v=>{if(!v)return '';const x=new URL(String(v));if(x.protocol!=='https:')throw Error('Use HTTPS links');return x.href.slice(0,1000)};
+ const ids=v=>[...new Set(Array.isArray(v)?v.filter(x=>allowed.has(x)):[])].slice(0,200);
+ const reminder=[0,15,30,60,1440,10080].includes(Number(raw.reminder))?Number(raw.reminder):0;
+ const color=['default','mint','blue','purple','orange','red'].includes(raw.color)?raw.color:'default';
+ return {category:str(raw.category,50),all_day:raw.all_day===true,invite_mode:raw.invite_mode==='selected'||raw.invite_mode==='departments'?raw.invite_mode:'all',invite_ids:ids(raw.invite_ids),departments:(Array.isArray(raw.departments)?raw.departments:[]).map(x=>str(x,100)).slice(0,30),reminder,require_rsvp:raw.require_rsvp===true,track_attendance:raw.track_attendance===true,attendance:ids(raw.attendance),budget:Math.min(1e9,count(raw.budget)),meeting_url:url(raw.meeting_url),attachment_url:url(raw.attachment_url),color,checklist:(Array.isArray(raw.checklist)?raw.checklist:[]).slice(0,30).map(x=>({title:str(x.title,200),done:x.done===true})).filter(x=>x.title),impact:{people:count(raw.impact?.people),hours:count(raw.impact?.hours),partners:str(raw.impact?.partners,500)},series_id:/^[0-9a-f-]{36}$/i.test(raw.series_id||'')?raw.series_id:null,repeat:str(raw.repeat,30)};
+}
+
 export async function onRequest({request,env,params}){
  const key=env.SUPABASE_SERVICE_ROLE_KEY;
  if(!key)return out({error:'Not configured'},503);
@@ -51,23 +64,28 @@ export async function onRequest({request,env,params}){
     if(Date.parse(b.starts_at)>=Date.parse(b.ends_at))return out({error:'The event must end after it starts. Change the end date or time.'},400);
     const cover=String(b.cover_url||'').trim();
     if(!validCover(cover))return out({error:'Invalid or oversized event photo'},400);
-    const e=(await db('squareup_events','POST',{},{
-     tracker_id:b.tracker_id,created_by:me.id,title:String(b.title).trim().slice(0,120),
-     description:String(b.description||'').slice(0,2000),location:String(b.location||'').slice(0,300),
-     starts_at:b.starts_at,ends_at:b.ends_at,...(cover?{cover_url:cover}:{})
-    }))[0];
-    await db('squareup_event_rsvps','POST',{},{
-     event_id:e.id,user_id:me.id,status:'going'
-    });
-    // Notify existing tracker members; RSVP requires their signed-in account.
     const members=await db('tracker_members','GET',{tracker_id:'eq.'+b.tracker_id});
-    const recipients=[...new Set(members.map(x=>x.user_id))].filter(x=>x&&x!==me.id);
-    await Promise.allSettled(recipients.map(recipient_id=>
-     db('squareup_notifications','POST',{},{
-      recipient_id,tracker_id:b.tracker_id,kind:'event',
-      title:'New SquareUp event',message:'You are invited to '+e.title
-     })
-    ));
+    const tracker=(await db('trackers','GET',{id:'eq.'+b.tracker_id}))[0];
+    const allowed=new Set([...members.map(x=>x.user_id),tracker?.owner_id,me.id].filter(Boolean));
+    let opts=null,dates=[{starts_at:b.starts_at,ends_at:b.ends_at}];
+    if(b.robotics_options!==undefined){
+     try{opts=roboticsOptions(b.robotics_options,allowed)}catch{return out({error:'Invalid event options or links'},400)}
+     if(opts.invite_mode!=='all'&&!opts.invite_ids.length)return out({error:'Select at least one attendee'},400);
+     if(Array.isArray(b.occurrences)&&b.occurrences.length){
+      if(b.occurrences.length>104)return out({error:'Create at most 104 occurrences at a time'},400);
+      const seen=new Set([Date.parse(b.starts_at)]);
+      for(const item of b.occurrences){const start=Date.parse(item.starts_at),end=Date.parse(item.ends_at);if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start||start<=Date.parse(b.starts_at)||start>Date.parse(b.starts_at)+366*86400000||seen.has(start))return out({error:'Invalid recurring dates'},400);seen.add(start);dates.push({starts_at:new Date(start).toISOString(),ends_at:new Date(end).toISOString()})}
+      opts.series_id=crypto.randomUUID();
+     }
+    }
+    const values=dates.map(date=>({tracker_id:b.tracker_id,created_by:me.id,title:String(b.title).trim().slice(0,120),description:String(b.description||'').slice(0,2000),location:String(b.location||'').slice(0,300),...date,...(cover?{cover_url:cover}:{}),...(opts?{robotics_options:opts}:{})}));
+    const created=await db('squareup_events','POST',{},values.length===1?values[0]:values),e=created[0];
+    const recipients=[...allowed].filter(x=>x!==me.id&&(!opts||opts.invite_mode==='all'||opts.invite_ids.includes(x)));
+    await Promise.allSettled([
+     db('squareup_event_rsvps','POST',{},created.map(x=>({event_id:x.id,user_id:me.id,status:'going'}))),
+     ...(opts&&recipients.length?[db('squareup_event_invites','POST',{},created.flatMap(x=>recipients.map(user_id=>({event_id:x.id,user_id,invited_by:me.id}))))]:[]),
+     ...recipients.map(recipient_id=>db('squareup_notifications','POST',{},{recipient_id,tracker_id:b.tracker_id,kind:'event',title:'Event invitation',message:'You are invited to '+e.title+(created.length>1?' ('+created.length+' dates)':'')}))
+    ]);
     return out(e,201);
    }
   }
@@ -101,6 +119,11 @@ export async function onRequest({request,env,params}){
     const cover=String(b.cover_url||'').trim();
     if(!validCover(cover))return out({error:'Invalid or oversized event photo'},400);
     changes.cover_url=cover||null;
+   }
+   if(b.robotics_options!==undefined){
+    const members=await db('tracker_members','GET',{tracker_id:'eq.'+e.tracker_id});
+    const tracker=(await db('trackers','GET',{id:'eq.'+e.tracker_id}))[0];
+    try{changes.robotics_options=roboticsOptions({...e.robotics_options,...b.robotics_options},new Set([...members.map(x=>x.user_id),tracker?.owner_id,me.id].filter(Boolean)))}catch{return out({error:'Invalid event options or links'},400)}
    }
    if(changes.title!==undefined)changes.title=String(changes.title).trim().slice(0,120);
    if(!String(changes.title??e.title).trim())return out({error:'Title required'},400);
