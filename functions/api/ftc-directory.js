@@ -28,7 +28,7 @@ async function cache(env,key,ttl,load){const rows=await db(env,'ftc_directory_ca
 async function currentSeason(env){return cache(env,'current-season',86400000,async()=>{const x=await first(env,'');if(!Number.isInteger(x.currentSeason)||x.currentSeason<2023||x.currentSeason>2100)throw Error('FIRST season unavailable.');return x.currentSeason})}
 function teamRows(x,season){return (Array.isArray(x.teams)?x.teams:[]).filter(a=>validNum(a.teamNumber)).map(a=>({season,team_number:Number(a.teamNumber),name:clean(a.nameShort||a.nameFull||('Team '+a.teamNumber),160),updated_at:new Date().toISOString()}))}
 async function store(env,rows){if(rows.length)await db(env,'ftc_directory_teams',{on_conflict:'season,team_number'},rows)}
-function eventRows(x){return (Array.isArray(x.events)?x.events:[]).filter(a=>a.published===true&&validEvent(a.code)).map(a=>({code:clean(a.code,40),name:clean(a.name,160),type:clean(a.typeName||a.type),region:clean(a.regionCode,30),start:clean(a.dateStart,40),end:clean(a.dateEnd,40)}))}
+function eventRows(x){return (Array.isArray(x.events)?x.events:[]).filter(a=>a.published===true&&validEvent(a.code)).map(a=>({code:clean(a.code,40),name:clean(a.name,160),type:clean(a.typeName||a.type),region:clean(a.regionCode,30),country:clean(a.country,100),city:clean(a.city,100),state:clean(a.stateprov||a.stateProv||a.state,100),venue:clean(a.venue,150),start:clean(a.dateStart,40),end:clean(a.dateEnd,40)}))}
 export async function onRequest(context){
  try{return await handleRequest(context)}catch{console.error('FTC directory: unexpected request failure');return json({error:'FTC directory server encountered an unexpected error.'},502)}
 }
@@ -72,10 +72,12 @@ async function handleRequest({request,env}){
   }
   if(mode==='events'){
    const number=u.searchParams.get('number')||'';if(number&&!validNum(number))return json({error:'Invalid team number.'},400);
-   const events=await cache(env,season+':events:'+(number||'all'),21600000,async()=>eventRows(await first(env,'/'+season+'/events',number?{teamNumber:number}:{})));
-   const q=clean(u.searchParams.get('q'),80).toLowerCase();const upcoming=u.searchParams.get('past')!=='1';const today=new Date().toISOString().slice(0,10);
-   const filtered=events.filter(a=>(upcoming?a.end.slice(0,10)>=today:a.end.slice(0,10)<today)&&(!q||(a.name+' '+a.code+' '+a.region).toLowerCase().includes(q))).sort((a,b)=>upcoming?a.start.localeCompare(b.start):b.start.localeCompare(a.start));
-   const page=Math.max(1,Math.min(1000,Number(u.searchParams.get('page'))||1));return json({season,events:filtered.slice((page-1)*30,page*30),total:filtered.length,page});
+   const events=await cache(env,season+':events-v2:'+(number||'all'),21600000,async()=>eventRows(await first(env,'/'+season+'/events',number?{teamNumber:number}:{})));
+   const q=clean(u.searchParams.get('q'),80).toLowerCase(),country=clean(u.searchParams.get('country'),100),region=clean(u.searchParams.get('region'),30),type=clean(u.searchParams.get('type'),80);
+   const scope=u.searchParams.get('scope')||(u.searchParams.get('past')==='1'?'past':'upcoming'),today=new Date().toISOString().slice(0,10);
+   const unique=key=>[...new Set(events.map(a=>a[key]).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+   const filtered=events.filter(a=>(scope==='all'||(scope==='past'?a.end.slice(0,10)<today:a.end.slice(0,10)>=today))&&(!country||a.country===country)&&(!region||a.region===region)&&(!type||a.type===type)&&(!q||[a.name,a.code,a.region,a.country,a.city,a.state,a.venue].join(' ').toLowerCase().includes(q))).sort((a,b)=>scope==='past'?b.start.localeCompare(a.start):a.start.localeCompare(b.start));
+   const page=Math.max(1,Math.min(1000,Math.floor(Number(u.searchParams.get('page'))||1)));return json({season,events:filtered.slice((page-1)*30,page*30),total:filtered.length,page,countries:unique('country'),regions:unique('region'),types:unique('type')});
   }
   if(mode==='roster'){
    const code=u.searchParams.get('code')||'';if(!validEvent(code))return json({error:'Invalid event code.'},400);
