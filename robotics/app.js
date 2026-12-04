@@ -73,7 +73,7 @@ function homeHero(main){
  const hero=e('section',undefined,'r-home-hero'),copy=e('div',undefined,'r-home-copy');
  const info=team?parse(team.name):null,backdrop=window.DoWeoBackdropCatalog?.[team?.backdrop?.preset]||window.DoWeoBackdropCatalog?.alpineLakeScenic;
  const local=localStorage.getItem('doweo-robotics-bg');
- if(!local&&backdrop)hero.style.backgroundImage='linear-gradient(90deg,rgba(10,27,46,.96),rgba(10,27,46,.78) 50%,rgba(10,27,46,.39)), '+backdrop.css;
+ if(local&&['r-bg-ocean','r-bg-forest','r-bg-night'].includes(local)){hero.style.backgroundImage=({ 'r-bg-ocean':'linear-gradient(120deg,#102B40,#245472)', 'r-bg-forest':'linear-gradient(120deg,#102B40,#245343)', 'r-bg-night':'linear-gradient(120deg,#102B40,#3c4568)' })[local]}else if(backdrop)hero.style.backgroundImage='linear-gradient(90deg,rgba(10,27,46,.96),rgba(10,27,46,.78) 50%,rgba(10,27,46,.39)), '+backdrop.css;
  const dateText=new Intl.DateTimeFormat(loc(),{weekday:'long',month:'long',day:'numeric',year:'numeric'}).format(new Date());
  copy.append(e('div',info?info.program+' #'+info.number+' · '+info.season:'FTC · FRC · FLL','r-eyebrow'),e('h1',info?info.name:t('Overview')),e('p',dateText,'r-home-date'));
  if(!info)copy.append(e('p',t('intro'),'r-home-intro'));
@@ -85,7 +85,7 @@ function homeMetric(key,value,route,primary=false){
  const c=e('button',undefined,'r-card r-home-stat'+(primary?' r-home-stat-primary':''));c.type='button';const cap=e('small',t(key)),body=e('div',undefined,'r-stat-body'),val=e('strong',value,primary?'r-hero-metric':'r-value'),badge=e('span',undefined,'r-stat-icon');badge.append(icon(route));if(primary&&team&&stats().remaining<0)val.classList.add('r-over');body.append(val,badge);c.append(cap,body);c.onclick=()=>team?go(route):createTeam();return c
 }
 function homeTeamRail(){
- const c=homeSection('teams','View all',()=>go('teams')),rail=e('div',undefined,'r-team-rail');
+ const c=homeSection('teams','View all',()=>go('teams')),rail=e('div',undefined,'r-team-rail');if(!teams.length)c.append(e('p',t('emptyHint'),'r-note'));
  for(const x of teams){const i=parse(x.name),tile=e('button',undefined,'r-team-tile');tile.type='button';if(x.id===team?.id)tile.setAttribute('aria-current','true');const symbol=e('span',undefined,'r-team-icon');symbol.append(icon('teams'));const text=e('div');text.append(e('strong',i.name),e('small',i.program+' #'+i.number+' · '+i.season));tile.append(symbol,text);tile.onclick=()=>task(()=>loadTeam(x.id));rail.append(tile)}
  const create=e('button',undefined,'r-team-tile r-team-create');create.type='button';create.append(e('span','+','r-team-icon'),e('strong',t('create')));create.onclick=createTeam;rail.append(create);c.append(rail);return c
 }
@@ -112,7 +112,7 @@ function homeRecent(){
 function renderOverview(main){
  homeHero(main);const s=stats(),grid=e('div',undefined,'r-home-stats');
  grid.append(homeMetric('remaining',team?money(s.remaining):'—','budgets',true),homeMetric('Funding received',team?money(s.funding):'—','sponsors'),homeMetric('spent',team?money(s.spent):'—','purchases'));main.append(grid,homeTeamRail(),homeQuickActions());
- if(!team){const start=homeSection('empty');start.append(e('p',t('emptyHint')),b('create',createTeam,true));if(teams.length){start.replaceChildren(e('h2',t('teams')),b('View all',()=>go('teams'),true))}main.append(start);return}
+ if(!team)return;
  const mid=e('div',undefined,'r-home-columns'),budget=homeSection('budget','View all',()=>go('budgets'));
  budget.append(row('budget',money(s.budget)),row('spent',money(s.spent)));progress(budget,s.spent,s.budget);budget.append(row('Committed funds',money(s.committed)),row('Available after commitments',money(s.available)),row('Pending requests',String(s.pending)));mid.append(homeCashFlow(),budget);main.append(mid);
  const lower=e('div',undefined,'r-home-columns r-home-lower');lower.append(homeRecent(),departmentCard());main.append(lower);
