@@ -95,6 +95,9 @@ jobs:
           grep -Fq 'dw-switch-robotics-mobile' .pages-output/index.html
           grep -Fq 'onboard-experience-robotics' .pages-output/index.html
           node --input-type=module --check < 'functions/api/[[path]].js'
+          node --input-type=module --check < functions/api/ftc-directory.js
+          grep -Fq 'FTC_API_TOKEN' functions/api/ftc-directory.js
+          grep -Fq 'openFtcDirectory' .pages-output/robotics/app.js
           grep -Fq 'doweo-robotics-home-20261203-v4' .pages-output/robotics/app.js
           grep -Fq 'doweo-robotics-home-20261203-v4' .pages-output/robotics/app.css
           test -s .pages-output/robotics/app.css
@@ -252,7 +255,13 @@ jobs:
                   if(hash(await get(base+'/'+url))!==hash(readFileSync('.pages-output/'+file,'utf8')))throw Error('Stale or incorrect '+file+' at '+base);
                 }
                 const robotics=await get(base+'/robotics/?release='+release);
-                if(!robotics.includes('/robotics/app.js?v=22-editorial-workspace')||!robotics.includes('/robotics/app.css?v=22-editorial-workspace'))throw Error('Robotics route missing at '+base);
+                const roboticsLocal=readFileSync('.pages-output/robotics/index.html','utf8');
+                if(hash(robotics)!==hash(roboticsLocal))throw Error('Stale Robotics HTML at '+base);
+                for(const file of ['app.js','app.css']){
+                  const url=roboticsLocal.split('"').find(x=>x.startsWith('/robotics/'+file+'?v='));
+                  if(!url||!robotics.includes(url))throw Error('Missing versioned Robotics asset '+file+' at '+base);
+                  if(hash(await get(base+url))!==hash(readFileSync('.pages-output/robotics/'+file,'utf8')))throw Error('Stale versioned Robotics asset '+file+' at '+base);
+                }
                 for(const file of ['robotics/theme.css','robotics/editorial-chat.css','robotics/locales.js','robotics/app.js','robotics/app.css','robotics/manifest.webmanifest','robotics/loading-logo.svg','robotics/brand.svg','robotics/chassis.svg']){
                   if(hash(await get(base+'/'+file+'?release='+release))!==hash(readFileSync('.pages-output/'+file,'utf8')))throw Error('Stale robotics asset '+file+' at '+base);
                 }
