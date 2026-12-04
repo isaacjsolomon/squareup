@@ -74,6 +74,9 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    assert.equal(await page.locator('.r-mobile-nav').isVisible(),viewport.width<760);
    assert.equal(await page.locator('.r-top-tabs').count(),0);
    assert.equal(await page.locator('.r-team-switch select').isVisible(),true);
+   assert.equal(await page.locator('.r-top').isVisible(),viewport.width<760);
+   assert.equal(await page.locator('.r-side-picker .r-team-switch').count(),viewport.width>760?1:0);
+   assert.equal(await page.locator('.r-team-switch svg').evaluate(el=>el.getBoundingClientRect().width)<=20,true);
    assert.equal(await page.locator('.r-budget-mini > button').count(),3);
    assert.equal(await page.locator('.r-attention-row').count(),3);
    await page.locator('.r-home-actions').getByRole('button',{name:'Add sponsorship',exact:true}).click();
@@ -87,10 +90,12 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await page.locator('.r-sponsor-record').filter({hasText:'Season grant'}).locator('[data-state="received"]').waitFor();
    assert.equal(await page.locator('.r-sponsor-directory .r-sponsor-tile').count(),1);
    await page.goto(origin+'/robotics/?team='+id+'#teams');
+   await page.locator('.r-team-menu-toggle').click();
    await page.getByRole('button',{name:'Edit team',exact:true}).click();
    await page.locator('dialog input[name=name]').fill('Renamed team');
    await page.locator('dialog').getByRole('button',{name:'Save'}).click();
    await page.getByRole('heading',{name:'Renamed team'}).waitFor();
+   await page.locator('.r-team-menu-toggle').click();
    await page.getByRole('button',{name:'Delete team',exact:true}).click();
    await page.locator('dialog input[name=confirmation]').fill('Renamed team');
    await page.locator('dialog').getByRole('button',{name:'Delete team'}).click();
