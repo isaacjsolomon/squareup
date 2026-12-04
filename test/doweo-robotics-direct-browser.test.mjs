@@ -56,6 +56,8 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    assert.deepEqual(runtimeErrors,[],'Robotics startup must not throw');
    assert.equal(await page.locator('.r-reference-metrics').count(),1);
    assert.equal(await page.locator('.r-wide-metrics > button').count(),4);
+   assert.equal(await page.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(245, 242, 235)');
+   assert.match(await page.locator('.r-home-hero h1').evaluate(el=>getComputedStyle(el).fontFamily),/Georgia/);
    assert.equal(await page.locator('.r-wide-home-grid > section').count(),3);
    assert.equal(await page.locator('.r-wide-quick,.r-attention-row').count(),0);
    const geometry=await page.locator('[data-page=overview]').evaluate(el=>({width:el.getBoundingClientRect().width,parent:el.parentElement.getBoundingClientRect().width,scroll:el.scrollWidth}));
@@ -187,6 +189,8 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await page.goto(origin+'/robotics/?team='+id+'#members');
    await page.reload({waitUntil:'domcontentloaded'});
    await page.locator('.r-roster-table').waitFor();
+   assert.equal(await page.getByLabel('Department',{exact:true}).count(),1);
+   assert.equal(await page.locator('.r-roster-line .r-roster-departments').count(),1);
    assert.equal(await page.locator('.r-roster-line').count(),1);
    await page.locator('.r-roster-stat[data-role=viewer]').click();
    assert.equal(await page.locator('.r-roster-line').count(),0);
