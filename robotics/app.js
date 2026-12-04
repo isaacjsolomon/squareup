@@ -705,9 +705,9 @@ function renderSettings(main){
 }
 
 /* Shared team schedules: outreach categories are stored in a namespaced description prefix. */
-let scheduleRows=[],scheduleTeam=null,scheduleRequest=0,scheduleError='',scheduleFilter='upcoming',outreachFilter='all';
-const outreachTypes=[['programs','Programs'],['recruiting','Recruiting'],['partnerships','Partnerships']];
-const marker=/^\[DoWeo Outreach: (programs|recruiting|partnerships)\]\n?/;
+let scheduleRows=[],scheduleTeam=null,scheduleRequest=0,scheduleError='',scheduleFilter='upcoming',outreachFilter='all',eventsSection='competitions',competitionScope='world',outreachPeriod='upcoming';
+const outreachTypes=[['programs','Programs'],['recruiting','Recruiting'],['partnerships','Partnerships'],['workshops','Workshops & mentoring'],['volunteering','Volunteering'],['demonstrations','Robot demonstrations'],['fundraising','Fundraising'],['other','Other outreach']];
+const marker=/^\[DoWeo Outreach: (programs|recruiting|partnerships|workshops|volunteering|demonstrations|fundraising|other)\]\n?/;
 const eventType=r=>marker.exec(r.description||'')?.[1]||'';
 const eventNotes=r=>String(r.description||'').replace(marker,'');
 function scheduleDate(r){return new Intl.DateTimeFormat(loc(),{dateStyle:'medium',timeStyle:'short'}).format(new Date(r.starts_at))}
@@ -716,22 +716,35 @@ async function loadSchedule(){
  if(scheduleTeam!==id){scheduleRows=[];scheduleTeam=id;scheduleError=''}
  try{const rows=await api('events?tracker_id='+encodeURIComponent(id));if(ticket!==scheduleRequest||team?.id!==id||session?.user?.id!==who)return;scheduleRows=Array.isArray(rows)?rows:[];scheduleError='';}
  catch(err){if(ticket!==scheduleRequest||team?.id!==id||session?.user?.id!==who)return;scheduleError=err.message;}
- if(['overview','events'].includes(page)&&!dialog?.open)render();
+ if((page==='overview'||(page==='events'&&eventsSection!=='competitions'))&&!dialog?.open)render();
 }
 function upcomingCard(){
- const c=homeSection('Upcoming Events','View all',()=>go('events')),events=(scheduleTeam===team?.id?scheduleRows:[]).filter(r=>Date.parse(r.ends_at)>=Date.now()).sort((a,b)=>Date.parse(a.starts_at)-Date.parse(b.starts_at)).slice(0,3);
+ const c=homeSection('Upcoming Events','View all',()=>{eventsSection='team';go('events')}),events=(scheduleTeam===team?.id?scheduleRows:[]).filter(r=>Date.parse(r.ends_at)>=Date.now()).sort((a,b)=>Date.parse(a.starts_at)-Date.parse(b.starts_at)).slice(0,3);
  if(!events.length){const empty=e('div',undefined,'r-wide-empty-event');const symbol=e('span',undefined,'r-wide-empty-icon');symbol.append(icon('events'));empty.append(symbol,e('p',scheduleError?t('Unable to load events'):t('No upcoming events')));if(add())empty.append(b('Create Event',()=>scheduleForm(false)));c.append(empty);return c}
- for(const r of events){const n=scheduleRow(r,false),d=new Date(r.starts_at),art=n.querySelector('.r-schedule-art');art.replaceChildren(e('small',new Intl.DateTimeFormat(loc(),{month:'short'}).format(d)),e('strong',String(d.getDate())));art.classList.add('r-wide-date-tile');c.append(n)}return c
+ for(const r of events){const n=scheduleRow(r,!!eventType(r)),d=new Date(r.starts_at),art=n.querySelector('.r-schedule-art');art.replaceChildren(e('small',new Intl.DateTimeFormat(loc(),{month:'short'}).format(d)),e('strong',String(d.getDate())));art.classList.add('r-wide-date-tile');c.append(n)}return c
 }
 function scheduleRow(r,outreach){const n=e('button',undefined,'r-schedule-row');n.type='button';const art=e('span',undefined,'r-schedule-art'+(outreach?' r-outreach-art':''));art.append(icon(outreach?'outreach':'events'));const copy=e('div');copy.append(e('strong',r.title),e('small',scheduleDate(r)+(r.location?' · '+r.location:'')));if(outreach)copy.append(e('small',t(outreachTypes.find(x=>x[0]===eventType(r))?.[1]||'Programs')));n.append(art,copy,e('span','›','r-schedule-chevron'));n.onclick=()=>scheduleDetails(r,outreach);return n}
 function renderSchedule(main,outreach){
- heading(main,t(outreach?'Outreach':'Events'),...(!outreach?[b('FTC Competitions',openFtcCompetitions)]:[]),b('refresh',()=>task(loadSchedule)),...(add()?[b(outreach?'Add Program':'Create Event',()=>scheduleForm(outreach),true)]:[]));
- const tabs=e('div',undefined,'r-finance-tabs');const choices=outreach?[['all','All'],...outreachTypes]:[['upcoming','Upcoming'],['past','Past']];
- const active=outreach?outreachFilter:scheduleFilter;
- for(const [key,label] of choices){const n=b(label,()=>{if(outreach)outreachFilter=key;else scheduleFilter=key;render()});if(active===key)n.setAttribute('aria-current','page');tabs.append(n)}main.append(tabs);
+ if(outreach)eventsSection='outreach';
+ const mode=eventsSection,privateMode=mode!=='competitions';
+ heading(main,t('Events'),...(privateMode?[b('refresh',()=>task(loadSchedule))]:[]),...(privateMode&&add()?[b(mode==='outreach'?'Create Outreach Event':'Create Event',()=>scheduleForm(mode==='outreach'),true)]:[]));
+ const nav=e('nav',undefined,'r-event-sections');nav.setAttribute('aria-label','Event sections');
+ for(const [key,label,description,ico] of [['competitions','Competitions','Worldwide FTC events','events'],['outreach','Outreach','Community & partnerships','outreach'],['team','Team Events','Your private calendar','teams']]){
+  const n=b(label,()=>{eventsSection=key;render();if(key!=='competitions')loadSchedule()});n.className='r-event-section';const copy=e('span');copy.append(e('strong',t(label)),e('small',t(description)));n.replaceChildren(icon(ico),copy);if(mode===key)n.setAttribute('aria-current','page');nav.append(n);
+ }main.append(nav);
+ if(mode==='competitions'){
+  const area=e('section',undefined,'r-event-workspace'),head=e('div',undefined,'r-event-workspace-head'),copy=e('div'),info=team?parse(team.name):null;
+  copy.append(e('h2','FTC Competitions'),e('p','Discover published FIRST Tech Challenge competitions worldwide and see their official participating teams.'));head.append(copy);
+  const scope=e('div',undefined,'r-event-subtabs');const choices=[['world','Worldwide']];if(info?.program==='FTC'&&/^[1-9][0-9]{0,4}$/.test(String(info.number)))choices.push(['my','My team']);else competitionScope='world';
+  for(const [key,label] of choices){const n=b(label,()=>{competitionScope=key;render()});if(competitionScope===key)n.setAttribute('aria-pressed','true');scope.append(n)}head.append(scope);area.append(head,ftcEventsPanel(competitionScope==='my'?String(info.number):'',true));main.append(area);return;
+ }
+ const isOutreach=mode==='outreach',area=e('section',undefined,'r-event-workspace'),head=e('div',undefined,'r-event-workspace-head'),copy=e('div');copy.append(e('h2',isOutreach?'Outreach events':'Team calendar'),e('p',isOutreach?'Plan workshops, mentoring, recruiting and community initiatives with your team.':'Manage meetings, practice, travel and other internal events.'));head.append(copy);
+ const tabs=e('div',undefined,'r-event-subtabs'),active=isOutreach?outreachPeriod:scheduleFilter;
+ for(const [key,label] of [['upcoming','Upcoming'],['past','Past'],['all','All']]){const n=b(label,()=>{if(isOutreach)outreachPeriod=key;else scheduleFilter=key;render()});if(active===key)n.setAttribute('aria-pressed','true');tabs.append(n)}head.append(tabs);area.append(head);
+ if(isOutreach){const cat=select('outreachCategory',[['all','All categories'],...outreachTypes]);cat.value=outreachFilter;cat.setAttribute('aria-label','Outreach category');cat.onchange=()=>{outreachFilter=cat.value;render()};const filter=e('div',undefined,'r-event-category');filter.append(cat);area.append(filter)}
  const c=e('section',undefined,'r-schedule-list');if(scheduleError)c.append(e('p',scheduleError,'r-error'));
- const list=(scheduleTeam===team?.id?scheduleRows:[]).filter(r=>outreach?!!eventType(r)&&(active==='all'||eventType(r)===active):(active==='past'?Date.parse(r.ends_at)<Date.now():Date.parse(r.ends_at)>=Date.now())).sort((a,b)=>active==='past'?Date.parse(b.starts_at)-Date.parse(a.starts_at):Date.parse(a.starts_at)-Date.parse(b.starts_at));
- if(!list.length)c.append(e('p',t(outreach?'No outreach activities yet':'No events to show'),'r-schedule-empty'));else for(const r of list)c.append(scheduleRow(r,!!eventType(r)));main.append(c);
+ const list=(scheduleTeam===team?.id?scheduleRows:[]).filter(r=>(isOutreach?!!eventType(r)&&(outreachFilter==='all'||eventType(r)===outreachFilter):!eventType(r))&&(active==='all'||(active==='past'?Date.parse(r.ends_at)<Date.now():Date.parse(r.ends_at)>=Date.now()))).sort((a,b)=>active==='past'?Date.parse(b.starts_at)-Date.parse(a.starts_at):Date.parse(a.starts_at)-Date.parse(b.starts_at));
+ if(!list.length){const empty=e('div',undefined,'r-event-empty');empty.append(icon(isOutreach?'outreach':'events'),e('strong',isOutreach?'No outreach events to show':'No team events to show'),e('p',isOutreach?'Create an outreach event to start planning your next initiative.':'Create an event to keep your team organized.'));if(add())empty.append(b(isOutreach?'Create Outreach Event':'Create Event',()=>scheduleForm(isOutreach),true));c.append(empty)}else for(const r of list)c.append(scheduleRow(r,isOutreach));area.append(c);main.append(area);
 }
 function toLocalInput(value){const d=new Date(value);if(!Number.isFinite(d.getTime()))return '';return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
 
@@ -757,7 +770,7 @@ function parseEventLocal(value){
 }
 
 function scheduleForm(outreach,record=null){
- if(!team||(!record&&!add()))return;const id=team.id,{d,f}=modal(record?'Edit':outreach?'Add Program':'Create Event');
+ if(!team||(!record&&!add()))return;const id=team.id,{d,f}=modal(record?'Edit':outreach?'Create Outreach Event':'Create Event');
  const title=field(f,'Name',input('title','text',{required:true,maxLength:120,value:record?.title||''}),true);
  const type=outreach?field(f,'Category',select('category',outreachTypes),true):null;if(type&&record)type.value=eventType(record);
  const start=field(f,'Start',input('starts_at','datetime-local',{required:true,value:toLocalInput(record?.starts_at||Date.now())}));
@@ -827,14 +840,23 @@ function ftcTeamDetails(item){
 }
 function ftcRoster(event){
  const {d,f}=modal(event.name);const list=e('div',undefined,'r-ftc-list r-wide'),status=e('p','Loading published roster…','r-wide r-ftc-status'),actions=e('div',undefined,'r-actions r-wide');let page=1,max=1;
- f.append(e('p',event.code+' · '+event.start.slice(0,10),'r-wide'),status,list,actions,ftcAttribution());
+ f.append(e('p',[event.code,event.start.slice(0,10),event.city,event.state,event.country,event.venue].filter(Boolean).join(' · '),'r-wide'),e('p','Official published team roster; registration may change before the event.','r-wide'),status,list,actions,ftcAttribution());
  async function load(){list.replaceChildren();status.textContent='Loading published roster…';actions.replaceChildren(b('Close',()=>d.close()));try{const data=await ftcRequest({mode:'roster',code:event.code,page:String(page)});if(!d.open)return;max=data.pageTotal;status.textContent=data.teams.length?'Published participating teams · Page '+page+' of '+max:'No participating teams have been published yet.';for(const item of data.teams){const row=e('div',undefined,'r-ftc-row');row.append(e('span','#'+item.team_number,'r-ftc-number'),e('strong',item.name));list.append(row)}if(page>1)actions.prepend(b('Previous',()=>{page--;load()}));if(page<max)actions.prepend(b('Next',()=>{page++;load()}));}catch(err){status.textContent=err.message}}load();
 }
-function ftcEventsPanel(number=''){
- const panel=e('section',undefined,'r-ftc-events'),filters=e('div',undefined,'r-ftc-filters'),query=input('ftcEventSearch','search',{placeholder:'Search event name, code or region',maxLength:80}),scope=select('ftcScope',[['upcoming','Upcoming competitions'],['past','Past competitions']]),status=e('p','Loading competitions…','r-ftc-status'),list=e('div',undefined,'r-ftc-list'),pages=e('div',undefined,'r-actions');let p=1,timer,version=0;
- status.setAttribute('role','status');filters.append(query,scope);panel.append(filters,status,list,pages,ftcAttribution());
- async function load(){const id=++version;status.textContent='Loading competitions…';list.replaceChildren();pages.replaceChildren();try{const data=await ftcRequest({mode:'events',number,q:query.value,past:scope.value==='past'?'1':'0',page:String(p)});if(id!==version||!panel.isConnected)return;status.textContent=data.total?data.total+' published competitions':'No published competitions found.';for(const event of data.events){const row=e('button',undefined,'r-ftc-row');row.type='button';const copy=e('div');copy.append(e('strong',event.name),e('small',[event.start.slice(0,10),event.type,event.region].filter(Boolean).join(' · ')));row.append(icon('events'),copy,e('span','›'));row.onclick=()=>ftcRoster(event);list.append(row)}if(p>1)pages.append(b('Previous',()=>{p--;load()}));if(p*30<data.total)pages.append(b('Next',()=>{p++;load()}));}catch(err){if(id===version)status.textContent=err.message}}
- query.addEventListener('input',()=>{version++;clearTimeout(timer);timer=setTimeout(()=>{p=1;load()},350)});scope.addEventListener('change',()=>{p=1;load()});queueMicrotask(load);return panel;
+function ftcEventsPanel(number='',full=false){
+ const panel=e('section',undefined,'r-ftc-events'+(full?' r-ftc-full':'')),filters=e('div',undefined,'r-ftc-filters'),query=input('ftcEventSearch','search',{placeholder:'Search event, code, city or country',maxLength:80}),scope=select('ftcScope',[['upcoming','Upcoming'],['past','Past'],['all','All season']]),country=select('ftcCountry',[['','All countries']]),region=select('ftcRegion',[['','All regions']]),type=select('ftcType',[['','All event types']]),status=e('p','Loading competitions…','r-ftc-status'),list=e('div',undefined,'r-ftc-list'),pages=e('div',undefined,'r-actions');let p=1,timer,version=0;
+ for(const [field,label] of [[query,'Search competitions'],[scope,'Time period'],[country,'Country'],[region,'Region'],[type,'Event type']])field.setAttribute('aria-label',label);
+ status.setAttribute('role','status');filters.append(query,scope,country,region,type);panel.append(filters,status,list,pages,ftcAttribution());
+ function options(field,values,label){const selected=field.value;field.replaceChildren(new Option(label,''),...(values||[]).map(v=>new Option(v,v)));if([...field.options].some(o=>o.value===selected))field.value=selected}
+ async function load(){const id=++version;status.textContent='Loading competitions…';list.replaceChildren();pages.replaceChildren();try{
+  const data=await ftcRequest({mode:'events',number,q:query.value,scope:scope.value,country:country.value,region:region.value,type:type.value,page:String(p)});
+  if(id!==version||!panel.isConnected)return;
+  options(country,data.countries,'All countries');options(region,data.regions,'All regions');options(type,data.types,'All event types');
+  status.textContent=data.total?data.total.toLocaleString()+' published competitions · Season '+data.season:'No published competitions match your filters.';
+  for(const event of data.events){const row=e('button',undefined,'r-ftc-row r-ftc-event-row');row.type='button';const date=e('span',undefined,'r-ftc-event-date'),start=event.start?.slice(0,10)||'';date.append(e('strong',start.slice(8,10)||'—'),e('small',start?new Date(start+'T12:00:00Z').toLocaleDateString(loc(),{month:'short',timeZone:'UTC'}):'TBD'));const copy=e('div',undefined,'r-ftc-event-copy');const location=[event.city,event.state,event.country].filter(Boolean).join(', ');copy.append(e('strong',event.name),e('small',[location||event.region,event.venue].filter(Boolean).join(' · ')),e('small',[event.type,event.code,start&&event.end?.slice(0,10)!==start?start+' – '+event.end?.slice(0,10):start].filter(Boolean).join(' · ')));row.append(date,copy,e('span','View teams ›','r-ftc-roster-link'));row.onclick=()=>ftcRoster(event);list.append(row)}
+  if(p>1)pages.append(b('Previous',()=>{p--;load()}));if(data.total)pages.append(e('small','Page '+p+' of '+Math.ceil(data.total/30)));if(p*30<data.total)pages.append(b('Next',()=>{p++;load()}));
+ }catch(err){if(id===version&&panel.isConnected){status.textContent=err.message;const link=e('a','Browse official FIRST events');link.href='https://ftc-events.firstinspires.org/';link.target='_blank';link.rel='noopener noreferrer';list.append(b('Retry',()=>load()),link)}}}
+ query.addEventListener('input',()=>{version++;clearTimeout(timer);timer=setTimeout(()=>{p=1;load()},350)});for(const control of [scope,country,region,type])control.addEventListener('change',()=>{clearTimeout(timer);p=1;load()});queueMicrotask(load);return panel;
 }
 function openFtcDirectory(){
  const {d,f}=modal('FTC Team Directory');d.classList.add('r-polished-dialog');const box=ftcSearchBox(ftcTeamDetails);box.classList.add('r-wide');f.append(box);const actions=e('div',undefined,'r-actions r-wide');actions.append(b('Close',()=>d.close()));f.append(actions);
