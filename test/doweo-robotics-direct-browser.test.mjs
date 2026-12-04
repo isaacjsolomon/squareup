@@ -53,10 +53,12 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await page.locator('dialog').getByRole('button',{name:'Save',exact:true}).click();
    await page.locator('.r-home-activity').filter({hasText:'Parts request'}).click();
    await page.getByRole('button',{name:'Approve',exact:true}).click();
+   await page.locator('tr').filter({hasText:'Parts request'}).locator('[data-state="approved"]').waitFor();
    await page.getByRole('button',{name:'Complete',exact:true}).waitFor();
    await page.getByRole('button',{name:'Complete',exact:true}).click();
-   await page.getByText('Complete',{exact:true}).waitFor();
+   await page.locator('tr').filter({hasText:'Parts request'}).locator('[data-state="completed"]').waitFor();
    await page.goBack();await page.getByRole('heading',{name:'Test Team',exact:true}).waitFor();
+   await page.waitForFunction(()=>document.querySelector('.r-hero-metric')?.textContent==='$2,650.00');
    assert.equal(await page.locator('.r-hero-metric').textContent(),'$2,650.00');
    assert.equal(await page.locator('.r-mobile-nav').isVisible(),viewport.width<760);
    assert.equal(await page.locator('.r-top-tabs').isVisible(),viewport.width>760);
