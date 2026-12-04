@@ -868,92 +868,92 @@ body.dw-robotics{background:#f5f2eb}
 @media(max-width:760px){.dw-robotics .r-finance-page .r-reference-finance-metrics{gap:6px}.dw-robotics .r-finance-page .r-finance-metric{padding:10px 8px!important;min-height:65px;gap:6px}.dw-robotics .r-finance-metric>svg{display:none}.dw-robotics .r-finance-metric-copy small{font-size:11px}.dw-robotics .r-finance-metric-copy .r-value{font-size:17px}.dw-robotics .r-finance-page .r-finance-panel,.dw-robotics .r-finance-page .r-finance-overview>.r-card{padding:13px!important;margin-bottom:10px}.dw-robotics .r-finance-page .r-finance-overview{gap:0}.dw-robotics .r-finance-page .r-finance-toolbar{flex-wrap:wrap;gap:7px}.dw-robotics .r-finance-search{flex-basis:100%}.dw-robotics .r-finance-toolbar select{flex:1;max-width:100%;min-width:0}.dw-robotics .r-department-tile{padding:10px;grid-template-columns:22px minmax(0,1fr);gap:6px}.dw-robotics .r-department-tile>svg{width:20px;height:20px}.dw-robotics .r-department-tile strong{font-size:15px}.dw-robotics .r-add-menu-dialog .r-create-action{min-height:54px}}
 
 /* UI_RELEASE: robotics-editorial-v1 — one editorial design system for every Robotics route. */
-body.dw-robotics{--r-bg:#f5f2eb;--r-panel:#fcfaf6;--r-soft:#f0eee8;--r-hover:#e6eae5;--r-text:#122a39;--r-muted:#51636b;--r-border:#d5d9d1;--r-accent:#5de7ac;--r-serif:Georgia,"Times New Roman",serif;--r-ink:#122a39;--r-green:#17694e;background:var(--r-bg);color:var(--r-text);color-scheme:light;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-.dw-robotics .r-content{background:var(--r-bg);min-width:0}
-.dw-robotics :is(h1,h2,h3){color:var(--r-ink)}
-.dw-robotics :is(h1,h2){font-family:var(--r-serif);font-weight:700;letter-spacing:-.035em}
-.dw-robotics .r-page h1{font-size:clamp(30px,3vw,43px)}
-.dw-robotics .r-page h2{font-size:21px}
-.dw-robotics .r-page .r-titlebar{padding-bottom:12px;border-bottom:1px solid var(--r-border);margin-bottom:16px}
-.dw-robotics .r-page .r-eyebrow,.dw-robotics .r-eyebrow{color:var(--r-green);letter-spacing:.07em}
-.dw-robotics .r-main.r-page{max-width:1440px;margin-inline:auto;padding-inline:clamp(16px,2.5vw,34px)}
-.dw-robotics .r-main.r-page :is(.r-card,.r-home-section,.r-finance-panel,.r-as-panel,.r-as-fold){color:var(--r-ink);border-color:var(--r-border)!important;border-radius:12px!important;box-shadow:0 2px 5px #122a3907;background-color:var(--r-panel)!important}
-.dw-robotics .r-main.r-page :is(.r-card,.r-home-section):not(.r-roster-stat):not(.r-wide-metric):not(.r-finance-metric){padding:17px}
-.dw-robotics .r-main.r-page .r-card small,.dw-robotics .r-main.r-page p,.dw-robotics .r-note,.dw-robotics .r-message{color:var(--r-muted)}
-.dw-robotics .r-main.r-page :is(.r-value,.r-hero-metric,.r-reference-percent,.r-wide-spend){color:var(--r-ink);font-family:var(--r-serif);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.025em}
-.dw-robotics .r-main.r-page :is(.r-green,.r-positive){color:var(--r-green)!important}
-.dw-robotics .r-main.r-page .r-over,.dw-robotics .r-error{color:#a52a36!important}
-.dw-robotics :is(.r-main,.r-dialog) :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background:#fffdf9!important;color:var(--r-ink)!important;border-color:var(--r-border)!important;color-scheme:light!important}
-.dw-robotics :is(.r-main,.r-dialog) :is(input,textarea)::placeholder{color:#66756e;opacity:1}
-.dw-robotics :is(.r-main,.r-dialog) label{color:var(--r-muted)}
-.dw-robotics :is(.r-main,.r-dialog) .r-button{font-family:inherit;border-color:#cbd2c8;background:#fcfaf6;color:var(--r-ink);border-radius:9px;box-shadow:none}
-.dw-robotics :is(.r-main,.r-dialog) .r-button:hover{background:#e6eae5}
-.dw-robotics :is(.r-main,.r-dialog) .r-button.r-primary,.dw-robotics .r-dialog .r-close-button{background:#5de7ac!important;color:#102b39!important;border-color:#5de7ac!important}
-.dw-robotics :is(.r-main,.r-dialog) .r-button.r-danger{color:#a52a36!important}
-.dw-robotics .r-main.r-page .r-wide-budget,.dw-robotics [data-page=members] .r-roster-stat[aria-pressed=true]{background:#e0f4e8!important;border-color:#48ad87!important}
-.dw-robotics .r-main.r-page .r-wide-metric:not(.r-wide-budget){background:#fcfaf6!important}
-.dw-robotics .r-main.r-page .r-wide-home-grid>.r-card,.dw-robotics .r-main.r-page .r-wide-footer>.r-card,.dw-robotics .r-main.r-page .r-roster-card{background:#fcfaf6!important}
-.dw-robotics .r-main.r-page :is(.r-wide-hero,.r-roster-hero){background:linear-gradient(90deg,#f5f2eb 0%,#f5f2eb 36%,#f5f2ebc9 59%,#f5f2eb00 86%),url('/robotics/chassis.svg') right center/auto 150% no-repeat,#f5f2eb;border:0!important;box-shadow:none;min-height:144px}
-.dw-robotics [data-page=overview] .r-wide-hero:not([style]){background-size:cover,auto 150%;background-position:center,right center}
-.dw-robotics [data-page=overview] .r-wide-hero:after{display:none}
-.dw-robotics [data-page=overview] .r-wide-hero-number{color:#f5f2eb65}
-.dw-robotics .r-main.r-page :is(.r-wide-team-tag,.r-roster-hero .r-wide-team-tag){background:#c9f2dd;color:#124934}
-.dw-robotics .r-main.r-page :is(.r-wide-hero,.r-roster-hero) h1{font-size:clamp(32px,3.6vw,47px);color:var(--r-ink)}
-.dw-robotics .r-main.r-page .r-wide-season,.dw-robotics .r-main.r-page .r-wide-tagline{color:var(--r-ink)}
-.dw-robotics .r-main.r-page .r-reference-ring{background:conic-gradient(#258b65 var(--used),#dce1da 0)}
-.dw-robotics .r-main.r-page .r-reference-ring:before{background:#fcfaf6}
-.dw-robotics .r-main.r-page :is(.r-finance-tabs,.r-fund-tabs){border-color:var(--r-border);gap:12px}
-.dw-robotics .r-main.r-page :is(.r-finance-tabs,.r-fund-tabs) .r-button{background:transparent;border-radius:0;border-inline:0;border-top:0;box-shadow:none}
-.dw-robotics .r-main.r-page :is(.r-finance-tabs,.r-fund-tabs) [aria-current=page]{color:#17694e!important;border-bottom-color:#24875f!important}
-.dw-robotics .r-main.r-page :is(.r-roster-table-head,.r-roster-line,.r-row,.r-data td,.r-data th,.r-fund-table th,.r-fund-table td){border-color:var(--r-border)}
-.dw-robotics .r-main.r-page .r-roster-table{border:1px solid var(--r-border);border-radius:10px;overflow:visible}
-.dw-robotics .r-main.r-page .r-roster-table-head{background:#f0eee8;border-radius:10px 10px 0 0}
-.dw-robotics .r-main.r-page .r-roster-card{background:transparent!important;border:0!important;box-shadow:none;padding:10px 0!important}
-.dw-robotics .r-main.r-page .r-roster-invite{background:#e6f1e8!important;border-color:#d7e6d9!important}
-.dw-robotics .r-roster-line .r-person-avatar{background:#dfe7df;color:#122a39}
-.dw-robotics .r-roster-role-cell[data-role=owner]{background:#e0f4e8;border-color:#79b19b}
-.dw-robotics .r-roster-role-cell:not([data-role=owner]){background:#eeefeb}
-.dw-robotics .r-roster-departments{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
-.dw-robotics .r-roster-departments .r-tag{font-size:11px;padding:3px 7px;color:#40545b;background:#e6eae5}
-.dw-robotics .r-roster-title .r-actions{gap:7px}
-.dw-robotics :is(.r-roster-line,.r-roster-table-head){grid-template-columns:minmax(0,1.6fr) minmax(106px,.75fr) minmax(100px,1fr) minmax(86px,.65fr) minmax(70px,.42fr);gap:10px}
-.dw-robotics .r-roster-tools select{min-width:0;width:160px;max-width:27%}
-.dw-robotics .r-main.r-page .r-roster-menu-panel,.dw-robotics .r-main.r-page .r-team-menu-panel,.dw-robotics .r-main.r-page .r-fund-picker-panel{background:#fcfaf6!important;border-color:#cbd2c8!important;box-shadow:0 8px 24px #122a3920}
-.dw-robotics .r-main.r-page .r-fund-picker-toggle{background:#fcfaf6!important;color:#122a39!important;border-color:#cbd2c8!important}
-.dw-robotics .r-main.r-page .r-fund-picker-toggle svg{color:#40545b!important}
-.dw-robotics .r-main.r-page .r-tag{color:#40545b;background:#e6eae5}
-.dw-robotics .r-main.r-page .r-tag:is([data-state=approved],[data-state=received],[data-state=completed]){color:#17694e;background:#dff2e6}
-.dw-robotics .r-main.r-page .r-tag[data-state=rejected]{color:#a52a36;background:#f8e4e3}
-.dw-robotics .r-main.r-page .r-tag[data-state=pending]{color:#785b17;background:#f5ebcf}
-.dw-robotics .r-dialog{background:#fcfaf6!important;color:#122a39!important;border-color:#cbd2c8!important;box-shadow:0 16px 55px #122a3930;color-scheme:light}
-.dw-robotics .r-dialog::backdrop{background:#07152299}
-.dw-robotics .r-dialog .r-actions.r-wide{background:#fcfaf6!important}
-.dw-robotics .r-dialog .r-bg-tile{background:#f0eee8;color:#122a39}
-.dw-robotics .r-dialog .r-bg-label{color:#122a39}
-.dw-robotics .r-dialog .r-bg-filters [aria-pressed=true]{background:#e0f4e8!important;color:#17694e!important}
-.dw-robotics .r-dialog .r-dept-member-option:has(input:checked){background:#e0f4e8!important;border-color:#48ad87!important}
-.dw-robotics .r-side,.dw-robotics .r-top,.dw-robotics .r-mobile-nav{--r-bg:#0b2130;--r-panel:#102b40;--r-soft:#173750;--r-hover:#204158;--r-text:#f3f8fc;--r-muted:#c1d3df;--r-border:#355e72;--r-accent:#60f1ad;color-scheme:dark;background:#0b2130!important;color:#f3f8fc!important;border-color:#29495d!important}
-.dw-robotics .r-side .r-brand,.dw-robotics .r-top .r-brand,.dw-robotics :is(.r-side,.r-top,.r-mobile-nav) .r-nav-item,.dw-robotics .r-side-bottom .r-button{color:#f3f8fc!important}
-.dw-robotics :is(.r-side,.r-top) .r-team-switch,.dw-robotics :is(.r-side,.r-top) .r-team-switch select,.dw-robotics :is(.r-side,.r-top) .r-account-tool{background:#102b40!important;color:#f3f8fc!important;border-color:#355e72!important;color-scheme:dark!important}
-.dw-robotics :is(.r-side,.r-top) .r-team-switch svg{color:#c1d3df!important}
-.dw-robotics :is(.r-side,.r-mobile-nav) .r-nav-item[aria-current=page]{background:#5de7ac!important;color:#102b39!important;box-shadow:none}
-.dw-robotics :is(.r-side,.r-mobile-nav) .r-nav-item[aria-current=page] svg{color:#102b39!important}
-.dw-robotics .r-side-bottom .r-dual-switch{color:#60f1ad!important;border-color:#60f1ad!important}
-.dw-robotics .r-mobile-nav .r-add{background:#5de7ac!important;color:#102b39!important}
-.dw-robotics .r-side .r-brand{font-size:14px!important;gap:6px}
-.dw-robotics .r-side .r-brand img{width:29px!important;height:29px!important}
-.dw-robotics .r-loading-startup,.dw-robotics .r-loading-content{background:#07162e;color:#abc6d7}
-.dw-robotics .r-loading-startup .r-loading-content{background:transparent}
-.dw-robotics .r-header .r-brand{color:#122a39}
-.dw-robotics .r-hero{background:#fcfaf6;border-color:#d5d9d1}
-.dw-robotics .r-as-tabs [aria-selected=true]{background:#5de7ac!important;color:#102b39!important}
-.dw-robotics .r-as-service{color:#fff!important}
-.dw-robotics .r-as-hero{background:#e6f1e8!important}
-.dw-robotics .r-team-record .r-team-art{background:linear-gradient(90deg,#0b213244,#102b4066),url('/robotics/chassis.svg') center/cover!important;color:#eaf6ed}
-.dw-robotics .r-main.r-page .r-team-record button.r-card{background:transparent!important;box-shadow:none;border:0!important}
-@media(max-width:1050px){.dw-robotics :is(.r-roster-line,.r-roster-table-head){grid-template-columns:minmax(0,1.6fr) minmax(100px,.7fr) minmax(70px,.45fr)}.dw-robotics .r-roster-table-head>span:nth-child(3),.dw-robotics .r-roster-table-head>span:nth-child(4),.dw-robotics .r-roster-joined,.dw-robotics .r-roster-departments{display:none}}
-@media(max-width:900px){.dw-robotics .r-roster-line{grid-template-columns:minmax(0,1fr) auto}.dw-robotics .r-roster-line .r-roster-departments{display:flex;grid-column:1/-1;padding-inline-start:54px}.dw-robotics .r-roster-title{flex-wrap:wrap}.dw-robotics .r-roster-title .r-actions{flex-wrap:wrap}.dw-robotics .r-roster-tools{flex-wrap:wrap}.dw-robotics .r-roster-tools .r-roster-search{flex-basis:100%}.dw-robotics .r-roster-tools select{flex:1;max-width:100%}}
-@media(max-width:760px){.dw-robotics .r-main.r-page :is(.r-wide-hero,.r-roster-hero){min-height:110px}.dw-robotics .r-main.r-page :is(.r-wide-hero,.r-roster-hero) h1{font-size:29px}.dw-robotics .r-page h2{font-size:18px}.dw-robotics .r-main.r-page :is(.r-card,.r-home-section):not(.r-roster-stat):not(.r-wide-metric):not(.r-finance-metric){padding:13px}.dw-robotics .r-main.r-page .r-roster-card{padding:4px 0!important}}
+body.dw-robotics:where(:not(.r-theme-dark)){--r-bg:#f5f2eb;--r-panel:#fcfaf6;--r-soft:#f0eee8;--r-hover:#e6eae5;--r-text:#122a39;--r-muted:#51636b;--r-border:#d5d9d1;--r-accent:#5de7ac;--r-serif:Georgia,"Times New Roman",serif;--r-ink:#122a39;--r-green:#17694e;background:var(--r-bg);color:var(--r-text);color-scheme:light;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.dw-robotics:where(:not(.r-theme-dark)) .r-content{background:var(--r-bg);min-width:0}
+.dw-robotics:where(:not(.r-theme-dark)) :is(h1,h2,h3){color:var(--r-ink)}
+.dw-robotics:where(:not(.r-theme-dark)) :is(h1,h2){font-family:var(--r-serif);font-weight:700;letter-spacing:-.035em}
+.dw-robotics:where(:not(.r-theme-dark)) .r-page h1{font-size:clamp(30px,3vw,43px)}
+.dw-robotics:where(:not(.r-theme-dark)) .r-page h2{font-size:21px}
+.dw-robotics:where(:not(.r-theme-dark)) .r-page .r-titlebar{padding-bottom:12px;border-bottom:1px solid var(--r-border);margin-bottom:16px}
+.dw-robotics:where(:not(.r-theme-dark)) .r-page .r-eyebrow,.dw-robotics:where(:not(.r-theme-dark)) .r-eyebrow{color:var(--r-green);letter-spacing:.07em}
+.dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page{max-width:1440px;margin-inline:auto;padding-inline:clamp(16px,2.5vw,34px)}
+.dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page :is(.r-card,.r-home-section,.r-finance-panel,.r-as-panel,.r-as-fold){color:var(--r-ink);border-color:var(--r-border)!important;border-radius:12px!important;box-shadow:0 2px 5px #122a3907;background-color:var(--r-panel)!important}
+.dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page :is(.r-card,.r-home-section):not(.r-roster-stat):not(.r-wide-metric):not(.r-finance-metric){padding:17px}
+.dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page .r-card small,.dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page p,.dw-robotics:where(:not(.r-theme-dark)) .r-note,.dw-robotics:where(:not(.r-theme-dark)) .r-message{color:var(--r-muted)}
+.dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page :is(.r-value,.r-hero-metric,.r-reference-percent,.r-wide-spend){color:var(--r-ink);font-family:var(--r-serif);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.025em}
+.dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page :is(.r-green,.r-positive){color:var(--r-green)!important}
+.dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page .r-over,.dw-robotics:where(:not(.r-theme-dark)) .r-error{color:#a52a36!important}
+.dw-robotics:where(:not(.r-theme-dark)) :is(.r-main,.r-dialog) :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background:#fffdf9!important;color:var(--r-ink)!important;border-color:var(--r-border)!important;color-scheme:light!important}
+.dw-robotics:where(:not(.r-theme-dark)) :is(.r-main,.r-dialog) :is(input,textarea)::placeholder{color:#66756e;opacity:1}
+.dw-robotics:where(:not(.r-theme-dark)) :is(.r-main,.r-dialog) label{color:var(--r-muted)}
+.dw-robotics:where(:not(.r-theme-dark)) :is(.r-main,.r-dialog) .r-button{font-family:inherit;border-color:#cbd2c8;background:#fcfaf6;color:var(--r-ink);border-radius:9px;box-shadow:none}
+.dw-robotics:where(:not(.r-theme-dark)) :is(.r-main,.r-dialog) .r-button:hover{background:#e6eae5}
+.dw-robotics:where(:not(.r-theme-dark)) :is(.r-main,.r-dialog) .r-button.r-primary,.dw-robotics:where(:not(.r-theme-dark)) .r-dialog .r-close-button{background:#5de7ac!important;color:#102b39!important;border-color:#5de7ac!important}
+.dw-robotics:where(:not(.r-theme-dark)) :is(.r-main,.r-dialog) .r-button.r-danger{color:#a52a36!important}
+.dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page .r-wide-budget,.dw-robotics:where(:not(.r-theme-dark)) [data-page=members] .r-roster-stat[aria-pressed=true]{background:#e0f4e8!important;border-color:#48ad87!important}
+.dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page .r-wide-metric:not(.r-wide-budget){background:#fcfaf6!important}
+.dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page .r-wide-home-grid>.r-card,.dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page .r-wide-footer>.r-card,.dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page .r-roster-card{background:#fcfaf6!important}
+.dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page :is(.r-wide-hero,.r-roster-hero){background:linear-gradient(90deg,#f5f2eb 0%,#f5f2eb 36%,#f5f2ebc9 59%,#f5f2eb00 86%),url('/robotics/chassis.svg') right center/auto 150% no-repeat,#f5f2eb;border:0!important;box-shadow:none;min-height:144px}
+.dw-robotics:where(:not(.r-theme-dark)) [data-page=overview] .r-wide-hero:not([style]){background-size:cover,auto 150%;background-position:center,right center}
+.dw-robotics:where(:not(.r-theme-dark)) [data-page=overview] .r-wide-hero:after{display:none}
+.dw-robotics:where(:not(.r-theme-dark)) [data-page=overview] .r-wide-hero-number{color:#f5f2eb65}
+.dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page :is(.r-wide-team-tag,.r-roster-hero .r-wide-team-tag){background:#c9f2dd;color:#124934}
+.dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page :is(.r-wide-hero,.r-roster-hero) h1{font-size:clamp(32px,3.6vw,47px);color:var(--r-ink)}
+.dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page .r-wide-season,.dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page .r-wide-tagline{color:var(--r-ink)}
+.dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page .r-reference-ring{background:conic-gradient(#258b65 var(--used),#dce1da 0)}
+.dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page .r-reference-ring:before{background:#fcfaf6}
+.dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page :is(.r-finance-tabs,.r-fund-tabs){border-color:var(--r-border);gap:12px}
+.dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page :is(.r-finance-tabs,.r-fund-tabs) .r-button{background:transparent;border-radius:0;border-inline:0;border-top:0;box-shadow:none}
+.dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page :is(.r-finance-tabs,.r-fund-tabs) [aria-current=page]{color:#17694e!important;border-bottom-color:#24875f!important}
+.dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page :is(.r-roster-table-head,.r-roster-line,.r-row,.r-data td,.r-data th,.r-fund-table th,.r-fund-table td){border-color:var(--r-border)}
+.dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page .r-roster-table{border:1px solid var(--r-border);border-radius:10px;overflow:visible}
+.dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page .r-roster-table-head{background:#f0eee8;border-radius:10px 10px 0 0}
+.dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page .r-roster-card{background:transparent!important;border:0!important;box-shadow:none;padding:10px 0!important}
+.dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page .r-roster-invite{background:#e6f1e8!important;border-color:#d7e6d9!important}
+.dw-robotics:where(:not(.r-theme-dark)) .r-roster-line .r-person-avatar{background:#dfe7df;color:#122a39}
+.dw-robotics:where(:not(.r-theme-dark)) .r-roster-role-cell[data-role=owner]{background:#e0f4e8;border-color:#79b19b}
+.dw-robotics:where(:not(.r-theme-dark)) .r-roster-role-cell:not([data-role=owner]){background:#eeefeb}
+.dw-robotics:where(:not(.r-theme-dark)) .r-roster-departments{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
+.dw-robotics:where(:not(.r-theme-dark)) .r-roster-departments .r-tag{font-size:11px;padding:3px 7px;color:#40545b;background:#e6eae5}
+.dw-robotics:where(:not(.r-theme-dark)) .r-roster-title .r-actions{gap:7px}
+.dw-robotics:where(:not(.r-theme-dark)) :is(.r-roster-line,.r-roster-table-head){grid-template-columns:minmax(0,1.6fr) minmax(106px,.75fr) minmax(100px,1fr) minmax(86px,.65fr) minmax(70px,.42fr);gap:10px}
+.dw-robotics:where(:not(.r-theme-dark)) .r-roster-tools select{min-width:0;width:160px;max-width:27%}
+.dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page .r-roster-menu-panel,.dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page .r-team-menu-panel,.dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page .r-fund-picker-panel{background:#fcfaf6!important;border-color:#cbd2c8!important;box-shadow:0 8px 24px #122a3920}
+.dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page .r-fund-picker-toggle{background:#fcfaf6!important;color:#122a39!important;border-color:#cbd2c8!important}
+.dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page .r-fund-picker-toggle svg{color:#40545b!important}
+.dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page .r-tag{color:#40545b;background:#e6eae5}
+.dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page .r-tag:is([data-state=approved],[data-state=received],[data-state=completed]){color:#17694e;background:#dff2e6}
+.dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page .r-tag[data-state=rejected]{color:#a52a36;background:#f8e4e3}
+.dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page .r-tag[data-state=pending]{color:#785b17;background:#f5ebcf}
+.dw-robotics:where(:not(.r-theme-dark)) .r-dialog{background:#fcfaf6!important;color:#122a39!important;border-color:#cbd2c8!important;box-shadow:0 16px 55px #122a3930;color-scheme:light}
+.dw-robotics:where(:not(.r-theme-dark)) .r-dialog::backdrop{background:#07152299}
+.dw-robotics:where(:not(.r-theme-dark)) .r-dialog .r-actions.r-wide{background:#fcfaf6!important}
+.dw-robotics:where(:not(.r-theme-dark)) .r-dialog .r-bg-tile{background:#f0eee8;color:#122a39}
+.dw-robotics:where(:not(.r-theme-dark)) .r-dialog .r-bg-label{color:#122a39}
+.dw-robotics:where(:not(.r-theme-dark)) .r-dialog .r-bg-filters [aria-pressed=true]{background:#e0f4e8!important;color:#17694e!important}
+.dw-robotics:where(:not(.r-theme-dark)) .r-dialog .r-dept-member-option:has(input:checked){background:#e0f4e8!important;border-color:#48ad87!important}
+.dw-robotics:where(:not(.r-theme-dark)) .r-side,.dw-robotics:where(:not(.r-theme-dark)) .r-top,.dw-robotics:where(:not(.r-theme-dark)) .r-mobile-nav{--r-bg:#0b2130;--r-panel:#102b40;--r-soft:#173750;--r-hover:#204158;--r-text:#f3f8fc;--r-muted:#c1d3df;--r-border:#355e72;--r-accent:#60f1ad;color-scheme:dark;background:#0b2130!important;color:#f3f8fc!important;border-color:#29495d!important}
+.dw-robotics:where(:not(.r-theme-dark)) .r-side .r-brand,.dw-robotics:where(:not(.r-theme-dark)) .r-top .r-brand,.dw-robotics:where(:not(.r-theme-dark)) :is(.r-side,.r-top,.r-mobile-nav) .r-nav-item,.dw-robotics:where(:not(.r-theme-dark)) .r-side-bottom .r-button{color:#f3f8fc!important}
+.dw-robotics:where(:not(.r-theme-dark)) :is(.r-side,.r-top) .r-team-switch,.dw-robotics:where(:not(.r-theme-dark)) :is(.r-side,.r-top) .r-team-switch select,.dw-robotics:where(:not(.r-theme-dark)) :is(.r-side,.r-top) .r-account-tool{background:#102b40!important;color:#f3f8fc!important;border-color:#355e72!important;color-scheme:dark!important}
+.dw-robotics:where(:not(.r-theme-dark)) :is(.r-side,.r-top) .r-team-switch svg{color:#c1d3df!important}
+.dw-robotics:where(:not(.r-theme-dark)) :is(.r-side,.r-mobile-nav) .r-nav-item[aria-current=page]{background:#5de7ac!important;color:#102b39!important;box-shadow:none}
+.dw-robotics:where(:not(.r-theme-dark)) :is(.r-side,.r-mobile-nav) .r-nav-item[aria-current=page] svg{color:#102b39!important}
+.dw-robotics:where(:not(.r-theme-dark)) .r-side-bottom .r-dual-switch{color:#60f1ad!important;border-color:#60f1ad!important}
+.dw-robotics:where(:not(.r-theme-dark)) .r-mobile-nav .r-add{background:#5de7ac!important;color:#102b39!important}
+.dw-robotics:where(:not(.r-theme-dark)) .r-side .r-brand{font-size:14px!important;gap:6px}
+.dw-robotics:where(:not(.r-theme-dark)) .r-side .r-brand img{width:29px!important;height:29px!important}
+.dw-robotics:where(:not(.r-theme-dark)) .r-loading-startup,.dw-robotics:where(:not(.r-theme-dark)) .r-loading-content{background:#07162e;color:#abc6d7}
+.dw-robotics:where(:not(.r-theme-dark)) .r-loading-startup .r-loading-content{background:transparent}
+.dw-robotics:where(:not(.r-theme-dark)) .r-header .r-brand{color:#122a39}
+.dw-robotics:where(:not(.r-theme-dark)) .r-hero{background:#fcfaf6;border-color:#d5d9d1}
+.dw-robotics:where(:not(.r-theme-dark)) .r-as-tabs [aria-selected=true]{background:#5de7ac!important;color:#102b39!important}
+.dw-robotics:where(:not(.r-theme-dark)) .r-as-service{color:#fff!important}
+.dw-robotics:where(:not(.r-theme-dark)) .r-as-hero{background:#e6f1e8!important}
+.dw-robotics:where(:not(.r-theme-dark)) .r-team-record .r-team-art{background:linear-gradient(90deg,#0b213244,#102b4066),url('/robotics/chassis.svg') center/cover!important;color:#eaf6ed}
+.dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page .r-team-record button.r-card{background:transparent!important;box-shadow:none;border:0!important}
+@media(max-width:1050px){.dw-robotics:where(:not(.r-theme-dark)) :is(.r-roster-line,.r-roster-table-head){grid-template-columns:minmax(0,1.6fr) minmax(100px,.7fr) minmax(70px,.45fr)}.dw-robotics:where(:not(.r-theme-dark)) .r-roster-table-head>span:nth-child(3),.dw-robotics:where(:not(.r-theme-dark)) .r-roster-table-head>span:nth-child(4),.dw-robotics:where(:not(.r-theme-dark)) .r-roster-joined,.dw-robotics:where(:not(.r-theme-dark)) .r-roster-departments{display:none}}
+@media(max-width:900px){.dw-robotics:where(:not(.r-theme-dark)) .r-roster-line{grid-template-columns:minmax(0,1fr) auto}.dw-robotics:where(:not(.r-theme-dark)) .r-roster-line .r-roster-departments{display:flex;grid-column:1/-1;padding-inline-start:54px}.dw-robotics:where(:not(.r-theme-dark)) .r-roster-title{flex-wrap:wrap}.dw-robotics:where(:not(.r-theme-dark)) .r-roster-title .r-actions{flex-wrap:wrap}.dw-robotics:where(:not(.r-theme-dark)) .r-roster-tools{flex-wrap:wrap}.dw-robotics:where(:not(.r-theme-dark)) .r-roster-tools .r-roster-search{flex-basis:100%}.dw-robotics:where(:not(.r-theme-dark)) .r-roster-tools select{flex:1;max-width:100%}}
+@media(max-width:760px){.dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page :is(.r-wide-hero,.r-roster-hero){min-height:110px}.dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page :is(.r-wide-hero,.r-roster-hero) h1{font-size:29px}.dw-robotics:where(:not(.r-theme-dark)) .r-page h2{font-size:18px}.dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page :is(.r-card,.r-home-section):not(.r-roster-stat):not(.r-wide-metric):not(.r-finance-metric){padding:13px}.dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page .r-roster-card{padding:4px 0!important}}
 
 /* FTC directory: isolated styles; existing workspace palette and controls remain unchanged. */
 .dw-robotics .r-ftc-search,.dw-robotics .r-ftc-events,.dw-robotics .r-ftc-autocomplete{display:grid;gap:10px;min-width:0;align-content:start}
@@ -973,3 +973,15 @@ body.dw-robotics{--r-bg:#f5f2eb;--r-panel:#fcfaf6;--r-soft:#f0eee8;--r-hover:#e6
 .dw-robotics .r-ftc-filters select{width:auto;max-width:100%}
 .dw-robotics .r-ftc-events .r-actions{justify-content:space-between}
 @media(max-width:760px){.dw-robotics .r-ftc-filters input,.dw-robotics .r-ftc-filters select{width:100%}.dw-robotics .r-ftc-row{gap:8px;padding:9px;min-height:52px}}
+
+/* Theme control follows the active workspace palette. */
+.dw-robotics .r-theme-setting{display:grid;gap:9px;margin-top:18px;padding-top:16px;border-top:1px solid var(--r-border)}
+.dw-robotics .r-theme-setting h3,.dw-robotics .r-theme-setting p{margin:0}
+.dw-robotics .r-theme-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dw-robotics .r-theme-options .r-button{display:flex;align-items:center;justify-content:flex-start;gap:9px;min-height:48px;padding:10px 12px;text-align:start}
+.dw-robotics .r-theme-options .r-button[aria-pressed=true]{border:2px solid var(--r-accent)!important}
+.dw-robotics:not(.r-theme-dark) .r-theme-options .r-button[aria-pressed=true]{background:#e0f4e8!important;color:#17694e!important;border-color:#48ad87!important}
+.dw-robotics.r-theme-dark .r-theme-options .r-button[aria-pressed=true]{background:#204158!important;color:#60F1AD!important}
+.dw-robotics:not(.r-theme-dark) :is(.r-ftc-row,.r-ftc-autocomplete){background:var(--r-panel);border-color:var(--r-border);color:var(--r-text)}
+.dw-robotics:not(.r-theme-dark) .r-ftc-number{color:var(--r-green)}
+.dw-robotics:not(.r-theme-dark) .r-ftc-row small{color:var(--r-muted)}
