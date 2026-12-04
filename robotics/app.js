@@ -585,8 +585,9 @@ function roboticsBackgrounds(){
  return items;
 }
 function roboticsBgKey(){return 'doweo-robotics-bg'+(session?.user?.id?':'+session.user.id:'')}
+const DEFAULT_ROBOTICS_BACKGROUND='roboticsCrescendo';
 function roboticsBgId(){return localStorage.getItem(roboticsBgKey())??localStorage.getItem('doweo-robotics-bg')??''}
-function roboticsBg(id=roboticsBgId()){return roboticsBackgrounds().find(x=>x.id===id)||roboticsLegacyBackgrounds[id]||null}
+function roboticsBg(id=roboticsBgId()){const items=roboticsBackgrounds();return items.find(x=>x.id===(id||DEFAULT_ROBOTICS_BACKGROUND))||roboticsLegacyBackgrounds[id]||items.find(x=>x.id===DEFAULT_ROBOTICS_BACKGROUND)||null}
 function backgroundCredits(item){
  const line=e('small',undefined,'r-bg-credit');
  if(item?.source){const source=e('a',item.author+' · Wikimedia Commons');source.href=item.source;source.target='_blank';source.rel='noopener noreferrer';const license=e('a',item.license);license.href=item.licenseUrl;license.target='_blank';license.rel='noopener noreferrer';line.append(source,document.createTextNode(' · '),license,document.createTextNode(' · '+t('Cropped and darkened for display.')))}
@@ -601,7 +602,7 @@ function openBackgroundPicker(){
  const filters=e('nav',undefined,'r-bg-filters r-wide'),grid=e('div',undefined,'r-bg-grid r-wide'),chosen=e('div',undefined,'r-bg-chosen r-wide'),actions=e('div',undefined,'r-actions r-wide');
  function draw(){
   filters.replaceChildren();for(const [id,label] of categories){const n=b(label,()=>{category=id;draw()});n.setAttribute('aria-pressed',String(id===category));filters.append(n)}
-  const options=category==='all'?[{id:'',label:'Default'},...all]:all.filter(x=>x.group===category);grid.replaceChildren();
+  const defaultItem=all.find(x=>x.id===DEFAULT_ROBOTICS_BACKGROUND);const options=category==='all'?[{...defaultItem,id:'',label:'Default (Crescendo Arena)'},...all]:all.filter(x=>x.group===category);grid.replaceChildren();
   for(const item of options)grid.append(backgroundTile(item,selected,id=>{selected=id;draw()}));
   chosen.replaceChildren(e('strong',t('Selected background')+': '+t(roboticsBg(selected)?.label||'Default')),backgroundCredits(roboticsBg(selected)));
  }

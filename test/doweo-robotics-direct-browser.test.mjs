@@ -56,6 +56,8 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    assert.deepEqual(runtimeErrors,[],'Robotics startup must not throw');
    assert.equal(await page.locator('.r-reference-metrics').count(),1);
    assert.equal(await page.locator('.r-wide-metrics > button').count(),4);
+   assert.match(await page.locator('body').evaluate(el=>el.style.getPropertyValue('--r-workspace-bg')), /Crescendo_Playing_Field/);
+   assert.match(await page.locator('.r-home-hero').evaluate(el=>el.style.backgroundImage), /Crescendo_Playing_Field/);
    assert.equal(await page.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(245, 242, 235)');
    assert.match(await page.locator('.r-home-hero h1').evaluate(el=>getComputedStyle(el).fontFamily),/Georgia/);
    assert.equal(await page.locator('.r-wide-home-grid > section').count(),3);
@@ -226,6 +228,19 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await page.locator('dialog .r-bg-grid').waitFor();
    assert.equal(await page.locator('dialog .r-bg-tile[data-preset="tropicalEscape"]').count(),1);
    assert.equal(await page.locator('dialog .r-bg-tile[data-preset="dolphinBlue"]').count(),0);
+   assert.equal(await page.locator('dialog .r-bg-tile[data-preset=""]').getAttribute('aria-pressed'),'true');
+   await page.locator('dialog .r-bg-tile[data-preset="tropicalEscape"]').click();
+   await page.locator('dialog').getByRole('button',{name:'Apply',exact:true}).click();
+   await page.locator('dialog').waitFor({state:'detached'});
+   assert.equal(await page.evaluate(id=>localStorage.getItem('doweo-robotics-bg:'+id),uid),'tropicalEscape');
+   await page.reload({waitUntil:'domcontentloaded'});
+   await page.getByRole('button',{name:'Change background',exact:true}).click();
+   assert.equal(await page.locator('dialog .r-bg-tile[data-preset="tropicalEscape"]').getAttribute('aria-pressed'),'true');
+   await page.locator('dialog .r-bg-tile[data-preset=""]').click();
+   await page.locator('dialog').getByRole('button',{name:'Apply',exact:true}).click();
+   await page.locator('dialog').waitFor({state:'detached'});
+   assert.match(await page.locator('body').evaluate(el=>el.style.getPropertyValue('--r-workspace-bg')), /Crescendo_Playing_Field/);
+   await page.getByRole('button',{name:'Change background',exact:true}).click();
    await page.getByRole('button',{name:'Robotics & Competitions',exact:true}).click();
    assert.equal(await page.locator('dialog .r-bg-tile').count(),3);
    await page.locator('dialog .r-bg-tile[data-preset="roboticsCrescendo"]').click();
