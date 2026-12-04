@@ -807,12 +807,12 @@ body.dw-robotics{background:#0a1d2e}
 .dw-robotics .r-bg-filters{display:flex;flex-wrap:wrap;gap:6px}
 .dw-robotics .r-bg-filters .r-button{min-height:34px;font-size:12px;padding:6px 10px;border-radius:999px}
 .dw-robotics .r-bg-filters [aria-pressed=true]{background:#204158!important;border-color:#60F1AD!important;color:#60F1AD!important}
-.dw-robotics .r-bg-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-height:43vh;overflow-y:auto;padding:3px}
-.dw-robotics .r-bg-tile{display:grid;gap:0;background:#173750;border:1px solid #355E72;color:#F3F8FC;min-width:0;overflow:hidden;border-radius:10px;cursor:pointer;font:inherit;text-align:start;padding:0}
-.dw-robotics .r-bg-tile[aria-pressed=true]{border:2px solid #60F1AD}
+.dw-robotics .r-bg-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:max-content;align-content:start;align-items:start;gap:12px;min-height:0;max-height:43vh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:3px 7px 3px 3px;scrollbar-gutter:stable}
+.dw-robotics .r-bg-tile{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;background:#173750;border:1px solid #355E72;color:#F3F8FC;width:100%;min-width:0;height:auto;min-height:104px;overflow:hidden;border-radius:10px;cursor:pointer;font:inherit;text-align:start;padding:0;box-sizing:border-box}
+.dw-robotics .r-bg-tile[aria-pressed=true]{border-color:#60F1AD;box-shadow:inset 0 0 0 1px #60F1AD}
 .dw-robotics .r-bg-tile:focus-visible{outline:2px solid #60F1AD;outline-offset:2px}
-.dw-robotics .r-bg-preview{display:block;aspect-ratio:16/9;background-size:cover;background-position:center}
-.dw-robotics .r-bg-label{display:block;padding:8px;font-size:12px;overflow-wrap:anywhere}
+.dw-robotics .r-bg-preview{display:block;width:100%;height:auto;min-height:80px;aspect-ratio:16/9;flex:0 0 auto;background-size:cover;background-position:center;background-repeat:no-repeat}
+.dw-robotics .r-bg-label{display:block;flex:0 0 auto;min-height:34px;padding:8px 10px;font-size:12px;line-height:1.4;color:#F3F8FC;overflow-wrap:anywhere;box-sizing:border-box}
 .dw-robotics .r-bg-chosen{display:grid;gap:4px;padding:9px 0}
 .dw-robotics .r-bg-credit{color:#ABC6D7;font-size:11px;line-height:1.5}
 .dw-robotics .r-bg-credit:empty{display:none}
