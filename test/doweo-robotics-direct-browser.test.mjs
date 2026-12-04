@@ -213,6 +213,19 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await page.getByRole('heading',{name:'Account Settings',exact:true}).waitFor();
    await page.locator('.r-as-identity h2').filter({hasText:'Test Profile'}).waitFor();
    assert.equal(await page.locator('.r-as-tabs [role=tab]').count(),4);
+   await page.getByRole('button',{name:'Change background',exact:true}).click();
+   await page.locator('dialog .r-bg-grid').waitFor();
+   assert.equal(await page.locator('dialog .r-bg-tile[data-preset="tropicalEscape"]').count(),1);
+   assert.equal(await page.locator('dialog .r-bg-tile[data-preset="dolphinBlue"]').count(),0);
+   await page.getByRole('button',{name:'Robotics & Competitions',exact:true}).click();
+   assert.equal(await page.locator('dialog .r-bg-tile').count(),3);
+   await page.locator('dialog .r-bg-tile[data-preset="roboticsCrescendo"]').click();
+   await page.locator('dialog .r-bg-credit a').first().waitFor();
+   await page.locator('dialog').getByRole('button',{name:'Apply',exact:true}).click();
+   await page.locator('dialog').waitFor({state:'detached'});
+   assert.equal(await page.evaluate(id=>localStorage.getItem('doweo-robotics-bg:'+id),uid),'roboticsCrescendo');
+   assert.ok(await page.locator('body').evaluate(el=>el.classList.contains('r-bg-custom')));
+
    await page.getByRole('tab',{name:'Payments',exact:true}).click();
    await page.getByRole('heading',{name:'Payment Accounts',exact:true}).waitFor();
    await page.getByRole('tab',{name:'Notifications',exact:true}).click();
@@ -220,6 +233,7 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await page.locator('.r-as-notification-row input[name=messages]').uncheck();
    await page.getByRole('tab',{name:'Account',exact:true}).click();
    await page.getByRole('heading',{name:'Account & security',exact:true}).waitFor();
+   await page.locator('[role=tabpanel] select.r-language').waitFor();
    await page.goto(origin+'/robotics/?team='+id+'#teams');await page.reload({waitUntil:'domcontentloaded'});
    await page.getByRole('heading',{name:'Renamed team',exact:true}).waitFor();
    await page.getByLabel('Team options · Renamed team',{exact:true}).click();

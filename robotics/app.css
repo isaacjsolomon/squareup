@@ -796,3 +796,25 @@ body.dw-robotics{background:#0a1d2e}
  .dw-robotics .r-roster-invite-controls{flex-direction:column;align-items:stretch;gap:9px}
  .dw-robotics .r-roster-invite-link{width:100%}
 }
+
+/* Shared Personal backdrop catalog and Robotics-only competition photography. */
+.dw-robotics.r-bg-custom .r-content{background-image:var(--r-workspace-bg)!important;background-size:cover!important;background-position:center!important;background-attachment:fixed!important;background-repeat:no-repeat!important}
+.dw-robotics .r-bg-setting{display:grid;grid-template-columns:90px minmax(0,1fr);gap:12px;align-items:center;margin-top:10px}
+.dw-robotics .r-bg-setting .r-button{grid-column:1/-1;justify-self:start}
+.dw-robotics .r-bg-setting small{display:block;color:#ABC6D7;font-size:12px;margin-top:4px}
+.dw-robotics .r-bg-current-preview{height:64px;border:1px solid #355E72;border-radius:9px;background-size:cover;background-position:center}
+.dw-robotics .r-bg-dialog{width:min(820px,94vw);max-height:calc(100dvh - 32px)}
+.dw-robotics .r-bg-filters{display:flex;flex-wrap:wrap;gap:6px}
+.dw-robotics .r-bg-filters .r-button{min-height:34px;font-size:12px;padding:6px 10px;border-radius:999px}
+.dw-robotics .r-bg-filters [aria-pressed=true]{background:#204158!important;border-color:#60F1AD!important;color:#60F1AD!important}
+.dw-robotics .r-bg-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-height:43vh;overflow-y:auto;padding:3px}
+.dw-robotics .r-bg-tile{display:grid;gap:0;background:#173750;border:1px solid #355E72;color:#F3F8FC;min-width:0;overflow:hidden;border-radius:10px;cursor:pointer;font:inherit;text-align:start;padding:0}
+.dw-robotics .r-bg-tile[aria-pressed=true]{border:2px solid #60F1AD}
+.dw-robotics .r-bg-tile:focus-visible{outline:2px solid #60F1AD;outline-offset:2px}
+.dw-robotics .r-bg-preview{display:block;aspect-ratio:16/9;background-size:cover;background-position:center}
+.dw-robotics .r-bg-label{display:block;padding:8px;font-size:12px;overflow-wrap:anywhere}
+.dw-robotics .r-bg-chosen{display:grid;gap:4px;padding:9px 0}
+.dw-robotics .r-bg-credit{color:#ABC6D7;font-size:11px;line-height:1.5}
+.dw-robotics .r-bg-credit:empty{display:none}
+.dw-robotics .r-bg-credit a{color:#ABC6D7;text-decoration:underline}
+@media(max-width:760px){.dw-robotics .r-bg-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:42vh}.dw-robotics.r-bg-custom .r-content{background-attachment:scroll!important}.dw-robotics .r-bg-dialog{max-height:calc(100dvh - 24px)}}
