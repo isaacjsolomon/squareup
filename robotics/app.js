@@ -734,7 +734,7 @@ function renderSchedule(main,outreach){
  }main.append(nav);
  if(mode==='competitions'){
   const area=e('section',undefined,'r-event-workspace'),head=e('div',undefined,'r-event-workspace-head'),copy=e('div'),info=team?parse(team.name):null;
-  copy.append(e('h2','FTC Competitions'),e('p','Discover published FIRST Tech Challenge competitions worldwide and see their official participating teams.'));head.append(copy);
+  copy.append(e('h2','FTC Competitions'),e('p','Discover scheduled FIRST Tech Challenge competitions worldwide and see their official participating teams.'));head.append(copy);
   const scope=e('div',undefined,'r-event-subtabs');const choices=[['world','Worldwide']];if(info?.program==='FTC'&&/^[1-9][0-9]{0,4}$/.test(String(info.number)))choices.push(['my','My team']);else competitionScope='world';
   for(const [key,label] of choices){const n=b(label,()=>{competitionScope=key;render()});if(competitionScope===key)n.setAttribute('aria-pressed','true');scope.append(n)}head.append(scope);area.append(head,ftcEventsPanel(competitionScope==='my'?String(info.number):'',true));main.append(area);return;
  }
@@ -840,7 +840,7 @@ function ftcTeamDetails(item){
 }
 function ftcRoster(event){
  const {d,f}=modal(event.name);const list=e('div',undefined,'r-ftc-list r-wide'),status=e('p','Loading published roster…','r-wide r-ftc-status'),actions=e('div',undefined,'r-actions r-wide');let page=1,max=1;
- f.append(e('p',[event.code,event.start.slice(0,10),event.city,event.state,event.country,event.venue].filter(Boolean).join(' · '),'r-wide'),e('p','Official published team roster; registration may change before the event.','r-wide'),status,list,actions,ftcAttribution());
+ f.append(e('p',[event.code,event.start.slice(0,10),event.city,event.state,event.country,event.venue].filter(Boolean).join(' · '),'r-wide'),e('p','Official team roster when available; registration may change before the event.','r-wide'),status,list,actions,ftcAttribution());
  async function load(){list.replaceChildren();status.textContent='Loading published roster…';actions.replaceChildren(b('Close',()=>d.close()));try{const data=await ftcRequest({mode:'roster',code:event.code,page:String(page)});if(!d.open)return;max=data.pageTotal;status.textContent=data.teams.length?'Published participating teams · Page '+page+' of '+max:'No participating teams have been published yet.';for(const item of data.teams){const row=e('div',undefined,'r-ftc-row');row.append(e('span','#'+item.team_number,'r-ftc-number'),e('strong',item.name));list.append(row)}if(page>1)actions.prepend(b('Previous',()=>{page--;load()}));if(page<max)actions.prepend(b('Next',()=>{page++;load()}));}catch(err){status.textContent=err.message}}load();
 }
 function ftcEventsPanel(number='',full=false){
@@ -852,7 +852,7 @@ function ftcEventsPanel(number='',full=false){
   const data=await ftcRequest({mode:'events',number,q:query.value,scope:scope.value,country:country.value,region:region.value,type:type.value,page:String(p)});
   if(id!==version||!panel.isConnected)return;
   options(country,data.countries,'All countries');options(region,data.regions,'All regions');options(type,data.types,'All event types');
-  status.textContent=data.total?data.total.toLocaleString()+' published competitions · Season '+data.season:'No published competitions match your filters.';
+  status.textContent=data.total?data.total.toLocaleString()+' competitions · Season '+data.season:'No competitions match your filters.';
   for(const event of data.events){const row=e('button',undefined,'r-ftc-row r-ftc-event-row');row.type='button';const date=e('span',undefined,'r-ftc-event-date'),start=event.start?.slice(0,10)||'';date.append(e('strong',start.slice(8,10)||'—'),e('small',start?new Date(start+'T12:00:00Z').toLocaleDateString(loc(),{month:'short',timeZone:'UTC'}):'TBD'));const copy=e('div',undefined,'r-ftc-event-copy');const location=[event.city,event.state,event.country].filter(Boolean).join(', ');copy.append(e('strong',event.name),e('small',[location||event.region,event.venue].filter(Boolean).join(' · ')),e('small',[event.type,event.code,start&&event.end?.slice(0,10)!==start?start+' – '+event.end?.slice(0,10):start].filter(Boolean).join(' · ')));row.append(date,copy,e('span','View teams ›','r-ftc-roster-link'));row.onclick=()=>ftcRoster(event);list.append(row)}
   if(p>1)pages.append(b('Previous',()=>{p--;load()}));if(data.total)pages.append(e('small','Page '+p+' of '+Math.ceil(data.total/30)));if(p*30<data.total)pages.append(b('Next',()=>{p++;load()}));
  }catch(err){if(id===version&&panel.isConnected){status.textContent=err.message;const link=e('a','Browse official FIRST events');link.href='https://ftc-events.firstinspires.org/';link.target='_blank';link.rel='noopener noreferrer';list.append(b('Retry',()=>load()),link)}}}
