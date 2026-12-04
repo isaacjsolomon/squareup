@@ -985,3 +985,38 @@ body.dw-robotics:where(:not(.r-theme-dark)){--r-bg:#f5f2eb;--r-panel:#fcfaf6;--r
 .dw-robotics:not(.r-theme-dark) :is(.r-ftc-row,.r-ftc-autocomplete){background:var(--r-panel);border-color:var(--r-border);color:var(--r-text)}
 .dw-robotics:not(.r-theme-dark) .r-ftc-number{color:var(--r-green)}
 .dw-robotics:not(.r-theme-dark) .r-ftc-row small{color:var(--r-muted)}
+
+/* Events hub: shared geometry, separate light and original navy palettes. */
+.dw-robotics .r-event-sections{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:4px 0 18px}
+.dw-robotics .r-event-section{display:flex;align-items:center;gap:12px;min-height:72px;text-align:start;padding:13px;border:1px solid var(--r-border);border-radius:12px;background:var(--r-panel);color:var(--r-text);font:inherit;cursor:pointer;min-width:0}
+.dw-robotics .r-event-section>svg{width:24px;height:24px;flex:none;color:var(--r-muted)}
+.dw-robotics .r-event-section>span{min-width:0}
+.dw-robotics .r-event-section strong,.dw-robotics .r-event-section small{display:block}
+.dw-robotics .r-event-section small{margin-top:3px;font-size:12px;color:var(--r-muted)}
+.dw-robotics .r-event-section[aria-current=page]{border-color:#48ad87;background:#e0f4e8;color:#17694e}
+.dw-robotics .r-event-section[aria-current=page]>svg{color:#17694e}
+.dw-robotics.r-theme-dark .r-event-section[aria-current=page]{border-color:#60F1AD;background:#173F49;color:#F3F8FC}
+.dw-robotics.r-theme-dark .r-event-section[aria-current=page]>svg{color:#60F1AD}
+.dw-robotics .r-event-workspace{padding:clamp(14px,2vw,24px);background:var(--r-panel);border:1px solid var(--r-border);border-radius:13px;min-width:0}
+.dw-robotics .r-event-workspace-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.dw-robotics .r-event-workspace-head h2{margin:0 0 5px}
+.dw-robotics .r-event-workspace-head p{margin:0;color:var(--r-muted);font-size:13px;max-width:560px}
+.dw-robotics .r-event-subtabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dw-robotics .r-event-subtabs .r-button{min-height:35px;padding:7px 11px;font-size:12px}
+.dw-robotics .r-event-subtabs [aria-pressed=true]{background:#e0f4e8!important;color:#17694e!important;border-color:#48ad87!important}
+.dw-robotics.r-theme-dark .r-event-subtabs [aria-pressed=true]{background:#204158!important;color:#60F1AD!important;border-color:#60F1AD!important}
+.dw-robotics .r-event-category{margin-bottom:12px;max-width:260px}
+.dw-robotics .r-ftc-full .r-ftc-filters{display:grid;grid-template-columns:minmax(180px,2fr) repeat(4,minmax(100px,1fr));gap:8px}
+.dw-robotics .r-ftc-full .r-ftc-filters :is(input,select){width:100%;min-width:0;max-width:100%}
+.dw-robotics .r-ftc-full .r-ftc-list{max-height:none;overflow:visible;padding:0}
+.dw-robotics .r-ftc-event-row{min-height:80px;padding:11px;gap:13px}
+.dw-robotics .r-ftc-event-date{display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--r-soft);border-radius:9px;min-height:55px;min-width:52px;flex:none;color:var(--r-text)}
+.dw-robotics .r-ftc-event-date strong{font-size:20px;line-height:1.05}
+.dw-robotics .r-ftc-event-date small{font-size:11px;text-transform:uppercase;letter-spacing:.04em;margin-top:3px}
+.dw-robotics .r-ftc-event-copy small{line-height:1.4}
+.dw-robotics .r-ftc-roster-link{font-size:12px;color:var(--r-text);font-weight:650;white-space:nowrap}
+.dw-robotics .r-event-empty{display:grid;justify-items:center;text-align:center;gap:8px;padding:35px 14px;color:var(--r-text)}
+.dw-robotics .r-event-empty svg{width:30px;height:30px;color:var(--r-muted)}
+.dw-robotics .r-event-empty p{margin:0;color:var(--r-muted);font-size:13px}
+@media(max-width:1100px){.dw-robotics .r-ftc-full .r-ftc-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.dw-robotics .r-ftc-full .r-ftc-filters input{grid-column:1/-1}}
+@media(max-width:760px){.dw-robotics .r-event-sections{gap:6px;margin-bottom:12px}.dw-robotics .r-event-section{flex-direction:column;justify-content:center;gap:5px;padding:9px 3px;min-height:67px;text-align:center;font-size:12px}.dw-robotics .r-event-section small{display:none}.dw-robotics .r-event-section>svg{width:20px;height:20px}.dw-robotics .r-event-workspace{padding:12px}.dw-robotics .r-ftc-event-row{gap:8px;min-height:74px}.dw-robotics .r-ftc-roster-link{font-size:11px;white-space:normal;max-width:50px}.dw-robotics .r-ftc-event-date{min-width:42px}}
