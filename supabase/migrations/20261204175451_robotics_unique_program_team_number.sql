@@ -1,0 +1,1 @@
+create unique index if not exists trackers_robotics_program_number_unique on public.trackers ((upper(split_part(name, ' ', 1))), ((substring(name from '^[A-Za-z]+ #([0-9]{1,7}) · '))::integer)) where name ~* '^(FTC|FRC|FLL) #[0-9]{1,7} · .+ · [0-9]{4}[–-][0-9]{2}$';

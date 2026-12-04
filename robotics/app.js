@@ -136,7 +136,7 @@ function metric(label,value,green=false){const c=e('div',undefined,'r-card');c.a
 function progress(parent,spent,budget){if(!budget)return;const track=e('div',undefined,'r-track'),fill=e('div',undefined,'r-fill');fill.style.width=Math.max(0,Math.min(100,spent/budget*100))+'%';track.append(fill);parent.append(track)}
 function row(label,value){const n=e('div',undefined,'r-row');n.append(e('span',t(label)),e('strong',value));return n}
 function render(){if(!session){renderAuth();return}const main=shell();if(page==='teams'){renderTeams(main);return}if(page==='settings'){renderSettings(main);return}if(page==='more'){heading(main,t('More'));renderMore(main);return}if(!team&&page!=='overview'){renderTeams(main);return}switch(page){case 'overview':renderOverview(main);break;case 'budgets':renderBudgets(main);break;case 'purchases':renderRecords(main,'purchase','Purchases');break;case 'approvals':renderRecords(main,'request','Approvals');break;case 'reimbursements':renderRecords(main,'reimbursement','Reimbursements');break;case 'sponsors':renderSponsors(main);break;case 'reports':renderReports(main);break;case 'members':renderMembers(main);break;case 'chat':renderChat(main);break;case 'events':renderSchedule(main,false);break}}
-function renderTeams(main){heading(main,t('teams'),b('FTC Directory',openFtcDirectory),b('refresh',()=>task(async()=>{await refreshTeams();render()})),b('create',createTeam,true));if(!teams.length){const c=homeSection('empty');c.append(e('p',t('emptyHint')),b('create',createTeam,true));main.append(c,homeQuickActions());return}const list=e('div',undefined,'r-list');for(const x of teams){const info=parse(x.name),n=e('button',undefined,'r-card');n.type='button';n.append(e('div',info.program+' #'+info.number+' · '+info.season,'r-eyebrow'),e('h2',info.name),e('small',String(x.memberCount||0)+' · '+t('Members')));n.onclick=()=>task(()=>loadTeam(x.id));const tile=e('article',undefined,'r-team-record');
+function renderTeams(main){heading(main,t('teams'),b('refresh',()=>task(async()=>{await refreshTeams();render()})),b('create',createTeam,true));if(!teams.length){const c=homeSection('empty');c.append(e('p',t('emptyHint')),b('create',createTeam,true));main.append(c,homeQuickActions());return}const list=e('div',undefined,'r-list');for(const x of teams){const info=parse(x.name),n=e('button',undefined,'r-card');n.type='button';n.append(e('div',info.program+' #'+info.number+' · '+info.season,'r-eyebrow'),e('h2',info.name),e('small',String(x.memberCount||0)+' · '+t('Members')));n.onclick=()=>task(()=>loadTeam(x.id));const tile=e('article',undefined,'r-team-record');
  const badge=e('span',undefined,'r-team-number r-team-art');if(x.robotics_profile?.logo){badge.append(sponsorLogo({sponsor_logo:x.robotics_profile.logo},true));}else badge.append(icon('teams'));tile.dataset.current=String(x.id===team?.id);
  tile.append(badge,n);const meta=e('div',undefined,'r-team-trailing');const count=Number(x.memberCount||0);meta.append(e('span',String(count)+' '+t('Members'),'r-team-member-count'),e('span','›','r-team-arrow'));tile.append(meta);
  if(x.role==='owner'){
@@ -499,8 +499,52 @@ function changeStatus(r,status){task(async()=>{
  try{await refresh()}catch(err){if(team?.id===teamId&&session?.user?.id===who)render();throw err}
 })}
 function modal(title){if(dialog?.open)dialog.close();const d=e('dialog',undefined,'r-dialog');const heading=e('h2',t(title));heading.id='r-dialog-title';d.setAttribute('aria-labelledby',heading.id);d.append(heading);const f=e('form',undefined,'r-form');d.append(f);const status=e('p',undefined,'r-message');status.setAttribute('role','status');d.append(status);document.body.append(d);d.addEventListener('close',()=>{if(loadingNode.parentNode===d)document.body.append(loadingNode);d.remove();syncLoaderHost()});d.showModal();dialog=d;syncLoaderHost();return{d,f,status}}
-function formActions(f,d,handler){const formOwner=session?.user?.id,formTeam=team?.id;const actions=e('div',undefined,'r-actions r-wide'),save=b('Save',()=>{},true);save.type='submit';actions.append(b('Close',()=>d.close()),save);f.append(actions);f.onsubmit=async ev=>{ev.preventDefault();if(!f.reportValidity()||save.disabled)return;if(formOwner!==session?.user?.id||formTeam!==team?.id){d.close();return}save.disabled=true;const done=beginLoading();try{await handler();d.close()}catch(err){d.querySelector('[role=status]').textContent=err.message}finally{save.disabled=false;done()}}}
-function createTeam(){const {d,f}=modal('create');const name=field(f,'name',input('name','text',{required:true,maxLength:45}),true),number=field(f,'number',input('number','text',{required:true,pattern:'[0-9]{1,7}',inputMode:'numeric'})),program=field(f,'program',select('program',[['FTC','FTC'],['FRC','FRC'],['FLL','FLL']]));const y=new Date().getMonth()>=6?new Date().getFullYear():new Date().getFullYear()-1;const season=field(f,'season',input('season','text',{required:true,pattern:'[0-9]{4}[–-][0-9]{2}',value:y+'–'+String(y+1).slice(-2)}));const cur=field(f,'currency',select('currency',['USD','CAD','EUR','GBP','ILS','AUD','JPY','CNY','INR','MXN','BRL','KRW','CHF','SEK','NOK','PLN','TRY','AED','ZAR'].map(c=>[c,c]))),budget=field(f,'budget',input('budget','number',{required:true,min:'0.01',step:'0.01',max:'10000000000'}));attachFtcAutocomplete(f,name,number,program);let created=null;formActions(f,d,async()=>{const title=program.value+' #'+number.value+' · '+name.value.trim()+' · '+season.value.replace('-','–');if(!parse(title)||title.length>80)throw Error('Invalid team name');if(!created)created=await api('trackers','POST',{name:title,currency:cur.value,entries:[]});await api('trackers/'+created.id+'/budget','PATCH',{amount:Number(budget.value)});await refreshTeams();await loadTeam(created.id)})}
+function formActions(f,d,handler){const formOwner=session?.user?.id,formTeam=team?.id;const actions=e('div',undefined,'r-actions r-wide'),save=b('Save',()=>{},true);save.type='submit';actions.append(b('Close',()=>d.close()),save);f.append(actions);f.onsubmit=async ev=>{ev.preventDefault();if(!f.reportValidity()||save.disabled)return;if(formOwner!==session?.user?.id||formTeam!==team?.id){d.close();return}save.disabled=true;const done=beginLoading();try{await handler();d.close()}catch(err){d.querySelector(':scope > .r-message').textContent=err.message}finally{save.disabled=false;done()}}}
+const duplicateTeamMessage="Team Tracker is already created. To access this team's tracker, please contact the owner or a member to be added to it.";
+function createTeam(){
+ const {d,f,status}=modal('create');d.classList.add('r-polished-dialog');
+ const program=field(f,'program',select('program',[['FTC','FTC'],['FRC','FRC'],['FLL','FLL']]));
+ const searchHost=e('section',undefined,'r-wide');f.append(searchHost);
+ const name=field(f,'name',input('name','text',{required:true,maxLength:45}),true),number=field(f,'number',input('number','text',{required:true,pattern:'[0-9]{1,7}',inputMode:'numeric'}));
+ const availability=e('p',undefined,'r-wide r-message');availability.setAttribute('aria-live','polite');f.append(availability);
+ const y=new Date().getMonth()>=6?new Date().getFullYear():new Date().getFullYear()-1;
+ const season=field(f,'season',input('season','text',{required:true,pattern:'[0-9]{4}[–-][0-9]{2}',value:y+'–'+String(y+1).slice(-2)}));
+ const cur=field(f,'currency',select('currency',['USD','CAD','EUR','GBP','ILS','AUD','JPY','CNY','INR','MXN','BRL','KRW','CHF','SEK','NOK','PLN','TRY','AED','ZAR'].map(c=>[c,c]))),budget=field(f,'budget',input('budget','number',{required:true,min:'0.01',step:'0.01',max:'10000000000'}));
+ let created=null,version=0,timer;
+ const identity=()=>program.value+':'+Number(number.value);
+ const clearAvailability=()=>{availability.textContent='';availability.classList.remove('r-error');status.textContent='';number.setCustomValidity('')};
+ async function checkAvailability(){
+  const ticket=++version,key=identity(),n=number.value;
+  clearAvailability();
+  if(!/^[0-9]{1,7}$/.test(n)||Number(n)<1||created)return;
+  try{
+   const {data}=await sb.auth.getSession();if(!data.session)return;
+   const q=new URLSearchParams({program:program.value,number:n});
+   const res=await fetch('/api/robotics-team-availability?'+q,{headers:{Authorization:'Bearer '+data.session.access_token},cache:'no-store'});
+   if(!res.ok)return;
+   const result=await res.json();
+   if(ticket!==version||key!==identity()||!d.open||created)return;
+   if(result.available===false){availability.textContent=duplicateTeamMessage;availability.classList.add('r-error');number.setCustomValidity(duplicateTeamMessage);}
+  }catch{/* The database unique index still enforces availability on submit. */}
+ }
+ const search=ftcSearchBox(item=>{name.value=String(item.name).slice(0,45);number.value=String(item.team_number);clearTimeout(timer);checkAvailability();});
+ searchHost.append(e('h3','Find your FTC team'),search);
+ const changeProgram=()=>{searchHost.hidden=program.value!=='FTC';clearTimeout(timer);checkAvailability()};
+ program.addEventListener('change',changeProgram);
+ number.addEventListener('input',()=>{version++;clearAvailability();clearTimeout(timer);timer=setTimeout(checkAvailability,400)});
+ number.addEventListener('blur',()=>{clearTimeout(timer);checkAvailability()});
+ changeProgram();
+ formActions(f,d,async()=>{
+  if(Number(number.value)<1)throw Error('Invalid team number.');
+  const title=program.value+' #'+Number(number.value)+' · '+name.value.trim()+' · '+season.value.replace('-','–');
+  if(!parse(title)||title.length>80)throw Error('Invalid team name');
+  if(!created)created=await api('trackers','POST',{name:title,currency:cur.value,entries:[]});
+  version++;
+  await api('trackers/'+created.id+'/budget','PATCH',{amount:Number(budget.value)});
+  await refreshTeams();await loadTeam(created.id);
+ });
+ const save=f.querySelector('button[type=submit]');if(save)save.textContent=t('create');
+}
 function editBudget(){const {d,f}=modal('budget');const amount=field(f,'budget',input('amount','number',{required:true,min:'0.01',max:'10000000000',step:'0.01',value:team.budget??''}),true);formActions(f,d,async()=>{await api(endpoint('budget'),'PATCH',{amount:Number(amount.value)});await refresh()})}
 function recordForm(kind){if(!team)return;if(kind==='department'){departmentForm();return;}if(kind==='funding'){sponsorForm(null,'pledged',page==='sponsors'?effectiveScope():[team.id]);return;}const {d,f}=modal(({department:'Add department',purchase:'Purchases',request:'Approvals',reimbursement:'Reimbursements',funding:'Add sponsorship',saving:'Cost savings'})[kind]);const title=field(f,kind==='funding'?'Sponsorship or grant name':'Name',input('title','text',{required:true,maxLength:120}),true),amount=field(f,'Amount',input('amount','number',{required:true,min:kind==='department'?'0':'0.01',step:'0.01',max:'10000000000'}));let dep=null,vendor=null,when=null,notes=null,file=null,status=null;if(!['department','funding'].includes(kind))dep=field(f,'Department',select('department',[['','uncategorized'],...departmentNames().map(n=>[n,n])]));if(kind!=='department'){vendor=field(f,kind==='funding'?'Sponsor':'Vendor',input('vendor','text',{maxLength:120}));when=field(f,'Date',input('date','date',{required:true,value:date()}));notes=field(f,kind==='funding'?'Contact and follow-up notes':'Notes',Object.assign(e('textarea'),{name:'notes',maxLength:1000}),true)}if(kind==='funding')status=field(f,'Status',select('status',[['pledged','Pledged'],['received','Received']]));if(['purchase','request','reimbursement'].includes(kind))file=field(f,'Receipt',input('receipt','file',{accept:'image/png,image/jpeg,image/webp'}),true);formActions(f,d,async()=>{let receipt=null;if(file?.files?.[0]){const item=file.files[0];if(item.size>1000000||!['image/png','image/jpeg','image/webp'].includes(item.type))throw Error('Choose a PNG, JPEG or WebP image under 1 MB.');receipt=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(item)})}await api(endpoint('robotics'),'POST',{kind,title:title.value.trim(),amount:Number(amount.value),department:dep?.value||'',vendor:vendor?.value||'',date:when?.value||date(),notes:notes?.value||'',status:status?.value,receipt});await refresh()})}
 function newMenu(){if(!team){createTeam();return}const {d,f}=modal('Add');d.classList.add('r-add-menu-dialog','r-polished-dialog');d.insertBefore(e('p',t('What would you like to create?'),'r-dialog-subtitle'),f);

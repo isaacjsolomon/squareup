@@ -416,10 +416,14 @@ headers: {
 
     const data = await r.json().catch(() => []);
 
-    if (!r.ok)
-      throw new Error(
-        data.message || data.error || 'Database request failed'
-      );
+    if (!r.ok) {
+      if (table === 'trackers' && data.code === '23505' && String(data.message || '').includes('trackers_robotics_program_number_unique')) {
+        const error = new Error("Team Tracker is already created. To access this team's tracker, please contact the owner or a member to be added to it.");
+        error.status = 409;
+        throw error;
+      }
+      throw new Error(data.message || data.error || 'Database request failed');
+    }
 
 
 // Send categorized push alerts when new notifications are saved.
@@ -2262,6 +2266,17 @@ if (
 
 
     
+    // Only return existence, never private tracker details or owner information.
+    if (parts[0] === 'robotics-team-availability' && parts.length === 1) {
+      if (method !== 'GET') return fail('Method not allowed', 405);
+      const query = new URL(request.url).searchParams;
+      const program = String(query.get('program') || '').toUpperCase();
+      const number = String(query.get('number') || '');
+      if (!['FTC','FRC','FLL'].includes(program) || !/^[0-9]{1,7}$/.test(number) || Number(number) < 1) return fail('Invalid team number.', 400);
+      const existing = await db('trackers', {select:'id',filters:{name:'imatch.^'+program+' #0*'+Number(number)+' · .+ · [0-9]{4}[–-][0-9]{2}$'},limit:1});
+      return json({available:existing.length===0});
+    }
+
     if (parts[0] !== 'trackers')
       return fail('Not found', 404);
 
@@ -5520,7 +5535,7 @@ if (targetId === me.id) {
   } catch (e) {
     return fail(
       e.message || 'Unexpected server error',
-      500
+      e.status === 409 ? 409 : 500
     );
   }
 }
