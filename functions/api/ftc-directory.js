@@ -45,6 +45,26 @@ export function countryName(value){
  return v;
 }
 const regionCode=value=>clean(value,80).toUpperCase();
+const stateNames=Object.fromEntries('AL:Alabama|AK:Alaska|AZ:Arizona|AR:Arkansas|CA:California|CO:Colorado|CT:Connecticut|DE:Delaware|DC:District of Columbia|FL:Florida|GA:Georgia|HI:Hawaii|ID:Idaho|IL:Illinois|IN:Indiana|IA:Iowa|KS:Kansas|KY:Kentucky|LA:Louisiana|ME:Maine|MD:Maryland|MA:Massachusetts|MI:Michigan|MN:Minnesota|MS:Mississippi|MO:Missouri|MT:Montana|NE:Nebraska|NV:Nevada|NH:New Hampshire|NJ:New Jersey|NM:New Mexico|NY:New York|NC:North Carolina|ND:North Dakota|OH:Ohio|OK:Oklahoma|OR:Oregon|PA:Pennsylvania|RI:Rhode Island|SC:South Carolina|SD:South Dakota|TN:Tennessee|TX:Texas|UT:Utah|VT:Vermont|VA:Virginia|WA:Washington|WV:West Virginia|WI:Wisconsin|WY:Wyoming'.split('|').map(s=>s.split(':')));
+const provinceNames=Object.fromEntries('AB:Alberta|BC:British Columbia|MB:Manitoba|NB:New Brunswick|NL:Newfoundland and Labrador|NS:Nova Scotia|NT:Northwest Territories|NU:Nunavut|ON:Ontario|PE:Prince Edward Island|QC:Quebec|SK:Saskatchewan|YT:Yukon'.split('|').map(s=>s.split(':')));
+const searchNormalize=value=>String(value??'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+export function eventMatchesSearch(event,query){
+ const q=searchNormalize(query);if(!q)return true;
+ const country=countryName(event.country),region=regionCode(event.region),state=String(event.state||'').toUpperCase();
+ const names=country==='United States'?stateNames:country==='Canada'?provinceNames:{};
+ const regionNames=region.startsWith('US')?stateNames:region.startsWith('CA')?provinceNames:{};
+ const stateName=names[state]||regionNames[region.slice(2,4)]||'';
+ const nyc=region.startsWith('USNYNY')||/\bNYC\b/i.test(event.name||'')||/^(New York|Brooklyn|Bronx|Queens|Staten Island|Manhattan)$/i.test(event.city||'');
+ const text=searchNormalize([event.name,event.code,event.region,event.country,country,event.city,event.state,stateName,event.venue,event.type,nyc?'NYC New York City':''].filter(Boolean).join(' '));
+ return text.includes(q)||q.split(' ').every(word=>text.split(' ').includes(word));
+}
+export function eventTypeOptions(events,extraTypes=[]){
+ const byKey=new Map();
+ for(const value of [...events.map(event=>event.type),...extraTypes]){
+  const name=clean(value,80);if(name&&!byKey.has(name.toLowerCase()))byKey.set(name.toLowerCase(),name);
+ }
+ return [...byKey.values()].sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base'}));
+}
 const uniqueValues=values=>[...new Set(values.filter(Boolean))].sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base'}));
 export function teamGeography(data){
  const teams=Array.isArray(data?.teams)?data.teams:[];
@@ -55,11 +75,11 @@ export function geographyOptions(eventGroups=[],extras=[]){
  for(const group of eventGroups)for(const event of group||[]){
   countries.push(countryName(event.country));regions.push(regionCode(event.region));types.push(clean(event.type,80));
  }
- for(const extra of extras){countries.push(...(extra?.countries||[]).map(countryName));regions.push(...(extra?.regions||[]).map(regionCode))}
- return {countries:uniqueValues(countries),regions:uniqueValues(regions),types:uniqueValues(types)};
+ for(const extra of extras){countries.push(...(extra?.countries||[]).map(countryName));regions.push(...(extra?.regions||[]).map(regionCode));types.push(...(extra?.types||[]))}
+ return {countries:uniqueValues(countries),regions:uniqueValues(regions),types:eventTypeOptions([],types)};
 }
 async function seasonEvents(env,season,number=''){
- return cache(env,season+':events-v3:'+(number||'all'),21600000,async()=>eventRows(await first(env,'/'+season+'/events',number?{teamNumber:number}:{})));
+ return cache(env,season+':events-v4:'+(number||'all'),1800000,async()=>eventRows(await first(env,'/'+season+'/events',number?{teamNumber:number}:{})));
 }
 // Supplement worldwide current-season events with official region allocations, leagues,
 // and the preceding season. These are filter options only; event results remain current-season.
@@ -131,8 +151,8 @@ async function handleRequest({request,env}){
    const geo=geographyOptions([events,worldwide.status==='fulfilled'?worldwide.value:[]],[...(supplement.status==='fulfilled'?[supplement.value]:[]),...(registered.status==='fulfilled'?registered.value:[])]);
    const q=clean(u.searchParams.get('q'),80).toLowerCase(),country=countryName(u.searchParams.get('country')),region=regionCode(u.searchParams.get('region')),type=clean(u.searchParams.get('type'),80);
    const scope=u.searchParams.get('scope')||(u.searchParams.get('past')==='1'?'past':'upcoming'),today=new Date().toISOString().slice(0,10);
-   const filtered=events.filter(a=>(scope==='all'||(scope==='past'?(a.end||a.start).slice(0,10)<today:(a.end||a.start).slice(0,10)>=today))&&(!country||countryName(a.country)===country)&&(!region||regionCode(a.region)===region)&&(!type||a.type===type)&&(!q||[a.name,a.code,a.region,a.country,a.city,a.state,a.venue].join(' ').toLowerCase().includes(q))).sort((a,b)=>scope==='past'?b.start.localeCompare(a.start):a.start.localeCompare(b.start));
-   const page=Math.max(1,Math.min(1000,Math.floor(Number(u.searchParams.get('page'))||1)));return json({season,events:filtered.slice((page-1)*30,page*30),total:filtered.length,page,countries:geo.countries,regions:geo.regions,types:geo.types});
+   const filtered=events.filter(a=>(scope==='all'||(scope==='past'?(a.end||a.start).slice(0,10)<today:(a.end||a.start).slice(0,10)>=today))&&(!country||countryName(a.country)===country)&&(!region||regionCode(a.region)===region)&&(!type||a.type.toLowerCase()===type.toLowerCase())&&eventMatchesSearch(a,q)).sort((a,b)=>scope==='past'?b.start.localeCompare(a.start):a.start.localeCompare(b.start));
+   const page=Math.max(1,Math.min(1000,Math.floor(Number(u.searchParams.get('page'))||1)));return json({season,events:filtered.slice((page-1)*30,page*30),total:filtered.length,page,countries:geo.countries,regions:geo.regions,types:eventTypeOptions(worldwide.status==='fulfilled'?worldwide.value:events,events.map(a=>a.type))});
   }
   if(mode==='roster'){
    const code=u.searchParams.get('code')||'';if(!validEvent(code))return json({error:'Invalid event code.'},400);
