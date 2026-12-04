@@ -1936,6 +1936,7 @@ html body #dw-household-create-dialog .dw-household-nav .dw-trip-create-feedback
           <div class="dw-as-payment-list"><div class="dw-as-payment-row"><span class="dw-as-service dw-as-venmo" aria-hidden="true">V</span><strong>Venmo</strong><span id="dw-as-venmo">Not added</span></div><div class="dw-as-payment-row"><span class="dw-as-service dw-as-cashapp" aria-hidden="true">$</span><strong>Cash App</strong><span id="dw-as-cashapp">Not added</span></div><div class="dw-as-payment-row"><span class="dw-as-service dw-as-apple" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18m-14 5h4"/></svg></span><strong>Apple Cash</strong><span id="dw-as-applecash">Not added</span></div></div>
           <button class="settings-action dw-as-edit-pay" type="button" id="dw-as-edit-pay">Manage payment handles</button>
         </div>
+        <div class="settings-panel dw-as-fold" id="settings-experience-panel" data-user-content><h3 data-dw-mode-text="experience">DoWeo Experience</h3><p class="settings-muted" data-dw-mode-text="modeHint">Your choice is saved to your account. You can switch anytime.</p><label class="settings-field"><span data-dw-mode-text="experience">DoWeo Experience</span><select id="settings-experience"><option value="personal" data-dw-mode-text="personal">DoWeo Personal</option><option value="robotics" data-dw-mode-text="robotics">DoWeo Robotics</option></select></label><button type="button" class="settings-action primary" id="settings-experience-save" data-dw-mode-text="saveMode">Save and switch</button><p class="settings-muted" id="settings-experience-status" role="status"></p></div>
         <div class="settings-panel dw-as-language" id="settings-language-panel"><h3 data-dw-language-title>Language</h3><div class="dw-language-preference" data-dw-language-scope><label data-dw-language-title for="settings-language-preference">Language</label><select id="settings-language-preference" data-dw-language-select><option value="auto">Automatic (browser language)</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="he">עברית</option><option value="zh-Hans">简体中文</option><option value="pt">Português</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="ja">日本語</option><option value="ar">العربية</option><option value="ko">한국어</option><option value="hi">हिन्दी</option></select><p data-dw-language-hint>Choose a language. More translations are coming soon.</p></div></div>
         <details class="settings-panel dw-as-desktop-only dw-as-fold"><summary><div class="dw-as-section-title"><span class="dw-as-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 21 7v5c0 5-4 8-9 10-5-2-9-5-9-10V7z"/></svg></span><div><h3>Privacy</h3><p class="settings-muted">Review how your information is used and shared.</p></div></div><span class="dw-as-chevron" aria-hidden="true"></span></summary><div class="dw-as-fold-content"><p class="settings-muted">Your payment handles are shared with members of your shared trackers. Manage notification preferences or review DoWeo’s privacy policy.</p><a class="settings-action" href="/privacy/">Privacy policy</a><button class="settings-action" type="button" id="dw-as-notifications">Notification preferences</button></div></details>
         <details class="settings-panel dw-as-desktop-only dw-as-fold dw-as-danger"><summary><div class="dw-as-section-title"><span class="dw-as-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16m-13 0 1 14h8l1-14M9 7V3h6v4m-5 4v6m4-6v6"/></svg></span><div><h3>Danger Zone</h3><p class="settings-muted">Manage permanent account deletion.</p></div></div><span class="dw-as-chevron" aria-hidden="true"></span></summary><div class="dw-as-fold-content"><p class="settings-muted">Deleting your account also deletes trackers you own for their members. This cannot be undone.</p><button class="settings-action" type="button" id="dw-as-delete-link">Review account deletion</button></div></details>
@@ -2002,7 +2003,7 @@ html body #dw-household-create-dialog .dw-household-nav .dw-trip-create-feedback
     <h1>Welcome to DoWeo!</h1>
     <p class="settings-muted">Set up your new profile before you get started.</p>
     <div class="onboard-panel">
-      <div class="dw-language-preference" data-dw-language-scope><label data-dw-language-title for="onboard-language-preference">Language</label><select id="onboard-language-preference" data-dw-language-select><option value="auto">Automatic (browser language)</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="he">עברית</option><option value="zh-Hans">简体中文</option><option value="pt">Português</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="ja">日本語</option><option value="ar">العربية</option><option value="ko">한국어</option><option value="hi">हिन्दी</option></select><p data-dw-language-hint>Choose a language. More translations are coming soon.</p></div><div class="sq-onboard-steps"><strong>Step 1 of 2:</strong> Set up your profile · <strong>Step 2:</strong> Start sharing expenses</div><form id="onboard-form">
+      <div class="dw-language-preference" data-dw-language-scope><label data-dw-language-title for="onboard-language-preference">Language</label><select id="onboard-language-preference" data-dw-language-select><option value="auto">Automatic (browser language)</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="he">עברית</option><option value="zh-Hans">简体中文</option><option value="pt">Português</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="ja">日本語</option><option value="ar">العربية</option><option value="ko">한국어</option><option value="hi">हिन्दी</option></select><p data-dw-language-hint>Choose a language. More translations are coming soon.</p></div><div class="sq-onboard-steps"><strong>Step 1 of 2:</strong> Set up your profile · <strong>Step 2:</strong> Start sharing expenses</div><form id="onboard-form"><label for="onboard-experience" data-dw-mode-text="chooseMode">How will you use DoWeo?</label><select id="onboard-experience" required><option value="personal" data-dw-mode-text="personal">DoWeo Personal</option><option value="robotics" data-dw-mode-text="robotics">DoWeo Robotics</option></select><p class="settings-muted" data-dw-mode-text="modeHint">Your choice is saved to your account. You can switch anytime.</p>
         <div class="onboard-photo">
           <div id="onboard-avatar" aria-hidden="true">?</div>
           <div><button type="button" class="settings-action" id="onboard-photo-button">Choose profile photo</button>
@@ -2970,7 +2971,7 @@ render();
 // ============ ACCOUNTS (Netlify Identity) ============
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const supabase = createClient("https://pajrdqarszbnrlstoyly.supabase.co", "sb_publishable_iyr6Jv8Xa4FjmkQNANtVUA_xaguZX5q");
-const mapUser = u => u ? ({ id:u.id, email:u.email || "", name:u.user_metadata?.full_name || u.email?.split("@")[0] || "", emailVerified: !!u.email_confirmed_at, confirmedAt:u.email_confirmed_at, createdAt:u.created_at, authProvider:u.app_metadata?.provider || "" }) : null;
+const mapUser = u => u ? ({ id:u.id, email:u.email || "", name:u.user_metadata?.full_name || u.email?.split("@")[0] || "", emailVerified: !!u.email_confirmed_at, confirmedAt:u.email_confirmed_at, createdAt:u.created_at, authProvider:u.app_metadata?.provider || "", experience:u.user_metadata?.doweo_experience === "robotics" ? "robotics" : "personal" }) : null;
 async function unwrap(p) { const {data,error}=await p; if(error) throw error; return data; }
 async function login(email,password) { const data=await unwrap(supabase.auth.signInWithPassword({email,password})); return mapUser(data.user); }
 async function signup(email,password,metadata) { const data=await unwrap(supabase.auth.signUp({email,password,options:{data:metadata || {},emailRedirectTo:location.origin+"/?setup=1"}})); return mapUser(data.user); }
@@ -2982,13 +2983,41 @@ async function refreshSession() { return supabase.auth.getSession(); }
 async function requestPasswordRecovery(email) { await unwrap(supabase.auth.resetPasswordForEmail(email,{redirectTo:location.origin})); }
 async function updateUser(values) { const data=await unwrap(supabase.auth.updateUser(values)); return mapUser(data.user); }
 async function handleAuthCallback() { const hash=new URLSearchParams(location.hash.slice(1)); if(hash.get("type")==="recovery") return {type:"recovery"}; const query=new URLSearchParams(location.search); if(query.has("code")) { await supabase.auth.exchangeCodeForSession(query.get("code")); history.replaceState(null,"",location.pathname); } return null; }
-async function loginWithGoogle() { const {data,error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}}); if(error) throw error; return data; }
+async function loginWithGoogle() { const {data,error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+"/"}}); if(error) throw error; return data; }
 const AuthError=Error, MissingIdentityError=Error;
 async function authHeaders(extra={}) { const {data}=await supabase.auth.getSession(); return {...extra,...(data.session?.access_token ? {Authorization:"Bearer "+data.session.access_token} : {})}; }
 
 var $ = function (id) { return document.getElementById(id); };
 var authMode = "login"; // "login" | "signup" | "forgot" | "reset"
 var currentUser = null;
+var experienceRedirecting=false;
+function openRobotics(){
+ if(experienceRedirecting)return;
+ experienceRedirecting=true;
+ const url=new URL('/robotics/',location.origin);
+ const params=new URLSearchParams(location.search);
+ for(const key of ['join','team'])if(params.has(key))url.searchParams.set(key,params.get(key));
+ const join=typeof pendingJoin==='function'?pendingJoin():null;
+ if(join&&!url.searchParams.has('join'))url.searchParams.set('join',join);
+ location.replace(url.href);
+}
+function applyExperience(user){
+ if(!user||authMode==='reset'||location.hash.includes('type=recovery')||new URLSearchParams(location.search).get('type')==='recovery')return;
+ if(user.experience==='robotics')openRobotics();
+}
+$('settings-experience-save').addEventListener('click',async function(){
+ const status=$('settings-experience-status'),mode=$('settings-experience').value,owner=currentUser?.id;
+ if(!owner||!['personal','robotics'].includes(mode))return;
+ this.disabled=true;status.textContent='';
+ try{
+  const saved=await updateUser({data:{doweo_experience:mode}});
+  if(currentUser?.id!==owner||saved?.id!==owner||saved.experience!==mode)throw Error('Preference was not saved');
+  currentUser.experience=mode;
+  if(mode==='robotics')openRobotics();
+  else status.textContent=window.DoWeoRoboticsText?.('Save')||'Saved';
+ }catch(_){status.textContent=window.DoWeoRoboticsText?.('error')||'Could not save. Please try again.';}
+ finally{this.disabled=false;}
+});
 var resendEmail = "";
 var resendUntil = 0;
 var resendTimer = null;
@@ -3109,6 +3138,8 @@ function showUser(user) {
     try { localStorage.setItem("doweo-last-provider", user.authProvider); } catch (_) {}
   }
   currentUser = user || null;
+  if(user)$('settings-experience').value=user.experience;
+  applyExperience(user);
   document.body.classList.toggle("sq-auth-guest",!loggedIn);
   document.documentElement.classList.remove("sq-auth-loading");
   $("guest-auth-button").hidden = loggedIn;
@@ -3245,7 +3276,7 @@ $("auth-form").addEventListener("submit", async function (e) {
   }
 });
 
-onAuthChange(function (event, user) { showUser(user); if (event === "PASSWORD_RECOVERY") openAuth("reset"); else if (user) maybeShowOnboarding(user); });
+onAuthChange(function (event, user) { if(event==="PASSWORD_RECOVERY")openAuth("reset"); showUser(user); if (event !== "PASSWORD_RECOVERY" && user && !experienceRedirecting) maybeShowOnboarding(user); });
 
 
 // New-signup-only onboarding: existing logins never trigger this page.
@@ -3278,6 +3309,7 @@ async function maybeShowOnboarding(user) {
   }
   if (onboardingUserId === user.id) return;
   onboardingUserId = user.id;
+  $('onboard-experience').value = new URLSearchParams(location.search).get('mode')==='robotics'?'robotics':user.experience;
   $('onboard-display').value = user.name || '';
   $('onboard-username').value = '';
   $('onboard-venmo').value = '';
@@ -3328,13 +3360,18 @@ $('onboard-form').addEventListener('submit',async function(e) {
       if (!response.ok) throw new Error(photoResult.error || 'Could not save your profile photo. Please try again.');
       await afterPhotoChange(photoResult.photo);
     }
-    await unwrap(supabase.auth.updateUser({data:{full_name:profile.displayName}}));
+    const selectedExperience=$('onboard-experience').value==='robotics'?'robotics':'personal';
+    const savedUser=await updateUser({data:{full_name:profile.displayName,doweo_experience:selectedExperience}});
+    if(!currentUser||currentUser.id!==savedUser?.id)throw Error('Account changed');
+    currentUser.experience=savedUser.experience;
+    $('settings-experience').value=savedUser.experience;
     currentUser.name=profile.displayName;
     $('who').textContent='Hi, '+profile.displayName;
     store('squareup-pending-new-signup',null);
     onboardingUserId=null; onboardPhotoBlob=null;
     $('onboarding-page').hidden=true;
     settingsRoute('dashboard');
+    if(selectedExperience==='robotics'){openRobotics();return;}
     if(current&&current.id) { try { applyDetail(await api('trackers/'+current.id)); } catch(_) {} }
   } catch(err) {
     $('onboard-message').textContent=err.message||'Could not save. Please try again.';
@@ -5766,7 +5803,7 @@ try {
 var startUser = await getUser();
 showUser(startUser);
 if (!startUser && !currentUser) { await applyBackdrop(); sqSetTrackerLoading(false); }
-if (startUser) maybeShowOnboarding(startUser);
+if (startUser && !experienceRedirecting) maybeShowOnboarding(startUser);
 if (!startUser && pendingJoin() && !$("auth-modal").classList.contains("open")) openAuth("signup");
 // --- Notifications, payment approval and itemized receipt split ---
 var inbox=[];
@@ -7110,7 +7147,7 @@ sqDrawTemplates=function(){sqOriginalDrawTemplates();var box=document.getElement
 sqDrawTemplates();
 
 // DoWeo Events: initialize within the existing authenticated app module.
-import('./squareup-events.js').then(module => module.initEvents({api, getTrackers: () => trackers, getUser: () => currentUser})).catch(error => console.error('Events unavailable',error));
+import('/squareup-events.js').then(module => module.initEvents({api, getTrackers: () => trackers, getUser: () => currentUser})).catch(error => console.error('Events unavailable',error));
 
 </script>
 <nav aria-label="Mobile navigation" class="sq-mobile-nav"><button class="active" data-target="nav-home" type="button"><span class="sq-m-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"></path><path d="M7 10v-1m10 1V9"></path></svg></span>Home</button><button data-target="nav-trackers" type="button"><span class="sq-m-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><path d="m4 7 2 2 3-4"></path><path d="M12 7h9"></path><circle cx="6" cy="17" r="2"></circle><path d="M12 17h9"></path></svg></span>Trackers</button><button class="sq-add" data-target="quick-expense" type="button"><span class="sq-m-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg></span>Add</button><button id="dw-chat-nav" type="button" aria-label="Open chats"><span class="sq-m-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linejoin="round" d="M21 11.4c0 4.8-4 8.4-9 8.4a11 11 0 0 1-3.6-.6l-4.7 1.5 1.3-4.2a8 8 0 0 1-2-5.1C3 6.7 7 3 12 3s9 3.7 9 8.4Z"/><g fill="currentColor" stroke="none"><circle cx="8" cy="11.5" r="1"/><circle cx="12" cy="11.5" r="1"/><circle cx="16" cy="11.5" r="1"/></g></svg></span>Chat</button><button id="sqev-mobile-nav" type="button" aria-label="Open Events"><span class="sq-m-icon" aria-hidden="true">◈</span>Events</button><button id="sq-mobile-more" type="button" aria-haspopup="dialog" aria-controls="sq-mobile-more-sheet"><span class="sq-m-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span>More</button><button data-target="nav-profile" type="button"><span class="sq-m-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path></svg></span>Account</button></nav>
@@ -11631,9 +11668,9 @@ document.getElementById('ac-log').addEventListener('click',function(){
 
 
 
-<script src="doweo-i18n.js?v=20261122-backdrop-colors-v1" defer></script>
-<script src="doweo-translations.js?v=20261122-backdrop-colors-v1" defer></script>
-<script src="doweo-localize-ui.js?v=20261122-backdrop-colors-v1" defer></script>
+<script src="/doweo-i18n.js?v=20261122-backdrop-colors-v1" defer></script>
+<script src="/doweo-translations.js?v=20261122-backdrop-colors-v1" defer></script>
+<script src="/doweo-localize-ui.js?v=20261122-backdrop-colors-v1" defer></script>
 
 
 
@@ -17083,9 +17120,16 @@ html body.analytics-view #analytics-page#analytics-page [hidden]{display:none!im
  window.dwPageBackHistory={back:goBack,depth:()=>stack.length};
 })();
 </script>
-<link rel="stylesheet" href="/robotics/theme.css?v=1">
-<script defer src="/robotics/locales.js?v=1"></script>
+<link rel="stylesheet" href="/robotics/theme.css?v=3">
+<script defer src="/robotics/locales.js?v=3"></script>
 <script defer src="/robotics/workspace.js?v=1"></script>
+<script>
+(function(){
+ function localizeExperience(){document.querySelectorAll('[data-dw-mode-text]').forEach(node=>{if(window.DoWeoRoboticsText)node.textContent=window.DoWeoRoboticsText(node.dataset.dwModeText);});}
+ document.addEventListener('DOMContentLoaded',localizeExperience);
+ document.addEventListener('doweo:languagechange',localizeExperience);
+})();
+</script>
 </body>
 </html>
 

@@ -49,3 +49,5 @@ body.dw-robotics-active{overflow:hidden!important}
 .dw-robotics footer a{color:var(--r-muted)}
 @media(max-width:700px){.dw-robotics .r-header{padding:14px 16px;flex-wrap:wrap}.dw-robotics .r-main{padding:24px 16px 40px}.dw-robotics .r-hero{grid-template-columns:1fr;padding:25px 20px;gap:20px}.dw-robotics .r-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dw-robotics .r-grid .r-card:last-child:nth-child(3){grid-column:1/-1}.dw-robotics .r-card{padding:15px}.dw-robotics .r-language{max-width:132px}.dw-robotics .r-form{grid-template-columns:1fr}.dw-robotics .r-actions{gap:8px}.dw-robotics .r-hero p{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.dw-robotics *{scroll-behavior:auto!important}}
+
+#settings-experience-panel{grid-column:1/-1!important}#settings-experience-panel select,#onboard-experience{width:100%;min-height:46px;border-radius:10px;border:1px solid #355E72;background:#173750!important;color:#F3F8FC!important;color-scheme:dark;padding:10px 12px;box-sizing:border-box}#settings-experience-panel .settings-action{margin-top:12px}

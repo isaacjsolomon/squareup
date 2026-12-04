@@ -86,6 +86,10 @@ jobs:
           node --check .pages-output/robotics/landing.js
           node --check .pages-output/robotics/workspace.js
           node --input-type=module --check < .pages-output/robotics/app.js
+          grep -Fq 'doweo_experience' .pages-output/index.html
+          grep -Fq 'settings-experience-save' .pages-output/index.html
+          grep -Fq 'doweo_experience' .pages-output/robotics/app.js
+          grep -Fq 'modeCard()' .pages-output/robotics/app.js
           node --input-type=module --check < 'functions/api/[[path]].js'
           test -s .pages-output/robotics/app.css
           test -s .pages-output/robotics/manifest.webmanifest
@@ -234,7 +238,7 @@ jobs:
                   if(hash(await get(base+'/'+url))!==hash(readFileSync('.pages-output/'+file,'utf8')))throw Error('Stale or incorrect '+file+' at '+base);
                 }
                 const robotics=await get(base+'/robotics/?release='+release);
-                if(!robotics.includes('/robotics/app.js?v=2')||!robotics.includes('/robotics/app.css?v=2'))throw Error('Robotics route missing at '+base);
+                if(!robotics.includes('/robotics/app.js?v=3')||!robotics.includes('/robotics/app.css?v=2'))throw Error('Robotics route missing at '+base);
                 for(const file of ['robotics/theme.css','robotics/locales.js','robotics/app.js','robotics/app.css','robotics/manifest.webmanifest']){
                   if(hash(await get(base+'/'+file+'?release='+release))!==hash(readFileSync('.pages-output/'+file,'utf8')))throw Error('Stale robotics asset '+file+' at '+base);
                 }
