@@ -71,3 +71,55 @@
 .dw-robotics .r-home-empty{margin:10px 0 4px;min-height:48px;display:flex;align-items:center;font-size:14px}
 @media(min-width:761px) and (max-width:1160px){.dw-robotics .r-app-shell{grid-template-columns:210px minmax(0,1fr)}.dw-robotics .r-main.r-page{padding-inline:20px}.dw-robotics .r-top{padding-inline:20px}.dw-robotics .r-top-tabs button{font-size:12px}.dw-robotics .r-home-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.dw-robotics .r-stat-icon{display:none}.dw-robotics .r-home-columns{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(max-width:760px){.dw-robotics .r-top{padding:12px 15px;min-height:58px;flex-wrap:nowrap;gap:9px}.dw-robotics .r-top .r-mobile-only{display:flex;min-width:0;font-size:15px;gap:6px}.dw-robotics .r-top .r-mobile-only span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dw-robotics .r-top-tabs{display:none}.dw-robotics .r-top-tools{gap:7px}.dw-robotics .r-top-tools select{width:104px;min-height:38px;font-size:12px;padding:6px}.dw-robotics .r-account-tool{width:36px;height:36px;flex-basis:36px;font-size:14px}.dw-robotics .r-main.r-page{padding:12px 14px 35px}.dw-robotics .r-home-page{gap:12px}.dw-robotics .r-home-hero{padding:19px;min-height:154px;align-items:flex-start;flex-direction:column;gap:10px}.dw-robotics .r-home-hero h1{font-size:28px}.dw-robotics .r-home-date{font-size:12px}.dw-robotics .r-home-hero .r-actions{flex-wrap:wrap}.dw-robotics .r-home-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.dw-robotics .r-home-stat{padding:14px 13px}.dw-robotics .r-home-stat-primary{grid-column:1/-1}.dw-robotics .r-home-stat-primary .r-hero-metric{font-size:33px}.dw-robotics .r-home-stat .r-value{font-size:22px}.dw-robotics .r-stat-icon{width:32px;height:32px;flex-basis:32px}.dw-robotics .r-home-stat:not(.r-home-stat-primary) .r-stat-icon{display:none}.dw-robotics .r-home-columns{grid-template-columns:1fr;gap:12px}.dw-robotics .r-home-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dw-robotics .r-quick-action{padding:9px;gap:7px;font-size:12px;min-height:58px}.dw-robotics .r-quick-icon{width:31px;height:31px;flex-basis:31px}.dw-robotics .r-quick-icon svg{width:18px;height:18px}.dw-robotics .r-home-section-head h2{font-size:17px}.dw-robotics .r-home-section-head{margin-bottom:10px}.dw-robotics .r-team-tile{min-width:175px}.dw-robotics .r-team-create{min-width:150px}}
+
+/* Use the same persistent navy rail, pale desktop tabs and ocean artwork as Personal. */
+.dw-robotics .r-side .r-brand {font-size:21px;letter-spacing:-.045em}
+.dw-robotics .r-side .r-brand img {width:40px;height:40px}
+.dw-robotics .r-sidebar-nav {gap:2px}
+.dw-robotics .r-sidebar-nav .r-nav-item {border-radius:8px;font-weight:550}
+.dw-robotics .r-sidebar-nav .r-nav-item[aria-current=page] {background:#204158;box-shadow:inset 3px 0 #60f1ad;color:#f3f8fc}
+.dw-robotics .r-sidebar-nav .r-nav-item:nth-child(3),
+.dw-robotics .r-sidebar-nav .r-nav-item:nth-child(9) {margin-top:12px}
+.dw-robotics .r-side-bottom {border-top:1px solid #355e72;padding-top:12px}
+.dw-robotics .r-side-bottom button.r-button {border:0;text-align:start;min-height:36px}
+.dw-robotics .r-page .r-titlebar {padding-block:12px 22px;border-bottom:1px solid #355e72;align-items:end}
+.dw-robotics .r-eyebrow {text-transform:none;letter-spacing:.02em;color:#abc6d7;font-weight:550}
+.dw-robotics .r-page h1 {letter-spacing:-.045em}
+.dw-robotics .r-page h2 {font-size:19px;letter-spacing:-.025em}
+.dw-robotics .r-page .r-section {background:transparent;border:0;border-top:1px solid #355e72;border-radius:0;padding:20px 0}
+.dw-robotics .r-page .r-home-section {border:0;padding:0}
+.dw-robotics .r-home-hero {background-image:linear-gradient(90deg,#0a1b2ef5,#102b4066),url('/images/onboarding-ocean.jpg');border:0}
+.dw-robotics .r-home-stats {gap:0;border-block:1px solid #355e72}
+.dw-robotics .r-home-stat {border:0;border-radius:0;background:transparent}
+.dw-robotics .r-home-stat + .r-home-stat {border-inline-start:1px solid #355e72}
+.dw-robotics .r-home-stat .r-stat-icon {background:transparent}
+.dw-robotics .r-quick-action {background:transparent;border:0;border-bottom:1px solid #355e72;border-radius:0;padding-inline:0}
+.dw-robotics .r-quick-icon {border-radius:50%;background:#173750}
+.dw-robotics .r-team-tile {background:#102b40;border-radius:10px}
+.dw-robotics .r-data th {background:#102b40;color:#abc6d7;font-size:13px}
+.dw-robotics .r-data td {padding-block:16px;font-variant-numeric:tabular-nums}
+.dw-robotics .r-data tbody tr:hover {background:#102b40}
+.dw-robotics .r-list {grid-template-columns:1fr;gap:0}
+.dw-robotics .r-list button.r-card {background:transparent;border:0;border-bottom:1px solid #355e72;border-radius:0;padding:16px 8px}
+.dw-robotics .r-list button.r-card:hover {background:#102b40}
+.dw-robotics .r-list .r-eyebrow {margin-bottom:4px}
+.dw-robotics .r-auth {background:#102b40}
+.dw-robotics .r-main > .r-hero {background:linear-gradient(90deg,#0a1b2eee,#102b4077),url('/images/onboarding-ocean.jpg') center/cover}
+.dw-robotics :is(a,button,select,input,textarea):focus-visible {outline:2px solid #60f1ad;outline-offset:2px}
+@media (min-width:761px) {
+  .dw-robotics .r-top {background:#f3f8fc;color:#102b40;padding-block:10px;min-height:66px}
+  .dw-robotics .r-top-tabs {background:transparent;border:0;border-radius:0;padding:0}
+  .dw-robotics .r-top-tabs button {color:#204158;border-radius:8px}
+  .dw-robotics .r-top-tabs button[aria-current=page] {background:#102b40;color:#f3f8fc}
+  .dw-robotics .r-top-tools select {background:#fff;color:#102b40;border-color:#abc6d7;color-scheme:light}
+  .dw-robotics .r-main.r-page {max-width:1320px;padding-inline:clamp(24px,3vw,48px)}
+  .dw-robotics .r-home-page {gap:26px}
+}
+@media (max-width:760px) {
+  .dw-robotics .r-home-stat-primary {border-bottom:1px solid #355e72}
+  .dw-robotics .r-home-stat-primary + .r-home-stat {border-inline-start:0}
+  .dw-robotics .r-page .r-titlebar {padding:8px 0 15px}
+  .dw-robotics .r-home-hero {border-radius:12px}
+  .dw-robotics .r-page .r-section {padding-block:15px}
+  .dw-robotics .r-page .r-home-section {padding:0}
+}
