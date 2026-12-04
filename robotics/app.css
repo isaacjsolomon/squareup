@@ -1020,3 +1020,24 @@ body.dw-robotics:where(:not(.r-theme-dark)){--r-bg:#f5f2eb;--r-panel:#fcfaf6;--r
 .dw-robotics .r-event-empty p{margin:0;color:var(--r-muted);font-size:13px}
 @media(max-width:1100px){.dw-robotics .r-ftc-full .r-ftc-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.dw-robotics .r-ftc-full .r-ftc-filters input{grid-column:1/-1}}
 @media(max-width:760px){.dw-robotics .r-event-sections{gap:6px;margin-bottom:12px}.dw-robotics .r-event-section{flex-direction:column;justify-content:center;gap:5px;padding:9px 3px;min-height:67px;text-align:center;font-size:12px}.dw-robotics .r-event-section small{display:none}.dw-robotics .r-event-section>svg{width:20px;height:20px}.dw-robotics .r-event-workspace{padding:12px}.dw-robotics .r-ftc-event-row{gap:8px;min-height:74px}.dw-robotics .r-ftc-roster-link{font-size:11px;white-space:normal;max-width:50px}.dw-robotics .r-ftc-event-date{min-width:42px}}
+
+/* Expanded event editor: native controls, collapsible extras and both workspace palettes. */
+.dw-robotics .r-expanded-event-dialog{width:min(660px,calc(100vw - 28px));max-height:calc(100dvh - 32px);overflow-y:auto}
+.dw-robotics .r-expanded-event-dialog .r-event-options{min-width:0;border:1px solid var(--r-border);border-radius:10px;background:var(--r-soft);color:var(--r-text)}
+.dw-robotics .r-event-options>summary{cursor:pointer;font-weight:650;padding:12px 14px;list-style:none;display:flex;align-items:center;justify-content:space-between}
+.dw-robotics .r-event-options>summary::-webkit-details-marker{display:none}
+.dw-robotics .r-event-options>summary:after{content:'+';font-size:18px}
+.dw-robotics .r-event-options[open]>summary:after{content:'−'}
+.dw-robotics .r-event-options-body{padding:0 14px 14px;gap:12px}
+.dw-robotics .r-event-options-body small{color:var(--r-muted)}
+.dw-robotics .r-event-check{display:flex!important;align-items:center;gap:9px;min-height:30px;cursor:pointer;color:var(--r-text)!important}
+.dw-robotics .r-event-check input{width:18px!important;height:18px!important;flex:none;accent-color:#24875f}
+.dw-robotics .r-event-choices{display:grid;gap:5px;border:1px solid var(--r-border);border-radius:9px;padding:10px;max-height:190px;overflow:auto}
+.dw-robotics .r-event-repeat{padding:10px;border-radius:9px;border:1px solid var(--r-border)}
+.dw-robotics .r-schedule-row[data-event-color]{border-inline-start:4px solid var(--event-color)}
+.dw-robotics .r-schedule-row[data-event-color=mint]{--event-color:#60F1AD}
+.dw-robotics .r-schedule-row[data-event-color=blue]{--event-color:#54a5e8}
+.dw-robotics .r-schedule-row[data-event-color=purple]{--event-color:#9b81df}
+.dw-robotics .r-schedule-row[data-event-color=orange]{--event-color:#e89b50}
+.dw-robotics .r-schedule-row[data-event-color=red]{--event-color:#df6b72}
+@media(max-width:760px){.dw-robotics .r-expanded-event-dialog{max-height:calc(100dvh - 20px);padding:16px}.dw-robotics .r-event-options-body{padding-inline:10px}}
