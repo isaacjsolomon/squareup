@@ -524,18 +524,84 @@ async function loadChat(){if(!team)return;const id=team.id;try{const rows=await 
 function renderChat(main){heading(main,t('Chat'));const c=card('DoWeo Chat');c.append(e('p',t('Open your shared team conversations, direct messages and pinned chats.')),b('Open chats',()=>openSharedChat(),true));main.append(c)}
 async function loadProfile(){const who=session?.user?.id;try{const p=await api('profile');if(who===session?.user?.id&&page==='settings'){profile=p;render()}}catch(err){msg(err.message,true)}}
 let settingsTab='profile';
-function settingsTabs(main){const tabs=e('nav',undefined,'r-settings-tabs');tabs.setAttribute('aria-label',t('Settings'));for(const [key,label] of [['profile','Profile'],['team','Team'],['preferences','Preferences'],['account','Account']]){const n=b(label,()=>{settingsTab=key;render()});n.setAttribute('aria-pressed',String(settingsTab===key));tabs.append(n)}main.append(tabs)}
+function settingsSection(title,desc,key){
+ const c=card(),head=e('div',undefined,'r-as-section-head'),symbol=e('span',undefined,'r-as-icon'),copy=e('div');
+ symbol.append(icon(key));copy.append(e('h2',t(title)));if(desc)copy.append(e('small',t(desc)));head.append(symbol,copy);c.append(head);c.classList.add('r-as-panel');return c
+}
+function settingsFold(title,desc,key,content,danger=false){
+ const d=e('details',undefined,'r-card r-as-fold'+(danger?' r-as-danger':'')),s=e('summary'),head=settingsSection(title,desc,key).firstChild;
+ s.append(head,e('span','⌄','r-as-chevron'));d.append(s,content);content.classList.add('r-as-fold-content');return d
+}
+function selectSettingsTab(key){settingsTab=key;render()}
+function settingsTabs(main){
+ const tabs=e('nav',undefined,'r-settings-tabs r-as-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label',t('Settings'));
+ const choices=[['profile','Profile'],['payments','Payments'],['notifications','Notifications'],['account','Account']];
+ for(const [key,label] of choices){const n=b(label,()=>selectSettingsTab(key));n.setAttribute('role','tab');n.setAttribute('aria-selected',String(settingsTab===key));n.setAttribute('aria-pressed',String(settingsTab===key));n.id='r-settings-tab-'+key;n.setAttribute('aria-controls','r-settings-content');n.tabIndex=settingsTab===key?0:-1;tabs.append(n)}
+ tabs.onkeydown=ev=>{const keys=['ArrowLeft','ArrowRight','Home','End'];if(!keys.includes(ev.key))return;ev.preventDefault();const index=choices.findIndex(x=>x[0]===settingsTab),next=ev.key==='Home'?0:ev.key==='End'?3:(index+(ev.key==='ArrowRight'?1:3))%4;selectSettingsTab(choices[next][0]);document.getElementById('r-settings-tab-'+choices[next][0])?.focus()};main.append(tabs)
+}
+function paymentSummary(p){
+ const c=settingsSection('Payment Handles','Add the ways your shared tracker members can pay you outside DoWeo.','budgets'),list=e('div',undefined,'r-as-payment-list');
+ for(const [label,key,mark,cls] of [['Venmo','venmo','V','venmo'],['Cash App','cashapp','$','cashapp'],['Apple Cash','appleCash','','apple']]){
+  const item=e('div',undefined,'r-as-payment-row'),brand=e('span',mark,'r-as-service r-as-'+cls);if(!mark)brand.append(icon('budgets'));item.append(brand,e('strong',label),e('span',p[key]||t('Not added')));list.append(item)
+ }c.append(list,b('Manage payment handles',()=>selectSettingsTab('payments')));return c
+}
+function settingsPaymentForm(p){
+ const c=settingsSection('Payment Accounts','Manage your saved payment handles.','budgets');
+ const f=e('form',undefined,'r-form r-as-fields'),venmo=field(f,'Venmo',input('venmo','text',{value:p.venmo||''}),true),cashapp=field(f,'Cash App',input('cashapp','text',{value:p.cashapp||''}),true),apple=field(f,'Apple Cash',input('appleCash','text',{value:p.appleCash||''}),true),save=b('Save Changes',()=>{},true);save.type='submit';save.disabled=!profile;f.append(save);
+ f.onsubmit=ev=>{ev.preventDefault();task(async()=>{await api('profile','PATCH',{venmo:venmo.value,cashapp:cashapp.value,appleCash:apple.value});await loadProfile();msg(t('Save'))})};c.append(f);return c
+}
+function settingsTeamCard(){
+ const c=settingsSection('Team Management','Manage your current Robotics team.','teams');
+ if(team){const identity=e('div',undefined,'r-as-team-identity');identity.append(sponsorLogo({sponsor_logo:team.robotics_profile?.logo}),e('strong',parse(team.name).name));c.append(identity);
+ if(team.role==='owner'){const n=settingsLink('settings','Edit team');n.onclick=()=>editTeam(team);c.append(n)}
+ if(manage()){const n=settingsLink('budgets','Edit season budget');n.onclick=editBudget;c.append(n)}
+ c.append(settingsLink('members','Members'),settingsLink('budgets','Budget & Finance'))}
+ c.append(settingsLink('teams','Team Info'));return c
+}
+function settingsPreferences(){
+ const c=settingsSection('Language','Choose your preferred DoWeo language.','settings'),f=e('div',undefined,'r-form r-as-fields');field(f,'Language',lang(),true);
+ const bg=select('appearance',[['','Default'],['r-bg-ocean','Ocean'],['r-bg-forest','Forest'],['r-bg-night','Night']]);bg.value=localStorage.getItem('doweo-robotics-bg')||'';bg.onchange=()=>{localStorage.setItem('doweo-robotics-bg',bg.value);paintBackground()};field(f,'Background',bg,true);c.append(f);return c
+}
+function settingsNotifications(){
+ const c=settingsSection('Notification preferences','Preferences sync across devices.','approvals'),list=e('div',undefined,'r-as-notifications'),status=e('p',t('loading'),'r-as-muted');status.setAttribute('role','status');c.append(list,status);
+ const keys=[['expenses','New expenses'],['payments','Payments and confirmations'],['messages','Group chat messages'],['mentions','Mentions in group chat'],['reminders','Due-date reminders']],who=session?.user?.id;
+ api('notification-preferences').then(prefs=>{if(!c.isConnected||who!==session?.user?.id)return;status.textContent=t('Preferences synced with your account.');
+ for(const [key,label] of keys){const row=e('label',undefined,'r-as-notification-row'),control=input(key,'checkbox',{checked:prefs[key]!==false});row.append(e('span',t(label)),control);list.append(row);control.onchange=async()=>{const value=control.checked;control.disabled=true;try{await api('notification-preferences','PATCH',{[key]:value});if(c.isConnected)status.textContent=t('Saved to your account.')}catch(err){control.checked=!value;status.textContent=err.message}finally{control.disabled=false}}}
+ }).catch(err=>{status.textContent=err.message});return c
+}
+function settingsAccount(){
+ const c=settingsSection('Account & security','Manage your sign-in and account security.','settings');c.append(e('p',session.user.email||'','r-as-muted'));
+ const pw=settingsLink('settings','Change password');pw.onclick=()=>task(async()=>{const {error}=await sb.auth.resetPasswordForEmail(session.user.email,{redirectTo:location.origin+'/robotics/'});if(error)throw error;msg('Check your email.')});c.append(pw);
+ if(profile?.photo){const n=settingsLink('members','Remove profile photo');n.onclick=()=>task(async()=>{await api('profile/photo','DELETE');await loadProfile()});c.append(n)}
+ const out=settingsLink('settings','Log out');out.onclick=()=>task(()=>sb.auth.signOut());c.append(out);
+ return c
+}
+function settingsPrivacy(){
+ const c=e('div');c.append(e('p',t('Your payment handles are shared with members of your shared trackers.'),'r-as-muted'));
+ for(const [label,href] of [['Privacy policy','/privacy/'],['Terms of service','/terms/']]){const a=e('a',t(label),'r-button');a.href=href;c.append(a)}
+ c.append(b('Notification preferences',()=>selectSettingsTab('notifications')));return settingsFold('Privacy','Review how your information is used and shared.','settings',c)
+}
 function renderSettings(main){
- heading(main,t('Account Settings'));settingsTabs(main);
+ const title=e('div',undefined,'r-as-heading');title.append(e('h1',t('Account Settings')),e('p',t('Manage your profile, payments, privacy, and account preferences.')));main.append(title);settingsTabs(main);
+ const panel=e('div',undefined,'r-as-content');panel.id='r-settings-content';panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby','r-settings-tab-'+settingsTab);main.append(panel);
+ const p=profile||{};
  if(settingsTab==='profile'){
- const p=profile||{},display=p.displayName||session.user.user_metadata?.full_name||session.user.email||'',hero=card();hero.classList.add('r-settings-identity');const identity=e('div');identity.append(e('h2',display),e('small',p.username?'@'+p.username:session.user.email||''));hero.append(memberAvatar({id:session.user.id,name:display,photo:p.photo}),identity);
- const photo=input('profile-photo','file',{accept:'image/jpeg,image/png,image/webp'});photo.hidden=true;const upload=b('Change profile picture',()=>photo.click());photo.onchange=()=>task(async()=>{const file=photo.files?.[0];if(!file)return;if(file.size>2*1024*1024)throw Error('Choose an image under 2 MB.');const {data}=await sb.auth.getSession();if(!data.session)throw Error('Sign in again.');const r=await fetch('/api/profile/photo',{method:'PUT',headers:{Authorization:'Bearer '+data.session.access_token,'Content-Type':file.type},body:file});if(!r.ok)throw Error((await r.json().catch(()=>({}))).error||'Photo upload failed');await loadProfile()});hero.append(upload,photo);main.append(hero);
- const grid=e('div',undefined,'r-settings-grid'),personal=card('Personal Info'),payments=card('Payment Handles');grid.append(personal,payments);main.append(grid);if(!profile){personal.append(e('p',t('loading')),b('refresh',loadProfile));return}
- const form=e('form',undefined,'r-form'),name=field(form,'Display name',input('name','text',{required:true,maxLength:60,value:p.displayName||''})),username=field(form,'Username',input('username','text',{maxLength:24,pattern:'[a-z0-9_]{3,24}',value:p.username||''})),bio=field(form,'Bio',Object.assign(e('textarea'),{name:'bio',maxLength:180,value:p.bio||''}),true);field(form,'Email',input('email','email',{readOnly:true,value:session.user.email||''}),true);const save=b('Save changes',()=>{},true);save.type='submit';form.append(save);form.onsubmit=ev=>{ev.preventDefault();task(async()=>{const body={displayName:name.value,bio:bio.value};if(username.value.trim())body.username=username.value.trim();await api('profile','PATCH',body);await loadProfile();msg(t('Save'))})};personal.append(form);
- const pf=e('form',undefined,'r-form'),venmo=field(pf,'Venmo',input('venmo','text',{value:p.venmo||''}),true),cashapp=field(pf,'Cash App',input('cashapp','text',{value:p.cashapp||''}),true),apple=field(pf,'Apple Cash',input('appleCash','text',{value:p.appleCash||''}),true),ps=b('Save changes',()=>{},true);ps.type='submit';pf.append(ps);pf.onsubmit=ev=>{ev.preventDefault();task(async()=>{await api('profile','PATCH',{venmo:venmo.value,cashapp:cashapp.value,appleCash:apple.value});await loadProfile();msg(t('Save'))})};payments.append(pf);
- }else if(settingsTab==='team'){const c=card('Team Management');c.classList.add('r-settings-links');if(team){c.append(e('h2',parse(team.name).name));if(team.role==='owner')c.append(b('Edit team',()=>editTeam(team)));if(manage())c.append(b('Edit season budget',editBudget));c.append(settingsLink('members','Members'),settingsLink('budgets','Budget & Finance'))}c.append(settingsLink('teams','Team Info'));main.append(c)
- }else if(settingsTab==='preferences'){const c=card('Appearance & language');field(c,'Language',lang());const bg=select('appearance',[['','Default'],['r-bg-ocean','Ocean'],['r-bg-forest','Forest'],['r-bg-night','Night']]);bg.value=localStorage.getItem('doweo-robotics-bg')||'';bg.onchange=()=>{localStorage.setItem('doweo-robotics-bg',bg.value);paintBackground()};field(c,'Background',bg);main.append(c,modeCard())
- }else{const c=card('Account & security');c.append(e('p',session.user.email||''),b('Change password',()=>task(async()=>{const {error}=await sb.auth.resetPasswordForEmail(session.user.email,{redirectTo:location.origin+'/robotics/'});if(error)throw error;msg('Check your email.')})),b('Log out',()=>task(()=>sb.auth.signOut())));if(profile?.photo)c.append(b('Remove profile photo',()=>task(async()=>{await api('profile/photo','DELETE');await loadProfile()})));for(const [label,href] of [['Privacy policy','/privacy/'],['Terms of service','/terms/']]){const a=e('a',t(label),'r-button');a.href=href;c.append(a)}main.append(c,modeCard())}
+  const grid=e('div',undefined,'r-settings-grid r-as-profile-grid'),display=p.displayName||session.user.user_metadata?.full_name||session.user.email||'',hero=card();hero.classList.add('r-as-hero','r-as-panel');
+  const identity=e('div',undefined,'r-as-identity');identity.append(e('h2',display),e('small',p.username?'@'+p.username:session.user.email||''));
+  const photo=input('profile-photo','file',{accept:'image/jpeg,image/png,image/webp'});photo.hidden=true;const upload=b('Change profile picture',()=>photo.click()),photoActions=e('div',undefined,'r-as-photo-actions');photoActions.append(upload,e('small',t('JPG, PNG or WebP · up to 2 MB')),photo);
+  photo.onchange=()=>task(async()=>{const file=photo.files?.[0];if(!file)return;if(file.size>2*1024*1024)throw Error('Choose an image under 2 MB.');const {data}=await sb.auth.getSession();if(!data.session)throw Error('Sign in again.');const r=await fetch('/api/profile/photo',{method:'PUT',headers:{Authorization:'Bearer '+data.session.access_token,'Content-Type':file.type},body:file});if(!r.ok)throw Error((await r.json().catch(()=>({}))).error||'Photo upload failed');await loadProfile()});
+  hero.append(memberAvatar({id:session.user.id,name:display,photo:p.photo}),identity,photoActions);
+  const personal=settingsSection('Personal Info','Your basic profile information and how others see you on DoWeo.','members'),form=e('form',undefined,'r-form r-as-fields');form.id='r-as-profile-form';
+  const name=field(form,'Display name',input('name','text',{required:true,maxLength:60,value:p.displayName||''})),username=field(form,'Username',input('username','text',{maxLength:24,pattern:'[a-z0-9_]{3,24}',value:p.username||''}));username.parentElement.append(e('small',t('3–24 letters, numbers, or underscores.'),'r-as-muted'));
+  const bio=field(form,'Bio',Object.assign(e('textarea'),{name:'bio',maxLength:180,value:p.bio||'',placeholder:t('A little about you (optional)')}),true),counter=e('small',bio.value.length+' / 180','r-as-counter');bio.parentElement.append(counter);bio.oninput=()=>counter.textContent=bio.value.length+' / 180';field(form,'Email',input('email','email',{readOnly:true,value:session.user.email||''}),true);
+  const save=b('Save Changes',()=>{},true);save.classList.add('r-as-save');save.type='submit';save.setAttribute('form',form.id);save.disabled=!profile;hero.append(save);form.onsubmit=ev=>{ev.preventDefault();task(async()=>{const body={displayName:name.value,bio:bio.value};if(username.value.trim())body.username=username.value.trim();await api('profile','PATCH',body);await loadProfile();msg(t('Save'))})};
+  if(profile)personal.append(form);else personal.append(e('p',t('loading')),b('refresh',loadProfile));
+  const teamCard=settingsTeamCard(),prefs=settingsPreferences(),mode=modeCard();mode.classList.add('r-as-mode','r-as-panel');const modeHeading=settingsSection('DoWeo Experience','Choose which versions of DoWeo you use.','settings').firstChild;mode.firstChild.replaceWith(modeHeading);mode.classList.add('r-as-full');
+  grid.append(hero,personal,paymentSummary(p),teamCard,prefs,mode,settingsPrivacy());panel.append(grid)
+ }else if(settingsTab==='payments'){
+  const grid=e('div',undefined,'r-as-two');grid.append(settingsPaymentForm(p),paymentSummary(p));panel.append(grid)
+ }else if(settingsTab==='notifications'){panel.append(settingsNotifications())}
+ else {panel.append(settingsAccount(),settingsPrivacy())}
 }
 
 /* Shared team schedules: outreach categories are stored in a namespaced description prefix. */

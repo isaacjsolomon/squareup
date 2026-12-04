@@ -29,6 +29,8 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
     const path=new URL(r.request().url()).pathname.slice(5),method=r.request().method();let data=[];
     if(path==='events'&&method==='GET')data=events;
     else if(path==='events'&&method==='POST'){data={...r.request().postDataJSON(),id:'event-1',created_by:uid};events.push(data)}
+    else if(path==='profile')data={displayName:'Test Profile',username:'test_profile',bio:'Team member'};
+    else if(path==='notification-preferences')data={expenses:true,payments:true,messages:true,mentions:true,reminders:true,...(method==='PATCH'?r.request().postDataJSON():{})};
     else if(path==='trackers'){if(firstTrackers){firstTrackers=false;await startupGate}data=empty?[]:multi?[tracker,second]:[tracker];}
     else if(path==='trackers/'+id&&method==='PATCH'){Object.assign(tracker,r.request().postDataJSON());data=tracker}
     else if(path==='trackers/'+id&&method==='DELETE'){empty=true;data={ok:true}}
@@ -189,6 +191,20 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await page.locator('dialog input[name=name]').fill('Renamed team');
    await page.locator('dialog').getByRole('button',{name:'Save',exact:true}).click();
    await page.locator('dialog').waitFor({state:'detached'});
+   await page.getByRole('heading',{name:'Renamed team',exact:true}).waitFor();
+   await page.goto(origin+'/robotics/?team='+id+'#settings');
+   await page.reload({waitUntil:'domcontentloaded'});
+   await page.getByRole('heading',{name:'Account Settings',exact:true}).waitFor();
+   await page.locator('.r-as-identity h2').filter({hasText:'Test Profile'}).waitFor();
+   assert.equal(await page.locator('.r-as-tabs [role=tab]').count(),4);
+   await page.getByRole('tab',{name:'Payments',exact:true}).click();
+   await page.getByRole('heading',{name:'Payment Accounts',exact:true}).waitFor();
+   await page.getByRole('tab',{name:'Notifications',exact:true}).click();
+   await page.locator('.r-as-notification-row input[name=messages]').waitFor();
+   await page.locator('.r-as-notification-row input[name=messages]').uncheck();
+   await page.getByRole('tab',{name:'Account',exact:true}).click();
+   await page.getByRole('heading',{name:'Account & security',exact:true}).waitFor();
+   await page.goto(origin+'/robotics/?team='+id+'#teams');await page.reload({waitUntil:'domcontentloaded'});
    await page.getByRole('heading',{name:'Renamed team',exact:true}).waitFor();
    await page.getByLabel('Team options · Renamed team',{exact:true}).click();
    await page.locator('.r-team-record').filter({has:page.getByRole('heading',{name:'Renamed team',exact:true})}).getByRole('button',{name:'Delete team',exact:true}).click();
