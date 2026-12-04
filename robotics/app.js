@@ -538,6 +538,38 @@ function renderSettings(main){
  }else{const c=card('Account & security');c.append(e('p',session.user.email||''),b('Change password',()=>task(async()=>{const {error}=await sb.auth.resetPasswordForEmail(session.user.email,{redirectTo:location.origin+'/robotics/'});if(error)throw error;msg('Check your email.')})),b('Log out',()=>task(()=>sb.auth.signOut())));if(profile?.photo)c.append(b('Remove profile photo',()=>task(async()=>{await api('profile/photo','DELETE');await loadProfile()})));for(const [label,href] of [['Privacy policy','/privacy/'],['Terms of service','/terms/']]){const a=e('a',t(label),'r-button');a.href=href;c.append(a)}main.append(c,modeCard())}
 }
 
+/* Shared team schedules: outreach categories are stored in a namespaced description prefix. */
+let scheduleRows=[],scheduleTeam=null,scheduleRequest=0,scheduleError='',scheduleFilter='upcoming',outreachFilter='all';
+const outreachTypes=[['programs','Programs'],['recruiting','Recruiting'],['partnerships','Partnerships']];
+const marker=/^\[DoWeo Outreach: (programs|recruiting|partnerships)\]\n?/;
+const eventType=r=>marker.exec(r.description||'')?.[1]||'';
+const eventNotes=r=>String(r.description||'').replace(marker,'');
+function scheduleDate(r){return new Intl.DateTimeFormat(loc(),{dateStyle:'medium',timeStyle:'short'}).format(new Date(r.starts_at))}
+async function loadSchedule(){
+ if(!team)return;const id=team.id,who=session?.user?.id,ticket=++scheduleRequest;
+ if(scheduleTeam!==id){scheduleRows=[];scheduleTeam=id;scheduleError=''}
+ try{const rows=await api('events?tracker_id='+encodeURIComponent(id));if(ticket!==scheduleRequest||team?.id!==id||session?.user?.id!==who)return;scheduleRows=Array.isArray(rows)?rows:[];scheduleError='';}
+ catch(err){if(ticket!==scheduleRequest||team?.id!==id||session?.user?.id!==who)return;scheduleError=err.message;}
+ if(['overview','events'].includes(page)&&!dialog?.open)render();
+}
+function upcomingCard(){
+ const c=homeSection('Upcoming Events','View all',()=>go('events')),events=(scheduleTeam===team?.id?scheduleRows:[]).filter(r=>Date.parse(r.ends_at)>=Date.now()).sort((a,b)=>Date.parse(a.starts_at)-Date.parse(b.starts_at)).slice(0,3);
+ if(!events.length){const empty=e('div',undefined,'r-wide-empty-event');const symbol=e('span',undefined,'r-wide-empty-icon');symbol.append(icon('events'));empty.append(symbol,e('p',scheduleError?t('Unable to load events'):t('No upcoming events')));if(add())empty.append(b('Create Event',()=>scheduleForm(false)));c.append(empty);return c}
+ for(const r of events){const n=scheduleRow(r,false),d=new Date(r.starts_at),art=n.querySelector('.r-schedule-art');art.replaceChildren(e('small',new Intl.DateTimeFormat(loc(),{month:'short'}).format(d)),e('strong',String(d.getDate())));art.classList.add('r-wide-date-tile');c.append(n)}return c
+}
+function scheduleRow(r,outreach){const n=e('button',undefined,'r-schedule-row');n.type='button';const art=e('span',undefined,'r-schedule-art'+(outreach?' r-outreach-art':''));art.append(icon(outreach?'outreach':'events'));const copy=e('div');copy.append(e('strong',r.title),e('small',scheduleDate(r)+(r.location?' · '+r.location:'')));if(outreach)copy.append(e('small',t(outreachTypes.find(x=>x[0]===eventType(r))?.[1]||'Programs')));n.append(art,copy,e('span','›','r-schedule-chevron'));n.onclick=()=>scheduleDetails(r,outreach);return n}
+function renderSchedule(main,outreach){
+ heading(main,t(outreach?'Outreach':'Events'),b('refresh',()=>task(loadSchedule)),...(add()?[b(outreach?'Add Program':'Create Event',()=>scheduleForm(outreach),true)]:[]));
+ const tabs=e('div',undefined,'r-finance-tabs');const choices=outreach?[['all','All'],...outreachTypes]:[['upcoming','Upcoming'],['past','Past']];
+ const active=outreach?outreachFilter:scheduleFilter;
+ for(const [key,label] of choices){const n=b(label,()=>{if(outreach)outreachFilter=key;else scheduleFilter=key;render()});if(active===key)n.setAttribute('aria-current','page');tabs.append(n)}main.append(tabs);
+ const c=e('section',undefined,'r-schedule-list');if(scheduleError)c.append(e('p',scheduleError,'r-error'));
+ const list=(scheduleTeam===team?.id?scheduleRows:[]).filter(r=>outreach?!!eventType(r)&&(active==='all'||eventType(r)===active):(active==='past'?Date.parse(r.ends_at)<Date.now():Date.parse(r.ends_at)>=Date.now())).sort((a,b)=>active==='past'?Date.parse(b.starts_at)-Date.parse(a.starts_at):Date.parse(a.starts_at)-Date.parse(b.starts_at));
+ if(!list.length)c.append(e('p',t(outreach?'No outreach activities yet':'No events to show'),'r-schedule-empty'));else for(const r of list)c.append(scheduleRow(r,!!eventType(r)));main.append(c);
+}
+function toLocalInput(value){const d=new Date(value);if(!Number.isFinite(d.getTime()))return '';return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
+
+
 function attachVenueSearch(place,d){
  const wrap=e('div',undefined,'r-venue-wrap'),list=e('div',undefined,'r-venue-suggestions'),status=e('small',undefined,'r-venue-status'),credit=e('small',undefined,'r-venue-credit');
  place.before(wrap);wrap.append(place,list,status,credit);list.hidden=true;list.id='r-venue-results';list.setAttribute('role','listbox');place.setAttribute('role','combobox');place.setAttribute('aria-autocomplete','list');place.setAttribute('aria-controls',list.id);place.setAttribute('aria-expanded','false');place.autocomplete='off';place.placeholder=t('Search venue or address');status.setAttribute('aria-live','polite');

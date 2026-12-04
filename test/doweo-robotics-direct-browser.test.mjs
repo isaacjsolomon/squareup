@@ -42,14 +42,16 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
     await r.fulfill({json:data});
    });
    const page=await ctx.newPage();
+   const runtimeErrors=[];page.on('pageerror',err=>runtimeErrors.push(err.message));
    // Hold the first API response until the live startup loader has been observed.
    try{const request=page.waitForRequest(r=>new URL(r.url()).pathname==='/api/trackers');
-    await page.goto(origin+'/robotics/',{waitUntil:'commit'});await request;
+    await page.goto(origin+'/robotics/',{waitUntil:'commit'});await Promise.race([request,new Promise((_,reject)=>page.once('pageerror',err=>reject(new Error('Robotics startup crashed: '+err.message))))]);
     await page.locator('#r-loading').waitFor({state:'visible'});
     await page.waitForFunction(()=>document.querySelector('#r-loading img')?.naturalWidth>0);
    }finally{releaseStartup()}
    await page.getByRole('heading',{name:'Test Team',exact:true}).waitFor();
    await page.locator('#r-loading').waitFor({state:'hidden'});
+   assert.deepEqual(runtimeErrors,[],'Robotics startup must not throw');
    assert.equal(await page.locator('.r-reference-metrics').count(),1);
    assert.equal(await page.locator('.r-wide-metrics > button').count(),4);
    assert.equal(await page.locator('.r-wide-home-grid > section').count(),3);
@@ -202,6 +204,7 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    assert.equal(await page.locator('.r-budget-focus .r-hero-metric').textContent(),'—');
    await page.locator('.r-team-create').click();
    await page.locator('dialog input[name=name]').waitFor();
+   assert.deepEqual(runtimeErrors,[],'Robotics interactions must not throw');
    await ctx.close();
   }
  }finally{await browser.close();await new Promise(r=>server.close(r))}
