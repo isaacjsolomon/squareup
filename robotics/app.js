@@ -133,9 +133,8 @@ function changeStatus(r,status){task(async()=>{
  // treat a click or an optimistic status as a completed financial transaction.
  if(updated?.id===r.id&&updated.status===status){
   records=records.map(item=>item.id===r.id?{...item,...updated}:item);
-  render();
  }
- await refresh();
+ try{await refresh()}catch(err){if(team?.id===teamId&&session?.user?.id===who)render();throw err}
 })}
 function modal(title){if(dialog?.open)dialog.close();const d=e('dialog',undefined,'r-dialog');d.append(e('h2',t(title)));const f=e('form',undefined,'r-form');d.append(f);const status=e('p',undefined,'r-message');status.setAttribute('role','status');d.append(status);document.body.append(d);d.addEventListener('close',()=>d.remove());d.showModal();dialog=d;return{d,f,status}}
 function formActions(f,d,handler){const formOwner=session?.user?.id,formTeam=team?.id;const actions=e('div',undefined,'r-actions r-wide'),save=b('Save',()=>{},true);save.type='submit';actions.append(save,b('Cancel',()=>d.close()));f.append(actions);f.onsubmit=async ev=>{ev.preventDefault();if(!f.reportValidity()||save.disabled)return;if(formOwner!==session?.user?.id||formTeam!==team?.id){d.close();return}save.disabled=true;try{await handler();d.close()}catch(err){d.querySelector('[role=status]').textContent=err.message}finally{save.disabled=false}}}
