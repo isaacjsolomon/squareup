@@ -20,12 +20,14 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
  try{
   for(const viewport of [{width:390,height:844},{width:1440,height:900}]){
    const tracker={id,name:'FTC #1234 · Test Team · 2026–27',currency:'USD',budget:3000,role:'owner',members:[{id:uid,name:'Test',role:'owner'}],memberCount:1};
-   const records=[];let empty=false;
+   const records=[];let empty=false;const events=[];
    const ctx=await browser.newContext({viewport,locale:'en-US'});
    await ctx.route('https://esm.sh/**',r=>r.fulfill({contentType:'text/javascript',body:'export function createClient(){return {auth:{getSession:async()=>({data:{session:{user:{id:"'+uid+'",email:"test@example.test",user_metadata:{doweo_experience:"'+(viewport.width<760?'both':'robotics')+'"}},access_token:"test"}}}),onAuthStateChange:()=>({}),signOut:async()=>({})}}}'}));
    await ctx.route(origin+'/api/**',async r=>{
     const path=new URL(r.request().url()).pathname.slice(5),method=r.request().method();let data=[];
-    if(path==='trackers'){await new Promise(resolve=>setTimeout(resolve,650));data=empty?[]:[tracker];}
+    if(path==='events'&&method==='GET')data=events;
+    else if(path==='events'&&method==='POST'){data={...r.request().postDataJSON(),id:'event-1',created_by:uid};events.push(data)}
+    else if(path==='trackers'){await new Promise(resolve=>setTimeout(resolve,650));data=empty?[]:[tracker];}
     else if(path==='trackers/'+id&&method==='PATCH'){Object.assign(tracker,r.request().postDataJSON());data=tracker}
     else if(path==='trackers/'+id&&method==='DELETE'){empty=true;data={ok:true}}
     else if(path==='trackers/'+id)data=tracker;
@@ -40,6 +42,7 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await page.waitForFunction(()=>document.querySelector('#r-loading img')?.naturalWidth>0);
    await page.getByRole('heading',{name:'Test Team',exact:true}).waitFor();
    await page.locator('#r-loading').waitFor({state:'hidden'});
+   assert.equal(await page.locator('.r-reference-metrics').count(),1);
    assert.equal(new URL(page.url()).pathname,'/robotics/');
    assert.equal(await page.locator('.r-side-bottom .r-dual-switch').count(),viewport.width<760?1:0);
    if(viewport.width<760){await page.locator('.r-mobile-nav').getByRole('button',{name:'More',exact:true}).click();await page.locator('.r-page .r-dual-switch').waitFor();await page.locator('.r-mobile-nav').getByRole('button',{name:'Overview',exact:true}).click();await page.getByRole('heading',{name:'Test Team',exact:true}).waitFor();}
@@ -79,6 +82,16 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    assert.equal(await page.locator('.r-team-switch svg').evaluate(el=>el.getBoundingClientRect().width)<=20,true);
    assert.equal(await page.locator('.r-budget-mini > button').count(),3);
    assert.equal(await page.locator('.r-attention-row').count(),3);
+   if(viewport.width<760)await page.locator('.r-mobile-nav').getByRole('button',{name:'Events',exact:true}).click();else await page.locator('.r-sidebar-nav').getByRole('button',{name:'Events',exact:true}).click();
+   await page.getByRole('heading',{name:'Events',exact:true}).waitFor();
+   await page.getByRole('button',{name:'Create Event',exact:true}).click();
+   await page.locator('dialog input[name=title]').fill('Build session');
+   await page.locator('dialog input[name=starts_at]').fill('2099-05-01T10:00');
+   await page.locator('dialog input[name=ends_at]').fill('2099-05-01T12:00');
+   await page.locator('dialog').getByRole('button',{name:'Save',exact:true}).click();
+   await page.locator('.r-schedule-row').filter({hasText:'Build session'}).waitFor();
+   if(viewport.width<760)await page.locator('.r-mobile-nav').getByRole('button',{name:'Overview',exact:true}).click();else await page.locator('.r-sidebar-nav').getByRole('button',{name:'Overview',exact:true}).click();
+   await page.getByRole('heading',{name:'Test Team',exact:true}).waitFor();
    await page.locator('.r-home-actions').getByRole('button',{name:'Add sponsorship',exact:true}).click();
    await page.locator('dialog input[name=title]').fill('Season grant');
    await page.locator('dialog input[name=vendor]').fill('Example Sponsor');
