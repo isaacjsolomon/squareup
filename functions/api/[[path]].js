@@ -890,6 +890,7 @@ const resolvedRole = memberRow => {
       : Number(t.budget_amount),
     role: resolvedRole(membership),
     inviteToken: t.invite_token,
+    ...(/^(FTC|FRC|FLL) #[0-9]{1,7} · .+ · [0-9]{4}–[0-9]{2}$/.test(t.name||'')?{robotics_profile:t.robotics_profile||{}}:{}),
 
     backdrop: {
       preset: t.backdrop,
@@ -2317,6 +2318,7 @@ if (
             ? 'owner'
             : rolesByTracker.get(t.id) || 'member',
           memberCount: countsByTracker.get(t.id) || 0,
+          ...(/^(FTC|FRC|FLL) #[0-9]{1,7} · .+ · [0-9]{4}–[0-9]{2}$/.test(t.name||'')?{robotics_profile:t.robotics_profile||{}}:{}),
           ...(new URL(request.url).searchParams.get('includeBackdrop') === '1' ? {
             backdrop: {
               preset: t.backdrop || 'indigo',
@@ -3415,6 +3417,13 @@ if (sub === 'robotics') {
     const found=await db('trackers',{select:'id,owner_id,name,currency',filters:{id:'in.('+ids.join(',')+')'}});
     return found.length===ids.length&&found.every(t=>String(t.owner_id).toLowerCase()===String(me.id).toLowerCase()&&/^(FTC|FRC|FLL) #[0-9]{1,7} · .+ · [0-9]{4}–[0-9]{2}$/.test(t.name||'')&&(t.currency||'USD')===(trackerOwnerRecord.currency||'USD'));
   }
+  async function departmentMeta(value){
+    if(!Array.isArray(value)||value.length>150||value.some(x=>typeof x!=='string'||!uuid.test(x)))return null;
+    const ids=[...new Set(value.map(x=>x.toLowerCase()))];
+    const members=await db('tracker_members',{select:'user_id',filters:{tracker_id:'eq.'+id}});
+    const eligible=new Set(members.map(x=>String(x.user_id).toLowerCase()));eligible.add(String(trackerOwnerRecord.owner_id).toLowerCase());
+    return ids.every(x=>eligible.has(x))?{member_ids:ids}:null;
+  }
   function fundingMeta(raw){
     if(raw===undefined)return {};
     if(!raw||typeof raw!=='object'||Array.isArray(raw))return null;
@@ -3457,6 +3466,7 @@ if (sub === 'robotics') {
     }
     const status=kind==='request'||kind==='reimbursement'?'pending':kind==='funding'?(fundingStages.includes(body.status)?body.status:'pledged'):'recorded';
     let extra={};
+    if(kind==='department'){const meta=await departmentMeta(body.member_ids??[]);if(!meta)return fail('Select current team members only.',400);extra.funding_meta=meta;}
     if(kind==='funding'){
       const ids=scopeOf(body.funding_team_ids,[id]),meta=fundingMeta(body.funding_meta);
       if(!ids||!ids.includes(id)||!meta)return fail('Invalid sponsorship details or teams.',400);
@@ -3474,6 +3484,14 @@ if (sub === 'robotics') {
     if(!can('change_settings')||(originalScope.length>1&&!await canShare(originalScope)))return fail('Permission denied. Shared funding is managed by the owner of all included teams.',403);
     if(method==='DELETE'){
       await db(table,{method:'DELETE',filters:writeFilters});return json({ok:true});
+    }
+    if(row.kind==='department'){
+      const patch={};
+      if(body.member_ids!==undefined){const meta=await departmentMeta(body.member_ids);if(!meta)return fail('Select current team members only.',400);patch.funding_meta=meta;}
+      if(body.notes!==undefined)patch.notes=clean(body.notes,1000)||'';
+      if(body.amount!==undefined){const amount=Number(body.amount);if(body.amount===''||body.amount===null||!Number.isFinite(amount)||amount<0||amount>1e10)return fail('Invalid department budget.',400);patch.amount=Math.round(amount*100)/100;}
+      if(!Object.keys(patch).length)return fail('Nothing to update.',400);
+      const updated=await db(table,{method:'PATCH',filters:writeFilters,body:patch});return updated.length?json(publicRecord(updated[0])):fail('Record not found.',404);
     }
     if(row.kind==='funding'){
       const status=body.status===undefined?row.status:String(body.status);
@@ -4199,6 +4217,19 @@ if (body.name !== undefined) {
   }
 }
 
+
+        if (body.robotics_profile !== undefined) {
+          if(!owner||!/^(FTC|FRC|FLL) #[0-9]{1,7} · .+ · [0-9]{4}–[0-9]{2}$/.test(trackerOwnerRecord?.name||''))return fail('Only the robotics team owner can edit team branding.',403);
+          const value=body.robotics_profile;
+          if(!value||typeof value!=='object'||Array.isArray(value))return fail('Invalid team profile.',400);
+          const profile={...trackerOwnerRecord.robotics_profile};
+          if(value.description!==undefined)profile.description=clean(value.description,500)||'';
+          if(value.logo!==undefined){
+            if(value.logo!==null&&(typeof value.logo!=='string'||value.logo.length>100000||!/^data:image\/(?:png;base64,iVBORw0KGgo|jpeg;base64,\/9j\/|webp;base64,UklGR)[A-Za-z0-9+/]*={0,2}$/.test(value.logo)))return fail('Invalid team logo.',400);
+            profile.logo=value.logo;
+          }
+          patch.robotics_profile=profile;
+        }
 
         if (body.backdrop !== undefined) {
           if (!presets.includes(body.backdrop))

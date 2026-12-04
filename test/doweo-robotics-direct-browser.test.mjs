@@ -111,6 +111,15 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    assert.equal(await page.locator('.r-sidebar-nav').getByRole('button',{name:'Outreach',exact:true}).count(),0);
    if(viewport.width<760)await page.locator('.r-mobile-nav').getByRole('button',{name:'Overview',exact:true}).click();else await page.locator('.r-sidebar-nav').getByRole('button',{name:'Overview',exact:true}).click();
    await page.getByRole('heading',{name:'Test Team',exact:true}).waitFor();
+   await page.goto(origin+'/robotics/?team='+id+'#budgets');
+   await page.getByRole('button',{name:'Add department',exact:true}).click();
+   await page.locator('dialog input[name=title]').fill('Programming');
+   await page.locator('dialog input[name=amount]').fill('300');
+   await page.locator('dialog input[name=department-member]').check();
+   await page.locator('dialog').getByRole('button',{name:'Save',exact:true}).click();
+   await page.locator('dialog').waitFor({state:'detached'});
+   assert.deepEqual(records.find(x=>x.kind==='department').member_ids,[uid]);
+   await page.goto(origin+'/robotics/?team='+id+'#overview');
    await page.locator('.r-wide-hero').getByRole('button',{name:'Add',exact:true}).click();
    await page.locator('dialog').getByRole('button',{name:'Add sponsorship',exact:true}).click();
    await page.locator('dialog input[name=title]').fill('Season grant');
@@ -164,6 +173,12 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await page.getByRole('heading',{name:'Test Team',exact:true}).waitFor();
    await page.getByLabel('Team options · Test Team',{exact:true}).click();
    await page.locator('.r-team-record').filter({has:page.getByRole('heading',{name:'Test Team',exact:true})}).getByRole('button',{name:'Edit team',exact:true}).click();
+   await page.getByRole('tab',{name:'Branding',exact:true}).click();
+   await page.locator('dialog input[name=sponsor-logo]').waitFor();
+   await page.getByRole('tab',{name:'Settings',exact:true}).click();
+   await page.locator('dialog input[name=default-team]').check();
+   await page.getByRole('tab',{name:'Details',exact:true}).click();
+   await page.locator('dialog textarea[name=description]').fill('Team description');
    await page.locator('dialog input[name=name]').fill('Renamed team');
    await page.locator('dialog').getByRole('button',{name:'Save',exact:true}).click();
    await page.locator('dialog').waitFor({state:'detached'});
@@ -175,6 +190,7 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await page.locator('dialog').waitFor({state:'detached'});
    assert.equal(empty,true);
    assert.equal(tracker.name,'FTC #1234 · Renamed team · 2026–27');
+   assert.equal(tracker.robotics_profile.description,'Team description');
    empty=true;await page.goto(origin+'/robotics/');
    await page.reload({waitUntil:'domcontentloaded'});
    await page.locator('.r-home-hero h1').filter({hasText:'Overview'}).waitFor();
