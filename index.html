@@ -1656,6 +1656,7 @@ html body #dw-household-create-dialog .dw-household-nav .dw-trip-create-feedback
   <button type="button" id="sqev-nav" class="sq-nav-link" aria-label="Open Events"><span class="sq-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 15h3m3 0h2"/></svg></span><span class="sq-nav-label">Events</span></button>
   <button type="button" id="nav-cashflow" class="sq-nav-link" aria-label="Open Cash Flow"><span class="sq-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m6 15 4-4 3 2 5-7"/><path d="M16 6h2v2"/></svg></span><span class="sq-nav-label">Cash Flow</span></button>
   <button type="button" id="nav-analytics" class="sq-nav-link"><span class="sq-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 16v-5m5 5V7m5 9V5"/></svg></span><span class="sq-nav-label">Analytics</span></button>
+  <button type="button" id="dw-switch-robotics-web" class="sq-nav-link dw-dual-switch" hidden><span class="sq-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16l-4-4m4 4-4 4M20 17H4l4-4m-4 4 4 4"/></svg></span><span class="sq-nav-label" data-dw-mode-text="switchRobotics">Switch to Robotics</span></button>
   <button type="button" id="nav-profile" class="sq-nav-link"><span class="sq-nav-icon profile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="sq-nav-label">Settings</span></button>
   <button type="button" id="nav-help-center" class="sq-nav-link"><span class="sq-nav-icon">✦</span><span class="sq-nav-label">Help Center</span></button>
   <button type="button" id="nav-about" class="sq-nav-link"><span class="sq-nav-icon "><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r=".7" fill="currentColor" stroke="none"/></svg></span><span class="sq-nav-label">About</span></button>
@@ -1936,7 +1937,7 @@ html body #dw-household-create-dialog .dw-household-nav .dw-trip-create-feedback
           <div class="dw-as-payment-list"><div class="dw-as-payment-row"><span class="dw-as-service dw-as-venmo" aria-hidden="true">V</span><strong>Venmo</strong><span id="dw-as-venmo">Not added</span></div><div class="dw-as-payment-row"><span class="dw-as-service dw-as-cashapp" aria-hidden="true">$</span><strong>Cash App</strong><span id="dw-as-cashapp">Not added</span></div><div class="dw-as-payment-row"><span class="dw-as-service dw-as-apple" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18m-14 5h4"/></svg></span><strong>Apple Cash</strong><span id="dw-as-applecash">Not added</span></div></div>
           <button class="settings-action dw-as-edit-pay" type="button" id="dw-as-edit-pay">Manage payment handles</button>
         </div>
-        <div class="settings-panel dw-as-fold" id="settings-experience-panel" data-user-content><h3 data-dw-mode-text="experience">DoWeo Experience</h3><p class="settings-muted" data-dw-mode-text="modeHint">Your choice is saved to your account. You can switch anytime.</p><label class="settings-field"><span data-dw-mode-text="experience">DoWeo Experience</span><select id="settings-experience"><option value="personal" data-dw-mode-text="personal">DoWeo Personal</option><option value="robotics" data-dw-mode-text="robotics">DoWeo Robotics</option></select></label><button type="button" class="settings-action primary" id="settings-experience-save" data-dw-mode-text="saveMode">Save and switch</button><p class="settings-muted" id="settings-experience-status" role="status"></p></div>
+        <div class="settings-panel dw-as-fold" id="settings-experience-panel" data-user-content><h3 data-dw-mode-text="experience">DoWeo Experience</h3><p class="settings-muted" data-dw-mode-text="modeHint">Your choice is saved to your account. You can switch anytime.</p><label class="settings-field"><span data-dw-mode-text="experience">DoWeo Experience</span><select id="settings-experience"><option value="personal" data-dw-mode-text="personal">DoWeo Personal</option><option value="robotics" data-dw-mode-text="robotics">DoWeo Robotics</option><option value="both" data-dw-mode-text="both">Both</option></select></label><button type="button" class="settings-action primary" id="settings-experience-save" data-dw-mode-text="saveMode">Save and switch</button><p class="settings-muted" id="settings-experience-status" role="status"></p></div>
         <div class="settings-panel dw-as-language" id="settings-language-panel"><h3 data-dw-language-title>Language</h3><div class="dw-language-preference" data-dw-language-scope><label data-dw-language-title for="settings-language-preference">Language</label><select id="settings-language-preference" data-dw-language-select><option value="auto">Automatic (browser language)</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="he">עברית</option><option value="zh-Hans">简体中文</option><option value="pt">Português</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="ja">日本語</option><option value="ar">العربية</option><option value="ko">한국어</option><option value="hi">हिन्दी</option></select><p data-dw-language-hint>Choose a language. More translations are coming soon.</p></div></div>
         <details class="settings-panel dw-as-desktop-only dw-as-fold"><summary><div class="dw-as-section-title"><span class="dw-as-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 21 7v5c0 5-4 8-9 10-5-2-9-5-9-10V7z"/></svg></span><div><h3>Privacy</h3><p class="settings-muted">Review how your information is used and shared.</p></div></div><span class="dw-as-chevron" aria-hidden="true"></span></summary><div class="dw-as-fold-content"><p class="settings-muted">Your payment handles are shared with members of your shared trackers. Manage notification preferences or review DoWeo’s privacy policy.</p><a class="settings-action" href="/privacy/">Privacy policy</a><button class="settings-action" type="button" id="dw-as-notifications">Notification preferences</button></div></details>
         <details class="settings-panel dw-as-desktop-only dw-as-fold dw-as-danger"><summary><div class="dw-as-section-title"><span class="dw-as-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16m-13 0 1 14h8l1-14M9 7V3h6v4m-5 4v6m4-6v6"/></svg></span><div><h3>Danger Zone</h3><p class="settings-muted">Manage permanent account deletion.</p></div></div><span class="dw-as-chevron" aria-hidden="true"></span></summary><div class="dw-as-fold-content"><p class="settings-muted">Deleting your account also deletes trackers you own for their members. This cannot be undone.</p><button class="settings-action" type="button" id="dw-as-delete-link">Review account deletion</button></div></details>
@@ -2003,7 +2004,7 @@ html body #dw-household-create-dialog .dw-household-nav .dw-trip-create-feedback
     <h1>Welcome to DoWeo!</h1>
     <p class="settings-muted">Set up your new profile before you get started.</p>
     <div class="onboard-panel">
-      <div class="dw-language-preference" data-dw-language-scope><label data-dw-language-title for="onboard-language-preference">Language</label><select id="onboard-language-preference" data-dw-language-select><option value="auto">Automatic (browser language)</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="he">עברית</option><option value="zh-Hans">简体中文</option><option value="pt">Português</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="ja">日本語</option><option value="ar">العربية</option><option value="ko">한국어</option><option value="hi">हिन्दी</option></select><p data-dw-language-hint>Choose a language. More translations are coming soon.</p></div><div class="sq-onboard-steps"><strong>Step 1 of 2:</strong> Set up your profile · <strong>Step 2:</strong> Start sharing expenses</div><form id="onboard-form"><label for="onboard-experience" data-dw-mode-text="chooseMode">How will you use DoWeo?</label><select id="onboard-experience" required><option value="personal" data-dw-mode-text="personal">DoWeo Personal</option><option value="robotics" data-dw-mode-text="robotics">DoWeo Robotics</option></select><p class="settings-muted" data-dw-mode-text="modeHint">Your choice is saved to your account. You can switch anytime.</p>
+      <div class="dw-language-preference" data-dw-language-scope><label data-dw-language-title for="onboard-language-preference">Language</label><select id="onboard-language-preference" data-dw-language-select><option value="auto">Automatic (browser language)</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="he">עברית</option><option value="zh-Hans">简体中文</option><option value="pt">Português</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="ja">日本語</option><option value="ar">العربية</option><option value="ko">한국어</option><option value="hi">हिन्दी</option></select><p data-dw-language-hint>Choose a language. More translations are coming soon.</p></div><div class="sq-onboard-steps"><strong>Step 1 of 2:</strong> Set up your profile · <strong>Step 2:</strong> Start sharing expenses</div><form id="onboard-form"><fieldset id="onboard-experience" class="dw-mode-choices"><legend data-dw-mode-text="chooseMode">How will you use DoWeo?</legend><label class="dw-mode-check"><input type="checkbox" id="onboard-experience-personal" name="experience" value="personal" checked><span data-dw-mode-text="personal">DoWeo Personal</span></label><label class="dw-mode-check"><input type="checkbox" id="onboard-experience-robotics" name="experience" value="robotics"><span data-dw-mode-text="robotics">DoWeo Robotics</span></label></fieldset><p class="settings-muted" data-dw-mode-text="modeHint">Your choice is saved to your account. You can switch anytime.</p>
         <div class="onboard-photo">
           <div id="onboard-avatar" aria-hidden="true">?</div>
           <div><button type="button" class="settings-action" id="onboard-photo-button">Choose profile photo</button>
@@ -2971,7 +2972,7 @@ render();
 // ============ ACCOUNTS (Netlify Identity) ============
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const supabase = createClient("https://pajrdqarszbnrlstoyly.supabase.co", "sb_publishable_iyr6Jv8Xa4FjmkQNANtVUA_xaguZX5q");
-const mapUser = u => u ? ({ id:u.id, email:u.email || "", name:u.user_metadata?.full_name || u.email?.split("@")[0] || "", emailVerified: !!u.email_confirmed_at, confirmedAt:u.email_confirmed_at, createdAt:u.created_at, authProvider:u.app_metadata?.provider || "", experience:u.user_metadata?.doweo_experience === "robotics" ? "robotics" : "personal" }) : null;
+const mapUser = u => u ? ({ id:u.id, email:u.email || "", name:u.user_metadata?.full_name || u.email?.split("@")[0] || "", emailVerified: !!u.email_confirmed_at, confirmedAt:u.email_confirmed_at, createdAt:u.created_at, authProvider:u.app_metadata?.provider || "", experience:["robotics","both"].includes(u.user_metadata?.doweo_experience) ? u.user_metadata.doweo_experience : "personal" }) : null;
 async function unwrap(p) { const {data,error}=await p; if(error) throw error; return data; }
 async function login(email,password) { const data=await unwrap(supabase.auth.signInWithPassword({email,password})); return mapUser(data.user); }
 async function signup(email,password,metadata) { const data=await unwrap(supabase.auth.signUp({email,password,options:{data:metadata || {},emailRedirectTo:location.origin+"/?setup=1"}})); return mapUser(data.user); }
@@ -2991,6 +2992,22 @@ var $ = function (id) { return document.getElementById(id); };
 var authMode = "login"; // "login" | "signup" | "forgot" | "reset"
 var currentUser = null;
 var experienceRedirecting=false;
+function syncExperienceSwitches(user){
+ const show=user?.experience==='both';
+ for(const id of ['dw-switch-robotics-web','dw-switch-robotics-mobile']){const node=$(id);if(node)node.hidden=!show;}
+}
+function selectedOnboardExperience(){
+ const p=$('onboard-experience-personal').checked,r=$('onboard-experience-robotics').checked;
+ return p&&r?'both':p?'personal':r?'robotics':'';
+}
+function setOnboardExperience(mode){
+ $('onboard-experience-personal').checked=mode==='personal'||mode==='both';
+ $('onboard-experience-robotics').checked=mode==='robotics'||mode==='both';
+}
+for(const id of ['dw-switch-robotics-web','dw-switch-robotics-mobile']){
+ const node=$(id);if(node)node.addEventListener('click',()=>{if(currentUser?.experience==='both')location.assign('/robotics/');});
+}
+
 function openRobotics(){
  if(experienceRedirecting)return;
  experienceRedirecting=true;
@@ -3007,12 +3024,12 @@ function applyExperience(user){
 }
 $('settings-experience-save').addEventListener('click',async function(){
  const status=$('settings-experience-status'),mode=$('settings-experience').value,owner=currentUser?.id;
- if(!owner||!['personal','robotics'].includes(mode))return;
+ if(!owner||!['personal','robotics','both'].includes(mode))return;
  this.disabled=true;status.textContent='';
  try{
   const saved=await updateUser({data:{doweo_experience:mode}});
   if(currentUser?.id!==owner||saved?.id!==owner||saved.experience!==mode)throw Error('Preference was not saved');
-  currentUser.experience=mode;
+  currentUser.experience=mode;syncExperienceSwitches(currentUser);
   if(mode==='robotics')openRobotics();
   else status.textContent=window.DoWeoRoboticsText?.('Save')||'Saved';
  }catch(_){status.textContent=window.DoWeoRoboticsText?.('error')||'Could not save. Please try again.';}
@@ -3139,6 +3156,7 @@ function showUser(user) {
   }
   currentUser = user || null;
   if(user)$('settings-experience').value=user.experience;
+  syncExperienceSwitches(user);
   applyExperience(user);
   document.body.classList.toggle("sq-auth-guest",!loggedIn);
   document.documentElement.classList.remove("sq-auth-loading");
@@ -3309,7 +3327,7 @@ async function maybeShowOnboarding(user) {
   }
   if (onboardingUserId === user.id) return;
   onboardingUserId = user.id;
-  $('onboard-experience').value = new URLSearchParams(location.search).get('mode')==='robotics'?'robotics':user.experience;
+  setOnboardExperience(new URLSearchParams(location.search).get('mode')==='robotics'?'robotics':user.experience);
   $('onboard-display').value = user.name || '';
   $('onboard-username').value = '';
   $('onboard-venmo').value = '';
@@ -3342,6 +3360,8 @@ $('onboard-photo-file').onchange = async function(e) {
 $('onboard-form').addEventListener('submit',async function(e) {
   e.preventDefault();
   if (!currentUser || currentUser.id !== onboardingUserId) return;
+  const selectedExperience=selectedOnboardExperience();
+  if(!selectedExperience){$('onboard-message').textContent=window.DoWeoRoboticsText?.('selectExperience')||'Select at least one experience.';$('onboard-experience-personal').focus();return;}
   var btn=$('onboard-continue'); btn.disabled=true;
   $('onboard-message').textContent='Saving your profile…';
   try {
@@ -3360,11 +3380,11 @@ $('onboard-form').addEventListener('submit',async function(e) {
       if (!response.ok) throw new Error(photoResult.error || 'Could not save your profile photo. Please try again.');
       await afterPhotoChange(photoResult.photo);
     }
-    const selectedExperience=$('onboard-experience').value==='robotics'?'robotics':'personal';
     const savedUser=await updateUser({data:{full_name:profile.displayName,doweo_experience:selectedExperience}});
     if(!currentUser||currentUser.id!==savedUser?.id)throw Error('Account changed');
     currentUser.experience=savedUser.experience;
     $('settings-experience').value=savedUser.experience;
+    syncExperienceSwitches(currentUser);
     currentUser.name=profile.displayName;
     $('who').textContent='Hi, '+profile.displayName;
     store('squareup-pending-new-signup',null);
@@ -11204,6 +11224,7 @@ window.dwOpenSelectedTrackerWorkspace=(kind,id)=>open(kind==='household'?'home':
 <div class="sq-balanced-overlay" id="sq-mobile-more-sheet" hidden role="presentation">
  <section class="sq-balanced-sheet" role="dialog" aria-modal="true" aria-labelledby="sq-balanced-more-title">
   <div class="sq-balanced-sheet-head"><h2 id="sq-balanced-more-title">More</h2><button type="button" class="doweo-close-control sq-balanced-close" data-sq-close aria-label="Close">×</button></div>
+  <button type="button" id="dw-switch-robotics-mobile" class="dw-dual-switch dw-more-experience-switch" hidden><span class="dw-switch-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16l-4-4m4 4-4 4M20 17H4l4-4m-4 4 4 4"/></svg></span><strong data-dw-mode-text="switchRobotics">Switch to Robotics</strong><span aria-hidden="true">›</span></button>
   <p>All your DoWeo tools in one place.</p>
   <!-- Always present in the real mobile More menu; no user-agent detection or injected JS required. -->
   <button type="button" id="dw-mobile-home-screen-install-native" onclick="document.getElementById('dw-mobile-home-screen-help').showModal()" aria-haspopup="dialog" aria-controls="dw-mobile-home-screen-help">
@@ -16046,6 +16067,7 @@ function restore(){for(const [el,props] of saved)for(const [key,[value,priority]
   select(groups[next][0]);panel.scrollTop=0;
  },{passive:false});
  panel.addEventListener('touchcancel',()=>{swipeStart=null},{passive:true});
+ const experienceSwitch=document.getElementById("dw-switch-robotics-mobile");if(experienceSwitch)host.append(experienceSwitch);
  host.append(tabbar,tiles,footer);
  head.after(host);
  // UI_RELEASE: doweo-mobile-beta-feedback-footer-20261128-v1
@@ -17120,8 +17142,8 @@ html body.analytics-view #analytics-page#analytics-page [hidden]{display:none!im
  window.dwPageBackHistory={back:goBack,depth:()=>stack.length};
 })();
 </script>
-<link rel="stylesheet" href="/robotics/theme.css?v=3">
-<script defer src="/robotics/locales.js?v=3"></script>
+<link rel="stylesheet" href="/robotics/theme.css?v=6">
+<script defer src="/robotics/locales.js?v=6"></script>
 <script defer src="/robotics/workspace.js?v=1"></script>
 <script>
 (function(){

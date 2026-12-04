@@ -22,7 +22,7 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    const tracker={id,name:'FTC #1234 · Test Team · 2026–27',currency:'USD',budget:3000,role:'owner',members:[{id:uid,name:'Test',role:'owner'}],memberCount:1};
    const records=[];let empty=false;
    const ctx=await browser.newContext({viewport,locale:'en-US'});
-   await ctx.route('https://esm.sh/**',r=>r.fulfill({contentType:'text/javascript',body:'export function createClient(){return {auth:{getSession:async()=>({data:{session:{user:{id:"'+uid+'",email:"test@example.test"},access_token:"test"}}}),onAuthStateChange:()=>({}),signOut:async()=>({})}}}'}));
+   await ctx.route('https://esm.sh/**',r=>r.fulfill({contentType:'text/javascript',body:'export function createClient(){return {auth:{getSession:async()=>({data:{session:{user:{id:"'+uid+'",email:"test@example.test",user_metadata:{doweo_experience:"'+(viewport.width<760?'both':'robotics')+'"}},access_token:"test"}}}),onAuthStateChange:()=>({}),signOut:async()=>({})}}}'}));
    await ctx.route(origin+'/api/**',async r=>{
     const path=new URL(r.request().url()).pathname.slice(5),method=r.request().method();let data=[];
     if(path==='trackers')data=empty?[]:[tracker];
@@ -36,6 +36,8 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    const page=await ctx.newPage();await page.goto(origin+'/robotics/');
    await page.getByRole('heading',{name:'Test Team',exact:true}).waitFor();
    assert.equal(new URL(page.url()).pathname,'/robotics/');
+   assert.equal(await page.locator('.r-side-bottom .r-dual-switch').count(),viewport.width<760?1:0);
+   if(viewport.width<760){await page.locator('.r-mobile-nav').getByRole('button',{name:'More',exact:true}).click();await page.locator('.r-page .r-dual-switch').waitFor();await page.locator('.r-mobile-nav').getByRole('button',{name:'Overview',exact:true}).click();await page.getByRole('heading',{name:'Test Team',exact:true}).waitFor();}
    assert.equal(await page.locator('.r-hero-metric').textContent(),'$3,000.00');
    await page.locator('.r-home-actions').getByRole('button',{name:'Log purchase',exact:true}).click();
    await page.getByRole('dialog').waitFor({ state: 'visible' });
