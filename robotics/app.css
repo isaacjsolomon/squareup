@@ -818,3 +818,51 @@ body.dw-robotics{background:#0a1d2e}
 .dw-robotics .r-bg-credit:empty{display:none}
 .dw-robotics .r-bg-credit a{color:#ABC6D7;text-decoration:underline}
 @media(max-width:760px){.dw-robotics .r-bg-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:42vh}.dw-robotics.r-bg-custom .r-content{background-attachment:scroll!important}.dw-robotics .r-bg-dialog{max-height:calc(100dvh - 24px)}}
+
+/* UI_RELEASE: robotics-finance-polish-v1 */
+.dw-robotics .r-add-menu-dialog .r-create-action{min-height:64px;box-sizing:border-box;grid-template-columns:24px minmax(0,1fr) 12px;gap:10px;padding:11px 12px}
+.dw-robotics .r-add-menu-dialog .r-create-action>div{min-width:0}
+.dw-robotics .r-add-menu-dialog .r-create-action strong{display:block;line-height:1.3;font-size:14px}
+.dw-robotics .r-add-menu-dialog .r-create-action>span:last-child{text-align:end;font-size:20px}
+.dw-robotics .r-add-menu-dialog .r-close-button{background:#60F1AD!important;border-color:#60F1AD!important;color:#0A1B2E!important}
+.dw-robotics .r-fund-picker-toggle{gap:12px}
+.dw-robotics .r-fund-picker-toggle .r-fund-chevron{width:18px;height:18px;margin-inline-start:auto;transition:transform .18s ease;color:#F3F8FC}
+.dw-robotics .r-fund-picker[open] .r-fund-chevron{transform:rotate(180deg)}
+.dw-robotics .r-fund-picker:not([open]) .r-fund-picker-panel{display:none!important}
+.dw-robotics .r-finance-page .r-titlebar{margin-bottom:12px!important}
+.dw-robotics .r-finance-page .r-finance-tabs{margin-bottom:14px}
+.dw-robotics .r-finance-page .r-reference-finance-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 14px}
+.dw-robotics .r-finance-page .r-finance-metric{display:flex;align-items:center;gap:14px;min-height:80px;padding:14px 17px!important;margin:0;min-width:0}
+.dw-robotics .r-finance-metric>svg{width:27px;height:27px;flex:none;color:#60F1AD}
+.dw-robotics .r-finance-metric-copy{min-width:0}
+.dw-robotics .r-finance-metric-copy small{display:block;color:#ABC6D7;font-size:13px;margin:0 0 4px}
+.dw-robotics .r-finance-metric-copy .r-value{display:block;font-size:clamp(20px,2.2vw,28px);line-height:1.15;overflow-wrap:anywhere}
+.dw-robotics .r-finance-page .r-finance-panel,.dw-robotics .r-finance-page .r-finance-overview>.r-card{padding:18px!important;margin:0 0 14px;border-radius:12px!important;min-width:0}
+.dw-robotics .r-finance-page .r-finance-overview{gap:14px;margin-bottom:0;align-items:stretch}
+.dw-robotics .r-finance-page .r-finance-overview .r-reference-ring{width:100px;margin:12px auto}
+.dw-robotics .r-finance-page .r-home-section-head{margin:0 0 13px}
+.dw-robotics .r-finance-page .r-home-section-head h2{font-size:18px;margin:0}
+.dw-robotics .r-department-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.dw-robotics .r-department-tile{display:grid;grid-template-columns:28px minmax(0,1fr);align-items:center;gap:10px;padding:12px 14px;border:1px solid #355E72;border-radius:10px;background:#173750;min-width:0}
+.dw-robotics .r-department-tile>svg{width:25px;height:25px;color:#60F1AD}
+.dw-robotics .r-department-tile>div{min-width:0}
+.dw-robotics .r-department-tile small,.dw-robotics .r-department-tile strong{display:block;overflow-wrap:anywhere}
+.dw-robotics .r-department-tile small{font-size:12px;color:#ABC6D7}
+.dw-robotics .r-department-tile strong{font-size:17px;margin:3px 0}
+.dw-robotics .r-department-tile>:not(svg):nth-child(n+3){grid-column:1/-1}
+.dw-robotics .r-finance-page .r-dept-allocation{padding:12px;border:1px solid #355E72;border-radius:10px;background:#173750;margin-top:8px}
+.dw-robotics .r-finance-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px 12px;gap:7px;min-height:135px}
+.dw-robotics .r-finance-empty-icon{width:44px;height:44px;display:grid;place-items:center;background:#204158;border-radius:50%;color:#ABC6D7}
+.dw-robotics .r-finance-empty-icon svg{width:24px;height:24px}
+.dw-robotics .r-finance-empty strong{font-size:15px}
+.dw-robotics .r-finance-empty p{margin:0 0 3px;color:#ABC6D7;font-size:12px;max-width:380px}
+.dw-robotics .r-finance-empty .r-button{min-height:34px;font-size:12px}
+.dw-robotics .r-finance-page .r-finance-toolbar{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.dw-robotics .r-finance-search{position:relative;min-width:0;flex:1}
+.dw-robotics .r-finance-search>svg{position:absolute;inset-inline-start:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:#ABC6D7;pointer-events:none}
+.dw-robotics .r-finance-search input{width:100%;padding-inline-start:38px!important}
+.dw-robotics .r-finance-toolbar select{width:auto;max-width:28%;min-width:110px}
+.dw-robotics .r-finance-page .r-finance-records{padding:14px!important}
+.dw-robotics .r-finance-records .r-data th,.dw-robotics .r-finance-records .r-data td{padding:11px 9px}
+@media(max-width:1000px){.dw-robotics .r-department-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.dw-robotics .r-finance-page .r-reference-finance-metrics{gap:6px}.dw-robotics .r-finance-page .r-finance-metric{padding:10px 8px!important;min-height:65px;gap:6px}.dw-robotics .r-finance-metric>svg{display:none}.dw-robotics .r-finance-metric-copy small{font-size:11px}.dw-robotics .r-finance-metric-copy .r-value{font-size:17px}.dw-robotics .r-finance-page .r-finance-panel,.dw-robotics .r-finance-page .r-finance-overview>.r-card{padding:13px!important;margin-bottom:10px}.dw-robotics .r-finance-page .r-finance-overview{gap:0}.dw-robotics .r-finance-page .r-finance-toolbar{flex-wrap:wrap;gap:7px}.dw-robotics .r-finance-search{flex-basis:100%}.dw-robotics .r-finance-toolbar select{flex:1;max-width:100%;min-width:0}.dw-robotics .r-department-tile{padding:10px;grid-template-columns:22px minmax(0,1fr);gap:6px}.dw-robotics .r-department-tile>svg{width:20px;height:20px}.dw-robotics .r-department-tile strong{font-size:15px}.dw-robotics .r-add-menu-dialog .r-create-action{min-height:54px}}

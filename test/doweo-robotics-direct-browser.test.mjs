@@ -67,6 +67,9 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    if(viewport.width<760){await page.locator('.r-mobile-nav').getByRole('button',{name:'More',exact:true}).click();await page.locator('.r-page .r-dual-switch').waitFor();await page.locator('.r-mobile-nav').getByRole('button',{name:'Overview',exact:true}).click();await page.getByRole('heading',{name:'Test Team',exact:true}).waitFor();}
    assert.equal(await page.locator('.r-hero-metric').textContent(),'$3,000.00');
    await page.locator('.r-wide-hero').getByRole('button',{name:'Add',exact:true}).click();
+   const inviteTile=page.locator('.r-create-action[aria-label="Invite member"]');
+   assert.equal(await inviteTile.locator('strong').textContent(),'Invite member');
+   assert.equal(await inviteTile.locator('svg').count(),1);
    await page.locator('dialog').getByRole('button',{name:'Purchases',exact:true}).click();
    await page.getByRole('dialog').waitFor({ state: 'visible' });
    await page.locator('dialog input[name=title]').fill('Motor');
@@ -121,6 +124,7 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    if(viewport.width<760)await page.locator('.r-mobile-nav').getByRole('button',{name:'Overview',exact:true}).click();else await page.locator('.r-sidebar-nav').getByRole('button',{name:'Overview',exact:true}).click();
    await page.getByRole('heading',{name:'Test Team',exact:true}).waitFor();
    if(viewport.width<760)await page.locator('.r-mobile-nav .r-finance-nav').click();else await page.locator('.r-sidebar-nav .r-finance-nav').click();
+   assert.ok(await page.locator('.r-department-tile').count()>=5);
    await page.getByRole('button',{name:'Add department',exact:true}).click();
    await page.locator('dialog input[name=title]').fill('Programming');
    await page.locator('dialog input[name=amount]').fill('300');
@@ -164,6 +168,7 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await page.locator('.r-fund-metrics').waitFor();
    await page.locator('.r-fund-ring').waitFor();
    await page.locator('.r-allocation-bar').waitFor();
+   assert.equal(await page.locator('.r-fund-chevron').count(),1);
    await page.locator('.r-fund-picker-toggle').click();
    await page.locator('.r-fund-picker-panel input[value="'+second.id+'"]').check();
    await page.locator('.r-fund-picker-panel').getByRole('button',{name:'Apply',exact:true}).click();
