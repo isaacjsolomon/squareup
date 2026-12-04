@@ -3393,6 +3393,66 @@ function can(permission) {
   - owner, me, id, parts, method, body
 */
 
+// Robotics finance ledger: only verified tracker members may read; all writes
+// are checked against the existing server-side permissions, never client roles.
+if (sub === 'robotics') {
+  const table='doweo_robotics_records';
+  if (!/^(FTC|FRC|FLL) #[0-9]{1,7} · .+ · [0-9]{4}–[0-9]{2}$/.test(trackerOwnerRecord?.name||'')) return fail('Not a robotics team.',404);
+  const fields='id,tracker_id,created_by,kind,title,department,amount,status,notes,vendor,date,created_at';
+  const recordId=parts[3];
+  const kinds=['department','purchase','request','reimbursement','funding','saving'];
+  if(parts.length>5||(recordId&&!uuid.test(recordId)))return fail('Invalid record.',400);
+  const filters={tracker_id:'eq.'+id,...(recordId?{id:'eq.'+recordId}:{})};
+  if(method==='GET'&&!recordId){
+    const rows=await db(table,{select:fields+',receipt',filters,order:'created_at.desc',limit:2000});
+    return json(rows.map(({receipt,...row})=>({...row,hasReceipt:!!receipt})));
+  }
+  if(method==='GET'&&recordId&&parts[4]==='receipt'){
+    const row=(await db(table,{select:'receipt',filters,limit:1}))[0];
+    return row?.receipt?json({receipt:row.receipt}):fail('Receipt not found.',404);
+  }
+  if(method==='POST'&&!recordId){
+    const kind=String(body.kind||'');
+    if(!kinds.includes(kind))return fail('Invalid record type.',400);
+    const manage=['department','funding','saving'].includes(kind);
+    if(!can(manage?'change_settings':'add_expenses'))return fail('Permission denied.',403);
+    const title=clean(body.title,120),department=clean(body.department||'',80)||'',notes=clean(body.notes||'',1000)||'',vendor=clean(body.vendor||'',120)||'';
+    const amount=Number(body.amount);
+    const date=String(body.date||new Date().toISOString().slice(0,10));
+    if(!title||body.amount==null||body.amount===''||!Number.isFinite(amount)||amount<0||amount>1e10||(!['department'].includes(kind)&&amount===0)||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date+'T00:00:00Z')))return fail('Invalid finance record.',400);
+    let receipt=null;
+    if(body.receipt){
+      receipt=String(body.receipt);
+      if(receipt.length>1400000||!/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(receipt))return fail('Use a PNG, JPEG or WebP receipt under 1 MB.',400);
+    }
+    const status=kind==='request'||kind==='reimbursement'?'pending':kind==='funding'?(body.status==='received'?'received':'pledged'):'recorded';
+    const row=(await db(table,{method:'POST',body:{tracker_id:id,created_by:me.id,kind,title,department,amount:Math.round(amount*100)/100,status,notes,vendor,date,receipt}}))[0];
+    const {receipt:stored,...result}=row;
+    return json({...result,hasReceipt:!!stored},201);
+  }
+  if(recordId&&parts.length===4&&['PATCH','DELETE'].includes(method)){
+    const row=(await db(table,{select:fields,filters,limit:1}))[0];
+    if(!row)return fail('Record not found.',404);
+    if(method==='DELETE'){
+      if(!can('change_settings'))return fail('Permission denied.',403);
+      await db(table,{method:'DELETE',filters});return json({ok:true});
+    }
+    if(!can('change_settings'))return fail('Permission denied.',403);
+    const status=String(body.status||'');
+    const transitions={
+      request:{pending:['approved','rejected'],approved:['completed','rejected']},
+      reimbursement:{pending:['approved','rejected'],approved:['completed','rejected']},
+      funding:{pledged:['received']}
+    };
+    if(!transitions[row.kind]?.[row.status]?.includes(status))return fail('Invalid status change.',400);
+    const updated=await db(table,{method:'PATCH',filters:{...filters,status:'eq.'+row.status},body:{status}});
+    if(!updated.length)return fail('Record changed. Refresh and try again.',409);
+    const {receipt,...result}=updated[0];
+    return json({...result,hasReceipt:!!receipt});
+  }
+  return fail('Method not allowed.',405);
+}
+
 if (['bills', 'trips', 'vault'].includes(sub)) {
 
   const tables = {
