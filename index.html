@@ -3018,9 +3018,10 @@ function openRobotics(){
  if(join&&!url.searchParams.has('join'))url.searchParams.set('join',join);
  location.replace(url.href);
 }
+const roboticsChatRoute=new URLSearchParams(location.search).get('roboticsChat')==='1';
 function applyExperience(user){
  if(!user||authMode==='reset'||location.hash.includes('type=recovery')||new URLSearchParams(location.search).get('type')==='recovery')return;
- if(user.experience==='robotics')openRobotics();
+ if(user.experience==='robotics'&&!roboticsChatRoute)openRobotics();
 }
 $('settings-experience-save').addEventListener('click',async function(){
  const status=$('settings-experience-status'),mode=$('settings-experience').value,owner=currentUser?.id;
@@ -3172,6 +3173,7 @@ function showUser(user) {
   loadMyPhoto(user);
   syncTrackers(user);
   if(smartInboxReady)setTimeout(()=>refreshInbox(),0);
+  if(user&&roboticsChatRoute&&window.dwOpenRoboticsChat)void window.dwOpenRoboticsChat();
 }
 
 // ============ SETTINGS MENU ============
@@ -3294,7 +3296,7 @@ $("auth-form").addEventListener("submit", async function (e) {
   }
 });
 
-onAuthChange(function (event, user) { if(event==="PASSWORD_RECOVERY")openAuth("reset"); showUser(user); if (event !== "PASSWORD_RECOVERY" && user && !experienceRedirecting) maybeShowOnboarding(user); });
+onAuthChange(function (event, user) { if(event==="PASSWORD_RECOVERY")openAuth("reset"); showUser(user); if (event !== "PASSWORD_RECOVERY" && user && !experienceRedirecting&&!roboticsChatRoute) maybeShowOnboarding(user); });
 
 
 // New-signup-only onboarding: existing logins never trigger this page.
@@ -5823,7 +5825,7 @@ try {
 var startUser = await getUser();
 showUser(startUser);
 if (!startUser && !currentUser) { await applyBackdrop(); sqSetTrackerLoading(false); }
-if (startUser && !experienceRedirecting) maybeShowOnboarding(startUser);
+if (startUser && !experienceRedirecting&&!roboticsChatRoute) maybeShowOnboarding(startUser);
 if (!startUser && pendingJoin() && !$("auth-modal").classList.contains("open")) openAuth("signup");
 // --- Notifications, payment approval and itemized receipt split ---
 var inbox=[];
@@ -6719,7 +6721,7 @@ function initMobileChatInbox(){
    await groupsReady;
    if(generation!==inboxGeneration||pane.hidden||choosing)return;
    items.sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0));paint();
-   if(seq===version&&!media.matches&&!query.value&&!filterIndex){const first=items.find(x=>!isChatHidden(x));if(first)openConversation(first);}
+   if(seq===version&&!query.value&&!filterIndex){const requested=roboticsChatRoute?new URLSearchParams(location.search).get('team'):null;const selected=requested&&items.find(x=>!x.direct&&x.id===requested);const first=selected||(!media.matches&&items.find(x=>!isChatHidden(x)));if(first)openConversation(first);}
   }catch{if(seq===version)rows.textContent='Could not load chats. Tap Chat to retry.'}
  }
  window.dwOpenMemberMessage=async function(memberId){
@@ -6761,7 +6763,7 @@ function initMobileChatInbox(){
  document.querySelectorAll('.dw-chat-filters button').forEach((button,i)=>button.onclick=()=>{
   filterIndex=i;unreadOnly=i===1;for(const b of button.parentElement.children)b.setAttribute('aria-pressed',String(b===button));paint();
  });
- document.getElementById('dw-chat-home').onclick=()=>{dismiss();document.getElementById('nav-home').click()};
+ document.getElementById('dw-chat-home').onclick=()=>{if(roboticsChatRoute){const u=new URL('/robotics/',location.origin),id=new URLSearchParams(location.search).get('team');if(id)u.searchParams.set('team',id);u.hash='overview';location.assign(u.href);return}dismiss();document.getElementById('nav-home').click()};
  document.getElementById('dw-chat-compose').onclick=()=>choosing?menu():choose();
  document.getElementById('dw-chat-back').onclick=menu;
  document.getElementById('dw-people-back').onclick=menu;
@@ -6777,6 +6779,7 @@ function initMobileChatInbox(){
  if(desktop())desktopFilters();media.addEventListener('change',desktopFilters);
  document.addEventListener('keydown',e=>{if(!desktop()||pane.hidden)return;if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();query.focus()}if(e.key==='Escape'&&detailsOpen&&activeConversation&&!thread.hidden){detailsOpen=false;renderDetails(activeConversation)}});
 
+ let roboticsChatOwner=null;window.dwOpenRoboticsChat=async()=>{if(!roboticsChatRoute||!currentUser||roboticsChatOwner===currentUser.id)return;roboticsChatOwner=currentUser.id;const member=new URLSearchParams(location.search).get('member');await menu();if(member&&member!==currentUser.id)await window.dwOpenMemberMessage(member)};if(roboticsChatRoute&&currentUser)void window.dwOpenRoboticsChat();
  const observer=new ResizeObserver(fit);for(const el of document.querySelectorAll('.wrap > .sq-mobile-top,.sq-mobile-nav'))observer.observe(el);
 }
 initMobileChatInbox();

@@ -47,7 +47,8 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await page.locator('#r-loading').waitFor({state:'hidden'});
    assert.equal(await page.locator('.r-reference-metrics').count(),1);
    assert.equal(await page.locator('.r-wide-metrics > button').count(),4);
-   assert.equal(await page.locator('.r-wide-home-grid > section').count(),4);
+   assert.equal(await page.locator('.r-wide-home-grid > section').count(),3);
+   assert.equal(await page.locator('.r-wide-quick,.r-attention-row').count(),0);
    const geometry=await page.locator('[data-page=overview]').evaluate(el=>({width:el.getBoundingClientRect().width,parent:el.parentElement.getBoundingClientRect().width,scroll:el.scrollWidth}));
    assert.ok(geometry.width>=geometry.parent-3,'overview must fill available workspace');
    assert.ok(geometry.scroll<=geometry.width+3,'overview should not overflow horizontally');
@@ -56,7 +57,8 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    assert.equal(await page.locator('.r-side-bottom .r-dual-switch').count(),viewport.width<760?1:0);
    if(viewport.width<760){await page.locator('.r-mobile-nav').getByRole('button',{name:'More',exact:true}).click();await page.locator('.r-page .r-dual-switch').waitFor();await page.locator('.r-mobile-nav').getByRole('button',{name:'Overview',exact:true}).click();await page.getByRole('heading',{name:'Test Team',exact:true}).waitFor();}
    assert.equal(await page.locator('.r-hero-metric').textContent(),'$3,000.00');
-   await page.locator('.r-home-actions').getByRole('button',{name:'Log purchase',exact:true}).click();
+   await page.locator('.r-wide-hero').getByRole('button',{name:'Add',exact:true}).click();
+   await page.locator('dialog').getByRole('button',{name:'Purchases',exact:true}).click();
    await page.getByRole('dialog').waitFor({ state: 'visible' });
    await page.locator('dialog input[name=title]').fill('Motor');
    await page.locator('dialog input[name=amount]').fill('250');
@@ -69,7 +71,8 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await page.getByRole('heading',{name:'Purchases',exact:true}).waitFor();
    await page.goBack();await page.getByRole('heading',{name:'Test Team',exact:true}).waitFor();
    assert.equal(await page.locator('.r-hero-metric').textContent(),'$2,750.00');
-   await page.locator('.r-home-actions').getByRole('button',{name:'Request approval',exact:true}).click();
+   await page.locator('.r-wide-hero').getByRole('button',{name:'Add',exact:true}).click();
+   await page.locator('dialog').getByRole('button',{name:'Approvals',exact:true}).click();
    await page.getByRole('dialog').waitFor({ state: 'visible' });
    await page.locator('dialog input[name=title]').fill('Parts request');
    await page.locator('dialog input[name=amount]').fill('100');
@@ -89,8 +92,8 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    assert.equal(await page.locator('.r-top').isVisible(),viewport.width<760);
    assert.equal(await page.locator('.r-side-picker .r-team-switch').count(),viewport.width>760?1:0);
    assert.equal(await page.locator('.r-team-switch svg').evaluate(el=>el.getBoundingClientRect().width)<=20,true);
-   assert.equal(await page.locator('.r-budget-mini > button').count(),3);
-   assert.equal(await page.locator('.r-attention-row').count(),3);
+   assert.equal(await page.locator('.r-budget-mini > button').count(),0);
+   assert.equal(await page.locator('.r-attention-row').count(),0);
    if(viewport.width<760)await page.locator('.r-mobile-nav').getByRole('button',{name:'Events',exact:true}).click();else await page.locator('.r-sidebar-nav').getByRole('button',{name:'Events',exact:true}).click();
    await page.getByRole('heading',{name:'Events',exact:true}).waitFor();
    await page.getByRole('button',{name:'Create Event',exact:true}).click();
@@ -108,7 +111,8 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    assert.equal(await page.locator('.r-sidebar-nav').getByRole('button',{name:'Outreach',exact:true}).count(),0);
    if(viewport.width<760)await page.locator('.r-mobile-nav').getByRole('button',{name:'Overview',exact:true}).click();else await page.locator('.r-sidebar-nav').getByRole('button',{name:'Overview',exact:true}).click();
    await page.getByRole('heading',{name:'Test Team',exact:true}).waitFor();
-   await page.locator('.r-home-actions').getByRole('button',{name:'Add sponsorship',exact:true}).click();
+   await page.locator('.r-wide-hero').getByRole('button',{name:'Add',exact:true}).click();
+   await page.locator('dialog').getByRole('button',{name:'Add sponsorship',exact:true}).click();
    await page.locator('dialog input[name=title]').fill('Season grant');
    await page.locator('dialog input[name=sponsor-logo]').setInputFiles({name:'logo.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a1V0AAAAASUVORK5CYII=','base64')});
    await page.locator('dialog input[name=vendor]').fill('Example Sponsor');

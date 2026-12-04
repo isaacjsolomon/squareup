@@ -249,7 +249,7 @@ jobs:
                   if(hash(await get(base+'/'+url))!==hash(readFileSync('.pages-output/'+file,'utf8')))throw Error('Stale or incorrect '+file+' at '+base);
                 }
                 const robotics=await get(base+'/robotics/?release='+release);
-                if(!robotics.includes('/robotics/app.js?v=13-sponsor-summary')||!robotics.includes('/robotics/app.css?v=13-sponsor-summary'))throw Error('Robotics route missing at '+base);
+                if(!robotics.includes('/robotics/app.js?v=14-compact-workspace')||!robotics.includes('/robotics/app.css?v=14-compact-workspace'))throw Error('Robotics route missing at '+base);
                 for(const file of ['robotics/theme.css','robotics/locales.js','robotics/app.js','robotics/app.css','robotics/manifest.webmanifest','robotics/loading-logo.svg','robotics/brand.svg','robotics/chassis.svg']){
                   if(hash(await get(base+'/'+file+'?release='+release))!==hash(readFileSync('.pages-output/'+file,'utf8')))throw Error('Stale robotics asset '+file+' at '+base);
                 }

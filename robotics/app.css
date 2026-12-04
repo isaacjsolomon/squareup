@@ -562,3 +562,60 @@ body.dw-robotics{background:#0a1d2e}
 @media(max-width:1250px){.dw-robotics .r-fund-goal-body{grid-template-columns:1fr;gap:14px}.dw-robotics .r-fund-category{border-inline-start:0;border-top:1px solid #355E72;padding:12px 0 0}.dw-robotics .r-fund-ring{width:100px;padding:14px}}
 @media(max-width:1000px){.dw-robotics .r-fund-reference-mid,.dw-robotics .r-fund-reference-lower,.dw-robotics .r-fund-reference-due{grid-template-columns:1fr}.dw-robotics .r-fund-goal-body{grid-template-columns:1fr 1fr}.dw-robotics .r-fund-category{border-top:0;border-inline-start:1px solid #355E72;padding:0 0 0 12px}}
 @media(max-width:760px){.dw-robotics [data-page=sponsors] .r-fund-reference-metrics .r-card{grid-template-columns:20px minmax(0,1fr);padding:12px 9px;gap:4px 7px;min-height:82px}.dw-robotics .r-fund-metric-icon svg{width:19px;height:19px}.dw-robotics .r-fund-reference-metrics .r-value{font-size:19px}.dw-robotics .r-fund-goal-body{grid-template-columns:1fr}.dw-robotics .r-fund-category{border-inline-start:0;border-top:1px solid #355E72;padding:12px 0 0}.dw-robotics .r-fund-ring{width:110px}.dw-robotics [data-page=sponsors] .r-fund-reference-mid .r-home-section,.dw-robotics [data-page=sponsors] .r-fund-reference-lower .r-home-section{padding:14px}.dw-robotics .r-fund-table{min-width:440px}.dw-robotics .r-allocation-line{font-size:12px}}
+
+/* Compact Robotics workspace — approved overview, account settings and roster. */
+.dw-robotics .r-main.r-page.r-home-page[data-page=overview]{padding:16px 24px 28px!important;gap:13px}
+.dw-robotics [data-page=overview] .r-wide-hero{margin:0!important;min-height:132px!important;padding:17px 25px!important;border-radius:12px!important}
+.dw-robotics [data-page=overview] .r-wide-hero h1{font-size:clamp(27px,3vw,39px);margin:5px 0}
+.dw-robotics [data-page=overview] .r-wide-season{font-size:14px;margin:0 0 4px}
+.dw-robotics [data-page=overview] .r-wide-tagline{font-size:13px}
+.dw-robotics [data-page=overview] .r-wide-team-tag{font-size:11px;padding:4px 8px}
+.dw-robotics [data-page=overview] .r-wide-metrics{gap:11px}
+.dw-robotics [data-page=overview] .r-wide-metric{min-height:74px;padding:11px 15px}
+.dw-robotics [data-page=overview] .r-wide-metric-copy .r-value,.dw-robotics [data-page=overview] .r-wide-metric-copy .r-hero-metric{font-size:clamp(19px,1.75vw,27px)}
+.dw-robotics [data-page=overview] .r-wide-use .r-reference-ring{width:42px}
+.dw-robotics [data-page=overview] .r-compact-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:13px}
+.dw-robotics [data-page=overview] .r-compact-overview-grid>.r-card{padding:15px!important;border-radius:12px!important}
+.dw-robotics [data-page=overview] .r-wide-upcoming{min-height:0;align-self:stretch}
+.dw-robotics [data-page=overview] .r-wide-recent{grid-column:1/-1}
+.dw-robotics [data-page=overview] .r-home-section-head{margin-bottom:11px}
+.dw-robotics [data-page=overview] .r-home-section-head h2{font-size:17px}
+.dw-robotics [data-page=overview] .r-wide-chart-svg{height:94px}
+.dw-robotics [data-page=overview] .r-wide-spend{font-size:22px}
+.dw-robotics [data-page=overview] .r-wide-recent .r-home-activity{min-height:49px;padding:7px 8px}
+.dw-robotics [data-page=overview] .r-wide-empty-event{min-height:80px}
+.dw-robotics .r-settings-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:6px}
+.dw-robotics .r-settings-tabs .r-button{border-radius:999px;min-height:40px;background:#173750;color:#F3F8FC}
+.dw-robotics .r-settings-tabs .r-button[aria-pressed=true]{background:#60F1AD;color:#0A1B2E;border-color:#60F1AD}
+.dw-robotics .r-settings-identity{display:flex;align-items:center;gap:16px;background:#173750!important;padding:20px!important}
+.dw-robotics .r-settings-identity>div{flex:1;min-width:0}
+.dw-robotics .r-settings-identity h2{margin:0 0 4px;font-size:23px;overflow-wrap:anywhere}
+.dw-robotics .r-person-avatar{display:grid;place-items:center;width:53px;height:53px;min-width:53px;flex:none;border-radius:50%;overflow:hidden;background:#204158;font-size:18px;color:#F3F8FC}
+.dw-robotics .r-person-avatar img{width:100%;height:100%;object-fit:cover}
+.dw-robotics .r-settings-identity .r-person-avatar{width:70px;height:70px;min-width:70px}
+.dw-robotics .r-settings-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:13px}
+.dw-robotics .r-settings-grid>.r-card{margin:0;padding:19px}
+.dw-robotics [data-page=settings] .r-form{gap:14px;margin-top:13px}
+.dw-robotics [data-page=settings] .r-form textarea{min-height:90px}
+.dw-robotics [data-page=settings] .r-form label{min-width:0}
+.dw-robotics [data-page=settings] .r-card>a.r-button{display:inline-flex;margin:5px;text-decoration:none}
+.dw-robotics .r-member-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.dw-robotics .r-member-summary .r-card{margin:0;padding:14px}
+.dw-robotics .r-roster-tools{display:flex;gap:10px;margin:12px 0 16px}
+.dw-robotics .r-roster-tools input{flex:1;min-width:0}
+.dw-robotics .r-roster-tools select{max-width:150px}
+.dw-robotics .r-member-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dw-robotics .r-roster-member{min-width:0;padding:14px;background:#173750;border:1px solid #355E72;border-radius:12px}
+.dw-robotics .r-roster-head{display:flex;align-items:center;gap:10px;min-width:0}
+.dw-robotics .r-roster-head>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.dw-robotics .r-roster-head strong,.dw-robotics .r-roster-head small{display:block}
+.dw-robotics .r-roster-role{background:#204158;color:#ABC6D7;border-radius:999px;padding:4px 8px;font-size:11px;text-transform:capitalize}
+.dw-robotics .r-roster-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.dw-robotics .r-roster-actions .r-button{font-size:12px}
+.dw-robotics .r-roster-actions select{max-width:110px}
+.dw-robotics .r-invite-banner{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.dw-robotics .r-invite-banner h2{flex-basis:100%;margin:0}
+.dw-robotics .r-invite-banner p{flex:1;margin:0}
+.dw-robotics .r-invite-form>.r-card{grid-column:1/-1;display:grid;gap:10px;padding:12px;margin:0}
+.dw-robotics .r-friend-invite-list{display:grid;gap:10px;max-height:230px;overflow:auto}
+@media(max-width:760px){.dw-robotics .r-main.r-page.r-home-page[data-page=overview]{padding:10px 13px calc(86px + env(safe-area-inset-bottom,0px))!important;gap:10px}.dw-robotics [data-page=overview] .r-wide-hero{min-height:115px!important;padding:14px!important}.dw-robotics [data-page=overview] .r-wide-hero h1{font-size:27px}.dw-robotics [data-page=overview] .r-wide-metric{padding:10px;min-height:70px}.dw-robotics [data-page=overview] .r-compact-overview-grid{grid-template-columns:1fr;gap:10px}.dw-robotics [data-page=overview] .r-wide-recent{grid-column:auto;order:2}.dw-robotics [data-page=overview] .r-wide-season-chart{order:1}.dw-robotics .r-settings-grid,.dw-robotics .r-member-grid{grid-template-columns:1fr}.dw-robotics .r-member-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.dw-robotics .r-settings-tabs{gap:5px}.dw-robotics .r-settings-tabs .r-button{font-size:12px;padding:6px}.dw-robotics .r-settings-identity{flex-wrap:wrap;padding:14px!important}.dw-robotics .r-settings-identity .r-person-avatar{width:50px;height:50px;min-width:50px}}
