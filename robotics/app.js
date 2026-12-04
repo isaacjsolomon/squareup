@@ -752,7 +752,10 @@ async function ftcRequest(params){
  const {data}=await sb.auth.getSession();if(!data.session)throw Error('Sign in first.');
  const query=new URLSearchParams(params);
  const res=await fetch('/api/ftc-directory?'+query,{headers:{Authorization:'Bearer '+data.session.access_token},cache:'no-store'});
- const value=await res.json().catch(()=>({}));if(!res.ok)throw Error(value.error||'FTC directory unavailable.');return value;
+ let value;
+ try{value=await res.json()}catch{throw Error('FTC directory returned an unexpected response (HTTP '+res.status+').');}
+ if(!res.ok)throw Error(typeof value?.error==='string'?value.error:'FTC directory unavailable (HTTP '+res.status+').');
+ if(!value||typeof value!=='object')throw Error('FTC directory returned invalid data.');return value;
 }
 function ftcAttribution(){
  const line=e('small','', 'r-ftc-credit'),a=e('a','FIRST FTC Events API');a.href='https://ftc-events.firstinspires.org/services/API';a.target='_blank';a.rel='noopener noreferrer';line.append(document.createTextNode('Official team and event data: '),a);return line;

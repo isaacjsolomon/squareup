@@ -9,13 +9,30 @@ const quota=new Map();
 function limit(id){const now=Date.now();if(quota.size>10000)quota.clear();const a=(quota.get(id)||[]).filter(t=>now-t<60000);if(a.length>=30)return false;a.push(now);quota.set(id,a);return true}
 function headers(env){return {apikey:env.SUPABASE_SERVICE_ROLE_KEY,Authorization:'Bearer '+env.SUPABASE_SERVICE_ROLE_KEY}}
 async function db(env,table,params={},body){const u=new URL(BASE+'/rest/v1/'+table);for(const [k,v] of Object.entries(params))u.searchParams.set(k,v);const res=await fetch(u,{method:body?'POST':'GET',headers:{...headers(env),...(body?{'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'}:{})},body:body?JSON.stringify(body):undefined});if(!res.ok)throw Error('Directory database unavailable.');return body?null:res.json()}
-async function first(env,path,params={}){if(!env.FTC_API_USERNAME||!env.FTC_API_TOKEN)throw Error('FIRST credentials have not been configured.');const u=new URL(API+path);for(const [k,v] of Object.entries(params))u.searchParams.set(k,v);const r=await fetch(u,{headers:{Authorization:'Basic '+btoa(env.FTC_API_USERNAME+':'+env.FTC_API_TOKEN),Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error(r.status===401?'FIRST rejected the configured credentials.':'FIRST data is temporarily unavailable.');return r.json()}
+async function first(env,path,params={}){
+ const username=String(env.FTC_API_USERNAME||'').trim(),token=String(env.FTC_API_TOKEN||'').trim();
+ if(!username||!token)throw Error('FIRST credentials have not been configured.');
+ const u=new URL(API+path);for(const [k,v] of Object.entries(params))u.searchParams.set(k,v);
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+ try{
+  let r;
+  try{r=await fetch(u,{headers:{Authorization:'Basic '+btoa(username+':'+token),Accept:'application/json'},redirect:'manual',signal:controller.signal})}
+  catch{throw Error(controller.signal.aborted?'FIRST API request timed out. Please try again.':'Could not connect to the FIRST API.')}
+  if(r.status===401||r.status===403)throw Error('FIRST rejected the configured credentials (HTTP '+r.status+').');
+  if(r.status>=300&&r.status<400)throw Error('FIRST API returned an unexpected redirect (HTTP '+r.status+').');
+  if(!r.ok)throw Error('FIRST API is temporarily unavailable (HTTP '+r.status+').');
+  try{return await r.json()}catch{throw Error(controller.signal.aborted?'FIRST API response timed out.':'FIRST API returned an invalid JSON response.')}
+ }finally{clearTimeout(timer)}
+}
 async function cache(env,key,ttl,load){const rows=await db(env,'ftc_directory_cache',{cache_key:'eq.'+key,select:'payload,updated_at',limit:'1'});if(rows[0]&&Date.now()-Date.parse(rows[0].updated_at)<ttl)return rows[0].payload;const payload=await load();await db(env,'ftc_directory_cache',{on_conflict:'cache_key'},[{cache_key:key,payload,updated_at:new Date().toISOString()}]);return payload}
 async function currentSeason(env){return cache(env,'current-season',86400000,async()=>{const x=await first(env,'');if(!Number.isInteger(x.currentSeason)||x.currentSeason<2023||x.currentSeason>2100)throw Error('FIRST season unavailable.');return x.currentSeason})}
 function teamRows(x,season){return (Array.isArray(x.teams)?x.teams:[]).filter(a=>validNum(a.teamNumber)).map(a=>({season,team_number:Number(a.teamNumber),name:clean(a.nameShort||a.nameFull||('Team '+a.teamNumber),160),updated_at:new Date().toISOString()}))}
 async function store(env,rows){if(rows.length)await db(env,'ftc_directory_teams',{on_conflict:'season,team_number'},rows)}
 function eventRows(x){return (Array.isArray(x.events)?x.events:[]).filter(a=>a.published===true&&validEvent(a.code)).map(a=>({code:clean(a.code,40),name:clean(a.name,160),type:clean(a.typeName||a.type),region:clean(a.regionCode,30),start:clean(a.dateStart,40),end:clean(a.dateEnd,40)}))}
-export async function onRequest({request,env}){
+export async function onRequest(context){
+ try{return await handleRequest(context)}catch{console.error('FTC directory: unexpected request failure');return json({error:'FTC directory server encountered an unexpected error.'},502)}
+}
+async function handleRequest({request,env}){
  const u=new URL(request.url),mode=u.searchParams.get('mode')||'search';
  if(request.method!=='GET'&&request.method!=='POST')return json({error:'Method not allowed'},405);
  if(!env.SUPABASE_SERVICE_ROLE_KEY)return json({error:'Directory backend not configured.'},503);
@@ -30,7 +47,9 @@ export async function onRequest({request,env}){
  }
  if(request.method!=='GET')return json({error:'Method not allowed'},405);
  if(!bearer.startsWith('Bearer '))return json({error:'Sign in first.'},401);
- const auth=await fetch(BASE+'/auth/v1/user',{headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY,Authorization:bearer}});
+ let auth;
+ try{auth=await fetch(BASE+'/auth/v1/user',{headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY,Authorization:bearer}})}catch{return json({error:'Could not reach DoWeo authentication. Please try again.'},502)}
+ if(auth.status>=500)return json({error:'DoWeo authentication is temporarily unavailable.'},502);
  if(!auth.ok)return json({error:'Sign in first.'},401);
  const user=await auth.json();
  if(!user.id)return json({error:'Sign in first.'},401);
