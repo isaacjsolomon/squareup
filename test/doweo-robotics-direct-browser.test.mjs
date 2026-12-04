@@ -115,7 +115,12 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await page.locator('.r-kanban-col[data-stage=received] .r-kanban-tile').waitFor();
    assert.equal(await page.locator('.r-kanban-col').count(),4);
    multi=true;
+   // Force a real document reload: the previous Kanban screen already uses this hash.
+   // Merely navigating to the same hash can preserve both the old tab and cached team list.
    await page.goto(origin+'/robotics/?team='+id+'#sponsors');
+   await page.reload({waitUntil:'domcontentloaded'});
+   await page.getByRole('heading',{name:'Sponsorships',exact:true}).waitFor();
+   await page.getByRole('button',{name:'Summary',exact:true}).click();
    await page.locator('.r-fund-metrics').waitFor();
    await page.locator('.r-fund-picker-toggle').click();
    await page.locator('.r-fund-picker-panel input[value="'+second.id+'"]').check();
