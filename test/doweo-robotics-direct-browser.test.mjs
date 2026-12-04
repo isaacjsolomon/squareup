@@ -27,7 +27,8 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await ctx.route('https://photon.komoot.io/api/**',r=>r.fulfill({json:{features:[{properties:{name:'Example High School',housenumber:'100',street:'Example Avenue',city:'Brooklyn',state:'New York',postcode:'11223',country:'United States'}}]}}));
    await ctx.route(origin+'/api/**',async r=>{
     const path=new URL(r.request().url()).pathname.slice(5),method=r.request().method();let data=[];
-    if(path==='events'&&method==='GET')data=events;
+    if(path==='ftc-directory'){const q=new URL(r.request().url()).searchParams;if(q.get('mode')==='events')data={season:2026,total:1,page:1,countries:['United States'],regions:['USNY'],types:['Qualifier'],events:[{code:'TESTQUAL',name:'Example FTC Qualifier',type:'Qualifier',region:'USNY',country:'United States',city:'New York',state:'New York',venue:'Example Venue',start:'2099-05-01',end:'2099-05-01'}]};else if(q.get('mode')==='roster')data={season:2026,page:1,pageTotal:1,teams:[{team_number:1234,name:'Test Team'}]};else data={teams:[]};}
+    else if(path==='events'&&method==='GET')data=events;
     else if(path==='events'&&method==='POST'){data={...r.request().postDataJSON(),id:'event-1',created_by:uid};events.push(data)}
     else if(path==='profile')data={displayName:'Test Profile',username:'test_profile',bio:'Team member'};
     else if(path==='notification-preferences')data={expenses:true,payments:true,messages:true,mentions:true,reminders:true,...(method==='PATCH'?r.request().postDataJSON():{})};
@@ -112,6 +113,9 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    assert.equal(await page.locator('.r-attention-row').count(),0);
    if(viewport.width<760)await page.locator('.r-mobile-nav').getByRole('button',{name:'Events',exact:true}).click();else await page.locator('.r-sidebar-nav').getByRole('button',{name:'Events',exact:true}).click();
    await page.getByRole('heading',{name:'Events',exact:true}).waitFor();
+   await page.locator('.r-ftc-event-row').filter({hasText:'Example FTC Qualifier'}).click();
+   await page.locator('dialog .r-ftc-row').filter({hasText:'Test Team'}).waitFor();
+   await page.locator('dialog').getByRole('button',{name:'Close',exact:true}).click();
    await page.getByRole('button',{name:'Create Event',exact:true}).click();
    await page.locator('dialog input[name=title]').fill('Build session');
    await page.locator('dialog input[name=starts_at]').fill('2099-05-01T08:00');
@@ -122,6 +126,19 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await page.locator('dialog').getByRole('button',{name:'Save',exact:true}).click();
    await page.locator('.r-schedule-row').filter({hasText:'Build session'}).waitFor();
    assert.equal(Date.parse(events[0].ends_at)-Date.parse(events[0].starts_at),9.5*3600000);
+   await page.locator('.r-event-section').filter({hasText:'Outreach'}).click();
+   await page.locator('.r-titlebar').getByRole('button',{name:'Create Outreach Event',exact:true}).click();
+   await page.locator('dialog input[name=title]').fill('Mentoring workshop');
+   await page.locator('dialog select[name=category]').selectOption('workshops');
+   await page.locator('dialog input[name=starts_at]').fill('2099-05-02T08:00');
+   await page.locator('dialog input[name=ends_at]').fill('2099-05-02T10:00');
+   await page.locator('dialog').getByRole('button',{name:'Save',exact:true}).click();
+   await page.locator('.r-schedule-row').filter({hasText:'Mentoring workshop'}).waitFor();
+   assert.match(events[1].description,/^\[DoWeo Outreach: workshops\]/);
+   assert.equal(await page.locator('.r-schedule-row').filter({hasText:'Build session'}).count(),0);
+   await page.locator('.r-event-section').filter({hasText:'Team Events'}).click();
+   await page.locator('.r-schedule-row').filter({hasText:'Build session'}).waitFor();
+   assert.equal(await page.locator('.r-schedule-row').filter({hasText:'Mentoring workshop'}).count(),0);
    assert.equal(await page.locator('.r-sidebar-nav .r-finance-nav').count(),1);
    assert.equal(await page.locator('.r-sidebar-nav').getByRole('button',{name:'Purchases',exact:true}).count(),0);
    assert.equal(await page.locator('.r-sidebar-nav').getByRole('button',{name:'Outreach',exact:true}).count(),0);
