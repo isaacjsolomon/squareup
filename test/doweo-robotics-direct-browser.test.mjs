@@ -1,0 +1,64 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {readFileSync,existsSync} from 'node:fs';
+import {resolve,extname} from 'node:path';
+import {chromium} from 'playwright';
+test('Robotics opens directly, preserves team data, and manages purchase approvals on mobile and desktop',{timeout:90000},async()=>{
+ const root=resolve(new URL('..',import.meta.url).pathname);
+ const server=createServer((req,res)=>{
+  const pathname=new URL(req.url,'http://localhost').pathname;
+  const path=resolve(root,'.'+pathname.replace(/\/$/,'/index.html'));
+  if(!path.startsWith(root+'/')||!existsSync(path)){res.writeHead(404);res.end();return}
+  res.setHeader('Content-Type',{'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png','.webmanifest':'application/manifest+json'}[extname(path)]||'application/octet-stream');
+  res.end(readFileSync(path));
+ });
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ const origin='http://127.0.0.1:'+server.address().port;
+ const browser=await chromium.launch({headless:true});
+ const uid='22222222-2222-4222-8222-222222222222',id='11111111-1111-4111-8111-111111111111';
+ try{
+  for(const viewport of [{width:390,height:844},{width:1440,height:900}]){
+   const tracker={id,name:'FTC #1234 · Test Team · 2026–27',currency:'USD',budget:3000,role:'owner',members:[{id:uid,name:'Test',role:'owner'}],memberCount:1};
+   const records=[];
+   const ctx=await browser.newContext({viewport,locale:'en-US'});
+   await ctx.route('https://esm.sh/**',r=>r.fulfill({contentType:'text/javascript',body:'export function createClient(){return {auth:{getSession:async()=>({data:{session:{user:{id:"'+uid+'",email:"test@example.test"},access_token:"test"}}}),onAuthStateChange:()=>({}),signOut:async()=>({})}}}'}));
+   await ctx.route(origin+'/api/**',async r=>{
+    const path=new URL(r.request().url()).pathname.slice(5),method=r.request().method();let data=[];
+    if(path==='trackers')data=[tracker];
+    else if(path==='trackers/'+id)data=tracker;
+    else if(path==='trackers/'+id+'/permissions')data={members:[{id:uid,role:'owner',permissions:{}}]};
+    else if(path==='trackers/'+id+'/robotics'&&method==='POST'){const body=r.request().postDataJSON();data={...body,id:String(records.length+1),status:body.kind==='request'?'pending':'recorded'};records.unshift(data)}
+    else if(path==='trackers/'+id+'/robotics')data=records;
+    else if(path.startsWith('trackers/'+id+'/robotics/')&&method==='PATCH'){data=records.find(x=>x.id===path.split('/').at(-1));Object.assign(data,r.request().postDataJSON())}
+    await r.fulfill({json:data});
+   });
+   const page=await ctx.newPage();await page.goto(origin+'/robotics/');
+   await page.getByRole('heading',{name:'Test Team',exact:true}).waitFor();
+   assert.equal(new URL(page.url()).pathname,'/robotics/');
+   assert.equal(await page.locator('.r-hero-metric').textContent(),'$3,000.00');
+   await page.locator('.r-page').getByRole('button',{name:'Purchases',exact:true}).click();
+   await page.locator('.r-page').getByRole('button',{name:'Add',exact:true}).click();
+   await page.locator('dialog input[name=title]').fill('Motor');
+   await page.locator('dialog input[name=amount]').fill('250');
+   await page.locator('dialog select[name=department]').selectOption('Mechanics');
+   await page.locator('dialog').getByRole('button',{name:'Save',exact:true}).click();
+   await page.getByText('Motor',{exact:true}).waitFor();
+   await page.goBack();await page.getByRole('heading',{name:'Test Team',exact:true}).waitFor();
+   assert.equal(await page.locator('.r-hero-metric').textContent(),'$2,750.00');
+   await page.locator('.r-page').getByRole('button',{name:'Approvals',exact:true}).click();
+   await page.locator('.r-page').getByRole('button',{name:'Add',exact:true}).click();
+   await page.locator('dialog input[name=title]').fill('Parts request');
+   await page.locator('dialog input[name=amount]').fill('100');
+   await page.locator('dialog').getByRole('button',{name:'Save',exact:true}).click();
+   await page.getByRole('button',{name:'Approve',exact:true}).click();
+   await page.getByRole('button',{name:'Complete',exact:true}).waitFor();
+   await page.getByRole('button',{name:'Complete',exact:true}).click();
+   await page.getByText('Complete',{exact:true}).waitFor();
+   await page.goBack();await page.getByRole('heading',{name:'Test Team',exact:true}).waitFor();
+   assert.equal(await page.locator('.r-hero-metric').textContent(),'$2,650.00');
+   assert.equal(await page.locator('.r-mobile-nav').isVisible(),viewport.width<760);
+   await ctx.close();
+  }
+ }finally{await browser.close();await new Promise(r=>server.close(r))}
+});
