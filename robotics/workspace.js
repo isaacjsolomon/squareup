@@ -27,6 +27,8 @@
  try{if(params.get('mode')==='robotics')sessionStorage.setItem(modeKey,'1');}catch(_){}
  const requested=()=>{try{return params.get('mode')==='robotics'||sessionStorage.getItem(modeKey)==='1'}catch(_){return params.get('mode')==='robotics'}};
  if(!requested())return;
+ // The dedicated route is now the app. Preserve legacy invitations and team links.
+ if(location.pathname==='/'){const target=new URL('/robotics/',location.origin);for(const key of ['join','team','code'])if(params.has(key))target.searchParams.set(key,params.get(key));if(location.hash)target.hash=location.hash;try{sessionStorage.removeItem(modeKey)}catch(_){}location.replace(target.href);return;}
  const get=id=>document.getElementById(id);
  const t=key=>window.DoWeoRoboticsText?.(key)||key;
  const locale=()=>window.DoWeoI18n?.resolve(window)||'en';
