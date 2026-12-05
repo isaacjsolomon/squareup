@@ -306,7 +306,7 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await page.reload({waitUntil:'domcontentloaded'});
    await page.locator('.r-home-hero h1').filter({hasText:'Overview'}).waitFor();
    assert.equal(await page.locator('.r-budget-focus .r-hero-metric').textContent(),'—');
-   await page.locator('.r-team-create').click();
+   await page.locator('.r-team-create').getByText('Create team',{exact:true}).click();
    await page.locator('dialog input[name=name]').waitFor();
    assert.deepEqual(runtimeErrors,[],'Robotics interactions must not throw');
    await ctx.close();
