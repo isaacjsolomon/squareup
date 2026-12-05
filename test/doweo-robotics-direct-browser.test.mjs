@@ -156,6 +156,14 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await page.getByRole('heading',{name:'Test Team',exact:true}).waitFor();
 
    assert.equal(await page.locator('.r-mobile-nav').isVisible(),viewport.width<760);
+   if(viewport.width<760){
+    assert.deepEqual(await page.locator('.r-mobile-nav button').allTextContents(),['Overview','Finance','Events','Tasks','More']);
+    assert.equal(await page.locator('.r-top .r-brand img').getAttribute('src'),'/robotics/brand.svg?v=2');
+    const mobileLayout=await page.evaluate(()=>({viewport:innerWidth,body:document.documentElement.scrollWidth,header:document.querySelector('.r-top').getBoundingClientRect().width,nav:document.querySelector('.r-mobile-nav').getBoundingClientRect().width}));
+    assert.ok(mobileLayout.body<=mobileLayout.viewport+2,'Mobile layout must not overflow horizontally');
+    assert.ok(mobileLayout.header<=mobileLayout.viewport+2);
+    assert.ok(mobileLayout.nav<=mobileLayout.viewport+2);
+   }
    assert.equal(await page.locator('.r-top-tabs').count(),0);
    assert.equal(await page.locator('.r-team-switch select').isVisible(),true);
    assert.equal(await page.locator('.r-top').isVisible(),viewport.width<760);
@@ -438,5 +446,25 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    assert.deepEqual(runtimeErrors,[],'Robotics interactions must not throw');
    await ctx.close();
   }
+  const authCtx=await browser.newContext({viewport:{width:390,height:844},locale:'en-US',serviceWorkers:'block'});
+  await authCtx.route('https://esm.sh/**',r=>r.fulfill({contentType:'text/javascript',body:'export function createClient(){return {auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange:()=>({}),signUp:async x=>({error:x.options.data.doweo_experience==="both"?null:{message:"Incorrect mode"}}),resetPasswordForEmail:async()=>({error:null}),signInWithPassword:async()=>({error:null})}}}'}));
+  const authPage=await authCtx.newPage();
+  await authPage.goto(origin+'/robotics/');
+  await authPage.getByRole('heading',{name:'Welcome to DoWeo Robotics',exact:true}).waitFor();
+  await authPage.locator('input[name=experience-mode][value=both]').check();
+  await authPage.getByRole('button',{name:'Continue',exact:true}).click();
+  await authPage.getByRole('heading',{name:'Create Account',exact:true}).waitFor();
+  await authPage.locator('input[name=name]').fill('Example user');
+  await authPage.locator('input[name=email]').fill('test@example.test');
+  await authPage.locator('input[name=password]').fill('Example123');
+  await authPage.getByLabel('Toggle password visibility').click();
+  assert.equal(await authPage.locator('input[name=password]').getAttribute('type'),'text');
+  await authPage.getByRole('button',{name:'Create Account',exact:true}).click();
+  await authPage.getByText('Check your email.',{exact:true}).waitFor();
+  await authPage.getByRole('button',{name:'Already have an account? Sign in',exact:true}).click();
+  await authPage.getByRole('heading',{name:'Sign In',exact:true}).waitFor();
+  await authPage.getByRole('button',{name:'Forgot password?',exact:true}).click();
+  await authPage.getByRole('heading',{name:'Reset password',exact:true}).waitFor();
+  await authCtx.close();
  }finally{await browser.close();await new Promise(r=>server.close(r))}
 });

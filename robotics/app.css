@@ -1926,3 +1926,168 @@ body.dw-robotics .r-dues-history .r-dues-payment:last-child{border-bottom:0}
  body.dw-robotics .r-dues-table td:first-child::before,body.dw-robotics .r-dues-table td:nth-child(5)::before,body.dw-robotics .r-dues-table td:last-child::before{display:none}
  body.dw-robotics .r-dues-table td[colspan]{grid-column:1/-1}
 }
+
+/* Approved phone design. Desktop workspace styles remain unchanged. */
+body.dw-robotics .r-mobile-greeting,body.dw-robotics .r-mobile-ftc-add,body.dw-robotics .r-mobile-settings-shortcuts{display:none}
+body.dw-robotics .r-mobile-ftc-card{display:contents}
+@media(max-width:760px){
+ body.dw-robotics{--mobile-surface:#f9f8f5;--mobile-soft:#eeeee9;--mobile-line:#d7dcd7;--mobile-ink:#122a39;--mobile-muted:#51636b;--mobile-accent:#17694e;--mobile-active:#d9f6e7;--mobile-cta:#5de7ac;--mobile-hero:linear-gradient(115deg,#f2f0e9,#e1e2df 60%,#a2aaaf);font-size:14px}
+ body.dw-robotics.r-theme-dark{--mobile-surface:#102b40;--mobile-soft:#173750;--mobile-line:#355e72;--mobile-ink:#f3f8fc;--mobile-muted:#abc6d7;--mobile-accent:#60f1ad;--mobile-active:#194c59;--mobile-cta:#60f1ad;--mobile-hero:linear-gradient(115deg,#102b40,#173750 60%,#355e72)}
+ body.dw-robotics .r-app-shell{display:block!important;min-height:100dvh;padding-bottom:0!important}
+ body.dw-robotics .r-side{display:none!important}
+ body.dw-robotics .r-content{min-width:0;overflow-x:clip;min-height:100dvh}
+ body.dw-robotics .r-top{position:static!important;display:grid!important;grid-template-columns:minmax(0,1fr);min-height:0!important;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 5px!important;gap:10px!important;background:transparent!important;border:0!important;color:var(--mobile-ink)!important;box-shadow:none!important}
+ body.dw-robotics .r-top .r-mobile-only{display:flex!important;align-items:center;gap:9px!important;color:var(--mobile-ink)!important;font-size:19px!important;font-weight:800;padding:0!important;min-height:36px}
+ body.dw-robotics .r-top .r-brand img{width:32px!important;height:32px!important;border-radius:7px;object-fit:contain}
+ body.dw-robotics .r-top .r-top-tools{width:100%;margin:0!important;display:flex!important;min-width:0;gap:8px!important;--r-text:var(--mobile-ink);--r-muted:var(--mobile-muted)}
+ body.dw-robotics .r-top .r-account-tool{display:none!important}
+ body.dw-robotics .r-top .r-team-switch{position:relative;display:flex!important;align-items:center;flex:1 1 auto;max-width:none!important;width:100%;min-height:51px;padding:7px 12px!important;gap:10px!important;border:1px solid var(--mobile-line)!important;border-radius:12px;background:var(--mobile-surface)!important;color:var(--mobile-ink)!important}
+ body.dw-robotics .r-top .r-team-switch .r-switch-logo{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;overflow:hidden}
+ body.dw-robotics .r-top .r-team-switch .r-switch-logo img{width:30px;height:30px;object-fit:contain}
+ body.dw-robotics .r-top .r-team-switch svg{color:var(--mobile-ink)!important;width:19px!important;height:19px!important}
+ body.dw-robotics .r-top .r-team-switch .r-switch-copy{display:grid!important;flex:1;gap:2px;min-width:0;text-align:start}
+ body.dw-robotics .r-top .r-switch-copy strong{font-size:14px;color:var(--mobile-ink)!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ body.dw-robotics .r-top .r-switch-copy small{font-size:11px;color:var(--mobile-muted)!important}
+ body.dw-robotics .r-top .r-team-switch .r-switch-chevron{display:block!important;color:var(--mobile-ink)!important;font-size:21px}
+ body.dw-robotics .r-top .r-team-switch select{position:absolute!important;inset:0;opacity:0;width:100%!important;height:100%!important;max-width:none!important;cursor:pointer}
+ body.dw-robotics .r-top .r-team-switch:focus-within{outline:2px solid var(--mobile-accent);outline-offset:2px}
+ body.dw-robotics .r-mobile-nav{position:fixed!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px!important;inset:auto 0 0!important;z-index:30;padding:7px 9px calc(7px + env(safe-area-inset-bottom,0px))!important;min-height:64px;background:var(--mobile-surface)!important;border-top:1px solid var(--mobile-line)!important;color:var(--mobile-ink)!important;box-shadow:0 -3px 18px #00000008!important}
+ body.dw-robotics .r-mobile-nav .r-nav-item{display:flex!important;flex-direction:column;justify-content:center;align-items:center;gap:4px!important;min-width:0!important;min-height:49px;padding:5px 2px!important;border:0!important;border-radius:12px!important;font-size:11px!important;line-height:1.15;background:transparent!important;color:var(--mobile-ink)!important;font-weight:600}
+ body.dw-robotics .r-mobile-nav .r-nav-item span{font-size:11px!important;color:inherit!important;white-space:nowrap!important}
+ body.dw-robotics .r-mobile-nav .r-nav-item svg{width:22px!important;height:22px!important;color:inherit!important}
+ body.dw-robotics .r-mobile-nav .r-nav-item[aria-current=page]{background:var(--mobile-active)!important;color:var(--mobile-accent)!important}
+ body.dw-robotics .r-mobile-nav .r-nav-item[aria-current=page] svg{color:inherit!important}
+ body.dw-robotics .r-main.r-page[data-page],body.dw-robotics .r-main.r-page.r-home-page[data-page=overview]{width:100%!important;max-width:100%!important;box-sizing:border-box;margin:0!important;padding:9px 13px calc(88px + env(safe-area-inset-bottom,0px))!important;gap:12px!important;min-width:0}
+ body.dw-robotics .r-main.r-page>*{min-width:0;max-width:100%;box-sizing:border-box}
+ body.dw-robotics .r-main.r-page h1{font-size:27px!important;line-height:1.13!important;letter-spacing:-.035em}
+ body.dw-robotics .r-main.r-page h2{font-size:17px!important;line-height:1.25}
+ body.dw-robotics .r-main.r-page h3{font-size:15px!important}
+ body.dw-robotics .r-main.r-page :is(.r-card,.r-home-section,.r-op-panel,.r-event-workspace,.r-portfolio-card){border-radius:13px!important;box-shadow:0 1px 2px #00000005!important;min-width:0;max-width:100%}
+ body.dw-robotics .r-main.r-page :is(.r-card,.r-home-section,.r-op-panel,.r-event-workspace,.r-portfolio-card):not(.r-wide-metric):not(.r-finance-metric):not(.r-roster-stat):not(.r-roster-card){background-color:var(--mobile-surface)!important;border-color:var(--mobile-line)!important}
+ body.dw-robotics .r-main.r-page .r-titlebar{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px!important;padding:14px!important;margin:0 0 2px!important;border-radius:12px;background:var(--mobile-hero);color:var(--mobile-ink)}
+ body.dw-robotics .r-main.r-page .r-titlebar h1{margin:0!important}
+ body.dw-robotics .r-main.r-page .r-titlebar .r-eyebrow{font-size:10px!important;margin-bottom:5px}
+ body.dw-robotics .r-main.r-page .r-titlebar .r-actions{display:flex;flex-wrap:wrap;justify-content:flex-start!important;gap:6px!important;width:100%;min-width:0}
+ body.dw-robotics .r-main.r-page .r-titlebar .r-actions:empty{display:none}
+ body.dw-robotics .r-main.r-page :is(button,input,select,textarea){max-width:100%;box-sizing:border-box}
+ body.dw-robotics .r-main.r-page :is(input:not([type=checkbox]):not([type=radio]),textarea,select){font-size:14px!important;min-width:0}
+ body.dw-robotics .r-main.r-page .r-button{min-height:39px;font-size:12px!important;border-radius:9px!important}
+ body.dw-robotics .r-main.r-page .r-actions .r-button{white-space:normal!important}
+ body.dw-robotics .r-main.r-page .r-overview-greeting{display:flex!important;gap:8px!important;padding:10px!important;min-height:63px!important;background:var(--mobile-surface)!important;border:1px solid var(--mobile-line)!important;border-radius:13px!important;margin:0!important;color:var(--mobile-ink)!important}
+ body.dw-robotics .r-main.r-page .r-mobile-greeting{display:flex!important}
+ body.dw-robotics .r-main.r-page .r-greeting-copy{flex:1;min-width:0}
+ body.dw-robotics .r-main.r-page .r-greeting-title{font-size:16px!important;line-height:1.18;overflow-wrap:anywhere}
+ body.dw-robotics .r-main.r-page .r-greeting-date{font-size:11px!important;color:var(--mobile-muted)!important}
+ body.dw-robotics .r-main.r-page .r-greeting-icon{width:35px!important;height:35px!important;flex:0 0 35px!important;border-radius:10px!important}
+ body.dw-robotics .r-main.r-page .r-greeting-context{display:flex!important;gap:5px!important;flex:none}
+ body.dw-robotics .r-main.r-page .r-greeting-tag{font-size:9px!important;padding:5px 7px!important;white-space:nowrap}
+ body.dw-robotics .r-main.r-page .r-greeting-notifications{width:35px!important;height:35px!important;flex:0 0 35px!important;border-color:var(--mobile-line)!important;background:var(--mobile-soft)!important;color:var(--mobile-ink)!important}
+ body.dw-robotics .r-main.r-page .r-home-hero{min-height:142px!important;padding:14px!important;align-items:flex-start!important;border-radius:13px!important;gap:8px}
+ body.dw-robotics .r-main.r-page .r-home-hero h1{font-size:30px!important}
+ body.dw-robotics .r-main.r-page .r-home-hero .r-home-copy{min-width:0}
+ body.dw-robotics .r-main.r-page .r-home-hero .r-actions{gap:5px!important;flex:none}
+ body.dw-robotics .r-main.r-page .r-home-hero .r-actions .r-button{min-height:35px;min-width:34px;padding:6px 9px}
+ body.dw-robotics .r-main.r-page .r-wide-season,body.dw-robotics .r-main.r-page .r-wide-tagline{font-size:12px!important}
+ body.dw-robotics [data-page=overview] .r-wide-metrics{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ body.dw-robotics [data-page=overview] .r-wide-metric{padding:10px 9px!important;min-height:69px!important;gap:7px!important;border-radius:12px!important;min-width:0}
+ body.dw-robotics [data-page=overview] .r-wide-metric-icon{display:grid!important;place-items:center;width:23px!important;flex:0 0 23px!important;background:none!important;padding:0!important;color:var(--mobile-accent)!important}
+ body.dw-robotics [data-page=overview] .r-wide-metric-icon svg{width:21px!important;height:21px!important}
+ body.dw-robotics [data-page=overview] .r-wide-metric-copy{min-width:0}
+ body.dw-robotics [data-page=overview] .r-wide-metric-copy small{font-size:10px!important;line-height:1.15}
+ body.dw-robotics [data-page=overview] .r-wide-metric-copy :is(.r-value,.r-hero-metric){font-size:clamp(16px,4.5vw,24px)!important;letter-spacing:-.035em;line-height:1.1;overflow-wrap:anywhere}
+ body.dw-robotics [data-page=overview] .r-wide-metric-arrow{display:none}
+ body.dw-robotics [data-page=overview] .r-wide-home-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:11px!important}
+ body.dw-robotics [data-page=overview] .r-wide-home-grid>section{grid-column:1!important;padding:13px!important}
+ body.dw-robotics :is(.r-finance-tabs,.r-fund-tabs,.r-task-tabs,.r-members-tabs,.r-as-tabs){display:flex!important;gap:6px!important;overflow-x:auto;scrollbar-width:thin;flex-wrap:nowrap!important;padding:3px 0 5px!important;max-width:100%;margin-block:0!important}
+ body.dw-robotics :is(.r-finance-tabs,.r-fund-tabs,.r-task-tabs,.r-members-tabs,.r-as-tabs)>.r-button{flex:0 0 auto!important;min-height:41px!important;padding:8px 11px!important;white-space:nowrap!important;border-radius:10px!important}
+ body.dw-robotics :is(.r-reference-finance-metrics,.r-fund-reference-metrics,.r-op-metrics,.r-roster-summary){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ body.dw-robotics :is(.r-finance-overview,.r-fund-reference-mid,.r-fund-reference-lower,.r-fund-reference-due,.r-fund-summary-grid,.r-fund-goal-body){grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+ body.dw-robotics .r-finance-page .r-reference-finance-metrics .r-value,body.dw-robotics [data-page=sponsors] .r-fund-reference-metrics .r-value{font-size:19px!important}
+ body.dw-robotics .r-op-budget-line{font-size:12px!important}
+ body.dw-robotics .r-op-dep-progress{gap:8px}
+ body.dw-robotics .r-event-sections{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px!important;margin:0!important;padding:4px;border:1px solid var(--mobile-line);border-radius:11px;background:var(--mobile-surface)}
+ body.dw-robotics .r-event-section{min-width:0!important;min-height:43px!important;padding:7px 2px!important;flex-direction:row!important;gap:4px!important;justify-content:center!important;border:0!important;border-radius:8px!important;font-size:10px!important}
+ body.dw-robotics .r-event-section svg{width:15px!important;height:15px!important;flex:none}
+ body.dw-robotics .r-event-section strong{font-size:10px!important;white-space:normal}
+ body.dw-robotics .r-event-section small{display:none!important}
+ body.dw-robotics .r-event-section[aria-current=page]{background:var(--mobile-active)!important;color:var(--mobile-accent)!important}
+ body.dw-robotics .r-event-workspace-head{flex-wrap:wrap!important;gap:8px!important}
+ body.dw-robotics .r-ftc-full .r-ftc-filters{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
+ body.dw-robotics .r-ftc-full .r-ftc-filters input{grid-column:1/-1}
+ body.dw-robotics .r-mobile-ftc-card{display:grid;gap:5px;padding:9px;border:1px solid var(--mobile-line);border-radius:11px;background:var(--mobile-surface);min-width:0}
+ body.dw-robotics .r-mobile-ftc-card .r-ftc-row{border:0!important;background:none!important;padding:0!important;min-height:55px!important;width:100%;gap:8px!important}
+ body.dw-robotics .r-mobile-ftc-card .r-ftc-event-copy{min-width:0;overflow-wrap:anywhere}
+ body.dw-robotics .r-mobile-ftc-card .r-ftc-roster-link{font-size:10px!important}
+ body.dw-robotics .r-mobile-ftc-add{display:block!important;margin-inline-start:49px;min-height:36px!important;color:#122a39!important;background:#d9f6e7!important;border:1px solid #9ed8bd!important}
+ body.dw-robotics .r-task-hero{background:var(--mobile-hero)!important;padding:14px!important;border-radius:12px!important}
+ body.dw-robotics .r-task-board[data-view=board]{grid-auto-columns:minmax(135px,43%)!important;gap:7px!important;overflow-x:auto!important;scroll-snap-type:x proximity}
+ body.dw-robotics .r-task-column{min-width:0!important;padding:8px!important;border-radius:11px!important}
+ body.dw-robotics .r-task-column :is(h3,strong){overflow-wrap:anywhere}
+ body.dw-robotics .r-task-card{padding:9px!important;min-width:0!important}
+ body.dw-robotics .r-task-card :is(p,strong,small){overflow-wrap:anywhere}
+ body.dw-robotics .r-task-tools{gap:6px!important}
+ body.dw-robotics .r-op-report{display:grid;gap:12px}
+ body.dw-robotics .r-op-metrics .r-value{font-size:26px!important}
+ body.dw-robotics .r-op-tile{padding:12px!important;border-radius:10px!important}
+ body.dw-robotics .r-portfolio-layout{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"controls" "preview" "templates"!important;gap:10px!important}
+ body.dw-robotics :is(.r-portfolio-art,.r-studio-art){min-height:140px!important;max-width:100%;padding:7px!important}
+ body.dw-robotics .r-portfolio-art svg{max-width:100%;height:auto}
+ body.dw-robotics .r-portfolio-template-row{grid-template-columns:minmax(0,1fr)!important}
+ body.dw-robotics .r-team-record{min-height:70px!important;gap:9px!important;border-radius:12px!important;min-width:0}
+ body.dw-robotics .r-team-record[data-current=true]{background:var(--mobile-hero)!important;border-color:var(--mobile-line)!important}
+ body.dw-robotics .r-team-record h2{font-size:15px!important;overflow-wrap:anywhere}
+ body.dw-robotics .r-team-record .r-eyebrow{font-size:10px!important}
+ body.dw-robotics .r-team-member-count{font-size:10px!important}
+ body.dw-robotics .r-roster-tools{gap:6px!important}
+ body.dw-robotics .r-roster-line{min-width:0!important;gap:5px 8px!important;padding:10px!important;border:1px solid var(--mobile-line)!important;border-radius:10px!important;background:var(--mobile-surface)!important;margin-bottom:6px}
+ body.dw-robotics .r-op-panel .r-op-tools{display:flex;flex-wrap:wrap;gap:7px!important}
+ body.dw-robotics .r-op-list{grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+ body.dw-robotics .r-op-panel .r-op-head{flex-wrap:wrap;align-items:flex-start;gap:8px!important}
+ body.dw-robotics .r-join-notification{flex-direction:column;align-items:stretch!important;border-radius:12px!important;padding:12px!important}
+ body.dw-robotics .r-mobile-more-group{padding:12px!important;margin:0!important}
+ body.dw-robotics .r-mobile-more-group .r-settings-link{min-height:45px;border-radius:8px;text-align:start}
+ body.dw-robotics .r-mobile-settings-shortcuts{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:11px;border:1px solid var(--mobile-line);border-radius:12px;background:var(--mobile-surface)}
+ body.dw-robotics .r-mobile-settings-shortcuts>.r-button{display:flex;align-items:center;justify-content:flex-start;gap:6px;white-space:normal;text-align:start}
+ body.dw-robotics .r-mobile-settings-shortcuts svg{width:17px;height:17px}
+ body.dw-robotics .r-dialog{max-width:calc(100vw - 18px)!important;max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;border-radius:15px!important;padding:16px!important;overflow-y:auto}
+ body.dw-robotics .r-dialog input:not([type=checkbox]):not([type=radio]),body.dw-robotics .r-dialog textarea,body.dw-robotics .r-dialog select{font-size:16px!important}
+ body.dw-robotics .r-mobile-auth{max-width:480px;width:100%;min-height:100dvh;margin:0 auto;padding:calc(20px + env(safe-area-inset-top,0px)) 23px calc(22px + env(safe-area-inset-bottom,0px));box-sizing:border-box;display:flex;flex-direction:column;gap:22px;background:var(--mobile-surface);color:var(--mobile-ink)}
+ body.dw-robotics .r-mobile-auth-head{display:flex;flex-direction:column;align-items:flex-start;gap:20px}
+ body.dw-robotics .r-mobile-auth-head .r-brand{font-size:19px!important;color:var(--mobile-ink)!important;display:flex;align-items:center;gap:9px}
+ body.dw-robotics .r-mobile-auth-head img{width:37px;height:37px;border-radius:8px}
+ body.dw-robotics .r-mobile-auth-card{display:flex;flex-direction:column;gap:13px;min-width:0}
+ body.dw-robotics .r-mobile-auth h1{font-size:31px;line-height:1.1;letter-spacing:-.04em;margin:0;color:var(--mobile-ink)}
+ body.dw-robotics .r-mobile-auth p{font-size:14px;line-height:1.5;margin:0;color:var(--mobile-muted)}
+ body.dw-robotics .r-mobile-auth-wave{height:90px;margin:3px -23px 5px;background:radial-gradient(ellipse at 20% 110%,#9bdfca 0%,transparent 66%),radial-gradient(ellipse at 80% 15%,#c9efe1 0%,transparent 62%);border-radius:50% 28% 0 0}
+ body.dw-robotics .r-mobile-auth-mode fieldset{padding:0;border:0;display:grid;gap:10px;margin:0}
+ body.dw-robotics .r-mobile-mode-choices legend{font-size:21px;font-weight:750;margin-bottom:13px}
+ body.dw-robotics .r-mobile-mode-option{position:relative;display:grid;grid-template-columns:38px minmax(0,1fr) 13px;gap:10px;align-items:center;padding:13px;border:1px solid var(--mobile-line);border-radius:12px;background:var(--mobile-surface);cursor:pointer}
+ body.dw-robotics .r-mobile-mode-option:has(input:checked){background:var(--mobile-active);border-color:#65c79f}
+ body.dw-robotics .r-mobile-mode-option:focus-within{outline:2px solid var(--mobile-accent)}
+ body.dw-robotics .r-mobile-mode-option input{position:absolute;opacity:0;inset:0;cursor:pointer}
+ body.dw-robotics .r-mobile-mode-icon{display:grid;place-items:center;width:36px;height:36px;background:var(--mobile-soft);border-radius:9px;color:var(--mobile-accent)}
+ body.dw-robotics .r-mobile-mode-icon svg{width:21px;height:21px}
+ body.dw-robotics .r-mobile-mode-copy{display:grid;gap:4px}
+ body.dw-robotics .r-mobile-mode-copy strong{font-size:15px}
+ body.dw-robotics .r-mobile-mode-copy small{font-size:12px;line-height:1.35;color:var(--mobile-muted)}
+ body.dw-robotics .r-mobile-auth-form{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:15px!important}
+ body.dw-robotics .r-mobile-auth-form input{min-height:48px;font-size:16px!important;background:var(--mobile-surface)!important;border-color:var(--mobile-line)!important;color:var(--mobile-ink)!important;border-radius:10px;width:100%;box-sizing:border-box}
+ body.dw-robotics .r-mobile-password{position:relative}
+ body.dw-robotics .r-mobile-password input{padding-inline-end:65px}
+ body.dw-robotics .r-mobile-password .r-button{position:absolute;inset-inline-end:4px;top:4px;bottom:4px;min-height:0;padding:5px 9px;font-size:12px;background:transparent!important;border:0!important;color:var(--mobile-accent)!important}
+ body.dw-robotics .r-mobile-auth .r-button{border-radius:10px;min-height:46px;font-size:14px;white-space:normal}
+ body.dw-robotics .r-mobile-auth-card>.r-button,body.dw-robotics .r-mobile-auth-form>button{width:100%}
+ body.dw-robotics .r-mobile-auth .r-mobile-auth-link{justify-self:end;text-align:end;background:none!important;border:0!important;color:var(--mobile-accent)!important;width:auto!important;min-height:32px}
+ body.dw-robotics .r-mobile-auth-selection{display:flex;gap:7px;align-items:center;border:1px solid var(--mobile-line);border-radius:10px;padding:8px 10px}
+ body.dw-robotics .r-mobile-auth-selection strong{flex:1}
+ body.dw-robotics .r-mobile-auth-divider{display:flex;align-items:center;gap:10px;color:var(--mobile-muted);font-size:12px;margin-top:7px}
+ body.dw-robotics .r-mobile-auth-divider:before,body.dw-robotics .r-mobile-auth-divider:after{content:"";height:1px;background:var(--mobile-line);flex:1}
+ body.dw-robotics .r-mobile-google{display:flex;gap:10px;align-items:center;justify-content:center;background:var(--mobile-surface)!important;color:var(--mobile-ink)!important;border-color:var(--mobile-line)!important}
+ body.dw-robotics .r-mobile-google-mark{font-weight:800;font-size:19px;background:conic-gradient(#4285f4 0 95deg,#34a853 95deg 180deg,#fbbc05 180deg 250deg,#ea4335 250deg 360deg);background-clip:text;color:transparent}
+ body.dw-robotics .r-mobile-auth-foot{display:flex;gap:8px;align-items:center;margin-top:auto}
+ body.dw-robotics .r-mobile-auth-foot select{min-width:0;flex:1}
+ body.dw-robotics .r-mobile-auth-back{width:40px;min-height:40px!important;font-size:25px!important;padding:0!important}
+}
+@media(max-width:380px){body.dw-robotics .r-main.r-page .r-greeting-tag{display:none!important}body.dw-robotics .r-main.r-page .r-greeting-context{display:flex!important}body.dw-robotics .r-task-board[data-view=board]{grid-auto-columns:minmax(136px,47%)!important}}
+
+@media(max-width:760px){body.dw-robotics .r-portfolio-layout{display:flex!important;flex-direction:column;align-items:stretch;gap:10px!important}body.dw-robotics .r-portfolio-layout>.r-portfolio-controls{order:-1;width:100%;box-sizing:border-box}body.dw-robotics .r-portfolio-layout>.r-portfolio-left{width:100%;min-width:0}body.dw-robotics .r-portfolio-controls .r-portfolio-form{grid-template-columns:minmax(0,1fr)!important}body.dw-robotics .r-mobile-auth .r-primary{background:#5de7ac!important;color:#122a39!important;border-color:#5de7ac!important}}
