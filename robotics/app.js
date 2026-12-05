@@ -1277,7 +1277,7 @@ function settingsPrivacy(){
  c.append(b('Notification preferences',()=>selectSettingsTab('notifications')));return settingsFold('Privacy','Review how your information is used and shared.','settings',c)
 }
 function renderSettings(main){
- const title=e('div',undefined,'r-as-heading');title.append(e('h1',t('Account Settings')),e('p',t('Manage your profile, payments, privacy, and account preferences.')));main.append(title);const shortcuts=e('section',undefined,'r-mobile-settings-shortcuts');for(const [key,label] of [['profile','Profile'],['account','Security'],['notifications','Notification preferences'],['payments','Payment handles']]){const item=b(label,()=>selectSettingsTab(key));item.prepend(icon(key==='notifications'?'notifications':key==='payments'?'budgets':key==='profile'?'members':'settings'));shortcuts.append(item)}shortcuts.append(b('Appearance',()=>{selectSettingsTab('profile');requestAnimationFrame(()=>app.querySelector('.r-bg-setting')?.scrollIntoView({block:'center'}))}),b('Languages',()=>{selectSettingsTab('account');requestAnimationFrame(()=>app.querySelector('#r-settings-content .r-language')?.scrollIntoView({block:'center'}))}));main.append(shortcuts);settingsTabs(main);
+ const title=e('div',undefined,'r-as-heading');title.append(e('h1',t('Account Settings')),e('p',t('Manage your profile, payments, privacy, and account preferences.')));main.append(title);settingsTabs(main);
  const panel=e('div',undefined,'r-as-content');panel.id='r-settings-content';panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby','r-settings-tab-'+settingsTab);main.append(panel);
  const p=profile||{};
  if(settingsTab==='profile'){

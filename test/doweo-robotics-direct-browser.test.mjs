@@ -419,6 +419,7 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    assert.match(await page.locator('body').evaluate(el=>el.style.getPropertyValue('--r-workspace-bg')), /Crescendo_Playing_Field/);
    assert.ok(await page.locator('body').evaluate(el=>el.classList.contains('r-bg-custom')));
 
+   assert.equal(await page.locator('.r-mobile-settings-shortcuts').count(),0,'Settings must not show duplicate shortcut box');
    await page.getByRole('tab',{name:'Payments',exact:true}).click();
    await page.getByRole('heading',{name:'Payment Accounts',exact:true}).waitFor();
    await page.getByRole('tab',{name:'Notifications',exact:true}).click();
