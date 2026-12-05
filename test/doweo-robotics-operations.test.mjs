@@ -35,3 +35,5 @@ test('resource upload validates size and extension and keeps bytes',()=>{
 
 
 test('task timeline dates persist, remain optional, and reject backwards ranges',()=>{const clean=d=>cleanOperation('task',d,new Set(),new Set());assert.equal(clean({start:'2026-12-05',due:'2026-12-07'}).start,'2026-12-05');assert.equal(clean({due:'2026-12-07'}).start,'');assert.equal(clean({start:'2026-12-05'}).due,'');assert.throws(()=>clean({start:'2026-12-08',due:'2026-12-07'}),/Start date/)});
+
+test('resources retain folder and allowed department metadata without accepting forged versions',()=>{const clean=cleanOperation('resource',{folder:'  Design documents  ',department:'Mechanics',url:'https://example.com/design',versions:[{path:'fake'}]},new Set(),new Set(['Mechanics']));assert.equal(clean.folder,'Design documents');assert.equal(clean.department,'Mechanics');assert.equal(clean.versions,undefined);assert.equal(cleanOperation('resource',{department:'Other team'},new Set(),new Set()).department,'')});

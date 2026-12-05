@@ -2218,3 +2218,5 @@ body.dw-robotics .r-resource-version{display:flex;justify-content:space-between;
 body.dw-robotics .r-resource-preview{max-width:100%;max-height:55vh;object-fit:contain}
 body.dw-robotics .r-resource-text{white-space:pre-wrap;overflow-wrap:anywhere;max-height:50vh;overflow:auto;font-size:12px}
 @media(max-width:760px){body.dw-robotics .r-work-columns{grid-template-columns:1fr;gap:10px}body.dw-robotics .r-work-metrics{gap:6px}body.dw-robotics .r-work-metrics .r-value{font-size:20px}body.dw-robotics .r-op-tools{flex-wrap:wrap}body.dw-robotics .r-resource-version{flex-wrap:wrap}}
+
+@media(max-width:760px){body.dw-robotics .r-wide-hero .r-actions{flex-wrap:wrap;justify-content:flex-end;gap:5px}body.dw-robotics .r-wide-hero .r-actions .r-button{white-space:nowrap;font-size:11px;padding-inline:8px}}

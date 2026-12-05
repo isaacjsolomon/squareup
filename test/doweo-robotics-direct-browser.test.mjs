@@ -34,6 +34,7 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
     else if(path==='profile')data={displayName:'Test Profile',username:'test_profile',bio:'Team member'};
     else if(path==='robotics-join-requests'&&method==='GET')data={requests:joinRequests};
     else if(path==='robotics-join-requests/request-one/approve'&&method==='POST'){joinRequests[0].status='approved';data={ok:true};}
+    else if(path==='robotics-operations'&&new URL(r.request().url()).searchParams.get('kind')==='workspace'){data={tasks:[{id:'personal-test',title:'Review design',data:{assignee:uid,status:'todo',department:'Mechanics',due:'2099-05-01'}}],announcements:[],events:[],departments:['Mechanics'],alerts:[]};}
     else if(path==='robotics-operations'&&new URL(r.request().url()).searchParams.get('kind')==='dues'){
      if(method==='POST'){const body=r.request().postDataJSON();assert.equal(body.revision,duesRevision);if(body.action==='payment'){assert.equal(body.member,uid);assert.equal(body.fee,'season');duesData.payments.push({id:'dues-payment-one',fee:body.fee,member:body.member,cents:body.cents,date:body.date,method:body.method,receipt:body.receipt,notes:body.notes});}else throw Error('Unexpected dues action');duesRevision++}
      const collected=duesData.payments.reduce((n,p)=>n+p.cents,0);data={season:'2026–27',revision:duesRevision,data:duesData,roster:[uid],summary:{expected:55000,collected,outstanding:55000-collected,fullyPaid:collected===55000?1:0,waived:0,members:1,monthly:{},seasonFee:55000}};
@@ -99,6 +100,12 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    assert.equal(await page.locator('.r-side-bottom .r-dual-switch').count(),viewport.width<760?1:0);
    if(viewport.width<760){await page.locator('.r-mobile-nav').getByRole('button',{name:'More',exact:true}).click();await page.locator('.r-page .r-dual-switch').waitFor();await page.locator('.r-mobile-nav').getByRole('button',{name:'Overview',exact:true}).click();await page.getByRole('heading',{name:'Test Team',exact:true}).waitFor();}
    assert.equal(await page.locator('.r-hero-metric').textContent(),'$3,000.00');
+   await page.locator('.r-wide-hero').getByRole('button',{name:'My Work',exact:true}).click();
+   await page.getByRole('heading',{name:'My Work',exact:true}).waitFor();
+   await page.locator('.r-work-row').filter({hasText:'Review design'}).waitFor();
+   await page.getByRole('button',{name:'Team overview',exact:true}).click();
+   await page.getByRole('heading',{name:'Test Team',exact:true}).waitFor();
+
    await page.locator('.r-wide-hero').getByRole('button',{name:'Add',exact:true}).click();
    const inviteTile=page.locator('.r-create-action[aria-label="Invite member"]');
    assert.equal(await inviteTile.locator('strong').textContent(),'Invite member');

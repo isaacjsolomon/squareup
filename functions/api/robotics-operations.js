@@ -82,7 +82,7 @@ export async function onRequest({request,env}){
   const tasks=allTasks.filter(r=>r.data?.assignee===me.id),announcements=allAnnouncements.filter(r=>visibleOperation(r,false,myDepts,now)).slice(0,20),upcoming=events.filter(r=>Date.parse(r.ends_at)>=now).slice(0,20),alerts=[];
   const addAlert=(key,title,detail,route)=>alerts.push({key,title,detail,route});
   for(const r of tasks.filter(r=>r.data?.status!=='done')){const due=r.data?.due||'';addAlert('task:'+r.id+':'+(r.data?.assignee||'')+':'+due,r.title,due?(due<today?'Overdue · ':due<=week?'Due soon · ':'Assigned · ')+due:'Assigned to you','tasks')}
-  for(const r of upcoming.filter(r=>r.starts_at.slice(0,10)<=week&&r.robotics_options?.category==='competition'||r.starts_at.slice(0,10)<=week&&r.robotics_options?.ftc_key))addAlert('event:'+r.id+':'+r.starts_at,r.title,'Upcoming competition · '+r.starts_at.slice(0,10),'events');
+  for(const r of upcoming.filter(r=>r.starts_at.slice(0,10)<=week&&(r.robotics_options?.category==='competition'||r.robotics_options?.ftc_key)))addAlert('event:'+r.id+':'+r.starts_at,r.title,'Upcoming competition · '+r.starts_at.slice(0,10),'events');
   for(const r of announcements.filter(r=>Date.parse(r.updated_at||r.created_at)>=now-14*86400000))addAlert('announcement:'+r.id+':'+(r.updated_at||r.created_at),r.title,'Team announcement'+(r.data?.department?' · '+r.data.department:''),'announcements');
   if(access.manage){const ledger=await db('doweo_robotics_records',{tracker_id:'eq.'+id,select:'id,kind,title,status,funding_meta,date',limit:1000});for(const r of ledger){if(['request','reimbursement'].includes(r.kind)&&r.status==='pending')addAlert('approval:'+r.id,r.title,'Awaiting approval',r.kind==='request'?'approvals':'reimbursements');if(r.kind==='funding'&&r.status!=='received'&&r.funding_meta?.followUp&&r.funding_meta.followUp<=week)addAlert('sponsor:'+r.id+':'+r.funding_meta.followUp,r.title,'Sponsor follow-up · '+r.funding_meta.followUp,'sponsors')}}
   const season=access.tracker.name.split(' · ').at(-1),dues=(await db('doweo_robotics_dues',{tracker_id:'eq.'+id,season:'eq.'+season,limit:1}))[0]?.data;
@@ -194,7 +194,7 @@ export async function onRequest({request,env}){
  }
  let priorFile=null,newFile=null,priorVersions=[];
  if(kind==='resource'){
-  if(m==='PATCH'){if(!uuid(rowId))return response({error:'Invalid record'},400);const prior=(await db(TABLE,{...filter,limit:1}))[0];if(!prior)return response({error:'Record not found'},404);if(body.expected_updated_at&&body.expected_updated_at!==prior.updated_at)return response({error:'Resource changed. Refresh and try again.'},409);filter.updated_at='eq.'+prior.updated_at;priorFile=prior.data?.file||null;priorVersions=(prior.data?.versions||[]).filter(v=>validResourcePath(id,v.path)).slice(0,9)}
+  if(m==='PATCH'){if(!uuid(rowId))return response({error:'Invalid record'},400);const prior=(await db(TABLE,{...filter,limit:1}))[0];if(!prior)return response({error:'Record not found'},404);if(body.expected_updated_at&&body.expected_updated_at!==prior.updated_at)return response({error:'Resource changed. Refresh and try again.'},409);filter.updated_at='eq.'+prior.updated_at;priorFile=prior.data?.file||null;priorVersions=(prior.data?.versions||[]).filter(v=>validResourcePath(id,v.path))}
   if(body.attachment){
    let file;try{file=decodeResourceFile(body.attachment)}catch(err){return response({error:err.message},400)}
    const path=id+'/'+crypto.randomUUID();
@@ -218,7 +218,7 @@ export async function onRequest({request,env}){
  else saved=(await db(TABLE,{},'POST',{...value,tracker_id:id,created_by:me.id,kind}))[0];
  }catch(err){if(newFile)await removeFile(id,newFile);throw err}
  if(!saved){if(newFile)await removeFile(id,newFile);return response({error:['task','resource'].includes(kind)?'Record changed. Refresh and try again.':'Record not found'},['task','resource'].includes(kind)?409:404)}
- if(kind==='resource'&&priorFile&&priorFile.path!==data.file?.path&&!data.versions?.some(v=>v.path===priorFile.path))await removeFile(id,priorFile);
+ if(kind==='resource'){const retained=new Set([data.file?.path,...(data.versions||[]).map(v=>v.path)]);for(const file of [priorFile,...priorVersions])if(file&&!retained.has(file.path))await removeFile(id,file)}
  return response(saved,m==='PATCH'?200:201);
  }catch{return response({error:'Operations workspace unavailable. Please retry.'},502)}
 }
