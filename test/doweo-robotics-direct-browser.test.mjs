@@ -39,6 +39,7 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
     else if(path==='trackers/'+id)data=tracker;
     else if(path==='trackers/'+second.id)data=second;
     else if(path==='trackers/'+second.id+'/robotics')data=records.filter(x=>x.funding_team_ids?.includes(second.id));
+    else if(path==='trackers/'+id+'/invite'&&method==='POST'){tracker.inviteToken='test-robotics-invite-token';data={token:tracker.inviteToken};}
     else if(path==='trackers/'+id+'/permissions')data={members:[{id:uid,role:'owner',permissions:{}}]};
     else if(path==='trackers/'+id+'/robotics'&&method==='POST'){await new Promise(resolve=>setTimeout(resolve,650));const body=r.request().postDataJSON();data={...body,tracker_id:id,id:String(records.length+1),status:body.kind==='request'?'pending':body.kind==='funding'?body.status:'recorded'};records.unshift(data)}
     else if(path==='trackers/'+id+'/robotics')data=records;
@@ -225,6 +226,12 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await page.goto(origin+'/robotics/?team='+id+'#members');
    await page.reload({waitUntil:'domcontentloaded'});
    await page.locator('.r-roster-table').waitFor();
+   const inviteBanner=page.locator('.r-roster-invite'),createInvite=inviteBanner.getByRole('button',{name:'Create link',exact:true}),copyInvite=inviteBanner.getByRole('button',{name:'Copy link',exact:true});
+   assert.equal(await copyInvite.isDisabled(),true);
+   await createInvite.click();
+   await page.waitForFunction(()=>document.querySelector('input[name=team-invite]')?.value.includes('test-robotics-invite-token'));
+   assert.equal(await inviteBanner.locator('input[name=team-invite]').inputValue(),origin+'/robotics/?join=test-robotics-invite-token');
+   assert.equal(await copyInvite.isEnabled(),true);
    assert.equal(await page.getByLabel('Department',{exact:true}).count(),1);
    assert.equal(await page.locator('.r-roster-line .r-roster-departments').count(),1);
    assert.equal(await page.locator('.r-roster-line').count(),1);
