@@ -1,22 +1,45 @@
 name: Deploy DoWeo to Cloudflare Pages
 
-# Deploy merged changes to production; retain manual deployments.
+# Deploy direct commits to main and retain manual deployments.
 on:
   push:
     branches:
       - main
   workflow_dispatch:
 
-# A newer production commit must never be overwritten by a slower older run.
+# Serialize production releases instead of cancelling an active deployment.
 concurrency:
   group: doweo-pages-production-main
-  cancel-in-progress: true
+  queue: max
+  cancel-in-progress: false
 
 permissions:
   contents: read
 
 jobs:
+  release_check:
+    name: Check queued production release
+    runs-on: ubuntu-latest
+    outputs:
+      current: ${{ steps.release.outputs.current }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Avoid publishing superseded queued commits
+        id: release
+        shell: bash
+        run: |
+          set -euo pipefail
+          latest="$(git ls-remote --exit-code origin refs/heads/main | cut -f1)"
+          if [[ "$GITHUB_REF" == "refs/heads/main" && "$latest" == "$GITHUB_SHA" ]]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "current=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping superseded or non-main release; latest main is $latest." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
   deploy:
+    needs: release_check
+    if: needs.release_check.outputs.current == 'true'
     name: Deploy DoWeo Pages and API functions
     runs-on: ubuntu-latest
     steps:
