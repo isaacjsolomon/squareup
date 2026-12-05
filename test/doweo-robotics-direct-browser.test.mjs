@@ -134,6 +134,10 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await page.goto(origin+'/robotics/?team='+id+'#dues');
    await page.getByRole('heading',{name:'Team Dues',exact:true}).waitFor();
    await page.locator('.r-dues-table').waitFor();
+   const duesGeometry=await page.locator('.r-dues-page').evaluate(el=>{const avatar=el.querySelector('.r-dues-member .r-avatar')?.getBoundingClientRect(),metrics=el.querySelector('.r-dues-metrics').getBoundingClientRect(),progress=el.querySelector('.r-dues-progress-card').getBoundingClientRect();return {avatarW:avatar?.width,avatarH:avatar?.height,space:progress.top-metrics.bottom,overflow:el.scrollWidth-el.clientWidth}});
+   assert.ok(Math.abs(duesGeometry.avatarW-duesGeometry.avatarH)<1,'Dues avatar must be circular');
+   assert.ok(duesGeometry.space>=8,'Dues sections must have spacing');
+   assert.ok(duesGeometry.overflow<=3,'Dues page should not overflow horizontally');
    assert.equal(await page.locator('.r-finance-tabs').getByRole('button',{name:'Reports',exact:true}).count(),0);
    await page.locator('.r-dues-table').getByRole('button',{name:'Log payment',exact:true}).click();
    await page.locator('dialog input[name=dues-amount]').fill('200');
