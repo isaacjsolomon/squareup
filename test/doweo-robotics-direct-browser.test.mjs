@@ -76,6 +76,16 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    assert.match(await greetingBell.getAttribute('aria-label'),/Notifications \(2 unread\)/);
    await greetingBell.click();
    await page.getByRole('heading',{name:'Notifications',exact:true}).waitFor();
+   await page.locator('.r-notice-request').first().waitFor();
+   assert.deepEqual(await page.locator('.r-notice-tab').allTextContents(),['All','Team activity','Requests','Announcements']);
+   await page.locator('.r-notice-tabs').getByRole('button',{name:'Requests',exact:true}).click();
+   assert.equal(await page.locator('.r-notice-section').count(),1);
+   await page.locator('.r-notice-tabs').getByRole('button',{name:'Announcements',exact:true}).click();
+   await page.getByRole('heading',{name:'Announcements',exact:true}).waitFor();
+   await page.locator('.r-notice-tabs').getByRole('button',{name:'All',exact:true}).click();
+   assert.equal(await page.locator('.r-notice-section').count(),2);
+   assert.ok(await page.locator('.r-notice-content').evaluate(el=>el.children[1].getBoundingClientRect().top-el.children[0].getBoundingClientRect().bottom)>=10);
+
    await page.goBack();
    await greetingBell.waitFor({state:'visible'});
    assert.equal(await page.locator('.r-reference-metrics').count(),1);
