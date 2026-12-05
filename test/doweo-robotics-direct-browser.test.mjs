@@ -128,6 +128,9 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
     assert.equal(await page.evaluate(id=>localStorage.getItem('doweo-robotics-sidebar:'+id),uid),'collapsed');
     await sidebar.getByRole('button',{name:'Expand sidebar',exact:true}).click();
     assert.equal(await page.evaluate(id=>localStorage.getItem('doweo-robotics-sidebar:'+id),uid),'expanded');
+    assert.equal(await sidebar.getByRole('button',{name:'Your Teams',exact:true}).count(),1);
+    const avatarSize=await sidebar.locator('.r-sidebar-account summary>.r-avatar').evaluate(el=>{const r=el.getBoundingClientRect();return {w:r.width,h:r.height}});
+    assert.equal(avatarSize.w,avatarSize.h,'Account avatar must remain circular');
     await sidebar.locator('.r-sidebar-account summary').click();
     await sidebar.locator('.r-sidebar-account-menu').getByRole('button',{name:'Log out',exact:true}).waitFor();
     await page.keyboard.press('Escape');
