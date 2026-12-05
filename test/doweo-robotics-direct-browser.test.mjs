@@ -75,8 +75,13 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await greetingBell.waitFor({state:'visible'});
    assert.equal(await page.locator('.r-reference-metrics').count(),1);
    assert.equal(await page.locator('.r-wide-metrics > button').count(),4);
-   assert.match(await page.locator('body').evaluate(el=>el.style.getPropertyValue('--r-workspace-bg')), /Crescendo_Playing_Field/);
-   assert.match(await page.locator('.r-home-hero').evaluate(el=>el.style.backgroundImage), /Crescendo_Playing_Field/);
+   const neutralBackground1=await page.locator('body').evaluate(el=>el.style.getPropertyValue('--r-workspace-bg'));
+   assert.match(neutralBackground1,/linear-gradient/);
+   assert.doesNotMatch(neutralBackground1,/url\(/);
+   const heroBackground=await page.locator('.r-home-hero').evaluate(el=>el.style.backgroundImage);
+   assert.match(heroBackground,/linear-gradient/);
+   assert.doesNotMatch(heroBackground,/url\(/);
+   assert.match(heroBackground,/162, 170, 175/);
    assert.equal(await page.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(245, 242, 235)');
    assert.match(await page.locator('.r-home-hero h1').evaluate(el=>getComputedStyle(el).fontFamily),/^Inter(?:,|$)/);
    assert.match(await page.locator('.r-hero-metric').evaluate(el=>getComputedStyle(el).fontFamily),/^Inter(?:,|$)/);
@@ -364,7 +369,9 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await page.locator('dialog .r-bg-tile[data-preset=""]').click();
    await page.locator('dialog').getByRole('button',{name:'Apply',exact:true}).click();
    await page.locator('dialog').waitFor({state:'detached'});
-   assert.match(await page.locator('body').evaluate(el=>el.style.getPropertyValue('--r-workspace-bg')), /Crescendo_Playing_Field/);
+   const neutralBackground2=await page.locator('body').evaluate(el=>el.style.getPropertyValue('--r-workspace-bg'));
+   assert.match(neutralBackground2,/linear-gradient/);
+   assert.doesNotMatch(neutralBackground2,/url\(/);
    await page.getByRole('button',{name:'Change background',exact:true}).click();
    await page.getByRole('button',{name:'Robotics & Competitions',exact:true}).click();
    assert.equal(await page.locator('dialog .r-bg-tile').count(),3);
@@ -373,6 +380,7 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await page.locator('dialog').getByRole('button',{name:'Apply',exact:true}).click();
    await page.locator('dialog').waitFor({state:'detached'});
    assert.equal(await page.evaluate(id=>localStorage.getItem('doweo-robotics-bg:'+id),uid),'roboticsCrescendo');
+   assert.match(await page.locator('body').evaluate(el=>el.style.getPropertyValue('--r-workspace-bg')), /Crescendo_Playing_Field/);
    assert.ok(await page.locator('body').evaluate(el=>el.classList.contains('r-bg-custom')));
 
    await page.getByRole('tab',{name:'Payments',exact:true}).click();
