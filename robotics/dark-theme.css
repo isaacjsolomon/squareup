@@ -1360,3 +1360,48 @@ body.dw-robotics .r-task-mobile-progress,body.dw-robotics .r-task-mobile-stages{
  body.dw-robotics.r-theme-dark .r-top .r-brand,body.dw-robotics.r-theme-dark .r-top .r-switch-copy strong,body.dw-robotics.r-theme-dark .r-mobile-nav .r-nav-item{color:#f3f8fc!important}
  body.dw-robotics.r-theme-dark .r-mobile-nav .r-nav-item[aria-current=page]{color:#60f1ad!important;background:#194c59!important}
 }
+
+/* Compact mobile Tasks planner; desktop Gantt is unchanged. */
+body.dw-robotics .r-simple-task-actions,body.dw-robotics .r-simple-range{display:none}
+@media(max-width:760px){
+body.dw-robotics .r-main.r-page[data-page=tasks]{gap:14px!important}
+body.dw-robotics .r-main.r-page[data-page=tasks] .r-task-hero{background:transparent!important;border:0!important;padding:5px 0!important;display:block!important}
+body.dw-robotics .r-main.r-page[data-page=tasks] .r-task-hero h1{font-size:34px!important}
+body.dw-robotics .r-main.r-page[data-page=tasks] .r-task-hero .r-actions{display:none!important}
+body.dw-robotics .r-main.r-page[data-page=tasks] .r-task-mobile-progress{display:grid!important;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;padding:14px!important;border-radius:14px!important}
+.r-simple-progress-ring{width:40px;height:40px;border-radius:50%;background:conic-gradient(var(--task-accent) var(--progress),var(--task-border) 0);position:relative}
+.r-simple-progress-ring:after{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--task-panel)}
+.r-simple-progress-text,.r-simple-progress-total{display:grid;gap:4px;min-width:0}
+.r-simple-progress-text strong,.r-simple-progress-total strong{font-size:14px;color:var(--task-text)}
+.r-simple-progress-text small,.r-simple-progress-total small{font-size:11px;color:var(--task-muted)}
+.r-simple-progress-total{border-inline-start:1px solid var(--task-border);padding-inline-start:12px}
+body.dw-robotics .r-main.r-page[data-page=tasks] .r-task-tools{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+body.dw-robotics .r-main.r-page[data-page=tasks][data-task-view=timeline] .r-task-tools{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+body.dw-robotics .r-main.r-page[data-page=tasks] .r-task-tools>select{border-radius:24px!important;min-height:34px!important;font-size:11px!important;padding-inline:8px!important;background:var(--task-panel)!important;color:var(--task-text)!important}
+body.dw-robotics .r-main.r-page[data-page=tasks][data-task-view=timeline] .r-simple-range{display:block!important}
+body.dw-robotics .r-main.r-page[data-page=tasks] .r-task-status[data-ready=true]{display:none!important}
+body.dw-robotics .r-main.r-page[data-page=tasks] .r-simple-task-actions{display:flex!important;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:4px 0 12px}
+body.dw-robotics .r-simple-task-actions>.r-primary{border-radius:28px!important;min-height:44px!important;padding:10px 24px!important;background:var(--task-accent)!important;color:#0a1b2e!important}
+body.dw-robotics .r-simple-task-more{position:relative;min-width:0}
+body.dw-robotics .r-simple-task-more>summary{list-style:none;font-size:11px!important;border-radius:24px!important;cursor:pointer}
+body.dw-robotics .r-simple-task-more>.r-task-filter-panel{position:absolute;bottom:calc(100% + 8px);top:auto;right:0;z-index:20;width:min(270px,80vw);padding:12px;display:grid;gap:8px;background:var(--task-panel);border:1px solid var(--task-border);border-radius:12px}
+body.dw-robotics .r-simple-task-more:not([open])>.r-task-filter-panel{display:none}
+body.dw-robotics .r-simple-task-more input{width:100%;min-width:0}
+body.dw-robotics .r-simple-task-more .r-task-filters .r-task-filter-panel{position:static;width:100%;box-shadow:none}
+.r-simple-week{min-width:0;padding:12px;border:1px solid var(--task-border);border-radius:14px;background:var(--task-panel);color:var(--task-text)}
+.r-simple-week-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.r-simple-week-head>strong{font-size:16px}
+.r-simple-week-nav{display:flex;gap:6px}
+body.dw-robotics .r-simple-week-nav .r-button{min-height:36px!important;min-width:36px!important;padding:0!important;border-radius:10px!important;background:var(--task-column)!important;color:var(--task-text)!important;border:1px solid var(--task-border)!important}
+.r-simple-week-grid{border:1px solid var(--task-border);border-radius:10px;overflow:hidden;min-height:152px}
+.r-simple-week-dates,.r-simple-week-lane{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));position:relative}
+.r-simple-week-date{display:grid;place-items:center;gap:3px;padding:8px 0;color:var(--task-muted);font-size:11px;border-inline-end:1px solid var(--task-border)}
+.r-simple-week-date strong{color:var(--task-text);font-size:13px}
+.r-simple-week-date[data-today=true],.r-simple-week-lane i[data-today=true]{background:var(--mobile-active)}
+.r-simple-week-lane{min-height:42px;align-items:center}
+.r-simple-week-lane>i{grid-row:1;height:100%;border-inline-end:1px solid var(--task-border);pointer-events:none}
+body.dw-robotics .r-simple-week-bar.r-button{grid-row:1;grid-column:var(--start)/var(--end);z-index:1;min-width:0;min-height:32px!important;margin:3px 2px;padding:5px!important;border-radius:8px!important;display:block!important;text-align:start;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:11px!important;background:var(--task-column)!important;color:var(--task-text)!important;border:1px solid var(--task-border)!important}
+body.dw-robotics .r-simple-week-bar[data-event=true]{background:var(--task-accent)!important;color:#0a1b2e!important}
+.r-simple-week-empty{padding:16px 10px;text-align:center;color:var(--task-muted);font-size:12px}
+.r-simple-unscheduled{margin-top:10px;font-size:12px}.r-simple-unscheduled .r-button{display:block;width:100%;margin-top:5px;text-align:start}
+}
