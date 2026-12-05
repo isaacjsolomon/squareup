@@ -464,6 +464,17 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    assert.equal(await page.evaluate(id=>localStorage.getItem('doweo-robotics-bg:'+id),uid),'roboticsCrescendo');
    assert.match(await page.locator('body').evaluate(el=>el.style.getPropertyValue('--r-workspace-bg')), /Crescendo_Playing_Field/);
    assert.ok(await page.locator('body').evaluate(el=>el.classList.contains('r-bg-custom')));
+   assert.ok(await page.locator('body').evaluate(el=>el.classList.contains('r-bg-selected')));
+   await page.goto(origin+'/robotics/?team='+id+'#overview');
+   await page.locator('.r-wide-home-grid').waitFor();
+   const wallpaper=await page.locator('.r-content').evaluate(el=>({image:getComputedStyle(el).backgroundImage,main:getComputedStyle(el.querySelector('main')).backgroundColor,card:getComputedStyle(el.querySelector('.r-wide-metric')).backgroundColor,sidebar:getComputedStyle(document.querySelector('.r-side')).backgroundImage}));
+   assert.match(wallpaper.image,/Crescendo_Playing_Field/);
+   assert.equal(wallpaper.main,'rgba(0, 0, 0, 0)');
+   assert.match(wallpaper.card,/rgba\(/,'Overview cards allow the selected background to show subtly');
+   assert.doesNotMatch(wallpaper.sidebar,/Crescendo_Playing_Field/);
+   await page.goto(origin+'/robotics/?team='+id+'#settings');
+   await page.getByRole('heading',{name:'Account Settings',exact:true}).waitFor();
+
 
    assert.equal(await page.locator('.r-mobile-settings-shortcuts').count(),0,'Settings must not show duplicate shortcut box');
    await page.getByRole('tab',{name:'Payments',exact:true}).click();

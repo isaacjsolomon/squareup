@@ -1405,3 +1405,34 @@ body.dw-robotics .r-simple-week-bar[data-event=true]{background:var(--task-accen
 .r-simple-week-empty{padding:16px 10px;text-align:center;color:var(--task-muted);font-size:12px}
 .r-simple-unscheduled{margin-top:10px;font-size:12px}.r-simple-unscheduled .r-button{display:block;width:100%;margin-top:5px;text-align:start}
 }
+
+/* Full-workspace wallpaper, leaving the sidebar and navigation independent. */
+body.dw-robotics.r-bg-selected #r-app .r-app-shell>.r-content{
+ background-color:var(--r-bg,#f5f2eb)!important;
+ background-image:var(--r-workspace-bg)!important;
+ background-size:cover!important;
+ background-position:center center!important;
+ background-repeat:no-repeat!important;
+ background-attachment:fixed!important;
+ min-height:100dvh;
+}
+body.dw-robotics.r-theme-dark.r-bg-selected #r-app .r-app-shell>.r-content{background-color:#0A1D2E!important}
+body.dw-robotics.r-bg-selected #r-app .r-content>main.r-page{
+ background:transparent!important;
+}
+body.dw-robotics.r-bg-selected #r-app main[data-page=overview] .r-overview-greeting,
+body.dw-robotics.r-bg-selected #r-app main[data-page=overview] .r-wide-metric,
+body.dw-robotics.r-bg-selected #r-app main[data-page=overview] .r-wide-home-grid>.r-card{
+ background:rgba(252,250,246,.91)!important;
+ border-color:rgba(213,217,209,.9)!important;
+}
+body.dw-robotics.r-theme-dark.r-bg-selected #r-app main[data-page=overview] .r-overview-greeting,
+body.dw-robotics.r-theme-dark.r-bg-selected #r-app main[data-page=overview] .r-wide-metric,
+body.dw-robotics.r-theme-dark.r-bg-selected #r-app main[data-page=overview] .r-wide-home-grid>.r-card{
+ background:rgba(11,37,55,.88)!important;
+ border-color:rgba(53,94,114,.85)!important;
+}
+body.dw-robotics.r-bg-selected #r-app main[data-page=overview] .r-wide-budget{border-color:#65ad99!important}
+@media(max-width:760px){
+ body.dw-robotics.r-bg-selected #r-app .r-app-shell>.r-content{background-attachment:scroll!important;background-size:cover!important;background-position:center top!important}
+}
