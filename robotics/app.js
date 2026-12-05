@@ -256,8 +256,60 @@ function seasonChart(s){
  const d='M'+points.map(p=>p.join(',')).join(' L');svg.append(el('path',{d:d+' L592,125 L8,125 Z',fill:'url(#r-wide-chart-fill)'}),el('path',{d,fill:'none',stroke:roboticsTheme()==='dark'?'#60F1AD':'#24875f','stroke-width':'2.5','stroke-linejoin':'round','stroke-linecap':'round','vector-effect':'non-scaling-stroke'}));for(const [i,p] of points.entries())svg.append(el('circle',{cx:p[0],cy:p[1],r:3,fill:roboticsTheme()==='dark'?'#60F1AD':'#24875f'}));
  const dates=e('div',undefined,'r-wide-chart-dates');for(const m of months)dates.append(e('span',m.label));c.append(svg,dates);return c
 }
+const roboticsGreetingWords={
+  en:['Good morning','Good afternoon','Good evening','Good night'],
+  es:['Buenos días','Buenas tardes','Buenas noches','Buenas noches'],
+  fr:['Bonjour','Bon après-midi','Bonsoir','Bonne nuit'],
+  he:['בוקר טוב','צהריים טובים','ערב טוב','לילה טוב'],
+  'zh-Hans':['早上好','下午好','晚上好','晚安'],
+  pt:['Bom dia','Boa tarde','Boa noite','Boa noite'],
+  de:['Guten Morgen','Guten Tag','Guten Abend','Gute Nacht'],
+  it:['Buongiorno','Buon pomeriggio','Buonasera','Buonanotte'],
+  ja:['おはようございます','こんにちは','こんばんは','おやすみなさい'],
+  ar:['صباح الخير','طاب مساؤك','مساء الخير','ليلة سعيدة'],
+  ko:['좋은 아침입니다','좋은 오후입니다','좋은 저녁입니다','편안한 밤 되세요'],
+  hi:['सुप्रभात','शुभ दोपहर','शुभ संध्या','शुभ रात्रि'],
+  ru:['Доброе утро','Добрый день','Добрый вечер','Спокойной ночи'],
+  tr:['Günaydın','İyi günler','İyi akşamlar','İyi geceler'],
+  vi:['Chào buổi sáng','Chào buổi chiều','Chào buổi tối','Chúc ngủ ngon'],
+  nl:['Goedemorgen','Goedemiddag','Goedenavond','Goedenacht'],
+  pl:['Dzień dobry','Miłego popołudnia','Dobry wieczór','Dobranoc'],
+  sv:['God morgon','God eftermiddag','God kväll','God natt'],
+  bn:['সুপ্রভাত','শুভ অপরাহ্ন','শুভ সন্ধ্যা','শুভ রাত্রি']
+ };
+
+const roboticsGreetingIcons={
+  morning:'<circle cx="12" cy="12" r="4.1"/><path d="M12 2v2.5m0 15V22M4.9 4.9l1.8 1.8m10.6 10.6 1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>',
+  afternoon:'<circle cx="12" cy="11" r="4.4"/><path d="M12 1.8v2.3M3.7 11H1.8m20.4 0h-1.9M5.8 4.8 4.2 3.2m14 1.6 1.6-1.6M4 19h16M8 22h8"/>',
+  evening:'<path d="M2 18h20M5 21h14M5 14.5a7 7 0 0 1 14 0M12 3v2m-7-1 1.6 1.6M19 4l-1.6 1.6"/>',
+  night:'<path d="M20 15.2A8.7 8.7 0 0 1 8.8 4a8.8 8.8 0 1 0 11.2 11.2Z"/><path d="M17.6 3v4M15.6 5h4m-1.3 5v2.4m-1.2-1.2h2.4"/>'
+ };
+ function roboticsGreetingPhase(hour){
+  return hour>=5&&hour<12?'morning':hour>=12&&hour<17?'afternoon':hour>=17&&hour<21?'evening':'night';
+ }
+
+function refreshRoboticsGreeting(now=new Date()){
+ const banner=app.querySelector('.r-overview-greeting');if(!banner)return;
+ const phase=roboticsGreetingPhase(now.getHours()),raw=loc(),lang=raw==='he-script'?'he':raw,words=roboticsGreetingWords[lang]||roboticsGreetingWords[String(lang).split('-')[0]]||roboticsGreetingWords.en;
+ const meta=session?.user?.user_metadata||{},member=team?.members?.find(m=>m.id===session?.user?.id),name=String(profile?.displayName||meta.display_name||meta.full_name||meta.name||member?.name||'').trim().split(/\s+/)[0];
+ const safeName=name.includes('@')?'':name;
+ banner.querySelector('.r-greeting-title').textContent=words[{morning:0,afternoon:1,evening:2,night:3}[phase]]+(safeName?', '+safeName:'')+'!';
+ const icon=banner.querySelector('.r-greeting-icon');if(banner.dataset.phase!==phase){icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+roboticsGreetingIcons[phase]+'</svg>';banner.dataset.phase=phase}
+ const date=banner.querySelector('time');try{date.textContent=new Intl.DateTimeFormat(lang,{weekday:'long',month:'long',day:'numeric'}).format(now)}catch{date.textContent=new Intl.DateTimeFormat('en',{weekday:'long',month:'long',day:'numeric'}).format(now)}date.dateTime=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+}
+function overviewGreeting(main){
+ const banner=e('section',undefined,'r-overview-greeting'),symbol=e('span',undefined,'r-greeting-icon'),copy=e('div',undefined,'r-greeting-copy'),context=e('div',undefined,'r-greeting-context');
+ copy.append(e('strong',undefined,'r-greeting-title'),e('time',undefined,'r-greeting-date'));
+ const info=team?parse(team.name):null;
+ context.append(e('span',info?info.program+' #'+info.number:'DoWeo Robotics','r-greeting-tag'));
+ banner.append(symbol,copy,context);main.append(banner);refreshRoboticsGreeting();
+}
+window.addEventListener('focus',()=>refreshRoboticsGreeting());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshRoboticsGreeting()});
+setInterval(()=>refreshRoboticsGreeting(),60000);
+
 function renderOverview(main){
- homeHero(main);const s=stats();
+ overviewGreeting(main);homeHero(main);const s=stats();
  if(!team){const budget=homeSection('budget','View all',createTeam);budget.classList.add('r-budget-focus');budget.append(e('div','—','r-hero-metric'),e('small',t('remaining')));main.append(budget,homeTeamRail());return}
  const top=e('div',undefined,'r-reference-metrics r-wide-metrics'),use=e('button',undefined,'r-card r-wide-metric r-wide-use'),copy=e('div',undefined,'r-wide-metric-copy');use.type='button';copy.append(e('small',t('Budget Used')),e('strong',s.budget>0?Math.round(s.spent/s.budget*100)+'%':'—','r-value'));use.append(budgetRing(s),copy);use.onclick=()=>go('budgets');
  top.append(wideMetric('budget',money(s.budget),'budgets','budget'),wideMetric('spent',money(s.spent),'purchases','spent'),use,wideMetric('remaining',money(s.remaining),'budgets','remaining'));main.append(top);
