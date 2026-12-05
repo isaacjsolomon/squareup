@@ -1818,3 +1818,21 @@ body.dw-robotics .r-gantt-workspace.r-gantt-expanded .r-gantt-scroll{flex:1;min-
 body.dw-robotics .r-gantt-workspace.r-gantt-expanded .r-gantt-details{max-height:none}
 @media(max-width:1050px){body.dw-robotics .r-gantt-workspace.has-details{grid-template-columns:minmax(0,1fr)}body.dw-robotics .r-gantt-details{max-height:none}}
 @media(max-width:760px){body.dw-robotics .r-gantt-grid{--gantt-label:110px}body.dw-robotics .r-gantt-minimap{grid-template-columns:48px minmax(0,1fr) 48px;padding:9px}body.dw-robotics .r-gantt-workspace.r-gantt-expanded{inset:5px 5px calc(5px + env(safe-area-inset-bottom,0px));padding:8px}}
+
+
+/* Team sponsorship tier settings and compact tier indicators. */
+body.dw-robotics .r-sponsor-tier-badge{display:inline-flex;align-items:center;gap:5px;max-width:100%;width:fit-content;padding:3px 7px;border:1px solid var(--r-border);border-radius:6px;font-size:11px;font-weight:600;color:var(--r-text);background:var(--r-soft);vertical-align:middle}
+body.dw-robotics .r-sponsor-tier-badge i{height:9px;width:9px;flex:none;border-radius:50%}
+body.dw-robotics .r-sponsor-tier-badge span{overflow-wrap:anywhere}
+body.dw-robotics .r-fund-table td .r-sponsor-tier-badge{margin:4px 0 0;display:flex}
+body.dw-robotics .r-tier-dialog{width:min(680px,calc(100vw - 24px))}
+body.dw-robotics .r-tier-toggle{display:flex!important;align-items:center;gap:10px;padding:12px;background:var(--r-soft);border:1px solid var(--r-border);border-radius:9px}
+body.dw-robotics .r-tier-toggle input{width:18px!important;height:18px!important;min-height:0!important;flex:none;accent-color:#328e70}
+body.dw-robotics .r-tier-editor{display:grid;gap:8px}
+body.dw-robotics .r-tier-edit-head,body.dw-robotics .r-tier-edit-row{display:grid;grid-template-columns:48px minmax(0,1.3fr) minmax(0,1fr) 34px;gap:8px;align-items:center}
+body.dw-robotics .r-tier-edit-head{font-size:11px;font-weight:650;color:var(--r-muted);padding:0 5px}
+body.dw-robotics .r-tier-edit-row input{width:100%;min-width:0;min-height:36px}
+body.dw-robotics .r-tier-edit-row input[type=color]{padding:3px;cursor:pointer}
+body.dw-robotics .r-tier-edit-row .r-button{padding:4px;min-height:34px;min-width:0}
+body.dw-robotics .r-sponsor-optional label[hidden]{display:none!important}
+@media(max-width:500px){body.dw-robotics .r-tier-edit-head,body.dw-robotics .r-tier-edit-row{grid-template-columns:37px minmax(0,1fr) minmax(0,.8fr) 29px;gap:5px}body.dw-robotics .r-tier-edit-row input{font-size:12px;padding-inline:5px}}

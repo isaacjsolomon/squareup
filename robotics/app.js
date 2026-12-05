@@ -691,6 +691,21 @@ const stages=[['potential','Potential'],['contacted','Contacted'],['pledged','Pl
 const teamLabel=x=>parse(x.name)?.name||x.name;
 const fundScope=r=>Array.isArray(r.funding_team_ids)&&r.funding_team_ids.length?r.funding_team_ids:[r.tracker_id||team?.id];
 const fundMeta=r=>r.funding_meta||{};
+const SPONSOR_TIER_DEFAULTS=[{"id":"bronze","name":"Bronze","minimum":100,"color":"#B58052"},{"id":"silver","name":"Silver","minimum":250,"color":"#94A3B8"},{"id":"gold","name":"Gold","minimum":500,"color":"#C99A29"},{"id":"platinum","name":"Platinum","minimum":1000,"color":"#64748B"},{"id":"diamond","name":"Diamond","minimum":2500,"color":"#529BD4"},{"id":"title","name":"Title sponsor","minimum":5000,"color":"#328E70"},{"id":"inkind","name":"In-kind sponsor","minimum":null,"color":"#9475CA"}];
+function sponsorTierConfig(profile){const cfg=profile?.sponsorship_tiers;return cfg&&Array.isArray(cfg.tiers)?cfg:{automatic:false,tiers:SPONSOR_TIER_DEFAULTS}}
+function automaticSponsorTier(cfg,amount){return cfg.tiers.filter(x=>x.minimum!==null&&Number(amount)>=x.minimum).sort((a,b)=>b.minimum-a.minimum)[0]||null}
+
+function tierProfile(id){return id===team?.id?team.robotics_profile:sponsorSnapshot?.profiles?.[id]||teams.find(x=>x.id===id)?.robotics_profile}
+function sponsorTier(r){const meta=fundMeta(r),cfg=sponsorTierConfig(tierProfile(r.tracker_id||team?.id));if(meta.tier_mode==='auto')return automaticSponsorTier(cfg,r.amount);return cfg.tiers.find(x=>x.id===meta.tier_id)||cfg.tiers.find(x=>x.name.toLowerCase()===String(meta.tier||'').toLowerCase())||(meta.tier?{name:meta.tier,color:'#7892a3'}:null)}
+function sponsorTierBadge(r){const tier=sponsorTier(r);if(!tier)return null;const badge=e('span',undefined,'r-sponsor-tier-badge'),dot=e('i');dot.style.background=/^#[0-9a-f]{6}$/i.test(tier.color)?tier.color:'#7892a3';badge.append(dot,e('span',tier.name));return badge}
+function manageSponsorshipTiers(){
+ if(!team||!manage())return;const id=team.id,{d,f}=modal('Manage sponsorship tiers');d.classList.add('r-polished-dialog','r-tier-dialog');
+ const cfg=sponsorTierConfig(team.robotics_profile),auto=input('auto-tier','checkbox',{checked:cfg.automatic}),toggle=e('label',undefined,'r-tier-toggle r-wide');toggle.append(auto,e('span','Automatically assign tiers from contribution amounts'));f.append(e('p','Customize the tiers for '+teamLabel(team)+'. Amounts are in '+currency()+'. Leave a minimum blank for a manual-only tier. Existing custom names are preserved.','r-wide r-note'),toggle);
+ const list=e('div',undefined,'r-tier-editor r-wide'),head=e('div',undefined,'r-tier-edit-head');head.append(e('span','Color'),e('span','Tier name'),e('span','Minimum ('+currency()+')'),e('span',''));f.append(head,list);
+ function addTier(tier={id:'custom-'+crypto.randomUUID(),name:'',minimum:null,color:'#328E70'}){if(list.children.length>=30)return;const line=e('div',undefined,'r-tier-edit-row');line.dataset.id=tier.id;const color=input('tier-color','color',{value:tier.color}),name=input('tier-name','text',{required:true,maxLength:80,value:tier.name,placeholder:'Tier name'}),min=input('tier-min','number',{min:0,max:1e10,step:.01,value:tier.minimum??'',placeholder:'Manual only'}),remove=b('×',()=>line.remove());color.setAttribute('aria-label','Tier color');name.setAttribute('aria-label','Tier name');min.setAttribute('aria-label','Minimum contribution');remove.setAttribute('aria-label','Remove tier');line.append(color,name,min,remove);list.append(line)}
+ cfg.tiers.forEach(addTier);const buttons=e('div',undefined,'r-actions r-wide');buttons.append(b('+ Add tier',()=>addTier()),b('Restore defaults',()=>{if(confirm('Restore the default tier names, colors and thresholds?')){list.replaceChildren();SPONSOR_TIER_DEFAULTS.forEach(addTier);auto.checked=false}}));f.append(buttons);
+ formActions(f,d,async()=>{if(team?.id!==id||!manage())throw Error('Team changed');const tiers=[...list.children].map(n=>({id:n.dataset.id,name:n.querySelector('[name=tier-name]').value.trim(),minimum:n.querySelector('[name=tier-min]').value===''?null:Number(n.querySelector('[name=tier-min]').value),color:n.querySelector('[name=tier-color]').value}));if(tiers.some(x=>!x.name)||new Set(tiers.map(x=>x.name.toLowerCase())).size!==tiers.length)throw Error('Use unique tier names.');const thresholds=tiers.filter(x=>x.minimum!==null).map(x=>x.minimum);if(new Set(thresholds).size!==thresholds.length)throw Error('Use unique contribution thresholds.');await api('trackers/'+id,'PATCH',{sponsorship_tiers:{automatic:auto.checked,tiers}});await refreshSponsorships()});
+}
 const sponsorSum=(rows,status)=>Math.round(rows.filter(r=>!status||r.status===status).reduce((n,r)=>n+Number(r.amount||0),0)*100)/100;
 const sponsorMoney=n=>new Intl.NumberFormat(loc(),{style:'currency',currency:team?.currency||'USD'}).format(n);
 function scopeTeams(){return teams.filter(x=>(x.currency||'USD')===(team?.currency||'USD'))}
@@ -709,7 +724,7 @@ async function loadSponsorScope(){
   if(ticket!==sponsorTicket||who!==session?.user?.id||key!==sponsorKey())return;
   const unique=new Map();
   for(const entry of result)for(const r of entry.rows)if(r.kind==='funding'&&!unique.has(r.id))unique.set(r.id,{...r,tracker_id:r.tracker_id||entry.id});
-  sponsorSnapshot={key,rows:[...unique.values()].sort((a,b)=>String(b.created_at||b.date||'').localeCompare(String(a.created_at||a.date||''))),goal:result.reduce((n,x)=>n+Number(x.detail.budget||0),0),allocations:result.flatMap(x=>x.rows.filter(r=>r.kind==='department').map(r=>({name:r.title,amount:Number(r.amount||0)})))};
+  sponsorSnapshot={key,rows:[...unique.values()].sort((a,b)=>String(b.created_at||b.date||'').localeCompare(String(a.created_at||a.date||''))),profiles:Object.fromEntries(result.map(x=>[x.id,x.detail.robotics_profile||{}])),goal:result.reduce((n,x)=>n+Number(x.detail.budget||0),0),allocations:result.flatMap(x=>x.rows.filter(r=>r.kind==='department').map(r=>({name:r.title,amount:Number(r.amount||0)})))};
  }catch(err){if(ticket===sponsorTicket)sponsorError=err.message||t('error')}
  finally{if(ticket===sponsorTicket){sponsorPending=false;if(page==='sponsors'&&who===session?.user?.id)render()}}
 }
@@ -756,7 +771,7 @@ function fundingPicker(){
 }
 function sponsorCSV(rows){
  const quote=x=>'"'+String(x??'').replace(/^[=+\-@\t\r]/,"'$&").replaceAll('"','""')+'"';
- const data=[['Sponsor','Title','Amount','Currency','Status','Date','Teams','Contact','Tier','Follow-up','Grant deadline','Notes'],...rows.map(r=>[sponsorName(r),r.title,r.amount,team?.currency||'USD',r.status,r.date,fundScope(r).map(id=>teamLabel(teams.find(x=>x.id===id)||{name:'Shared team'})).join('; '),fundMeta(r).contact,fundMeta(r).tier,fundMeta(r).followUp,fundMeta(r).deadline,r.notes])];
+ const data=[['Sponsor','Title','Amount','Currency','Status','Date','Teams','Contact','Tier','Follow-up','Grant deadline','Notes'],...rows.map(r=>[sponsorName(r),r.title,r.amount,team?.currency||'USD',r.status,r.date,fundScope(r).map(id=>teamLabel(teams.find(x=>x.id===id)||{name:'Shared team'})).join('; '),fundMeta(r).contact,sponsorTier(r)?.name||'',fundMeta(r).followUp,fundMeta(r).deadline,r.notes])];
  const url=URL.createObjectURL(new Blob([data.map(r=>r.map(quote).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'})),link=e('a');link.href=url;link.download='doweo-sponsorships.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 async function refreshSponsorships(){resetSponsors();await refresh()}
@@ -773,7 +788,12 @@ function sponsorForm(existing=null,stage='pledged',initialIds=null,initialType='
  const when=field(f,'Date',input('date','date',{required:true,value:existing?.date||date()}));
  const type=field(f,'Type',select('type',[['sponsor','Sponsor'],['grant','Grant']]));type.value=meta.type||initialType;
  const optional=e('details',undefined,'r-sponsor-optional r-wide'),optionalFields=e('div',undefined,'r-form');optional.append(e('summary',t('Contact, tier and follow-up details')),optionalFields);f.append(optional);if(meta.contact||meta.email||meta.tier||meta.followUp||meta.deadline||meta.followUpNote||existing?.notes)optional.open=true;
- const tier=field(optionalFields,'Tier',input('tier','text',{maxLength:120,value:meta.tier||''}));
+ const tier=field(optionalFields,'Tier',select('tier',[])),customTier=field(optionalFields,'Custom tier name',input('custom-tier','text',{maxLength:120,value:meta.tier||''})),tierHint=e('small','','r-wide r-note');optionalFields.append(tierHint);
+ let tierCfg=sponsorTierConfig(tierProfile(existing?.tracker_id||team.id)),tierInitialized=false;
+ function tierPrimary(selected){return existing?.tracker_id&&selected.includes(existing.tracker_id)?existing.tracker_id:selected.includes(team.id)?team.id:selected[0]||team.id}
+ function fillTier(selected){const prev=tier.value;const cfg=sponsorTierConfig(tierProfile(tierPrimary(selected)));tierCfg=cfg;tier.replaceChildren(new Option('No tier assigned',''),new Option('Automatic (by contribution)','__auto'),...cfg.tiers.map(x=>new Option(x.name+(x.minimum===null?'':' · '+sponsorMoney(x.minimum)+'+'),x.id)),new Option('+ Custom tier','__custom'));if(!tierInitialized){const match=cfg.tiers.find(x=>x.id===meta.tier_id)||cfg.tiers.find(x=>x.name.toLowerCase()===String(meta.tier||'').toLowerCase());tier.value=meta.tier_mode==='auto'?'__auto':match?.id||(meta.tier?'__custom':!existing&&cfg.automatic&&type.value==='sponsor'?'__auto':'');tierInitialized=true}else{tier.value=[...tier.options].some(x=>x.value===prev)?prev:'__custom'}paintTier()}
+ function paintTier(){customTier.closest('label').hidden=tier.value!=='__custom';customTier.required=tier.value==='__custom';const match=tier.value==='__auto'?automaticSponsorTier(tierCfg,Number(amount.value)):tierCfg.tiers.find(x=>x.id===tier.value);tierHint.textContent=tier.value==='__auto'?(match?'Automatic tier: '+match.name:'No matching contribution tier'):(match&&match.minimum!==null?'Suggested minimum: '+sponsorMoney(match.minimum):'');}
+ tier.onchange=paintTier;amount.addEventListener('input',paintTier);
  const contact=field(optionalFields,'Contact',input('contact','text',{maxLength:120,value:meta.contact||''}));
  const email=field(optionalFields,'Email',input('email','email',{maxLength:120,value:meta.email||''}));
  const followUp=field(optionalFields,'Follow-up date',input('followUp','date',{value:meta.followUp||''}));
@@ -784,11 +804,11 @@ function sponsorForm(existing=null,stage='pledged',initialIds=null,initialType='
  const ids=existing?fundScope(existing):initialIds||effectiveScope(),checks=new Map();
  const choices=scopeTeams().filter(x=>x.role==='owner'||ids.includes(x.id));
  for(const x of choices){const check=input('funding-team','checkbox',{value:x.id,checked:ids.includes(x.id)}),l=e('label',undefined,'dw-mode-check');if(x.role!=='owner')check.disabled=true;l.append(check,e('span',teamLabel(x)));selection.append(l);checks.set(x.id,check)}
- f.append(selection,e('small',t('Shared funding is recorded once across selected teams.'),'r-wide'));f.addEventListener('invalid',ev=>{if(optionalFields.contains(ev.target))optional.open=true},true);
+ f.append(selection,e('small',t('Shared funding is recorded once across selected teams.'),'r-wide'));const selectedIds=()=>[...checks].filter(([,v])=>v.checked).map(([k])=>k);fillTier(selectedIds());for(const check of checks.values())check.addEventListener('change',()=>fillTier(selectedIds()));f.addEventListener('invalid',ev=>{if(optionalFields.contains(ev.target))optional.open=true},true);
  formActions(f,d,async()=>{
   const selected=[...checks].filter(([,v])=>v.checked).map(([k])=>k);if(!selected.length)throw Error(t('Select at least one team'));
   if(existing&&fundScope(existing).some(id=>!checks.has(id)))throw Error('Some funding teams are unavailable. Ask the team owner to edit this record.');
-  const body={kind:'funding',title:title.value.trim(),vendor:vendor.value.trim(),amount:Number(amount.value),status:status.value,date:when.value,notes:notes.value,funding_team_ids:selected,funding_meta:{type:type.value,tier:tier.value,contact:contact.value,email:email.value,followUp:followUp.value,deadline:deadline.value,followUpNote:followUpNote.value}};
+  const body={kind:'funding',title:title.value.trim(),vendor:vendor.value.trim(),amount:Number(amount.value),status:status.value,date:when.value,notes:notes.value,funding_team_ids:selected,funding_meta:{type:type.value,tier:tier.value==='__custom'?customTier.value.trim():tier.value==='__auto'?(automaticSponsorTier(tierCfg,Number(amount.value))?.name||''):(tierCfg.tiers.find(x=>x.id===tier.value)?.name||''),tier_id:tierCfg.tiers.some(x=>x.id===tier.value)?tier.value:'',tier_mode:tier.value==='__auto'?'auto':'manual',contact:contact.value,email:email.value,followUp:followUp.value,deadline:deadline.value,followUpNote:followUpNote.value}};
   Object.assign(body,await logo.payload());
   await api(existing?sponsorPath(existing):'trackers/'+(selected.includes(team.id)?team.id:selected[0])+'/robotics',existing?'PATCH':'POST',body);
   await refreshSponsorships();
@@ -796,13 +816,13 @@ function sponsorForm(existing=null,stage='pledged',initialIds=null,initialType='
 }
 function showSponsor(r){
  const {d,f}=modal(r.title),meta=fundMeta(r);f.append(sponsorLogo(r,true),row('Sponsor',sponsorName(r)),row('Amount',sponsorMoney(Number(r.amount))),row('Status',t(stages.find(([v])=>v===r.status)?.[1]||r.status)),row('Date',r.date||'—'),sponsorTeamTags(r));
- for(const [label,key] of [['Contact','contact'],['Email','email'],['Tier','tier'],['Follow-up date','followUp'],['Grant deadline','deadline'],['Follow-up task','followUpNote']])if(meta[key])f.append(row(label,meta[key]));
+ for(const [label,key] of [['Contact','contact'],['Email','email'],['Tier','tier'],['Follow-up date','followUp'],['Grant deadline','deadline'],['Follow-up task','followUpNote']])if(key==='tier'){const tier=sponsorTier(r);if(tier)f.append(row(label,tier.name))}else if(meta[key])f.append(row(label,meta[key]));
  if(r.notes)f.append(e('p',r.notes,'r-wide r-sponsor-notes'));
  if(editableSponsor(r)){f.append(b('Edit sponsorship',()=>{d.close();sponsorForm(r)},true));if(r.status==='pledged')f.append(b('Mark received',()=>{d.close();moveSponsor(r,'received')}));f.append(b('Delete',()=>{if(confirm(t('Delete')+'?')){d.close();task(async()=>{await api(sponsorPath(r),'DELETE');await refreshSponsorships()})}}))}
  f.append(b('Close',()=>d.close()));
 }
 function sponsorRecord(r){
- const item=e('div',undefined,'r-sponsor-record'),info=e('button',undefined,'r-sponsor-info'),text=e('div');info.type='button';const sponsorCopy=e('div'),identity=e('div',undefined,'r-sponsor-identity');sponsorCopy.append(e('strong',r.title),e('small',[sponsorName(r),r.date].filter(Boolean).join(' · ')),sponsorTeamTags(r));identity.append(sponsorLogo(r),sponsorCopy);text.append(identity);info.append(text,sponsorStatus(r),e('strong',sponsorMoney(Number(r.amount))));info.onclick=()=>showSponsor(r);item.append(info);
+ const item=e('div',undefined,'r-sponsor-record'),info=e('button',undefined,'r-sponsor-info'),text=e('div');info.type='button';const sponsorCopy=e('div'),identity=e('div',undefined,'r-sponsor-identity');sponsorCopy.append(e('strong',r.title),e('small',[sponsorName(r),r.date].filter(Boolean).join(' · ')),sponsorTeamTags(r));const tierBadge=sponsorTierBadge(r);if(tierBadge)sponsorCopy.append(tierBadge);identity.append(sponsorLogo(r),sponsorCopy);text.append(identity);info.append(text,sponsorStatus(r),e('strong',sponsorMoney(Number(r.amount))));info.onclick=()=>showSponsor(r);item.append(info);
  if(editableSponsor(r)&&r.status==='pledged'){const actions=e('div',undefined,'r-actions');actions.append(b('Mark received',()=>moveSponsor(r,'received')));item.append(actions)}return item;
 }
 function sponsorDateSection(rows,key,title){
@@ -829,7 +849,7 @@ function recentSponsorTable(rows){
  if(!rows.length){recent.append(e('p',t('No sponsorships yet'),'r-home-empty'));return recent}
  const scroll=e('div',undefined,'r-fund-table-scroll'),table=e('table',undefined,'r-fund-table'),thead=e('thead'),hr=e('tr'),tbody=e('tbody');
  for(const label of ['Sponsor','Category','Amount','Status','Date'])hr.append(e('th',t(label)));thead.append(hr);table.append(thead,tbody);
- for(const r of rows.slice(0,5)){const tr=e('tr'),identity=e('button',undefined,'r-fund-table-sponsor');identity.type='button';identity.append(sponsorLogo(r),e('span',sponsorName(r)));identity.onclick=()=>showSponsor(r);const first=e('td');first.append(identity);const cat=e('td');cat.append(e('span',t(fundMeta(r).type==='grant'?'Grant':'Sponsor'),'r-tag'));const status=e('td');status.append(sponsorStatus(r));tr.append(first,cat,e('td',sponsorMoney(Number(r.amount))),status,e('td',r.date||'—'));tbody.append(tr)}
+ for(const r of rows.slice(0,5)){const tr=e('tr'),identity=e('button',undefined,'r-fund-table-sponsor');identity.type='button';identity.append(sponsorLogo(r),e('span',sponsorName(r)));identity.onclick=()=>showSponsor(r);const first=e('td');first.append(identity);const cat=e('td');cat.append(e('span',t(fundMeta(r).type==='grant'?'Grant':'Sponsor'),'r-tag'));const tierBadge=sponsorTierBadge(r);if(tierBadge)cat.append(tierBadge);const status=e('td');status.append(sponsorStatus(r));tr.append(first,cat,e('td',sponsorMoney(Number(r.amount))),status,e('td',r.date||'—'));tbody.append(tr)}
  scroll.append(table);recent.append(scroll);return recent;
 }
 function summarySponsors(main,rows,goal){
@@ -853,20 +873,20 @@ function kanbanSponsors(main,rows){
  const board=e('section',undefined,'r-kanban');
  for(const [stage,label] of stages){const col=e('section',undefined,'r-kanban-col');col.dataset.stage=stage;const heading=e('div',undefined,'r-kanban-head'),items=rows.filter(r=>r.status===stage);heading.append(e('strong',t(label)+' ('+items.length+')'),e('span',sponsorMoney(sponsorSum(items))));col.append(heading);
   col.ondragover=ev=>{ev.preventDefault()};col.ondrop=ev=>{ev.preventDefault();const r=rows.find(x=>x.id===ev.dataTransfer.getData('text/plain'));if(r)moveSponsor(r,stage)};
-  for(const r of items){const tile=e('button',undefined,'r-kanban-tile');tile.type='button';const identity=e('div',undefined,'r-sponsor-identity');identity.append(sponsorLogo(r),e('strong',sponsorName(r)));tile.append(identity,e('span',sponsorMoney(Number(r.amount))),sponsorTeamTags(r));if(fundMeta(r).followUp)tile.append(e('small',t('Follow-up date')+' · '+fundMeta(r).followUp));tile.onclick=()=>showSponsor(r);tile.draggable=editableSponsor(r)&&r.status!=='received';tile.ondragstart=ev=>{ev.dataTransfer.setData('text/plain',r.id);ev.dataTransfer.effectAllowed='move'};col.append(tile)}
+  for(const r of items){const tile=e('button',undefined,'r-kanban-tile');tile.type='button';const identity=e('div',undefined,'r-sponsor-identity');identity.append(sponsorLogo(r),e('strong',sponsorName(r)));tile.append(identity,e('span',sponsorMoney(Number(r.amount))),sponsorTeamTags(r));const tierBadge=sponsorTierBadge(r);if(tierBadge)tile.append(tierBadge);if(fundMeta(r).followUp)tile.append(e('small',t('Follow-up date')+' · '+fundMeta(r).followUp));tile.onclick=()=>showSponsor(r);tile.draggable=editableSponsor(r)&&r.status!=='received';tile.ondragstart=ev=>{ev.dataTransfer.setData('text/plain',r.id);ev.dataTransfer.effectAllowed='move'};col.append(tile)}
   if(canCreateSponsor())col.append(b('+ '+t('Add'),()=>sponsorForm(null,stage)));board.append(col);
  }main.append(board);
 }
 function dashboardSponsors(main,rows){
  const section=homeSection('Sponsor directory'),tools=e('div',undefined,'r-sponsor-filters'),q=input('search','search',{placeholder:t('Search')});q.setAttribute('aria-label',t('Search'));const filter=select('status',[['all','All'],...stages]);filter.setAttribute('aria-label',t('Status'));tools.append(q,filter);const grid=e('div',undefined,'r-sponsor-directory'),list=e('div',undefined,'r-sponsor-list');section.append(tools,grid);const ledger=homeSection('Sponsorship records');ledger.append(list);
- function draw(){const term=q.value.trim().toLowerCase(),filtered=rows.filter(r=>(filter.value==='all'||r.status===filter.value)&&[r.title,r.vendor,r.notes,fundMeta(r).tier,fundMeta(r).contact].join(' ').toLowerCase().includes(term));grid.replaceChildren();list.replaceChildren();
+ function draw(){const term=q.value.trim().toLowerCase(),filtered=rows.filter(r=>(filter.value==='all'||r.status===filter.value)&&[r.title,r.vendor,r.notes,sponsorTier(r)?.name,fundMeta(r).contact].join(' ').toLowerCase().includes(term));grid.replaceChildren();list.replaceChildren();
   if(!filtered.length){grid.append(e('p',t('No sponsorships yet'),'r-home-empty'));return}
-  for(const r of filtered){const tile=e('button',undefined,'r-sponsor-tile r-directory-tile');tile.type='button';const head=e('div',undefined,'r-sponsor-tile-head'),symbol=sponsorLogo(r);head.append(symbol,e('strong',sponsorName(r)));tile.append(head,sponsorStatus(r),e('strong',sponsorMoney(Number(r.amount)),'r-value'),sponsorTeamTags(r));if(fundMeta(r).tier)tile.append(e('small',fundMeta(r).tier));tile.onclick=()=>showSponsor(r);grid.append(tile);list.append(sponsorRecord(r))}
+  for(const r of filtered){const tile=e('button',undefined,'r-sponsor-tile r-directory-tile');tile.type='button';const head=e('div',undefined,'r-sponsor-tile-head'),symbol=sponsorLogo(r);head.append(symbol,e('strong',sponsorName(r)));tile.append(head,sponsorStatus(r),e('strong',sponsorMoney(Number(r.amount)),'r-value'),sponsorTeamTags(r));const tierBadge=sponsorTierBadge(r);if(tierBadge)tile.append(tierBadge);tile.onclick=()=>showSponsor(r);grid.append(tile);list.append(sponsorRecord(r))}
  }q.oninput=draw;filter.onchange=draw;draw();main.append(section,ledger);
 }
 function renderSponsors(main){
  const key=sponsorKey(),ready=sponsorSnapshot?.key===key,rows=currentSponsorRows();
- heading(main,t('Sponsorships'),fundingPicker(),b('Export CSV',()=>{if(ready)sponsorCSV(rows)}),...(canCreateSponsor()?[b('Add sponsorship',()=>sponsorForm(),true)]:[]));
+ heading(main,t('Sponsorships'),fundingPicker(),...(manage()?[b('Manage sponsorship tiers',manageSponsorshipTiers)]:[]),b('Export CSV',()=>{if(ready)sponsorCSV(rows)}),...(canCreateSponsor()?[b('Add sponsorship',()=>sponsorForm(),true)]:[]));
  const tabs=e('nav',undefined,'r-fund-tabs');tabs.setAttribute('aria-label',t('Sponsorships'));for(const [key,label] of [['summary','Summary'],['kanban','Kanban'],['dashboard','Directory'],['campaigns','Campaigns']]){const n=b(label,()=>{sponsorTab=key;render()});if(sponsorTab===key)n.setAttribute('aria-current','page');tabs.append(n)}main.append(tabs);
  if(sponsorTab==='campaigns'){operationPanel('campaign',main,true);return}
  if(!ready){if(sponsorError){main.append(e('p',sponsorError,'r-error'),b('Refresh',()=>{resetSponsors();render()}));return}main.append(e('p',t('loading'),'r-home-empty'));if(!sponsorPending)void loadSponsorScope();return;}

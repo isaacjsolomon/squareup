@@ -3436,6 +3436,10 @@ function can(permission) {
 
 // Robotics finance ledger: only verified tracker members may read; all writes
 // are checked against the existing server-side permissions, never client roles.
+const SPONSOR_TIER_DEFAULTS=[{"id":"bronze","name":"Bronze","minimum":100,"color":"#B58052"},{"id":"silver","name":"Silver","minimum":250,"color":"#94A3B8"},{"id":"gold","name":"Gold","minimum":500,"color":"#C99A29"},{"id":"platinum","name":"Platinum","minimum":1000,"color":"#64748B"},{"id":"diamond","name":"Diamond","minimum":2500,"color":"#529BD4"},{"id":"title","name":"Title sponsor","minimum":5000,"color":"#328E70"},{"id":"inkind","name":"In-kind sponsor","minimum":null,"color":"#9475CA"}];
+function sponsorTierConfig(profile){const cfg=profile?.sponsorship_tiers;return cfg&&Array.isArray(cfg.tiers)?cfg:{automatic:false,tiers:SPONSOR_TIER_DEFAULTS}}
+function automaticSponsorTier(cfg,amount){return cfg.tiers.filter(x=>x.minimum!==null&&Number(amount)>=x.minimum).sort((a,b)=>b.minimum-a.minimum)[0]||null}
+
 if (sub === 'robotics') {
   const table='doweo_robotics_records';
   if (!/^(FTC|FRC|FLL) #[0-9]{1,7} · .+ · [0-9]{4}–[0-9]{2}$/.test(trackerOwnerRecord?.name||'')) return fail('Not a robotics team.',404);
@@ -3471,9 +3475,18 @@ if (sub === 'robotics') {
     for(const key of ['contact','email','tier','followUpNote'])result[key]=clean(raw[key]||'',key==='followUpNote'?250:120)||'';
     for(const key of ['followUp','deadline']){const value=raw[key]||'';if(value&&!validDate(value))return null;result[key]=value;}
     result.type=raw.type==='grant'?'grant':'sponsor';
+    if(typeof raw.tier_id==='string'&&/^[a-z0-9_-]{1,64}$/.test(raw.tier_id))result.tier_id=raw.tier_id;
+    if(raw.tier_mode==='auto'||raw.tier_mode==='manual')result.tier_mode=raw.tier_mode;
     return result;
   }
 
+  async function applySponsorTier(meta,amount,primaryId){
+    const profile=primaryId===id?trackerOwnerRecord.robotics_profile:(await db('trackers',{select:'robotics_profile',filters:{id:'eq.'+primaryId},limit:1}))[0]?.robotics_profile;
+    const cfg=sponsorTierConfig(profile);
+    if(meta.tier_mode==='auto'){const tier=automaticSponsorTier(cfg,amount);meta.tier=tier?.name||'';meta.tier_id=tier?.id||'';}
+    else if(meta.tier_id){const tier=cfg.tiers.find(x=>x.id===meta.tier_id);if(tier)meta.tier=tier.name;else delete meta.tier_id;}
+    return meta;
+  }
   function validSponsorLogo(value){
     return typeof value==='string'&&value.length<=100000&&/^data:image\/(?:png;base64,iVBORw0KGgo|jpeg;base64,\/9j\/|webp;base64,UklGR)[A-Za-z0-9+/]*={0,2}$/.test(value);
   }
@@ -3511,7 +3524,8 @@ if (sub === 'robotics') {
       const ids=scopeOf(body.funding_team_ids,[id]),meta=fundingMeta(body.funding_meta);
       if(!ids||!ids.includes(id)||!meta)return fail('Invalid sponsorship details or teams.',400);
       if(ids.length>1&&!await canShare(ids))return fail('Shared funding requires teams you own in the same currency.',403);
-      extra={funding_team_ids:ids,funding_meta:meta};
+      if(!meta.tier_mode&&sponsorTierConfig(trackerOwnerRecord.robotics_profile).automatic&&meta.type==='sponsor'&&!meta.tier)meta.tier_mode='auto';
+      extra={funding_team_ids:ids,funding_meta:await applySponsorTier(meta,amount,id)};
     }
     const row=(await db(table,{method:'POST',body:{tracker_id:id,created_by:me.id,kind,title,department,amount:Math.round(amount*100)/100,status,notes,vendor,date,receipt,...extra}}))[0];
     return json(publicRecord(row),201);
@@ -3548,6 +3562,7 @@ if (sub === 'robotics') {
       for(const [key,max] of [['title',120],['vendor',120],['notes',1000]])if(body[key]!==undefined){const value=clean(body[key],max)||'';if(key==='title'&&!value)return fail('Enter a sponsorship name.',400);patch[key]=value;}
       if(body.amount!==undefined){const amount=Number(body.amount);if(body.amount===''||!Number.isFinite(amount)||amount<=0||amount>1e10)return fail('Invalid funding amount.',400);patch.amount=Math.round(amount*100)/100;}
       if(body.date!==undefined){if(!validDate(body.date))return fail('Invalid date.',400);patch.date=body.date;}
+      if(patch.funding_meta||row.funding_meta?.tier_mode==='auto'||patch.tracker_id)patch.funding_meta=await applySponsorTier({... (patch.funding_meta||row.funding_meta||{})},patch.amount??row.amount,patch.tracker_id||row.tracker_id);
       const updated=await db(table,{method:'PATCH',filters:{...writeFilters,status:'eq.'+row.status},body:patch});
       if(!updated.length)return fail('Record changed. Refresh and try again.',409);
       return json(publicRecord(updated[0]));
@@ -4259,11 +4274,22 @@ if (body.name !== undefined) {
 }
 
 
+        if(body.sponsorship_tiers!==undefined){
+          if(!/^(FTC|FRC|FLL) #[0-9]{1,7} · .+ · [0-9]{4}–[0-9]{2}$/.test(trackerOwnerRecord?.name||''))return fail('Not a robotics team.',400);
+          const raw=body.sponsorship_tiers;
+          if(!raw||!Array.isArray(raw.tiers)||raw.tiers.length>30||typeof raw.automatic!=='boolean')return fail('Invalid sponsorship tier settings.',400);
+          const ids=new Set(),names=new Set(),thresholds=new Set(),tiers=[];
+          for(const x of raw.tiers){const name=typeof x?.name==='string'?x.name.trim():'',key=name.toLowerCase(),minimum=x?.minimum;
+            if(!x||typeof x.id!=='string'||!/^[a-z0-9_-]{1,64}$/.test(x.id)||ids.has(x.id)||!name||name.length>80||names.has(key)||typeof x.color!=='string'||!/^#[0-9a-f]{6}$/i.test(x.color)||(minimum!==null&&(typeof minimum!=='number'||!Number.isFinite(minimum)||minimum<0||minimum>1e10||thresholds.has(minimum))))return fail('Use unique tier names and contribution thresholds, and valid colors.',400);
+            ids.add(x.id);names.add(key);if(minimum!==null)thresholds.add(minimum);tiers.push({id:x.id,name,minimum,color:x.color});
+          }
+          patch.robotics_profile={...trackerOwnerRecord.robotics_profile,sponsorship_tiers:{automatic:raw.automatic,tiers}};
+        }
         if (body.robotics_profile !== undefined) {
           if(!owner||!/^(FTC|FRC|FLL) #[0-9]{1,7} · .+ · [0-9]{4}–[0-9]{2}$/.test(trackerOwnerRecord?.name||''))return fail('Only the robotics team owner can edit team branding.',403);
           const value=body.robotics_profile;
           if(!value||typeof value!=='object'||Array.isArray(value))return fail('Invalid team profile.',400);
-          const profile={...trackerOwnerRecord.robotics_profile};
+          const profile={...trackerOwnerRecord.robotics_profile,...patch.robotics_profile};
           if(value.description!==undefined)profile.description=clean(value.description,500)||'';
           if(value.logo!==undefined){
             if(value.logo!==null&&(typeof value.logo!=='string'||value.logo.length>100000||!/^data:image\/(?:png;base64,iVBORw0KGgo|jpeg;base64,\/9j\/|webp;base64,UklGR)[A-Za-z0-9+/]*={0,2}$/.test(value.logo)))return fail('Invalid team logo.',400);
