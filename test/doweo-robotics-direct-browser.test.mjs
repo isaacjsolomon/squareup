@@ -351,7 +351,7 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    assert.equal(await page.locator('.r-roster-line').count(),1);
    await page.goto(origin+'/robotics/?team='+id+'#tasks');
    await page.locator('.r-task-board[data-view=board] .r-task-column[data-stage=todo]').waitFor();
-   await page.getByText('0 tasks · 0 completed',{exact:true}).waitFor();
+   await page.getByText('0 tasks · 0 completed',{exact:true}).waitFor({state:viewport.width<=760?'attached':'visible'});
    assert.equal(await page.locator('.r-task-column').count(),3);
    if(viewport.width<760){
     const layout=await page.locator('.r-task-board').evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth,cols:[...el.querySelectorAll('.r-task-column')].map(x=>({x:x.getBoundingClientRect().x,w:x.getBoundingClientRect().width,top:x.getBoundingClientRect().top})),title:getComputedStyle(document.querySelector('.r-task-hero h1')).color}));
@@ -362,6 +362,7 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
     assert.equal(await page.locator('.r-task-mobile-stages button').count(),3);
     await page.locator('.r-task-mobile-progress [role=progressbar]').waitFor();
    }
+   if(viewport.width<=760)await page.locator('.r-simple-task-more > summary').click();
    await page.getByRole('button',{name:'+ Add column',exact:true}).click();
    await page.locator('dialog input[name=column-name]').fill('Review');
    await page.locator('dialog').getByRole('button',{name:'Save',exact:true}).click();
@@ -379,6 +380,17 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    assert.equal(taskRows[0].data.status,'doing');
    await page.getByRole('button',{name:'List',exact:true}).click();
    await page.locator('.r-task-board[data-view=list] .r-task-list-row').waitFor();
+   if(viewport.width<=760){
+    await page.getByRole('button',{name:'Timeline',exact:true}).click();
+    await page.locator('.r-simple-week').waitFor();
+    assert.equal(await page.locator('.r-simple-week-date').count(),7);
+    const week=await page.locator('.r-simple-week-head > strong').textContent();
+    await page.getByRole('button',{name:'Next week',exact:true}).click();
+    assert.notEqual(await page.locator('.r-simple-week-head > strong').textContent(),week);
+    await page.getByRole('button',{name:'Previous week',exact:true}).click();
+    assert.equal(await page.locator('.r-simple-week-head > strong').textContent(),week);
+    await page.getByRole('button',{name:'Board',exact:true}).click();
+   }
    await page.goto(origin+'/robotics/?team='+id+'#teams');
    await page.reload({waitUntil:'domcontentloaded'});
    await page.getByRole('heading',{name:'Test Team',exact:true}).waitFor();
