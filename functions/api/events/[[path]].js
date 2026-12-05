@@ -46,6 +46,33 @@ export async function onRequest({request,env,params}){
  };
  const p=params.path||[],m=request.method,b=['POST','PATCH'].includes(m)?await request.json().catch(()=>({})):{};
  try{
+  if(p.length===1&&p[0]==='import-ftc'&&m==='POST'){
+   const id=b.tracker_id,season=Number(b.season),code=String(b.code||'').trim().toUpperCase();
+   if(!await access(id))return out({error:'Access denied'},403);
+   if(!Number.isInteger(season)||season<2023||season>2100||!/^[A-Z0-9]{3,40}$/.test(code))return out({error:'Invalid competition'},400);
+   const tracker=(await db('trackers','GET',{id:'eq.'+id}))[0];
+   if(!tracker||!/^FTC\s+#\d+/i.test(tracker.name||''))return out({error:'Choose an FTC workspace first'},400);
+   if(tracker.owner_id!==me.id){
+    const member=(await db('tracker_members','GET',{tracker_id:'eq.'+id,user_id:'eq.'+me.id}))[0];
+    const saved=(await db('squareup_tracker_permissions','GET',{tracker_id:'eq.'+id,user_id:'eq.'+me.id}))[0];
+    if(!member||!(typeof saved?.add_expenses==='boolean'?saved.add_expenses:(saved?.role||member.role)!=='viewer'))return out({error:'Permission denied'},403);
+   }
+   const ftcKey=season+':'+code,filters={tracker_id:'eq.'+id,'robotics_options->>ftc_key':'eq.'+ftcKey,limit:'1'};
+   const existing=async()=>(await db('squareup_events','GET',filters))[0];
+   const prior=await existing();if(prior)return out({event:prior,already_added:true});
+   let official;
+   for(const version of ['v5','v4','v3']){
+    const row=(await db('ftc_directory_cache','GET',{cache_key:'eq.'+season+':events-'+version+':all',limit:'1'}))[0];
+    official=Array.isArray(row?.payload)?row.payload.find(x=>String(x.code||'').toUpperCase()===code):null;if(official)break;
+   }
+   if(!official)return out({error:'Competition is not in the official cached directory. Refresh Competitions and retry.'},404);
+   const start=String(official.start||'').slice(0,10),end=String(official.end||official.start||'').slice(0,10);
+   const validDay=v=>/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v+'T00:00:00Z'))&&new Date(v+'T00:00:00Z').toISOString().slice(0,10)===v;
+   if(!validDay(start)||!validDay(end)||end<start)return out({error:'This competition does not have confirmed dates yet.'},400);
+   const finish=new Date(end+'T00:00:00Z');finish.setUTCDate(finish.getUTCDate()+1);
+   const value={tracker_id:id,created_by:me.id,title:String(official.name||code).slice(0,120),description:'Official FTC competition · '+code,location:[official.venue,official.city,official.state,official.country].filter(Boolean).join(', ').slice(0,300),starts_at:start+'T00:00:00Z',ends_at:finish.toISOString(),robotics_options:{category:'competition',all_day:true,ftc_key:ftcKey,ftc_season:season,ftc_code:code,ftc_start:start,ftc_end:end,invite_mode:'all'}};
+   try{const event=(await db('squareup_events','POST',{},value))[0];return out({event,already_added:false},201)}catch(err){const duplicate=await existing();if(duplicate)return out({event:duplicate,already_added:true});throw err}
+  }
   if(!p.length){
    if(m==='GET'){
     const id=new URL(request.url).searchParams.get('tracker_id');
@@ -123,7 +150,7 @@ export async function onRequest({request,env,params}){
    if(b.robotics_options!==undefined){
     const members=await db('tracker_members','GET',{tracker_id:'eq.'+e.tracker_id});
     const tracker=(await db('trackers','GET',{id:'eq.'+e.tracker_id}))[0];
-    try{changes.robotics_options=roboticsOptions({...e.robotics_options,...b.robotics_options},new Set([...members.map(x=>x.user_id),tracker?.owner_id,me.id].filter(Boolean)))}catch{return out({error:'Invalid event options or links'},400)}
+    try{changes.robotics_options=roboticsOptions({...e.robotics_options,...b.robotics_options},new Set([...members.map(x=>x.user_id),tracker?.owner_id,me.id].filter(Boolean)));for(const k of ['ftc_key','ftc_season','ftc_code','ftc_start','ftc_end'])if(e.robotics_options?.[k]!==undefined)changes.robotics_options[k]=e.robotics_options[k]}catch{return out({error:'Invalid event options or links'},400)}
    }
    if(changes.title!==undefined)changes.title=String(changes.title).trim().slice(0,120);
    if(!String(changes.title??e.title).trim())return out({error:'Title required'},400);
