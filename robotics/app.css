@@ -1527,3 +1527,41 @@ body.dw-robotics.r-theme-dark .r-portfolio-template>svg,body.dw-robotics.r-theme
 @media(max-width:1050px){body.dw-robotics .r-portfolio-template-row{grid-template-columns:1fr}body.dw-robotics .r-portfolio-template{min-height:54px}}
 @media(max-width:820px){body.dw-robotics .r-portfolio-layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"preview" "templates" "controls";gap:12px}body.dw-robotics .r-portfolio-card{padding:13px}body.dw-robotics .r-portfolio-art{min-height:140px}body.dw-robotics .r-portfolio-template-row{grid-template-columns:repeat(3,minmax(0,1fr))}body.dw-robotics .r-portfolio-template{flex-direction:column;align-items:flex-start;gap:5px;padding:9px}body.dw-robotics .r-portfolio-template-check{display:none!important}}
 @media(max-width:440px){body.dw-robotics .r-portfolio-template-row{grid-template-columns:1fr}body.dw-robotics .r-portfolio-template{flex-direction:row;align-items:center}}
+
+
+/* Portfolio spacing pass: independent columns prevent the inspector from
+   stretching the preview/template rows when more options are visible. */
+body.dw-robotics .r-portfolio-layout{grid-template-columns:minmax(0,1fr) minmax(280px,32%);grid-template-areas:none;gap:16px;align-items:start}
+body.dw-robotics .r-portfolio-left{display:flex;flex-direction:column;gap:12px;min-width:0}
+body.dw-robotics .r-portfolio-preview,body.dw-robotics .r-portfolio-templates,body.dw-robotics .r-portfolio-controls{grid-area:auto}
+body.dw-robotics .r-portfolio-card{padding:16px;border-radius:12px}
+body.dw-robotics .r-portfolio-preview{gap:12px}
+body.dw-robotics .r-portfolio-preview-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+body.dw-robotics .r-portfolio-preview-head .r-report-sync{font-size:11px;line-height:1.3}
+body.dw-robotics .r-portfolio-art{min-height:0}
+body.dw-robotics .r-portfolio-art svg{width:100%;height:auto;max-height:620px}
+body.dw-robotics .r-portfolio-templates{gap:10px}
+body.dw-robotics .r-portfolio-template-head small{font-size:11px;line-height:1.35}
+body.dw-robotics .r-portfolio-template-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+body.dw-robotics .r-portfolio-template{min-height:64px;padding:9px;gap:8px}
+body.dw-robotics .r-portfolio-template-copy{gap:3px}
+body.dw-robotics .r-portfolio-template-copy strong,body.dw-robotics .r-portfolio-template-copy small{overflow-wrap:anywhere}
+body.dw-robotics .r-portfolio-controls{align-self:start;gap:13px}
+body.dw-robotics .r-portfolio-controls .r-portfolio-form{gap:10px}
+body.dw-robotics .r-portfolio-controls .r-portfolio-form>label{gap:5px}
+body.dw-robotics .r-portfolio-controls .r-portfolio-form>label>input:not([type=checkbox]),body.dw-robotics .r-portfolio-controls .r-portfolio-form>label>select{min-height:36px;padding-block:7px}
+body.dw-robotics .r-portfolio-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 10px;padding-top:12px;margin-top:2px}
+body.dw-robotics .r-portfolio-metrics>h3,body.dw-robotics .r-portfolio-metrics>.r-portfolio-extra{grid-column:1/-1}
+body.dw-robotics .r-portfolio-metrics .r-event-check{min-height:24px!important;padding:0!important;margin:0!important;gap:7px;font-size:12px}
+body.dw-robotics .r-portfolio-metrics .r-event-check input{width:16px!important;height:16px!important;min-height:0!important;margin:0!important}
+body.dw-robotics .r-portfolio-extra-body{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 10px}
+body.dw-robotics .r-portfolio-ai{padding-top:8px}
+body.dw-robotics .r-portfolio-download{margin-top:0}
+body.dw-robotics .r-portfolio-download>summary{min-height:40px}
+body.dw-robotics .r-portfolio-archive{margin-top:14px;padding:16px;gap:10px}
+body.dw-robotics .r-portfolio-archive .r-op-empty{padding:10px 0;margin:0}
+body.dw-robotics .r-portfolio-archive>.r-note:empty{display:none}
+body.dw-robotics .r-page[data-page=portfolio] .r-titlebar{align-items:center;margin-bottom:14px}
+@media(max-width:1100px){body.dw-robotics .r-portfolio-template{flex-direction:column;align-items:flex-start;min-height:64px}body.dw-robotics .r-portfolio-template-check{display:none!important}}
+@media(max-width:900px){body.dw-robotics .r-portfolio-layout{grid-template-columns:minmax(0,1fr)}body.dw-robotics .r-portfolio-template{flex-direction:row;align-items:center}body.dw-robotics .r-portfolio-card{padding:13px}body.dw-robotics .r-portfolio-controls{gap:14px}}
+@media(max-width:520px){body.dw-robotics .r-portfolio-template-row{grid-template-columns:1fr}body.dw-robotics .r-portfolio-template{min-height:48px}body.dw-robotics .r-portfolio-preview-head{gap:6px}body.dw-robotics .r-portfolio-metrics .r-event-check{font-size:13px;min-height:32px!important}}

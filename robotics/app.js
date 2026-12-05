@@ -365,10 +365,11 @@ function renderPortfolio(main){
  for(const [key,label,description,iconKey] of [['season','Season impact','Key stats and team impact','portfolio'],['outreach','Community reach','Outreach and people reached','impact'],['team','Team summary','Budget, events, and partnerships','teams']]){const btn=b(label,()=>applyTopic(key));btn.classList.add('r-portfolio-template');const copy=e('span',undefined,'r-portfolio-template-copy');copy.append(e('strong',label),e('small',description));btn.replaceChildren(icon(iconKey),copy,e('span','✓','r-portfolio-template-check'));templateButtons.set(key,btn);templateRow.append(btn)}
  templates.append(templateHeader,templateRow);
  controls.append(tabs,form,appearance,aiFold,download);setTab('content');
- preview.append(e('h3','Live preview'),wrap);svgButton.disabled=pngButton.disabled=true;wrap.append(e('p','Loading team statistics…'));
- layout.append(preview,templates,controls);panel.append(layout);main.append(panel);syncControls();
+ const previewHead=e('div',undefined,'r-portfolio-preview-head');previewHead.append(e('h3','Live preview'));preview.append(previewHead,wrap);svgButton.disabled=pngButton.disabled=true;wrap.append(e('p','Loading team statistics…'));
+ const left=e('div',undefined,'r-portfolio-left');left.append(preview,templates);layout.append(left,controls);panel.append(layout);main.append(panel);syncControls();
  operationsEvents(panel,events=>{metrics=outreachMetrics(events);draw()});
- if(manage())operationPanel('archive',main);
+ if(liveReport?.panel===panel)previewHead.append(liveReport.status);
+ if(manage()){operationPanel('archive',main);main.lastElementChild?.classList.add('r-portfolio-archive')}
 }
 function calendarSubscription(){
  const id=team?.id,who=session?.user?.id,{d,f}=modal('Calendar subscription'),status=e('p','Loading…','r-wide'),buttons=e('div',undefined,'r-actions r-wide');f.append(e('p','Subscribe to this team calendar in Apple Calendar, Google Calendar or Outlook. The private URL contains an access token; anyone with it can see event titles and dates. Do not share it. Location, notes and attendee details are excluded.','r-wide'),status,buttons);
