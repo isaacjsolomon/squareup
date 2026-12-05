@@ -1479,3 +1479,51 @@ body.dw-robotics .r-greeting-notifications>svg{width:22px;height:22px}
 body.dw-robotics .r-greeting-notifications>.r-greeting-notification-count{position:absolute;top:-6px;inset-inline-end:-6px;display:grid;place-items:center;box-sizing:border-box;min-width:21px;height:21px;padding:0 4px;border:2px solid var(--r-panel);border-radius:999px;margin:0;font-size:10px;line-height:1;background:#60F1AD;color:#0A1B2E;pointer-events:none}
 @media(max-width:760px){body.dw-robotics .r-greeting-context{gap:8px}body.dw-robotics .r-greeting-notifications{width:36px;height:36px;flex-basis:36px;border-radius:9px}body.dw-robotics .r-greeting-notifications>svg{width:19px;height:19px}body.dw-robotics .r-greeting-tag{white-space:nowrap}}
 @media(max-width:380px){body.dw-robotics .r-greeting-context{display:flex}body.dw-robotics .r-greeting-context .r-greeting-tag{display:none}}
+
+
+/* Reports & Portfolio: preview-first editor, scoped to the studio. */
+body.dw-robotics .r-portfolio-description{margin:6px 0 0;color:var(--r-muted);font-size:14px;line-height:1.45}
+body.dw-robotics .r-portfolio-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,340px);grid-template-areas:"preview controls" "templates controls";gap:16px;align-items:start;min-width:0}
+body.dw-robotics .r-portfolio-card{background:var(--r-panel);color:var(--r-text);border:1px solid var(--r-border);border-radius:14px;padding:18px;min-width:0}
+body.dw-robotics .r-portfolio-card h3{font-size:16px;line-height:1.3;margin:0;color:var(--r-text);font-weight:700}
+body.dw-robotics .r-portfolio-preview{grid-area:preview;display:grid;gap:16px}
+body.dw-robotics .r-portfolio-art{display:grid;place-items:center;min-height:230px;overflow:hidden;border-radius:7px;background:var(--r-soft)}
+body.dw-robotics .r-portfolio-art svg{display:block;width:100%;height:auto;max-height:620px;max-width:100%;border-radius:7px}
+body.dw-robotics .r-portfolio-templates{grid-area:templates;display:grid;gap:14px}
+body.dw-robotics .r-portfolio-template-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+body.dw-robotics .r-portfolio-template-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+body.dw-robotics .r-portfolio-template{display:flex;align-items:center;text-align:start;gap:10px;min-width:0;min-height:76px;padding:12px 10px;background:transparent;color:var(--r-text);border:1px solid var(--r-border);border-radius:9px;white-space:normal}
+body.dw-robotics .r-portfolio-template[aria-pressed=true]{border-color:var(--r-green,#17694e);background:color-mix(in srgb,var(--r-accent) 12%,var(--r-panel))}
+body.dw-robotics .r-portfolio-template>svg{flex:0 0 24px;width:24px;height:24px;color:var(--r-green,#17694e)}
+body.dw-robotics .r-portfolio-template-copy{display:grid;gap:4px;flex:1;min-width:0}
+body.dw-robotics .r-portfolio-template-copy strong{font-size:13px;line-height:1.25}
+body.dw-robotics .r-portfolio-template-copy small{font-size:11px;color:var(--r-muted);line-height:1.3}
+body.dw-robotics .r-portfolio-template-check{display:none;flex:none;color:var(--r-green,#17694e);font-weight:700}
+body.dw-robotics .r-portfolio-template[aria-pressed=true] .r-portfolio-template-check{display:block}
+body.dw-robotics .r-portfolio-controls{grid-area:controls;align-self:stretch;display:flex;flex-direction:column;gap:18px}
+body.dw-robotics .r-portfolio-tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--r-soft);border-radius:8px;padding:3px;gap:3px}
+body.dw-robotics .r-portfolio-tabs .r-button{border:0;background:transparent;color:var(--r-muted);min-height:34px;padding:6px 8px;border-radius:6px;box-shadow:none}
+body.dw-robotics .r-portfolio-tabs .r-button[aria-pressed=true]{background:color-mix(in srgb,var(--r-accent) 32%,var(--r-panel));color:var(--r-text);font-weight:700}
+body.dw-robotics .r-portfolio-form{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+body.dw-robotics .r-portfolio-form[hidden]{display:none!important}
+body.dw-robotics .r-portfolio-form label{min-width:0}
+body.dw-robotics .r-portfolio-metrics{display:grid;gap:9px;border-top:1px solid var(--r-border);padding-top:16px;margin-top:5px}
+body.dw-robotics .r-portfolio-metrics h3{margin-bottom:3px}
+body.dw-robotics .r-portfolio-metrics .r-event-check{display:flex;align-items:center;gap:10px;font-size:13px;line-height:1.35;min-height:22px}
+body.dw-robotics .r-portfolio-metrics input[type=checkbox]{width:16px;height:16px;accent-color:#17694e;flex:none}
+body.dw-robotics .r-portfolio-extra summary,body.dw-robotics .r-portfolio-ai summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--r-muted);padding:5px 0}
+body.dw-robotics .r-portfolio-extra-body{display:grid;gap:9px;padding-top:8px}
+body.dw-robotics .r-portfolio-ai{border-top:1px solid var(--r-border);padding-top:10px}
+body.dw-robotics .r-portfolio-ai .r-form{margin-top:10px}
+body.dw-robotics .r-portfolio-download{margin-top:auto;position:relative}
+body.dw-robotics .r-portfolio-download>summary{display:flex;align-items:center;justify-content:center;gap:12px;cursor:pointer;list-style:none;width:100%;min-height:42px}
+body.dw-robotics .r-portfolio-download>summary::-webkit-details-marker{display:none}
+body.dw-robotics .r-portfolio-download>summary::after{content:"⌄";font-size:18px}
+body.dw-robotics .r-portfolio-download>summary[aria-disabled=true]{opacity:.55;pointer-events:none}
+body.dw-robotics .r-portfolio-download-menu{display:grid;gap:6px;padding-top:8px}
+body.dw-robotics .r-portfolio-download-menu .r-button{width:100%}
+body.dw-robotics.r-theme-dark .r-portfolio-template[aria-pressed=true]{border-color:var(--r-accent)}
+body.dw-robotics.r-theme-dark .r-portfolio-template>svg,body.dw-robotics.r-theme-dark .r-portfolio-template-check{color:var(--r-accent)}
+@media(max-width:1050px){body.dw-robotics .r-portfolio-template-row{grid-template-columns:1fr}body.dw-robotics .r-portfolio-template{min-height:54px}}
+@media(max-width:820px){body.dw-robotics .r-portfolio-layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"preview" "templates" "controls";gap:12px}body.dw-robotics .r-portfolio-card{padding:13px}body.dw-robotics .r-portfolio-art{min-height:140px}body.dw-robotics .r-portfolio-template-row{grid-template-columns:repeat(3,minmax(0,1fr))}body.dw-robotics .r-portfolio-template{flex-direction:column;align-items:flex-start;gap:5px;padding:9px}body.dw-robotics .r-portfolio-template-check{display:none!important}}
+@media(max-width:440px){body.dw-robotics .r-portfolio-template-row{grid-template-columns:1fr}body.dw-robotics .r-portfolio-template{flex-direction:row;align-items:center}}
