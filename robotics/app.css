@@ -2091,3 +2091,61 @@ body.dw-robotics .r-mobile-ftc-card{display:contents}
 @media(max-width:380px){body.dw-robotics .r-main.r-page .r-greeting-tag{display:none!important}body.dw-robotics .r-main.r-page .r-greeting-context{display:flex!important}body.dw-robotics .r-task-board[data-view=board]{grid-auto-columns:minmax(136px,47%)!important}}
 
 @media(max-width:760px){body.dw-robotics .r-portfolio-layout{display:flex!important;flex-direction:column;align-items:stretch;gap:10px!important}body.dw-robotics .r-portfolio-layout>.r-portfolio-controls{order:-1;width:100%;box-sizing:border-box}body.dw-robotics .r-portfolio-layout>.r-portfolio-left{width:100%;min-width:0}body.dw-robotics .r-portfolio-controls .r-portfolio-form{grid-template-columns:minmax(0,1fr)!important}body.dw-robotics .r-mobile-auth .r-primary{background:#5de7ac!important;color:#122a39!important;border-color:#5de7ac!important}}
+
+/* Mobile task workspace v54: stage shortcuts, full-width lanes, shared appearance. */
+body.dw-robotics .r-task-mobile-progress,body.dw-robotics .r-task-mobile-stages{display:none}
+@media(max-width:760px){
+ body.dw-robotics .r-main.r-page[data-page=tasks]{--task-panel:var(--mobile-surface);--task-column:var(--mobile-soft);--task-border:var(--mobile-line);--task-text:var(--mobile-ink);--task-muted:var(--mobile-muted);--task-accent:var(--mobile-accent);gap:10px!important;display:flex!important;flex-direction:column!important;min-height:0}
+ body.dw-robotics .r-main.r-page[data-page=tasks] .r-task-hero{display:grid!important;grid-template-columns:minmax(0,1fr);align-items:start!important;gap:10px!important;padding:14px!important;margin:0!important;border-radius:13px!important;background:var(--mobile-surface)!important;border:1px solid var(--mobile-line)!important;color:var(--task-text)!important}
+ body.dw-robotics .r-main.r-page[data-page=tasks] .r-task-hero h1{font-size:28px!important;line-height:1.1!important;margin:0 0 4px!important;color:var(--task-text)!important;-webkit-text-fill-color:var(--task-text)!important}
+ body.dw-robotics .r-main.r-page[data-page=tasks] .r-task-eyebrow{display:none!important}
+ body.dw-robotics .r-main.r-page[data-page=tasks] .r-task-hero p{font-size:12px!important;color:var(--task-muted)!important}
+ body.dw-robotics .r-main.r-page[data-page=tasks] .r-task-hero .r-actions{display:flex!important;justify-content:flex-start!important;flex-wrap:wrap!important;gap:7px!important}
+ body.dw-robotics .r-main.r-page[data-page=tasks] .r-task-hero .r-button{min-height:38px!important;padding:7px 12px!important}
+ body.dw-robotics .r-task-mobile-progress{display:grid;gap:8px;padding:12px;border:1px solid var(--task-border);border-radius:11px;background:var(--task-panel);color:var(--task-text)}
+ body.dw-robotics .r-task-mobile-progress-copy{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
+ body.dw-robotics .r-task-mobile-progress-copy>span{color:var(--task-muted);font-variant-numeric:tabular-nums}
+ body.dw-robotics .r-task-mobile-progress-track{height:6px;border-radius:12px;background:var(--task-border);overflow:hidden}
+ body.dw-robotics .r-task-mobile-progress-track>span{height:100%;display:block;background:#4ac797;border-radius:12px;transition:width .2s}
+ body.dw-robotics .r-main.r-page[data-page=tasks] .r-task-tabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px!important;padding:4px!important;border:1px solid var(--task-border)!important;border-radius:11px;background:var(--task-panel);overflow:visible!important}
+ body.dw-robotics .r-main.r-page[data-page=tasks] .r-task-tabs .r-button{font-size:12px!important;min-height:35px!important;padding:6px 4px!important;border:0!important;border-radius:8px!important;min-width:0!important;color:var(--task-text)!important}
+ body.dw-robotics .r-main.r-page[data-page=tasks] .r-task-tabs .r-button[aria-pressed=true]{background:var(--mobile-active)!important;color:var(--task-accent)!important}
+ body.dw-robotics .r-main.r-page[data-page=tasks] .r-task-tools{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:center;gap:6px!important}
+ body.dw-robotics .r-main.r-page[data-page=tasks] .r-task-tools>input{grid-column:1/-1;width:100%;min-height:42px!important}
+ body.dw-robotics .r-main.r-page[data-page=tasks] .r-task-tools>select{width:100%;min-width:0;max-width:none!important;font-size:12px!important;min-height:38px!important;padding-inline:7px!important;text-overflow:ellipsis}
+ body.dw-robotics .r-main.r-page[data-page=tasks] .r-task-filters>summary{min-height:38px!important;font-size:12px!important;padding:7px!important}
+ body.dw-robotics .r-main.r-page[data-page=tasks] .r-task-status{margin:0!important;font-size:12px!important;color:var(--task-muted)!important}
+ body.dw-robotics .r-task-mobile-stages:not([hidden]){display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;min-width:0;padding:1px 0 3px}
+ body.dw-robotics .r-task-mobile-stages[hidden]{display:none!important}
+ body.dw-robotics .r-main.r-page[data-page=tasks] .r-task-stage-chip{display:flex;align-items:center;justify-content:center;gap:6px;flex:0 0 auto;white-space:nowrap!important;min-height:36px!important;padding:6px 10px!important;background:var(--task-panel)!important;color:var(--task-text)!important;border:1px solid var(--task-border)!important}
+ body.dw-robotics .r-task-stage-chip[data-stage=todo]{border-inline-start:3px solid #8da4b5!important}
+ body.dw-robotics .r-task-stage-chip[data-stage=doing]{border-inline-start:3px solid #d2a24c!important}
+ body.dw-robotics .r-task-stage-chip[data-stage=done]{border-inline-start:3px solid #39b98c!important}
+ body.dw-robotics .r-task-stage-number{font-size:11px;background:var(--task-column);border-radius:6px;min-width:18px;text-align:center;padding:3px 4px}
+ body.dw-robotics .r-main.r-page[data-page=tasks] .r-task-board[data-view=board]{display:grid!important;grid-auto-flow:row!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-columns:auto!important;grid-template-rows:none!important;grid-auto-rows:auto!important;gap:10px!important;overflow:visible!important;scroll-snap-type:none!important;min-height:0!important;padding:0!important}
+ body.dw-robotics .r-main.r-page[data-page=tasks] .r-task-column{display:flex!important;flex-direction:column!important;min-height:0!important;min-width:0;width:100%;box-sizing:border-box;padding:10px!important;gap:8px!important;border:1px solid var(--task-border)!important;border-radius:12px!important;background:var(--task-column)!important;scroll-margin-top:12px}
+ body.dw-robotics .r-main.r-page[data-page=tasks] .r-task-column-head{display:flex!important;gap:7px!important;align-items:center!important;padding:0 1px 7px!important;border-bottom-width:2px!important}
+ body.dw-robotics .r-main.r-page[data-page=tasks] .r-task-column-head h2{font-size:15px!important;line-height:1.2!important;margin:0!important;overflow-wrap:normal!important;word-break:normal!important;color:var(--task-text)!important;min-width:0}
+ body.dw-robotics .r-main.r-page[data-page=tasks] .r-task-count{font-size:11px;line-height:1;padding:5px 7px;background:var(--task-panel);border-radius:7px;flex:none}
+ body.dw-robotics .r-main.r-page[data-page=tasks] .r-task-column-head>.r-button{margin-inline-start:auto!important;flex:0 0 36px;min-width:36px!important;min-height:36px!important;padding:0!important;background:var(--task-panel)!important;color:var(--task-text)!important}
+ body.dw-robotics .r-main.r-page[data-page=tasks] .r-task-column-body{min-height:0!important;gap:7px!important}
+ body.dw-robotics .r-main.r-page[data-page=tasks] .r-task-card{padding:12px!important;gap:7px!important;min-width:0;max-width:100%;background:var(--task-panel)!important;color:var(--task-text)!important;border:1px solid var(--task-border)!important;border-radius:10px!important;box-shadow:none!important}
+ body.dw-robotics .r-main.r-page[data-page=tasks] .r-task-title.r-button{font-size:15px!important;line-height:1.35!important;padding:0 30px 0 0!important;min-height:27px!important;justify-content:flex-start!important;color:var(--task-text)!important}
+ body.dw-robotics .r-main.r-page[data-page=tasks] .r-task-card-menu summary{display:grid;place-items:center;min-height:32px;min-width:32px;font-size:20px;padding:0!important}
+ body.dw-robotics .r-main.r-page[data-page=tasks] .r-task-card-footer{padding-top:4px}
+ body.dw-robotics .r-main.r-page[data-page=tasks] .r-task-empty{margin:0;padding:12px 6px!important;min-height:0!important;color:var(--task-muted)!important}
+ body.dw-robotics .r-main.r-page[data-page=tasks] .r-task-add.r-button{min-height:36px!important;width:100%;justify-content:center!important;color:var(--task-accent)!important;background:var(--task-panel)!important;border:1px dashed var(--task-border)!important}
+ body.dw-robotics .r-mobile-appearance{display:grid!important;gap:10px!important;color:var(--mobile-ink)!important}
+ body.dw-robotics .r-mobile-appearance .r-appearance-controls{display:grid;gap:10px;min-width:0}
+ body.dw-robotics .r-mobile-appearance .r-bg-setting{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px!important;min-width:0}
+ body.dw-robotics .r-mobile-appearance .r-bg-setting>div:nth-child(2){flex:1;min-width:120px}
+ body.dw-robotics .r-mobile-appearance .r-bg-setting>.r-button{flex:1 1 100%;width:100%}
+ body.dw-robotics .r-main.r-page .r-theme-setting{display:grid!important;gap:7px!important;padding:11px 0 0!important;color:var(--mobile-ink)!important}
+ body.dw-robotics .r-main.r-page .r-theme-setting p{font-size:12px!important;color:var(--mobile-muted)!important;margin:0!important}
+ body.dw-robotics .r-main.r-page .r-theme-options{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ body.dw-robotics .r-main.r-page .r-theme-options>.r-button{min-height:44px!important;display:flex!important;align-items:center;justify-content:center;gap:7px;min-width:0;background:var(--mobile-surface)!important;color:var(--mobile-ink)!important;border:1px solid var(--mobile-line)!important}
+ body.dw-robotics .r-main.r-page .r-theme-options>.r-button[aria-pressed=true]{background:var(--mobile-active)!important;color:var(--mobile-accent)!important;border-color:var(--mobile-accent)!important}
+ body.dw-robotics.r-theme-dark .r-main.r-page[data-page=tasks] .r-task-column[data-stage=doing] .r-task-column-head{border-color:#d2a24c!important}
+ body.dw-robotics.r-theme-dark .r-top .r-brand,body.dw-robotics.r-theme-dark .r-top .r-switch-copy strong,body.dw-robotics.r-theme-dark .r-mobile-nav .r-nav-item{color:#f3f8fc!important}
+ body.dw-robotics.r-theme-dark .r-mobile-nav .r-nav-item[aria-current=page]{color:#60f1ad!important;background:#194c59!important}
+}

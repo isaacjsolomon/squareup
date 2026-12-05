@@ -353,6 +353,15 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await page.locator('.r-task-board[data-view=board] .r-task-column[data-stage=todo]').waitFor();
    await page.getByText('0 tasks · 0 completed',{exact:true}).waitFor();
    assert.equal(await page.locator('.r-task-column').count(),3);
+   if(viewport.width<760){
+    const layout=await page.locator('.r-task-board').evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth,cols:[...el.querySelectorAll('.r-task-column')].map(x=>({x:x.getBoundingClientRect().x,w:x.getBoundingClientRect().width,top:x.getBoundingClientRect().top})),title:getComputedStyle(document.querySelector('.r-task-hero h1')).color}));
+    assert.ok(layout.scroll<=layout.width+2,'Mobile board must not require horizontal scrolling');
+    assert.ok(layout.cols.every(c=>c.w>=layout.width-3),'Mobile columns must be full width');
+    assert.ok(layout.cols[1].top>layout.cols[0].top,'Mobile columns stack vertically');
+    assert.notEqual(layout.title,'rgb(243, 248, 252)','Light theme Tasks title must not be white');
+    assert.equal(await page.locator('.r-task-mobile-stages button').count(),3);
+    await page.locator('.r-task-mobile-progress [role=progressbar]').waitFor();
+   }
    await page.getByRole('button',{name:'+ Add column',exact:true}).click();
    await page.locator('dialog input[name=column-name]').fill('Review');
    await page.locator('dialog').getByRole('button',{name:'Save',exact:true}).click();
@@ -390,6 +399,24 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await page.getByRole('heading',{name:'Account Settings',exact:true}).waitFor();
    await page.locator('.r-as-identity h2').filter({hasText:'Test Profile'}).waitFor();
    assert.equal(await page.locator('.r-as-tabs [role=tab]').count(),4);
+   if(viewport.width<760){
+    const appearance=page.locator('.r-mobile-appearance');
+    await appearance.getByRole('button',{name:/Dark theme/}).click();
+    await page.waitForFunction(()=>document.body.classList.contains('r-theme-dark'));
+    assert.equal(await page.locator('#r-dark-theme-stylesheet').getAttribute('media'),'all');
+    assert.equal(await page.evaluate(id=>localStorage.getItem('doweo-robotics-theme:'+id),uid),'dark');
+    await page.reload({waitUntil:'domcontentloaded'});
+    await appearance.getByRole('button',{name:/Dark theme/}).waitFor();
+    assert.equal(await appearance.getByRole('button',{name:/Dark theme/}).getAttribute('aria-pressed'),'true');
+    await page.locator('.r-mobile-nav').getByRole('button',{name:'Tasks',exact:true}).click();
+    await page.locator('.r-task-column[data-stage=todo]').waitFor();
+    assert.equal(await page.locator('.r-task-hero h1').evaluate(el=>getComputedStyle(el).color),'rgb(243, 248, 252)');
+    await page.locator('.r-mobile-nav').getByRole('button',{name:'More',exact:true}).click();
+    await page.locator('.r-mobile-more-group').getByRole('button',{name:/Light theme/}).click();
+    await page.waitForFunction(()=>!document.body.classList.contains('r-theme-dark'));
+    await page.goto(origin+'/robotics/?team='+id+'#settings');
+    await page.locator('.r-mobile-appearance').getByRole('button',{name:/Light theme/}).waitFor();
+   }
    await page.getByRole('button',{name:'Change background',exact:true}).click();
    await page.locator('dialog .r-bg-grid').waitFor();
    assert.equal(await page.locator('dialog .r-bg-tile[data-preset="tropicalEscape"]').count(),1);
