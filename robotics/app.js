@@ -527,7 +527,8 @@ function overviewGreeting(main){
  const banner=e('section',undefined,'r-overview-greeting'),symbol=e('span',undefined,'r-greeting-icon'),copy=e('div',undefined,'r-greeting-copy'),context=e('div',undefined,'r-greeting-context');
  copy.append(e('strong',undefined,'r-greeting-title'),e('time',undefined,'r-greeting-date'));
  const info=team?parse(team.name):null;
- context.append(e('span',info?info.program+' #'+info.number:'DoWeo Robotics','r-greeting-tag'));
+ const notifications=e('button',undefined,'r-greeting-notifications'),badge=e('span',undefined,'r-notification-badge r-greeting-notification-count');notifications.type='button';notifications.setAttribute('aria-label',t('Notifications'));notifications.title=t('Notifications');badge.hidden=true;badge.setAttribute('aria-hidden','true');notifications.append(bellIcon(),badge);notifications.onclick=()=>go('notifications');
+ context.append(e('span',info?info.program+' #'+info.number:'DoWeo Robotics','r-greeting-tag'),notifications);queueMicrotask(paintNotificationBadge);
  banner.append(symbol,copy,context);main.append(banner);refreshRoboticsGreeting();
 }
 window.addEventListener('focus',()=>refreshRoboticsGreeting());
@@ -802,7 +803,7 @@ let sidebarChatSnapshot=null,sidebarChatSeq=0;
 function paintSidebarChatBadge(){const key=session?.user?.id+':'+team?.id,count=sidebarChatSnapshot?.key===key?sidebarChatSnapshot.count:0;for(const badge of app.querySelectorAll('.r-chat-count')){badge.hidden=!count;badge.textContent=count>99?'99+':String(count);badge.setAttribute('aria-label',count+' unread team messages')}}
 function sidebarChatNav(){const n=navButton('chat');n.append(e('span',undefined,'r-notification-badge r-chat-count'));n.lastChild.hidden=true;queueMicrotask(paintSidebarChatBadge);return n}
 async function refreshSidebarChatBadge(){const who=session?.user?.id,id=team?.id,ticket=++sidebarChatSeq;if(!who||!id){sidebarChatSnapshot=null;paintSidebarChatBadge();return}try{const {data}=await sb.auth.getSession();if(!data.session||data.session.user.id!==who)return;const res=await fetch('/api/trackers/'+encodeURIComponent(id)+'/chat',{headers:{Authorization:'Bearer '+data.session.access_token},cache:'no-store'});if(!res.ok)return;const messages=await res.json();if(ticket!==sidebarChatSeq||who!==session?.user?.id||id!==team?.id||!Array.isArray(messages))return;let read=0;try{read=Number(localStorage.getItem('dw-chat-seen:'+who+':'+id)||0)}catch{}sidebarChatSnapshot={key:who+':'+id,count:messages.filter(m=>String(m.senderId)!==String(who)&&Date.parse(m.createdAt)>read).length};paintSidebarChatBadge()}catch{}}
-function paintNotificationBadge(){for(const badge of app.querySelectorAll('.r-notification-badge:not(.r-chat-count)')){badge.hidden=!roboticsNotificationCount;badge.textContent=roboticsNotificationCount>99?'99+':String(roboticsNotificationCount)}}
+function paintNotificationBadge(){const count=roboticsNotificationUser===session?.user?.id?roboticsNotificationCount:0;for(const badge of app.querySelectorAll('.r-notification-badge:not(.r-chat-count)')){badge.hidden=!count;badge.textContent=count>99?'99+':String(count);if(badge.classList.contains('r-greeting-notification-count')){const label=t('Notifications')+(count?' ('+count+' '+t('unread')+')':'');badge.parentElement.setAttribute('aria-label',label);badge.parentElement.title=label}}}
 function notificationNav(){const n=navButton('notifications');n.firstChild.replaceWith(bellIcon());n.append(e('span',undefined,'r-notification-badge'));queueMicrotask(paintNotificationBadge);return n}
 async function roboticsRequest(path='',method='GET',body){
  const {data}=await sb.auth.getSession();if(!data.session)throw Error('Sign in to continue.');

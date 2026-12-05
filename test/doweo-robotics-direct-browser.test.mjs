@@ -65,6 +65,14 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    assert.match(await greeting.locator('.r-greeting-title').textContent(),/^Good (morning|afternoon|evening|night)/);
    assert.match(await greeting.locator('time').getAttribute('datetime'),/^\d{4}-\d{2}-\d{2}$/);
    assert.ok(await greeting.evaluate(el=>el.nextElementSibling?.matches('.r-home-hero')),'Greeting appears directly above overview hero');
+   const greetingBell=greeting.locator('.r-greeting-notifications');
+   await greetingBell.locator('.r-greeting-notification-count').waitFor({state:'visible'});
+   assert.equal(await greetingBell.locator('.r-greeting-notification-count').textContent(),'2');
+   assert.match(await greetingBell.getAttribute('aria-label'),/Notifications \(2 unread\)/);
+   await greetingBell.click();
+   await page.getByRole('heading',{name:'Notifications',exact:true}).waitFor();
+   await page.goBack();
+   await greetingBell.waitFor({state:'visible'});
    assert.equal(await page.locator('.r-reference-metrics').count(),1);
    assert.equal(await page.locator('.r-wide-metrics > button').count(),4);
    assert.match(await page.locator('body').evaluate(el=>el.style.getPropertyValue('--r-workspace-bg')), /Crescendo_Playing_Field/);
