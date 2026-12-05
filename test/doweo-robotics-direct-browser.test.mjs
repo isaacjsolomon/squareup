@@ -116,6 +116,23 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    assert.equal(await page.locator('.r-team-switch select').isVisible(),true);
    assert.equal(await page.locator('.r-top').isVisible(),viewport.width<760);
    assert.equal(await page.locator('.r-side-picker .r-team-switch').count(),viewport.width>760?1:0);
+   if(viewport.width>760){
+    const sidebar=page.locator('.r-side'),shell=page.locator('.r-app-shell');
+    assert.deepEqual(await sidebar.locator('.r-sidebar-caption').allTextContents(),['Workspace','Team','Communication']);
+    assert.equal(await sidebar.getByRole('button',{name:'Members',exact:true}).count(),1);
+    assert.equal(await sidebar.getByRole('button',{name:'Team Management',exact:true}).count(),0);
+    assert.match(await sidebar.locator('.r-switch-copy').textContent(),/FTC #1234/);
+    await sidebar.getByRole('button',{name:'Collapse sidebar',exact:true}).click();
+    assert.ok(await shell.evaluate(el=>el.classList.contains('r-sidebar-collapsed')));
+    assert.ok(await sidebar.evaluate(el=>el.getBoundingClientRect().width<90));
+    assert.equal(await page.evaluate(id=>localStorage.getItem('doweo-robotics-sidebar:'+id),uid),'collapsed');
+    await sidebar.getByRole('button',{name:'Expand sidebar',exact:true}).click();
+    assert.equal(await page.evaluate(id=>localStorage.getItem('doweo-robotics-sidebar:'+id),uid),'expanded');
+    await sidebar.locator('.r-sidebar-account summary').click();
+    await sidebar.locator('.r-sidebar-account-menu').getByRole('button',{name:'Log out',exact:true}).waitFor();
+    await page.keyboard.press('Escape');
+    assert.equal(await sidebar.locator('.r-sidebar-account').evaluate(el=>el.open),false);
+   }
    assert.equal(await page.locator('.r-team-switch svg').evaluate(el=>el.getBoundingClientRect().width)<=20,true);
    assert.equal(await page.locator('.r-budget-mini > button').count(),0);
    assert.equal(await page.locator('.r-attention-row').count(),0);
