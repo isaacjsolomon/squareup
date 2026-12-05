@@ -29,7 +29,7 @@ export function cleanOperation(kind,raw,memberIds,deptNames){
  case 'campaign':return {notes:desc,goal:number(d.goal),raised:number(d.raised),due:day(d.due),status:choice(d.status,['active','completed','paused'],'active'),url:https(d.url)};
  case 'correspondence':return {notes:desc,organization:text(d.organization,160),assignee,status:choice(d.status,['open','waiting','closed'],'open'),due:day(d.due),category:choice(d.category,['sponsor','supplier','outreach','other'],'other')};
  case 'announcement':return {notes:desc,department,pinned:d.pinned===true,publish_at:iso(d.publish_at)};
- case 'resource':return {notes:desc,url:https(d.url),category:choice(d.category,['sponsorship','finance','outreach','policies','other'],'other')};
+ case 'resource':return {notes:desc,url:https(d.url),category:choice(d.category,['sponsorship','finance','outreach','policies','other'],'other'),folder:text(d.folder,80),department};
  default:throw Error('Unsupported record');
  }
 }
@@ -73,6 +73,22 @@ export async function onRequest({request,env}){
  const body=['POST','PATCH','DELETE'].includes(m)?await request.json().catch(()=>({})):{};const id=u.searchParams.get('tracker_id')||body.tracker_id,kind=u.searchParams.get('kind')||body.kind;
  const access=await membership(id,me.id);if(!access)return response({error:'Access denied'},403);
 
+
+ if(kind==='workspace'){
+  if(m!=='GET')return response({error:'Method not allowed'},405);
+  const today=new Date().toISOString().slice(0,10),week=new Date(Date.now()+7*86400000).toISOString().slice(0,10),now=Date.now();
+  const [allTasks,allAnnouncements,depts,events]=await Promise.all([rowsFor(id,'task'),rowsFor(id,'announcement'),deptsFor(id),db('squareup_events',{tracker_id:'eq.'+id,select:'id,title,starts_at,ends_at,robotics_options',order:'starts_at.asc',limit:1000})]);
+  const myDepts=new Set(depts.filter(x=>(x.funding_meta?.member_ids||[]).includes(me.id)).map(x=>x.title));
+  const tasks=allTasks.filter(r=>r.data?.assignee===me.id),announcements=allAnnouncements.filter(r=>visibleOperation(r,false,myDepts,now)).slice(0,20),upcoming=events.filter(r=>Date.parse(r.ends_at)>=now).slice(0,20),alerts=[];
+  const addAlert=(key,title,detail,route)=>alerts.push({key,title,detail,route});
+  for(const r of tasks.filter(r=>r.data?.status!=='done')){const due=r.data?.due||'';addAlert('task:'+r.id+':'+(r.data?.assignee||'')+':'+due,r.title,due?(due<today?'Overdue · ':due<=week?'Due soon · ':'Assigned · ')+due:'Assigned to you','tasks')}
+  for(const r of upcoming.filter(r=>r.starts_at.slice(0,10)<=week&&r.robotics_options?.category==='competition'||r.starts_at.slice(0,10)<=week&&r.robotics_options?.ftc_key))addAlert('event:'+r.id+':'+r.starts_at,r.title,'Upcoming competition · '+r.starts_at.slice(0,10),'events');
+  for(const r of announcements.filter(r=>Date.parse(r.updated_at||r.created_at)>=now-14*86400000))addAlert('announcement:'+r.id+':'+(r.updated_at||r.created_at),r.title,'Team announcement'+(r.data?.department?' · '+r.data.department:''),'announcements');
+  if(access.manage){const ledger=await db('doweo_robotics_records',{tracker_id:'eq.'+id,select:'id,kind,title,status,funding_meta,date',limit:1000});for(const r of ledger){if(['request','reimbursement'].includes(r.kind)&&r.status==='pending')addAlert('approval:'+r.id,r.title,'Awaiting approval',r.kind==='request'?'approvals':'reimbursements');if(r.kind==='funding'&&r.status!=='received'&&r.funding_meta?.followUp&&r.funding_meta.followUp<=week)addAlert('sponsor:'+r.id+':'+r.funding_meta.followUp,r.title,'Sponsor follow-up · '+r.funding_meta.followUp,'sponsors')}}
+  const season=access.tracker.name.split(' · ').at(-1),dues=(await db('doweo_robotics_dues',{tracker_id:'eq.'+id,season:'eq.'+season,limit:1}))[0]?.data;
+  if(dues){for(const fee of dues.fees||[]){if(dues.waivers?.some(w=>w.member===me.id&&w.fee===fee.id))continue;const paid=(dues.payments||[]).filter(p=>p.member===me.id&&p.fee===fee.id).reduce((n,p)=>n+p.cents,0);if(fee.cents>paid)addAlert('dues:'+fee.id+':'+(fee.cents-paid),fee.name,'Your participation fee has an outstanding balance','dues')}}
+  return response({tasks,announcements,events:upcoming,departments:[...myDepts],alerts:alerts.slice(0,100)});
+ }
  if(kind==='dues'){
   const season=access.tracker.name.split(' · ').at(-1),table='doweo_robotics_dues',filter={tracker_id:'eq.'+id,season:'eq.'+season};
   const roster=[...new Set([access.tracker.owner_id,...(await membersFor(id)).map(x=>x.user_id)])],eligible=new Set(roster);
@@ -135,7 +151,7 @@ export async function onRequest({request,env}){
  if(m==='GET'){
   if(kind==='resource'&&u.searchParams.has('download')){
    const rowId=u.searchParams.get('download');if(!uuid(rowId))return response({error:'Invalid resource'},400);
-   const row=(await db(TABLE,{id:'eq.'+rowId,tracker_id:'eq.'+id,kind:'eq.resource',limit:1}))[0],file=row?.data?.file;
+   const row=(await db(TABLE,{id:'eq.'+rowId,tracker_id:'eq.'+id,kind:'eq.resource',limit:1}))[0],version=u.searchParams.get('version'),file=version?(row?.data?.versions||[]).find(x=>x.path===id+'/'+version):row?.data?.file;
    if(!validResourcePath(id,file?.path))return response({error:'File not found'},404);
    const download=await fetch(BASE+'/storage/v1/object/authenticated/'+RESOURCE_BUCKET+'/'+file.path,{headers:storageHeaders});
    if(!download.ok)return response({error:'File unavailable'},404);
@@ -148,7 +164,7 @@ export async function onRequest({request,env}){
  const canWrite=kind==='task'||kind==='correspondence'?access.edit:access.manage;
  if(!canWrite)return response({error:'Permission denied'},403);
  const rowId=body.id,filter={id:'eq.'+rowId,tracker_id:'eq.'+id,kind:'eq.'+kind};
- if(m==='DELETE'){if(!uuid(rowId))return response({error:'Invalid record'},400);if(kind==='archive')return response({error:'Archives are immutable'},400);const removed=await db(TABLE,filter,'DELETE');if(kind==='resource')await removeFile(id,removed[0]?.data?.file);return response({ok:true})}
+ if(m==='DELETE'){if(!uuid(rowId))return response({error:'Invalid record'},400);if(kind==='archive')return response({error:'Archives are immutable'},400);const removed=await db(TABLE,filter,'DELETE');if(kind==='resource'){await removeFile(id,removed[0]?.data?.file);for(const v of removed[0]?.data?.versions||[])await removeFile(id,v)}return response({ok:true})}
  if(!['POST','PATCH'].includes(m))return response({error:'Method not allowed'},405);
  let existing=null;
  if(kind==='task'&&m==='PATCH'){
@@ -176,17 +192,18 @@ export async function onRequest({request,env}){
   const comment=text(body.comment,1200);
   if(comment){if(data.comments.length>=100)return response({error:'Comment limit reached'},400);data.comments=[...data.comments,{id:crypto.randomUUID(),author_id:me.id,text:comment,created_at:new Date().toISOString()}]}
  }
- let priorFile=null,newFile=null;
+ let priorFile=null,newFile=null,priorVersions=[];
  if(kind==='resource'){
-  if(m==='PATCH'){if(!uuid(rowId))return response({error:'Invalid record'},400);const prior=(await db(TABLE,{...filter,limit:1}))[0];if(!prior)return response({error:'Record not found'},404);if(body.expected_updated_at&&body.expected_updated_at!==prior.updated_at)return response({error:'Resource changed. Refresh and try again.'},409);filter.updated_at='eq.'+prior.updated_at;priorFile=prior.data?.file||null}
+  if(m==='PATCH'){if(!uuid(rowId))return response({error:'Invalid record'},400);const prior=(await db(TABLE,{...filter,limit:1}))[0];if(!prior)return response({error:'Record not found'},404);if(body.expected_updated_at&&body.expected_updated_at!==prior.updated_at)return response({error:'Resource changed. Refresh and try again.'},409);filter.updated_at='eq.'+prior.updated_at;priorFile=prior.data?.file||null;priorVersions=(prior.data?.versions||[]).filter(v=>validResourcePath(id,v.path)).slice(0,9)}
   if(body.attachment){
    let file;try{file=decodeResourceFile(body.attachment)}catch(err){return response({error:err.message},400)}
    const path=id+'/'+crypto.randomUUID();
    const uploaded=await fetch(storagePath(path),{method:'POST',headers:{...storageHeaders,'Content-Type':'application/octet-stream','x-upsert':'false'},body:file.bytes});
    if(!uploaded.ok)return response({error:'File upload failed. Please retry.'},502);
-   newFile={path,name:file.name,size:file.bytes.length};data.file=newFile;
+   newFile={path,name:file.name,size:file.bytes.length,uploaded_at:new Date().toISOString()};data.file=newFile;
   }else if(!body.remove_file&&validResourcePath(id,priorFile?.path))data.file=priorFile;
   if(!data.url&&!data.file)return response({error:'Enter an HTTPS resource link or upload a file'},400);
+  data.versions=[...(newFile&&priorFile?[{...priorFile,uploaded_at:priorFile.uploaded_at||null}]:[]),...priorVersions].slice(0,10);
  }
  if(kind==='campaign'&&!(data.goal>0))return response({error:'Enter a positive fundraising goal'},400);
  if(kind==='task'&&data.dependency){
@@ -201,7 +218,7 @@ export async function onRequest({request,env}){
  else saved=(await db(TABLE,{},'POST',{...value,tracker_id:id,created_by:me.id,kind}))[0];
  }catch(err){if(newFile)await removeFile(id,newFile);throw err}
  if(!saved){if(newFile)await removeFile(id,newFile);return response({error:['task','resource'].includes(kind)?'Record changed. Refresh and try again.':'Record not found'},['task','resource'].includes(kind)?409:404)}
- if(kind==='resource'&&priorFile&&priorFile.path!==data.file?.path)await removeFile(id,priorFile);
+ if(kind==='resource'&&priorFile&&priorFile.path!==data.file?.path&&!data.versions?.some(v=>v.path===priorFile.path))await removeFile(id,priorFile);
  return response(saved,m==='PATCH'?200:201);
  }catch{return response({error:'Operations workspace unavailable. Please retry.'},502)}
 }

@@ -2194,3 +2194,27 @@ body.dw-robotics .r-simple-week-bar[data-event=true]{background:var(--task-accen
 .r-simple-week-empty{padding:16px 10px;text-align:center;color:var(--task-muted);font-size:12px}
 .r-simple-unscheduled{margin-top:10px;font-size:12px}.r-simple-unscheduled .r-button{display:block;width:100%;margin-top:5px;text-align:start}
 }
+
+/* Collaboration workspace */
+body.dw-robotics .r-my-work-page .r-work-layout{display:grid;gap:14px}
+body.dw-robotics .r-work-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+body.dw-robotics .r-work-columns{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}
+body.dw-robotics .r-work-side{display:grid;gap:14px}
+body.dw-robotics .r-work-row{width:100%;display:flex;align-items:center;gap:10px;background:transparent;color:inherit;border:0;border-bottom:1px solid var(--r-border);padding:12px 4px;text-align:left;cursor:pointer}
+body.dw-robotics .r-work-row>svg{width:20px;height:20px;flex:none}
+body.dw-robotics .r-work-row>span:nth-child(2){display:grid;flex:1;min-width:0;gap:4px}
+body.dw-robotics .r-work-row small{color:var(--r-muted);font-size:12px}
+body.dw-robotics .r-work-row[data-unread=true]{border-inline-start:3px solid #39b78d;padding-inline-start:8px}
+body.dw-robotics .r-role-template-list{display:grid;gap:8px}
+body.dw-robotics .r-role-preset{border:1px solid var(--r-border);border-radius:9px;padding:12px}
+body.dw-robotics .r-role-preset summary{font-weight:650;cursor:pointer}
+body.dw-robotics .r-role-preset>input{margin:10px 0}
+body.dw-robotics .r-role-permission{display:flex!important;align-items:center;gap:9px;padding:6px 0;font-size:13px}
+body.dw-robotics .r-role-permission input{width:16px!important;height:16px!important;min-height:0!important;flex:none;accent-color:#24875f}
+body.dw-robotics .r-resource-folder{display:grid;gap:8px;min-width:0}
+body.dw-robotics .r-resource-folder h3{display:flex;align-items:center;gap:8px;margin:8px 0 0;font-size:14px}
+body.dw-robotics .r-resource-folder h3 svg{width:18px;height:18px}
+body.dw-robotics .r-resource-version{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;font-size:12px}
+body.dw-robotics .r-resource-preview{max-width:100%;max-height:55vh;object-fit:contain}
+body.dw-robotics .r-resource-text{white-space:pre-wrap;overflow-wrap:anywhere;max-height:50vh;overflow:auto;font-size:12px}
+@media(max-width:760px){body.dw-robotics .r-work-columns{grid-template-columns:1fr;gap:10px}body.dw-robotics .r-work-metrics{gap:6px}body.dw-robotics .r-work-metrics .r-value{font-size:20px}body.dw-robotics .r-op-tools{flex-wrap:wrap}body.dw-robotics .r-resource-version{flex-wrap:wrap}}

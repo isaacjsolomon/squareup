@@ -915,6 +915,7 @@ const resolvedRole = memberRow => {
         ledgerName: m.name,
         joinedAt: m.joined_at || null,
         role: resolvedRole(m),
+        ...(/^(FTC|FRC|FLL) #/.test(t.name||'')?{robotics_role:permissionMap.get(String(m.user_id).toLowerCase())?.robotics_role||null}:{}),
         isYou: m.user_id === me.id,
         username: p?.username || '',
         photo: p?.photo_key?.split('/').pop() || null,
@@ -4031,7 +4032,10 @@ if (
     return fail('Invalid role.', 400);
   }
 
-  const submitted = body.permissions;
+  let submitted = body.permissions;
+  const roboticsTeam=/^(FTC|FRC|FLL) #[0-9]{1,7} · .+ · [0-9]{4}–[0-9]{2}$/.test(trackerOwnerRecord?.name||'');
+  let customRole=null;
+  if(body.robotics_role!==undefined&&body.robotics_role!==null){if(!roboticsTeam)return fail('Not a robotics team.',400);const chosen=(trackerOwnerRecord.robotics_profile?.role_templates||[]).find(x=>x.name===body.robotics_role);if(!chosen)return fail('Choose a saved team role.',400);submitted=chosen.permissions;customRole=chosen.name;}
 
   if (
     !submitted ||
@@ -4047,6 +4051,7 @@ if (
     role: newRole
   };
 
+  if(roboticsTeam)changes.robotics_role=customRole;
   for (const key of PERMISSION_KEYS) {
     if (typeof submitted[key] !== 'boolean') {
       return fail(
@@ -4280,6 +4285,13 @@ if (body.name !== undefined) {
 }
 
 
+        if(body.robotics_role_templates!==undefined){
+          if(!owner||!/^(FTC|FRC|FLL) #[0-9]{1,7} · .+ · [0-9]{4}–[0-9]{2}$/.test(trackerOwnerRecord?.name||''))return fail('Only the team owner can manage role templates.',403);
+          const raw=body.robotics_role_templates;if(!Array.isArray(raw)||raw.length>30)return fail('Choose up to 30 team roles.',400);
+          const names=new Set(['owner','editor','viewer']),templates=[];
+          for(const item of raw){const name=typeof item?.name==='string'?item.name.trim():'',key=name.toLowerCase();if(!name||name.length>80||names.has(key)||!item.permissions||PERMISSION_KEYS.some(k=>typeof item.permissions[k]!=='boolean'))return fail('Use unique role names and valid permissions.',400);names.add(key);templates.push({name,permissions:Object.fromEntries(PERMISSION_KEYS.map(k=>[k,item.permissions[k]]))})}
+          patch.robotics_profile={...trackerOwnerRecord.robotics_profile,role_templates:templates};
+        }
         if(body.sponsorship_tiers!==undefined){
           if(!/^(FTC|FRC|FLL) #[0-9]{1,7} · .+ · [0-9]{4}–[0-9]{2}$/.test(trackerOwnerRecord?.name||''))return fail('Not a robotics team.',400);
           const raw=body.sponsorship_tiers;
@@ -4289,7 +4301,7 @@ if (body.name !== undefined) {
             if(!x||typeof x.id!=='string'||!/^[a-z0-9_-]{1,64}$/.test(x.id)||ids.has(x.id)||!name||name.length>80||names.has(key)||typeof x.color!=='string'||!/^#[0-9a-f]{6}$/i.test(x.color)||(minimum!==null&&(typeof minimum!=='number'||!Number.isFinite(minimum)||minimum<0||minimum>1e10||thresholds.has(minimum))))return fail('Use unique tier names and contribution thresholds, and valid colors.',400);
             ids.add(x.id);names.add(key);if(minimum!==null)thresholds.add(minimum);tiers.push({id:x.id,name,minimum,color:x.color});
           }
-          patch.robotics_profile={...trackerOwnerRecord.robotics_profile,sponsorship_tiers:{automatic:raw.automatic,tiers}};
+          patch.robotics_profile={...trackerOwnerRecord.robotics_profile,...patch.robotics_profile,sponsorship_tiers:{automatic:raw.automatic,tiers}};
         }
         if (body.robotics_profile !== undefined) {
           if(!owner||!/^(FTC|FRC|FLL) #[0-9]{1,7} · .+ · [0-9]{4}–[0-9]{2}$/.test(trackerOwnerRecord?.name||''))return fail('Only the robotics team owner can edit team branding.',403);
@@ -5401,7 +5413,8 @@ if (
     tracker_id: id,
     user_id: targetId,
     role: newRole,
-    ...ROLE_DEFAULTS[newRole]
+    ...ROLE_DEFAULTS[newRole],
+    ...(/^(FTC|FRC|FLL) #/.test(trackerOwnerRecord?.name||'')?{robotics_role:null}:{})
   };
 
   const saved = await db('squareup_tracker_permissions', {
