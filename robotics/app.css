@@ -1097,3 +1097,62 @@ body.dw-robotics .r-notification-badge{margin-inline-start:auto;background:#60F1
 
 /* Dedicated create and copy controls for team invitations. */
 body.dw-robotics .r-roster-invite-link-actions{display:flex;align-items:center;gap:7px;flex:none}body.dw-robotics .r-roster-invite-link-actions button:disabled{opacity:.48;cursor:default}body.dw-robotics .r-roster-invite-link input{width:0;min-width:0} @media(max-width:760px){body.dw-robotics .r-roster-invite-link{display:grid;grid-template-columns:22px minmax(0,1fr);box-sizing:border-box;gap:8px}body.dw-robotics .r-roster-invite-link input{width:100%;box-sizing:border-box}body.dw-robotics .r-roster-invite-link-actions{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}body.dw-robotics .r-roster-invite-link-actions .r-button{min-width:0;padding-inline:8px;white-space:normal}}
+
+/* Robotics desktop sidebar: one navy identity across both workspace themes. */
+body.dw-robotics .r-side .r-sidebar-caption{font-size:10px;text-transform:uppercase;letter-spacing:.09em;font-weight:650;color:#8DAABA;margin:3px 9px 5px;line-height:1.2}
+body.dw-robotics .r-side .r-sidebar-section{display:grid;gap:2px;min-width:0}
+body.dw-robotics .r-side .r-sidebar-nav{gap:15px}
+body.dw-robotics .r-side .r-nav-item{width:100%;min-height:38px;padding:8px 9px;gap:10px;font-size:13px;font-weight:550;line-height:1.3;color:#F3F8FC!important;background:transparent!important;border-radius:8px;box-shadow:none}
+body.dw-robotics .r-side .r-nav-item>svg{width:18px;height:18px;color:#ABC6D7!important;flex:none}
+body.dw-robotics .r-side .r-nav-item:hover{background:#173750!important}
+body.dw-robotics .r-side .r-nav-item[aria-current=page]{background:#194C59!important;color:#60F1AD!important;box-shadow:inset 2px 0 #60F1AD}
+body.dw-robotics .r-side .r-nav-item[aria-current=page]>svg{color:#60F1AD!important}
+body.dw-robotics .r-side .r-side-head{gap:4px}
+body.dw-robotics .r-side .r-side-head .r-brand{font-size:14px!important}
+body.dw-robotics .r-side .r-side-head .r-brand img{width:30px!important;height:30px!important}
+body.dw-robotics .r-sidebar-collapse{border:0;background:transparent;color:#ABC6D7;border-radius:7px;display:grid;place-items:center;width:29px;height:32px;flex:none;cursor:pointer;padding:4px}
+body.dw-robotics .r-sidebar-collapse:hover{background:#204158;color:#F3F8FC}
+body.dw-robotics .r-sidebar-collapse svg{width:18px;height:18px}
+body.dw-robotics .r-team-switch .r-switch-copy,body.dw-robotics .r-team-switch .r-switch-chevron{display:none}
+body.dw-robotics .r-switch-logo{display:grid;place-items:center;flex:none}
+body.dw-robotics .r-switch-logo img{width:28px;height:28px;object-fit:contain;border-radius:6px}
+body.dw-robotics .r-switch-logo svg[hidden]{display:none!important}
+body.dw-robotics .r-side .r-team-switch{position:relative;min-height:56px;padding:8px!important;gap:9px!important;background:#102B40!important;border-color:#355E72!important;cursor:pointer}
+body.dw-robotics .r-side .r-switch-logo{width:30px;height:30px;background:#204158;border-radius:7px;color:#60F1AD}
+body.dw-robotics .r-side .r-switch-copy{display:grid;flex:1;min-width:0;gap:3px;text-align:start}
+body.dw-robotics .r-side .r-switch-copy strong{font-size:13px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#F3F8FC}
+body.dw-robotics .r-side .r-switch-copy small{font-size:10px;line-height:1.2;color:#ABC6D7}
+body.dw-robotics .r-side .r-switch-chevron{display:block;font-size:15px;color:#ABC6D7;flex:none}
+body.dw-robotics .r-side .r-team-switch select{position:absolute;inset:0;height:100%;width:100%!important;opacity:0;cursor:pointer;padding:0!important}
+body.dw-robotics .r-side .r-team-switch:focus-within{outline:2px solid #60F1AD;outline-offset:2px}
+body.dw-robotics .r-side .r-side-bottom{border-top:1px solid #355E72;padding-top:9px;gap:7px}
+body.dw-robotics .r-side .r-side-bottom .r-dual-switch{display:flex;align-items:center;gap:8px;min-height:38px;padding:8px 9px;font-size:12px;color:#60F1AD!important;border:1px solid #355E72!important;border-radius:8px;background:transparent!important}
+body.dw-robotics .r-side .r-dual-switch svg{width:16px;height:16px;flex:none}
+body.dw-robotics .r-sidebar-account{position:relative;border-top:1px solid #355E72;padding-top:7px;min-width:0;color:#F3F8FC}
+body.dw-robotics .r-sidebar-account summary{display:flex;align-items:center;gap:8px;list-style:none;cursor:pointer;padding:6px 4px;border-radius:8px;min-width:0}
+body.dw-robotics .r-sidebar-account summary::-webkit-details-marker{display:none}
+body.dw-robotics .r-sidebar-account summary:hover,body.dw-robotics .r-sidebar-account[open] summary{background:#173750}
+body.dw-robotics .r-sidebar-account summary>.r-avatar{width:32px!important;height:32px!important;flex:0 0 32px!important;background:#204158!important;color:#F3F8FC!important;border-radius:50%;font-size:13px;display:grid;place-items:center;overflow:hidden}
+body.dw-robotics .r-sidebar-account summary>.r-avatar img{width:100%;height:100%;object-fit:cover}
+body.dw-robotics .r-sidebar-account-copy{display:grid;gap:2px;flex:1;min-width:0}
+body.dw-robotics .r-sidebar-account-copy strong{color:#F3F8FC;font-size:12px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.dw-robotics .r-sidebar-account-copy small{color:#ABC6D7;font-size:10px}
+body.dw-robotics .r-sidebar-account summary>svg{width:17px;height:17px;color:#ABC6D7;flex:none}
+body.dw-robotics .r-sidebar-account-menu{display:grid;gap:4px;background:#102B40;border:1px solid #355E72;border-radius:9px;padding:5px;margin-top:5px}
+body.dw-robotics .r-sidebar-account:not([open]) .r-sidebar-account-menu{display:none}
+body.dw-robotics .r-sidebar-account-menu .r-button{display:flex;gap:8px;align-items:center;color:#F3F8FC!important;font-size:12px;padding:7px!important;min-height:32px!important}
+body.dw-robotics .r-sidebar-account-menu .r-button:hover{background:#204158!important}
+body.dw-robotics .r-sidebar-account-menu svg{width:15px;height:15px}
+body.dw-robotics .r-sidebar-collapse:focus-visible,body.dw-robotics .r-sidebar-account summary:focus-visible,body.dw-robotics .r-side .r-nav-item:focus-visible{outline:2px solid #60F1AD;outline-offset:2px}
+@media(min-width:761px){
+body.dw-robotics .r-app-shell{grid-template-columns:232px minmax(0,1fr)}
+body.dw-robotics .r-app-shell>.r-side{background:#0B2130!important;color:#F3F8FC!important;border-color:#29495D!important;padding:17px 12px;gap:11px;min-height:0}
+body.dw-robotics .r-side .r-side-picker{margin:1px 0 3px}
+body.dw-robotics .r-app-shell.r-sidebar-collapsed{grid-template-columns:66px minmax(0,1fr)}
+body.dw-robotics .r-sidebar-collapsed>.r-side{padding:12px 8px}
+body.dw-robotics .r-sidebar-collapsed .r-side-head{flex-direction:column}
+body.dw-robotics .r-sidebar-collapsed .r-side-head .r-brand span,body.dw-robotics .r-sidebar-collapsed .r-sidebar-caption,body.dw-robotics .r-sidebar-collapsed .r-side .r-nav-item>span:not(.r-notification-badge),body.dw-robotics .r-sidebar-collapsed .r-side .r-switch-copy,body.dw-robotics .r-sidebar-collapsed .r-side .r-switch-chevron,body.dw-robotics .r-sidebar-collapsed .r-side .r-dual-switch>span,body.dw-robotics .r-sidebar-collapsed .r-sidebar-account-copy,body.dw-robotics .r-sidebar-collapsed .r-sidebar-account summary>svg{display:none!important}
+body.dw-robotics .r-sidebar-collapsed .r-side .r-nav-item,body.dw-robotics .r-sidebar-collapsed .r-side .r-team-switch,body.dw-robotics .r-sidebar-collapsed .r-side .r-dual-switch,body.dw-robotics .r-sidebar-collapsed .r-sidebar-account summary{justify-content:center;padding:8px 0!important;position:relative}
+body.dw-robotics .r-sidebar-collapsed .r-side .r-notification-badge{position:absolute;inset-inline-end:0;top:0;font-size:9px;padding:1px 4px}
+body.dw-robotics .r-sidebar-collapsed .r-sidebar-account[open] .r-sidebar-account-menu{position:fixed;inset-inline-start:70px;bottom:14px;width:145px;z-index:20}
+}
