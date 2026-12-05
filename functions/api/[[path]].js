@@ -3436,8 +3436,14 @@ function can(permission) {
 
 // Robotics finance ledger: only verified tracker members may read; all writes
 // are checked against the existing server-side permissions, never client roles.
-const SPONSOR_TIER_DEFAULTS=[{"id":"bronze","name":"Bronze","minimum":100,"color":"#B58052"},{"id":"silver","name":"Silver","minimum":250,"color":"#94A3B8"},{"id":"gold","name":"Gold","minimum":500,"color":"#C99A29"},{"id":"platinum","name":"Platinum","minimum":1000,"color":"#64748B"},{"id":"diamond","name":"Diamond","minimum":2500,"color":"#529BD4"},{"id":"title","name":"Title sponsor","minimum":5000,"color":"#328E70"},{"id":"inkind","name":"In-kind sponsor","minimum":null,"color":"#9475CA"}];
-function sponsorTierConfig(profile){const cfg=profile?.sponsorship_tiers;return cfg&&Array.isArray(cfg.tiers)?cfg:{automatic:false,tiers:SPONSOR_TIER_DEFAULTS}}
+const SPONSOR_TIER_DEFAULTS=[{"id":"bronze","name":"Bronze","minimum":100,"color":"#B58052"},{"id":"silver","name":"Silver","minimum":250,"color":"#94A3B8"},{"id":"gold","name":"Gold","minimum":500,"color":"#C99A29"},{"id":"platinum","name":"Platinum","minimum":1000,"color":"#64748B"},{"id":"diamond","name":"Diamond","minimum":2000,"color":"#529BD4"},{"id":"title","name":"Title sponsor","minimum":5000,"color":"#328E70"},{"id":"inkind","name":"In-kind sponsor","minimum":null,"color":"#9475CA"}];
+function sponsorTierConfig(profile){
+ const cfg=profile?.sponsorship_tiers;
+ if(!cfg||!Array.isArray(cfg.tiers))return {automatic:true,tiers:SPONSOR_TIER_DEFAULTS};
+ // Upgrade the old, unchanged Diamond default without overwriting customized thresholds.
+ const diamond=cfg.tiers.find(x=>x.id==='diamond'),legacy=diamond?.name==='Diamond'&&diamond.minimum===2500&&String(diamond.color).toUpperCase()==='#529BD4'&&!cfg.tiers.some(x=>x.id!=='diamond'&&x.minimum===2000);
+ return legacy?{...cfg,tiers:cfg.tiers.map(x=>x.id==='diamond'?{...x,minimum:2000}:x)}:cfg;
+}
 function automaticSponsorTier(cfg,amount){return cfg.tiers.filter(x=>x.minimum!==null&&Number(amount)>=x.minimum).sort((a,b)=>b.minimum-a.minimum)[0]||null}
 
 if (sub === 'robotics') {
