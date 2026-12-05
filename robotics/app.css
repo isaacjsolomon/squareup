@@ -1683,3 +1683,24 @@ body.dw-robotics .r-gantt-undated .r-button{margin:8px 6px 0 0;font-size:12px}
 body.dw-robotics .r-gantt-note{font-size:11px;color:var(--task-muted);padding:10px 12px;margin:0}
 body.dw-robotics.r-theme-dark :is(.r-gantt-department,.r-gantt-bar)[data-tint=navy]{--gantt-fill:#466da5;--gantt-ink:#466da5}
 @media(max-width:760px){body.dw-robotics .r-task-tools>select{max-width:none;min-width:0}body.dw-robotics .r-gantt-grid{--gantt-label:120px;min-width:calc(var(--gantt-label) + 790px)}body.dw-robotics .r-gantt-toolbar{padding:8px}body.dw-robotics .r-gantt-label{padding:6px}body.dw-robotics .r-gantt-department.r-button{font-size:11px}}
+
+
+/* Interactive timeline: native touch scrolling, buffered calendar, compact zoom tools. */
+body.dw-robotics .r-gantt-toolbar{gap:8px;padding:9px 12px}
+body.dw-robotics .r-gantt-tools{flex:0 1 auto;min-width:0;gap:5px}
+body.dw-robotics .r-gantt-zoom{display:flex;align-items:center;gap:4px;flex:none}
+body.dw-robotics .r-gantt-zoom select{width:auto!important;min-width:100px;max-width:140px;flex:0 1 auto;padding-inline:8px 24px}
+body.dw-robotics .r-gantt-zoom .r-button{min-width:32px;padding:5px 8px;font-size:16px}
+body.dw-robotics .r-gantt-visible-range{font-size:12px;font-weight:650;white-space:nowrap}
+body.dw-robotics .r-gantt-scroll{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-x pan-y;scrollbar-width:thin;scrollbar-color:var(--task-muted) transparent}
+body.dw-robotics .r-gantt-scroll:focus-visible{outline:2px solid #39b78d;outline-offset:-2px}
+body.dw-robotics .r-gantt-grid{min-width:0!important;max-width:none;box-sizing:border-box;cursor:grab;user-select:none}
+body.dw-robotics .r-gantt-scroll.r-gantt-dragging,body.dw-robotics .r-gantt-scroll.r-gantt-dragging *{cursor:grabbing!important}
+body.dw-robotics .r-gantt-grid button{cursor:pointer}
+body.dw-robotics .r-gantt-label{cursor:default}
+body.dw-robotics .r-gantt-months span{padding-inline:4px}
+body.dw-robotics .r-gantt-task-track{cursor:grab}
+body.dw-robotics .r-gantt-point-label{max-width:150px}
+body.dw-robotics .r-gantt-event.r-button{max-width:170px}
+body.dw-robotics .r-gantt-note{border-top:1px solid var(--task-border)}
+@media(max-width:760px){body.dw-robotics .r-gantt-toolbar{align-items:flex-start;gap:7px}body.dw-robotics .r-gantt-tools{flex-wrap:wrap}body.dw-robotics .r-gantt-visible-range{font-size:11px;white-space:normal}body.dw-robotics .r-gantt-zoom select{min-width:90px}}
