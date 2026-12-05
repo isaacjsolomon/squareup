@@ -2266,6 +2266,29 @@ if (
 
 
     
+    // Robotics membership requests: actor is derived exclusively from the verified session.
+    if (parts[0] === 'robotics-join-requests') {
+      let action;
+      if(parts.length===1&&method==='GET')action='list';
+      else if(parts.length===1&&method==='POST')action='request';
+      else if(parts.length===2&&parts[1]==='read'&&method==='PATCH')action='read';
+      else if(parts.length===3&&uuid.test(parts[1])&&method==='POST'&&['approve','decline'].includes(parts[2]))action=parts[2];
+      else return fail('Invalid join request action.',400);
+      const args={p_actor:me.id,p_action:action};
+      if(action==='request'){
+        args.p_program=String(body.program||'').toUpperCase();
+        args.p_number=String(body.number||'').trim();
+        args.p_name=String(me.name||'').slice(0,120);
+        args.p_email=String(me.email||'').slice(0,320);
+      }
+      if(action==='approve'||action==='decline')args.p_request=parts[1];
+      const response=await fetch(URL_BASE+'/rest/v1/rpc/doweo_robotics_join',{method:'POST',headers:{...baseHeaders,'Content-Type':'application/json'},body:JSON.stringify(args)});
+      const data=await response.json().catch(()=>null);
+      if(!response.ok||!data)return fail('Team requests are temporarily unavailable.',503);
+      if(data.error)return fail(data.error,data.status||400);
+      return json(data);
+    }
+
     // Only return existence, never private tracker details or owner information.
     if (parts[0] === 'robotics-team-availability' && parts.length === 1) {
       if (method !== 'GET') return fail('Method not allowed', 405);
