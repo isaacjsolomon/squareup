@@ -149,7 +149,7 @@ const operationConfigs={
  campaign:{title:'Fundraising campaigns',single:'campaign',description:'Track external fundraising goals and progress. Campaign totals are not added to your budget automatically.',statuses:[['active','Active'],['paused','Paused'],['completed','Completed']]},
  correspondence:{title:'Inbox',single:'conversation',description:'Shared correspondence log for sponsor, supplier and outreach follow-ups. This is not a connected email mailbox.',statuses:[['open','Open'],['waiting','Waiting'],['closed','Closed']]},
  announcement:{title:'Announcements',single:'announcement',description:'Share important updates with the whole team or a department.'},
- resource:{title:'Resources',single:'resource',description:'Organize shared document links, policies, forms and sponsorship materials.'},
+ resource:{title:'Resources',single:'resource',description:'Share files, document links, policies, forms and sponsorship materials.'},
  archive:{title:'Season archives',single:'snapshot',description:'Save immutable season snapshots of finance, outreach and resource records for leadership handover.'}
 };
 const operationPath=(kind,id=team?.id)=>'robotics-operations?tracker_id='+encodeURIComponent(id||'')+'&kind='+encodeURIComponent(kind);
@@ -160,6 +160,7 @@ function operationDownload(filename,content,type){const u=URL.createObjectURL(ne
 function operationForm(kind,record,rows,onSaved,options={}){
  const cfg=operationConfigs[kind],old=record?.data||{},teamId=team.id,{d,f}=modal((record?'Edit ':'New ')+cfg.single);d.classList.add('r-polished-dialog');const controls={};
  const title=field(f,'Title',input('title','text',{required:true,maxLength:160,value:record?.title||''}),true);
+ let resourceFile=null,removeResourceFile=null;
  function addField(key,label,type='text',props={},wide=false){return controls[key]=field(f,label,input(key,type,{value:old[key]??'',...props}),wide)}
  function addSelect(key,label,opts,wide=false){const n=controls[key]=field(f,label,select(key,opts),wide);if(old[key]!==undefined)n.value=old[key];return n}
  function check(key,label){const row=e('label',undefined,'r-event-check r-wide'),n=input(key,'checkbox',{checked:!!old[key]});row.append(n,e('span',t(label)));f.append(row);controls[key]=n}
@@ -171,22 +172,40 @@ function operationForm(kind,record,rows,onSaved,options={}){
  if(kind==='campaign'){addField('goal','Goal ('+currency()+')','number',{required:true,min:0.01,max:1e9,step:.01});addField('raised','Raised externally','number',{min:0,max:1e9,step:.01});addField('url','External campaign link','url',{},true)}
  if(kind==='correspondence'){addField('organization','Organization','text',{maxLength:160},true);addSelect('category','Category',[['sponsor','Sponsor'],['supplier','Supplier'],['outreach','Outreach'],['other','Other']])}
  if(kind==='announcement'){addField('publish_at','Publish at (optional)','datetime-local',{value:old.publish_at?toLocalInput(old.publish_at):''},true);check('pinned','Pin announcement')}
- if(kind==='resource'){addField('url','Document or resource link','url',{required:true},true);addSelect('category','Category',[['other','Other'],['sponsorship','Sponsorship'],['finance','Finance'],['outreach','Outreach'],['policies','Policies']])}
+ if(kind==='resource'){addField('url','Document or resource link (optional)','url',{},true);
+ resourceFile=field(f,'Upload file',input('resource-file','file',{accept:'.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.png,.jpg,.jpeg,.webp,.zip,.stl,.step,.stp,.3mf,.dxf,.obj,.json,.java,.py,.md'}),true);
+ f.append(e('small','Add a link, a file (up to 10 MB), or both.','r-wide r-note'));
+ if(old.file){f.append(e('small','Current file: '+old.file.name,'r-wide r-note'));const remove=e('label',undefined,'r-event-check r-wide');removeResourceFile=input('remove-file','checkbox');remove.append(removeResourceFile,e('span','Remove current file'));f.append(remove)}
+ resourceFile.onchange=()=>{const file=resourceFile.files?.[0];resourceFile.setCustomValidity(file&&(!file.size||file.size>10485760)?'Select a non-empty file up to 10 MB.':'');if(file&&!title.value.trim())title.value=file.name.slice(0,160);if(file&&removeResourceFile)removeResourceFile.checked=false};
+ addSelect('category','Category',[['other','Other'],['sponsorship','Sponsorship'],['finance','Finance'],['outreach','Outreach'],['policies','Policies']])}
  const notes=field(f,kind==='announcement'?'Message':kind==='archive'?'Handover notes':'Notes',Object.assign(e('textarea'),{name:'notes',value:old.notes||'',maxLength:4000,required:kind==='announcement'}),true);
  const extras=kind==='task'?taskFormExtras(f,old):null;
  if(kind==='archive')f.append(e('small','This creates a dated snapshot. It does not reset the team or change any existing records.','r-wide'));
  formActions(f,d,async()=>{if(team?.id!==teamId)throw Error('Team changed');const data={notes:notes.value};for(const [key,n] of Object.entries(controls))data[key]=n.type==='checkbox'?n.checked:n.type==='number'?Number(n.value)||0:n.type==='datetime-local'&&n.value?new Date(n.value).toISOString():n.value;
  if(kind==='task'){const stage=data.stage;data.status=['todo','doing','done'].includes(stage)?stage:'doing';data.stage=['todo','doing','done'].includes(stage)?'':stage;data.checklist=extras.checklist();data.attachments=extras.attachments()}
- await api(operationPath(kind,teamId),record?'PATCH':'POST',{id:record?.id,title:title.value,data,...(kind==='task'?{comment:extras.comment.value,expected_updated_at:record?.updated_at}: {})});d.close();await onSaved()});
+ const payload={id:record?.id,title:title.value,data,...(kind==='task'?{comment:extras.comment.value,expected_updated_at:record?.updated_at}: {})};
+ if(kind==='resource'){
+ const file=resourceFile?.files?.[0];payload.remove_file=!!removeResourceFile?.checked;
+ if(file){if(!file.size||file.size>10485760)throw Error('Select a non-empty file up to 10 MB.');const encoded=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=()=>reject(Error('Could not read file'));reader.readAsDataURL(file)});payload.attachment={name:file.name,base64:encoded}}
+ if(!data.url.trim()&&!file&&(!old.file||payload.remove_file))throw Error('Add a resource link or upload a file.');
+ payload.expected_updated_at=record?.updated_at;
+ }
+ await api(operationPath(kind,teamId),record?'PATCH':'POST',payload);d.close();await onSaved()});
 }
 function operationLink(label,url){try{const u=new URL(url);if(u.protocol!=='https:')return null;const a=e('a',label,'r-button');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';return a}catch{return null}}
+async function downloadResource(id,teamId,name){
+ const {data}=await sb.auth.getSession();if(!data.session)throw Error('Sign in to continue.');
+ const res=await fetch('/api/'+operationPath('resource',teamId)+'&download='+encodeURIComponent(id),{headers:{Authorization:'Bearer '+data.session.access_token},cache:'no-store'});
+ if(!res.ok){const error=await res.json().catch(()=>({}));throw Error(error.error||'Download failed')}
+ const url=URL.createObjectURL(await res.blob()),a=e('a');a.href=url;a.download=name||'resource';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
 function operationTile(kind,r,rows,reload){
  const d=r.data||{},cfg=operationConfigs[kind],tile=e('article',undefined,'r-op-tile'),top=e('div',undefined,'r-op-tile-top'),copy=e('div',undefined,'r-op-copy');copy.append(e('strong',r.title));top.append(copy);
  if(kind==='task'){copy.append(e('small',[operationPerson(d.assignee),d.department,d.due?'Due '+d.due:''].filter(Boolean).join(' · ')));if(d.dependency)copy.append(e('small','Depends on: '+(rows.find(x=>x.id===d.dependency)?.title||'Removed task')));const tag=e('span',d.priority||'normal','r-op-tag');tag.dataset.priority=d.priority;top.append(tag)}
  if(kind==='campaign'){copy.append(e('small',[d.due?'Due '+d.due:'',d.status].filter(Boolean).join(' · ')));const bar=e('div',undefined,'r-op-progress'),fill=e('div');fill.style.width=Math.min(100,100*(d.raised||0)/(d.goal||1))+'%';bar.append(fill);tile.append(top,e('strong',money(d.raised||0)+' / '+money(d.goal||0)),bar);if(d.url){const a=operationLink('Open campaign',d.url);if(a)tile.append(a)}}
  else{tile.append(top);if(kind==='correspondence')copy.append(e('small',[d.organization,d.category,operationPerson(d.assignee),d.status,d.due?'Follow up '+d.due:''].filter(Boolean).join(' · ')));
  if(kind==='announcement')copy.append(e('small',[d.pinned?'Pinned':'',d.department||'Entire team',d.publish_at?'Publish '+new Date(d.publish_at).toLocaleString(loc()):'Published'].filter(Boolean).join(' · ')));
- if(kind==='resource'){copy.append(e('small',d.category||'Other'));const a=operationLink('Open resource',d.url);if(a)tile.append(a)}
+ if(kind==='resource'){copy.append(e('small',d.category||'Other'));const a=operationLink('Open resource',d.url);if(a)tile.append(a);if(d.file){const teamId=team.id;copy.append(e('small',d.file.name+' · '+(d.file.size>=1048576?(d.file.size/1048576).toFixed(1)+' MB':Math.max(1,Math.ceil(d.file.size/1024))+' KB')));tile.append(b('Download file',()=>task(()=>downloadResource(r.id,teamId,d.file.name))))}}
  if(kind==='archive'){copy.append(e('small',d.season+' · '+new Date(r.created_at).toLocaleDateString(loc())));tile.append(e('p','Budget '+new Intl.NumberFormat(loc(),{style:'currency',currency:d.currency||currency()}).format(d.budget||0)+' · '+(d.outreach_count||0)+' outreach events'));tile.append(b('Download snapshot',()=>operationDownload('doweo-season-snapshot.json',JSON.stringify(r.data,null,2),'application/json')))}
  }
  if(d.notes)tile.append(e('p',d.notes,'r-op-note'));
@@ -203,7 +222,7 @@ function operationPanel(kind,main,inline=false){
  const filter=cfg.statuses?select('operations-filter',[['','All statuses'],...cfg.statuses]):null;if(filter){filter.setAttribute('aria-label','Filter status');tools.append(filter)}
  if(kind==='task'){const view=select('operations-view',[['board','Kanban'],['list','List'],['timeline','Timeline']]);view.value=operationTabs.task;view.setAttribute('aria-label','Task view');view.onchange=()=>{operationTabs.task=view.value;draw()};tools.append(view)}
  panel.append(head,tools,status,list);main.append(panel);
- function draw(){if(!panel.isConnected)return;const q=query.value.toLowerCase(),filtered=rows.filter(r=>(!filter?.value||r.data?.status===filter.value)&&[r.title,r.data?.notes,r.data?.department,r.data?.organization].join(' ').toLowerCase().includes(q));list.replaceChildren();list.className='r-op-list';
+ function draw(){if(!panel.isConnected)return;const q=query.value.toLowerCase(),filtered=rows.filter(r=>(!filter?.value||r.data?.status===filter.value)&&[r.title,r.data?.notes,r.data?.department,r.data?.organization,r.data?.file?.name].join(' ').toLowerCase().includes(q));list.replaceChildren();list.className='r-op-list';
  if(!filtered.length){list.append(e('p','No '+cfg.title.toLowerCase()+' to show.','r-op-empty'));return}
  if(kind==='task'&&operationTabs.task==='board'){list.classList.add('r-op-board');for(const [key,label] of cfg.statuses){const col=e('section',undefined,'r-op-column'),group=filtered.filter(r=>r.data?.status===key);col.append(e('h3',label+' · '+group.length));for(const r of group)col.append(operationTile(kind,r,rows,load));if(!group.length)col.append(e('p','No tasks','r-note'));list.append(col)}return}
  if(kind==='task'&&operationTabs.task==='timeline')filtered.sort((a,b)=>(a.data?.due||'9999').localeCompare(b.data?.due||'9999'));

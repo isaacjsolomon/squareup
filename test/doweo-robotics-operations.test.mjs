@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const source=readFileSync(new URL('../functions/api/robotics-operations.js',import.meta.url),'utf8');
-const {cleanOperation,visibleOperation,calendarText}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+const {cleanOperation,visibleOperation,calendarText,decodeResourceFile}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
 test('operations sanitization rejects non-HTTPS links and foreign assignments',()=>{
  assert.throws(()=>cleanOperation('resource',{url:'javascript:alert(1)'},new Set(),new Set()));
  assert.equal(cleanOperation('task',{assignee:'foreign',department:'foreign',status:'bad'},new Set(),new Set()).assignee,'');
@@ -24,4 +24,11 @@ test('task details retain checklist, attachment links and custom stage IDs witho
  const task=cleanOperation('task',{stage,status:'doing',checklist:[{text:'Review',done:true},{text:'',done:false}],attachments:[{name:'Plan',url:'https://example.com/plan'}],comments:[{author_id:'fake'}]},new Set(),new Set());
  assert.equal(task.stage,stage);assert.deepEqual(task.checklist,[{text:'Review',done:true}]);assert.equal(task.attachments[0].url,'https://example.com/plan');assert.equal(task.comments,undefined);
  assert.throws(()=>cleanOperation('task',{attachments:[{url:'javascript:alert(1)'}]},new Set(),new Set()));
+});
+
+test('resource upload validates size and extension and keeps bytes',()=>{
+ const decoded=decodeResourceFile({name:'team-plan.pdf',base64:'YWJj'});assert.equal(decoded.name,'team-plan.pdf');assert.deepEqual([...decoded.bytes],[97,98,99]);
+ assert.throws(()=>decodeResourceFile({name:'bad.html',base64:'YWJj'}));assert.throws(()=>decodeResourceFile({name:'empty.pdf',base64:''}));assert.throws(()=>decodeResourceFile({name:'bad.pdf',base64:'!'}));
+ assert.throws(()=>decodeResourceFile({name:'large.pdf',base64:'A'.repeat(13981020)}));
+ assert.equal(cleanOperation('resource',{file:{path:'foreign'}},new Set(),new Set()).file,undefined);
 });

@@ -1,5 +1,16 @@
 const BASE='https://pajrdqarszbnrlstoyly.supabase.co';
 const TABLE='doweo_robotics_operations';
+const RESOURCE_BUCKET='robotics-resources',RESOURCE_MAX=10485760;
+export function decodeResourceFile(raw){
+ if(!raw||typeof raw.name!=='string'||typeof raw.base64!=='string')throw Error('Invalid file');
+ const name=raw.name.replace(/[\x00-\x1f\x7f/\\]/g,'_').trim().slice(0,200);
+ if(!/\.(pdf|docx?|xlsx?|pptx?|txt|csv|png|jpe?g|webp|zip|stl|step|stp|3mf|dxf|obj|json|java|py|md)$/i.test(name))throw Error('Unsupported file type');
+ if(!raw.base64.length||raw.base64.length>Math.ceil(RESOURCE_MAX/3)*4||!/^[A-Za-z0-9+/]+={0,2}$/.test(raw.base64))throw Error('Invalid file or file exceeds 10 MB');
+ let decoded;try{decoded=atob(raw.base64)}catch{throw Error('Invalid file')}
+ if(!decoded.length||decoded.length>RESOURCE_MAX)throw Error('File exceeds 10 MB');
+ return {name,bytes:Uint8Array.from(decoded,c=>c.charCodeAt(0))};
+}
+const validResourcePath=(id,path)=>typeof path==='string'&&path.startsWith(id+'/')&&uuid(path.slice(id.length+1));
 const kinds=new Set(['task','campaign','correspondence','announcement','resource','archive']);
 const uuid=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 const text=(v,n=2000)=>String(v??'').trim().slice(0,n);
@@ -44,6 +55,9 @@ export async function onRequest({request,env}){
  const owner=tracker.owner_id===user,member=owner?null:(await db('tracker_members',{tracker_id:'eq.'+id,user_id:'eq.'+user,select:'role',limit:1}))[0];if(!owner&&!member)return null;
  const saved=owner?null:(await db('squareup_tracker_permissions',{tracker_id:'eq.'+id,user_id:'eq.'+user,select:'add_expenses,change_settings',limit:1}))[0];
  return {tracker,owner,manage:owner||saved?.change_settings===true,edit:owner||saved?.change_settings===true||(typeof saved?.add_expenses==='boolean'?saved.add_expenses:member?.role==='editor')};};
+ const storageHeaders={apikey:key,authorization:'Bearer '+key};
+ const storagePath=path=>BASE+'/storage/v1/object/'+RESOURCE_BUCKET+'/'+path;
+ const removeFile=async(id,file)=>{if(!validResourcePath(id,file?.path))return;try{await fetch(BASE+'/storage/v1/object/'+RESOURCE_BUCKET,{method:'DELETE',headers:{...storageHeaders,'Content-Type':'application/json'},body:JSON.stringify({prefixes:[file.path]})})}catch{}};
  const rowsFor=(id,kind)=>db(TABLE,{tracker_id:'eq.'+id,kind:'eq.'+kind,order:'created_at.desc',limit:500});
  const membersFor=id=>db('tracker_members',{tracker_id:'eq.'+id,select:'user_id',limit:1000});
  const deptsFor=id=>db('doweo_robotics_records',{tracker_id:'eq.'+id,kind:'eq.department',select:'title,funding_meta',limit:500});
@@ -80,6 +94,14 @@ export async function onRequest({request,env}){
  if(!kinds.has(kind))return response({error:'Unknown section'},400);
  const depts=await deptsFor(id),deptNames=new Set(depts.map(x=>x.title)),myDepts=new Set(depts.filter(x=>(x.funding_meta?.member_ids||[]).includes(me.id)).map(x=>x.title));
  if(m==='GET'){
+  if(kind==='resource'&&u.searchParams.has('download')){
+   const rowId=u.searchParams.get('download');if(!uuid(rowId))return response({error:'Invalid resource'},400);
+   const row=(await db(TABLE,{id:'eq.'+rowId,tracker_id:'eq.'+id,kind:'eq.resource',limit:1}))[0],file=row?.data?.file;
+   if(!validResourcePath(id,file?.path))return response({error:'File not found'},404);
+   const download=await fetch(BASE+'/storage/v1/object/authenticated/'+RESOURCE_BUCKET+'/'+file.path,{headers:storageHeaders});
+   if(!download.ok)return response({error:'File unavailable'},404);
+   return new Response(download.body,{headers:{'Content-Type':'application/octet-stream','Content-Disposition':'attachment','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
+  }
   if(kind==='correspondence'&&!access.edit)return response({error:'Correspondence requires editor access'},403);
   if(kind==='archive'&&!access.manage)return response({error:'Archives require manager access'},403);
   const rows=await rowsFor(id,kind);return response(rows.filter(r=>visibleOperation(r,access.manage,myDepts)));
@@ -87,7 +109,7 @@ export async function onRequest({request,env}){
  const canWrite=kind==='task'||kind==='correspondence'?access.edit:access.manage;
  if(!canWrite)return response({error:'Permission denied'},403);
  const rowId=body.id,filter={id:'eq.'+rowId,tracker_id:'eq.'+id,kind:'eq.'+kind};
- if(m==='DELETE'){if(!uuid(rowId))return response({error:'Invalid record'},400);if(kind==='archive')return response({error:'Archives are immutable'},400);await db(TABLE,filter,'DELETE');return response({ok:true})}
+ if(m==='DELETE'){if(!uuid(rowId))return response({error:'Invalid record'},400);if(kind==='archive')return response({error:'Archives are immutable'},400);const removed=await db(TABLE,filter,'DELETE');if(kind==='resource')await removeFile(id,removed[0]?.data?.file);return response({ok:true})}
  if(!['POST','PATCH'].includes(m))return response({error:'Method not allowed'},405);
  let existing=null;
  if(kind==='task'&&m==='PATCH'){
@@ -115,7 +137,18 @@ export async function onRequest({request,env}){
   const comment=text(body.comment,1200);
   if(comment){if(data.comments.length>=100)return response({error:'Comment limit reached'},400);data.comments=[...data.comments,{id:crypto.randomUUID(),author_id:me.id,text:comment,created_at:new Date().toISOString()}]}
  }
- if(kind==='resource'&&!data.url)return response({error:'Enter an HTTPS resource link'},400);
+ let priorFile=null,newFile=null;
+ if(kind==='resource'){
+  if(m==='PATCH'){if(!uuid(rowId))return response({error:'Invalid record'},400);const prior=(await db(TABLE,{...filter,limit:1}))[0];if(!prior)return response({error:'Record not found'},404);if(body.expected_updated_at&&body.expected_updated_at!==prior.updated_at)return response({error:'Resource changed. Refresh and try again.'},409);filter.updated_at='eq.'+prior.updated_at;priorFile=prior.data?.file||null}
+  if(body.attachment){
+   let file;try{file=decodeResourceFile(body.attachment)}catch(err){return response({error:err.message},400)}
+   const path=id+'/'+crypto.randomUUID();
+   const uploaded=await fetch(storagePath(path),{method:'POST',headers:{...storageHeaders,'Content-Type':'application/octet-stream','x-upsert':'false'},body:file.bytes});
+   if(!uploaded.ok)return response({error:'File upload failed. Please retry.'},502);
+   newFile={path,name:file.name,size:file.bytes.length};data.file=newFile;
+  }else if(!body.remove_file&&validResourcePath(id,priorFile?.path))data.file=priorFile;
+  if(!data.url&&!data.file)return response({error:'Enter an HTTPS resource link or upload a file'},400);
+ }
  if(kind==='campaign'&&!(data.goal>0))return response({error:'Enter a positive fundraising goal'},400);
  if(kind==='task'&&data.dependency){
   if(data.dependency===rowId)return response({error:'A task cannot depend on itself'},400);
@@ -124,7 +157,12 @@ export async function onRequest({request,env}){
   while(cur){if(seen.has(cur.id))return response({error:'Circular task dependency'},400);seen.add(cur.id);cur=map.get(cur.data?.dependency)}
  }
  const value={title,data,updated_at:new Date().toISOString()};
- if(m==='PATCH'){if(!uuid(rowId))return response({error:'Invalid record'},400);const row=(await db(TABLE,filter,'PATCH',value))[0];return row?response(row):response({error:kind==='task'?'Task changed. Refresh and try again.':'Record not found'},kind==='task'?409:404)}
- return response((await db(TABLE,{},'POST',{...value,tracker_id:id,created_by:me.id,kind}))[0],201);
+ let saved;try{
+ if(m==='PATCH'){if(!uuid(rowId))return response({error:'Invalid record'},400);saved=(await db(TABLE,filter,'PATCH',value))[0]}
+ else saved=(await db(TABLE,{},'POST',{...value,tracker_id:id,created_by:me.id,kind}))[0];
+ }catch(err){if(newFile)await removeFile(id,newFile);throw err}
+ if(!saved){if(newFile)await removeFile(id,newFile);return response({error:['task','resource'].includes(kind)?'Record changed. Refresh and try again.':'Record not found'},['task','resource'].includes(kind)?409:404)}
+ if(kind==='resource'&&priorFile&&priorFile.path!==data.file?.path)await removeFile(id,priorFile);
+ return response(saved,m==='PATCH'?200:201);
  }catch{return response({error:'Operations workspace unavailable. Please retry.'},502)}
 }
