@@ -18,3 +18,10 @@ test('calendar escapes content and excludes private descriptions',()=>{
  const ics=calendarText([{id:'test',title:'Meeting\nLOCATION:fake',description:'private',starts_at:'2026-12-04T00:00:00Z',ends_at:'2026-12-05T00:00:00Z',robotics_options:{all_day:true,ftc_key:'2026:TEST'}}]);
  assert.match(ics,/DTSTART;VALUE=DATE:20261204/);assert.match(ics,/SUMMARY:Meeting\\nLOCATION:fake/);assert.ok(!ics.includes('private'));
 });
+
+test('task details retain checklist, attachment links and custom stage IDs without accepting spoofed comments',()=>{
+ const stage='11111111-1111-4111-8111-111111111111';
+ const task=cleanOperation('task',{stage,status:'doing',checklist:[{text:'Review',done:true},{text:'',done:false}],attachments:[{name:'Plan',url:'https://example.com/plan'}],comments:[{author_id:'fake'}]},new Set(),new Set());
+ assert.equal(task.stage,stage);assert.deepEqual(task.checklist,[{text:'Review',done:true}]);assert.equal(task.attachments[0].url,'https://example.com/plan');assert.equal(task.comments,undefined);
+ assert.throws(()=>cleanOperation('task',{attachments:[{url:'javascript:alert(1)'}]},new Set(),new Set()));
+});

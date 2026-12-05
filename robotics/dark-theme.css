@@ -1071,3 +1071,68 @@ body.dw-robotics [data-page=members] .r-members-requests-heading{margin-bottom:1
  body.dw-robotics [data-page=members] .r-members-balanced-footer{margin-top:15px;gap:10px}
  body.dw-robotics .r-main.r-page[data-page=members] .r-members-balanced-footer>:is(.r-members-invite-preview,.r-members-requests){padding:13px!important}
 }
+
+/* Dedicated Trello-inspired Tasks workspace */
+body.dw-robotics [data-page=tasks]{--task-panel:#f8fafb;--task-column:#e9eef0;--task-border:#d3dfe2;--task-text:#102633;--task-muted:#506570;--task-accent:#187755}
+body.dw-robotics.r-theme-dark [data-page=tasks]{--task-panel:#102B40;--task-column:#173750;--task-border:#355E72;--task-text:#F3F8FC;--task-muted:#ABC6D7;--task-accent:#60F1AD}
+body.dw-robotics .r-task-hero{display:flex;align-items:center;justify-content:space-between;gap:15px;background:linear-gradient(110deg,#102b40,#204158);color:#f3f8fc;padding:21px 23px;border-radius:12px;margin-bottom:16px}
+body.dw-robotics .r-task-hero h1{font-size:clamp(28px,3vw,40px);color:#f3f8fc;margin:5px 0}
+body.dw-robotics .r-task-hero p,.dw-robotics .r-task-eyebrow{color:#abc6d7;margin:0;font-size:13px}
+body.dw-robotics .r-task-eyebrow{font-size:11px;font-weight:700;letter-spacing:.04em}
+body.dw-robotics .r-task-hero .r-actions{flex-wrap:wrap;justify-content:flex-end}
+body.dw-robotics .r-task-tabs{display:flex;gap:6px;border-bottom:1px solid var(--task-border);margin-bottom:12px}
+body.dw-robotics .r-task-tabs .r-button{background:transparent!important;color:var(--task-text);border:0!important;border-bottom:2px solid transparent!important;border-radius:8px 8px 0 0;padding:9px 20px}
+body.dw-robotics .r-task-tabs .r-button[aria-pressed=true]{background:#d8f3e9!important;color:#176e53!important;border-bottom-color:#39b78d!important}
+body.dw-robotics .r-task-tools{display:flex;gap:8px;align-items:center}
+body.dw-robotics .r-task-tools>input{flex:1;min-width:0}
+body.dw-robotics .r-task-tools>select{max-width:170px}
+body.dw-robotics .r-task-filters{position:relative;flex:none}
+body.dw-robotics .r-task-filters summary{cursor:pointer;list-style:none}
+body.dw-robotics .r-task-filters summary::-webkit-details-marker{display:none}
+body.dw-robotics .r-task-filter-panel,.dw-robotics .r-task-card-menu-items{position:absolute;inset-inline-end:0;top:calc(100% + 5px);background:var(--task-panel);border:1px solid var(--task-border);border-radius:10px;padding:10px;display:grid;gap:7px;min-width:185px;z-index:20;box-shadow:0 8px 24px #0002}
+body.dw-robotics .r-task-status{font-size:12px;color:var(--task-muted);margin:10px 0;display:flex;align-items:center;gap:8px}
+body.dw-robotics .r-task-board[data-view=board]{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(255px,1fr);grid-template-rows:1fr;gap:12px;align-items:start;overflow-x:auto;padding:2px 2px 18px;min-height:380px}
+body.dw-robotics .r-task-column{min-width:0;min-height:320px;display:flex;flex-direction:column;gap:9px;background:var(--task-column);border:1px solid var(--task-border);border-radius:12px;padding:10px;color:var(--task-text)}
+body.dw-robotics .r-task-column[data-drop=true]{border-color:#39b78d;outline:2px solid #39b78d}
+body.dw-robotics .r-task-column-head{display:flex;align-items:center;gap:8px;padding:3px 2px 8px;border-bottom:3px solid #8da4b5}
+body.dw-robotics .r-task-column[data-stage=doing] .r-task-column-head{border-color:#d2a24c}
+body.dw-robotics .r-task-column[data-stage=done] .r-task-column-head{border-color:#39b98c}
+body.dw-robotics .r-task-column-head h2{font-size:14px;margin:0;overflow-wrap:anywhere}
+body.dw-robotics .r-task-count{font-size:12px;color:var(--task-muted);margin-inline-start:3px}
+body.dw-robotics .r-task-column-head>.r-button{margin-inline-start:auto;min-height:30px;padding:4px 10px}
+body.dw-robotics .r-task-column-body{display:grid;gap:8px;align-content:start;flex:1;min-height:170px}
+body.dw-robotics .r-task-card{position:relative;min-width:0;border:1px solid var(--task-border);background:var(--task-panel);border-radius:9px;padding:12px;display:grid;gap:9px;box-shadow:0 2px 4px #00000009;color:var(--task-text)}
+body.dw-robotics .r-task-card[draggable=true]{cursor:grab}
+body.dw-robotics .r-task-dragging{opacity:.5}
+body.dw-robotics .r-task-tags{display:flex;gap:5px;flex-wrap:wrap;padding-inline-end:22px}
+body.dw-robotics .r-task-department,.dw-robotics .r-task-priority{padding:3px 6px;border-radius:4px;background:#d8f3e9;color:#176e53;font-size:11px;font-weight:600;overflow-wrap:anywhere;max-width:100%}
+body.dw-robotics .r-task-department[data-tint="1"]{background:#dcecf8;color:#245777}
+body.dw-robotics .r-task-department[data-tint="2"]{background:#e8e2f5;color:#5b4085}
+body.dw-robotics .r-task-department[data-tint="3"]{background:#f1e8d5;color:#735514}
+body.dw-robotics .r-task-priority[data-priority=high]{background:#f9e3e0;color:#9c322b}
+body.dw-robotics .r-task-title.r-button{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--task-text)!important;justify-content:flex-start;text-align:start;padding:0 21px 0 0;min-height:0;font-weight:650;white-space:normal;overflow-wrap:anywhere}
+body.dw-robotics .r-task-note{margin:0;font-size:12px;color:var(--task-muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+body.dw-robotics .r-task-dependency{font-size:11px;color:var(--task-muted);overflow-wrap:anywhere}
+body.dw-robotics .r-task-card-footer,.dw-robotics .r-task-card-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:11px;color:var(--task-muted)}
+body.dw-robotics .r-task-card-footer{justify-content:space-between}
+body.dw-robotics .r-task-card-footer .r-avatar{width:27px;height:27px;min-width:27px;flex-basis:27px;font-size:11px}
+body.dw-robotics .r-task-card-meta [data-overdue=true]{background:#f9e3e0;color:#9c322b;border-radius:4px;padding:3px}
+body.dw-robotics .r-task-card-menu{position:absolute;inset-inline-end:7px;top:6px}
+body.dw-robotics .r-task-card-menu summary{cursor:pointer;list-style:none;padding:3px 6px;border-radius:4px}
+body.dw-robotics .r-task-card-menu summary::-webkit-details-marker{display:none}
+body.dw-robotics .r-task-card-menu[open]{z-index:12}
+body.dw-robotics .r-task-card-menu-items{min-width:170px}
+body.dw-robotics .r-task-empty{padding:15px 6px;font-size:12px;text-align:center;color:var(--task-muted)}
+body.dw-robotics .r-task-add.r-button{border:0;background:transparent;color:var(--task-accent);justify-content:flex-start}
+body.dw-robotics .r-task-board:not([data-view=board]){display:grid;gap:8px}
+body.dw-robotics .r-task-list-row{display:grid;grid-template-columns:120px 1fr;gap:8px;align-items:center}
+body.dw-robotics .r-task-list-stage{font-size:13px;color:var(--task-muted);padding:8px}
+body.dw-robotics .r-task-form-section{display:grid;gap:8px;border-top:1px solid var(--r-border);padding-top:12px;min-width:0}
+body.dw-robotics .r-task-form-section h3{margin:0;font-size:15px}
+body.dw-robotics .r-task-form-items{display:grid;gap:6px}
+body.dw-robotics .r-task-check-row{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:6px}
+body.dw-robotics .r-task-check-row input[type=checkbox]{width:18px;height:18px;min-height:0}
+body.dw-robotics .r-task-attachment-row{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;min-width:0}
+body.dw-robotics .r-task-comment{padding:8px;border:1px solid var(--r-border);border-radius:8px;display:grid;gap:3px}
+body.dw-robotics .r-task-comment p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:760px){body.dw-robotics .r-task-hero{padding:13px;align-items:flex-start;flex-wrap:wrap}body.dw-robotics .r-task-hero .r-actions{justify-content:flex-start}body.dw-robotics .r-task-tools{flex-wrap:wrap}body.dw-robotics .r-task-tools>input{flex-basis:100%}body.dw-robotics .r-task-tools>select{flex:1;max-width:none;min-width:0}body.dw-robotics .r-task-board[data-view=board]{grid-auto-columns:minmax(250px,85%);scroll-snap-type:x proximity}body.dw-robotics .r-task-column{scroll-snap-align:start}body.dw-robotics .r-task-attachment-row{grid-template-columns:1fr;gap:5px}body.dw-robotics .r-task-list-row{grid-template-columns:1fr}}

@@ -20,7 +20,7 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
  try{
   for(const viewport of [{width:390,height:844},{width:1440,height:900}]){
    const tracker={id,name:'FTC #1234 · Test Team · 2026–27',currency:'USD',budget:3000,role:'owner',members:[{id:uid,name:'Test',role:'owner'}],memberCount:1};
-   const records=[{id:'department-mechanics',tracker_id:id,kind:'department',title:'Mechanics',amount:0,status:'recorded',member_ids:[],date:'2026-12-01'}];let empty=false,multi=false;const events=[],joinRequests=[{id:'request-one',direction:'incoming',status:'pending',team_name:tracker.name,applicant_name:'Example applicant',unread:true},{id:'request-other',direction:'incoming',status:'pending',team_name:'FTC #5678 · Second Team · 2026–27',applicant_name:'Other applicant',unread:true}];const second={...tracker,id:'33333333-3333-4333-8333-333333333333',name:'FTC #5678 · Second Team · 2026–27',budget:2000};
+   const records=[{id:'department-mechanics',tracker_id:id,kind:'department',title:'Mechanics',amount:0,status:'recorded',member_ids:[],date:'2026-12-01'}];let empty=false,multi=false;const events=[],taskRows=[],taskColumns=[],joinRequests=[{id:'request-one',direction:'incoming',status:'pending',team_name:tracker.name,applicant_name:'Example applicant',unread:true},{id:'request-other',direction:'incoming',status:'pending',team_name:'FTC #5678 · Second Team · 2026–27',applicant_name:'Other applicant',unread:true}];const second={...tracker,id:'33333333-3333-4333-8333-333333333333',name:'FTC #5678 · Second Team · 2026–27',budget:2000};
    const ctx=await browser.newContext({viewport,locale:'en-US',serviceWorkers:'block'});
    let releaseStartup;const startupGate=new Promise(resolve=>{releaseStartup=resolve});let firstTrackers=true;
    await ctx.route('https://esm.sh/**',r=>r.fulfill({contentType:'text/javascript',body:'export function createClient(){return {auth:{getSession:async()=>({data:{session:{user:{id:"'+uid+'",email:"test@example.test",user_metadata:{doweo_experience:"'+(viewport.width<760?'both':'robotics')+'"}},access_token:"test"}}}),onAuthStateChange:()=>({}),signOut:async()=>({})}}}'}));
@@ -34,6 +34,7 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
     else if(path==='profile')data={displayName:'Test Profile',username:'test_profile',bio:'Team member'};
     else if(path==='robotics-join-requests'&&method==='GET')data={requests:joinRequests};
     else if(path==='robotics-join-requests/request-one/approve'&&method==='POST'){joinRequests[0].status='approved';data={ok:true};}
+    else if(path==='robotics-operations'){const kind=new URL(r.request().url()).searchParams.get('kind'),items=kind==='task_column'?taskColumns:taskRows;if(method==='GET')data=items;else{const body=r.request().postDataJSON();if(method==='POST'){data={id:kind==='task_column'?'44444444-4444-4444-8444-444444444444':'55555555-5555-4555-8555-555555555555',title:body.title,data:body.data||{},updated_at:'2026-12-04T12:00:00Z'};items.push(data)}else if(method==='PATCH'){data=items.find(x=>x.id===body.id);data.data={...data.data,...body.data};if(body.title)data.title=body.title;}else data={ok:true}}}
     else if(path==='notification-preferences')data={expenses:true,payments:true,messages:true,mentions:true,reminders:true,...(method==='PATCH'?r.request().postDataJSON():{})};
     else if(path==='trackers'){if(firstTrackers){firstTrackers=false;await startupGate}data=empty?[]:multi?[tracker,second]:[tracker];}
     else if(path==='trackers/'+id&&method==='PATCH'){Object.assign(tracker,r.request().postDataJSON());data=tracker}
@@ -299,6 +300,27 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    assert.equal(await page.locator('.r-roster-line').count(),0);
    await page.getByLabel('Search members',{exact:true}).fill('');
    assert.equal(await page.locator('.r-roster-line').count(),1);
+   await page.goto(origin+'/robotics/?team='+id+'#tasks');
+   await page.locator('.r-task-board[data-view=board] .r-task-column[data-stage=todo]').waitFor();
+   await page.getByText('0 tasks · 0 completed',{exact:true}).waitFor();
+   assert.equal(await page.locator('.r-task-column').count(),3);
+   await page.getByRole('button',{name:'+ Add column',exact:true}).click();
+   await page.locator('dialog input[name=column-name]').fill('Review');
+   await page.locator('dialog').getByRole('button',{name:'Save',exact:true}).click();
+   await page.locator('.r-task-column[data-stage="44444444-4444-4444-8444-444444444444"]').waitFor();
+   await page.locator('.r-task-column[data-stage=todo]').getByRole('button',{name:'+ Add task',exact:true}).click();
+   await page.locator('dialog input[name=title]').fill('Review documentation');
+   await page.getByRole('button',{name:'+ Add checklist item',exact:true}).click();
+   await page.locator('dialog input[name=check-text]').fill('Read draft');
+   await page.locator('dialog').getByRole('button',{name:'Save',exact:true}).click();
+   await page.locator('.r-task-column[data-stage=todo]').getByRole('button',{name:'Review documentation',exact:true}).waitFor();
+   assert.equal(taskRows[0].data.checklist[0].text,'Read draft');
+   await page.getByLabel('Task options · Review documentation',{exact:true}).click();
+   await page.getByLabel('Move task · Review documentation',{exact:true}).selectOption('doing');
+   await page.locator('.r-task-column[data-stage=doing]').getByRole('button',{name:'Review documentation',exact:true}).waitFor();
+   assert.equal(taskRows[0].data.status,'doing');
+   await page.getByRole('button',{name:'List',exact:true}).click();
+   await page.locator('.r-task-board[data-view=list] .r-task-list-row').waitFor();
    await page.goto(origin+'/robotics/?team='+id+'#teams');
    await page.reload({waitUntil:'domcontentloaded'});
    await page.getByRole('heading',{name:'Test Team',exact:true}).waitFor();

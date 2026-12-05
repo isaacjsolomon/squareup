@@ -14,7 +14,7 @@ const recordKinds=['task','campaign','correspondence','announcement','resource',
 export function cleanOperation(kind,raw,memberIds,deptNames){
  const d=raw&&typeof raw==='object'?raw:{},desc=text(d.notes,4000),assignee=memberIds.has(d.assignee)?d.assignee:'',department=deptNames.has(d.department)?d.department:'';
  switch(kind){
- case 'task':return {notes:desc,assignee,department,due:day(d.due),priority:choice(d.priority,['low','normal','high'],'normal'),status:choice(d.status,['todo','doing','done'],'todo'),dependency:uuid(d.dependency)?d.dependency:''};
+ case 'task':return {notes:desc,assignee,department,due:day(d.due),priority:choice(d.priority,['low','normal','high'],'normal'),status:choice(d.status,['todo','doing','done'],'todo'),dependency:uuid(d.dependency)?d.dependency:'',stage:uuid(d.stage)?d.stage:'',checklist:(Array.isArray(d.checklist)?d.checklist:[]).slice(0,50).map(x=>({text:text(x?.text,240),done:x?.done===true})).filter(x=>x.text),attachments:(Array.isArray(d.attachments)?d.attachments:[]).slice(0,20).map(x=>({name:text(x?.name,160),url:https(x?.url)})).filter(x=>x.url)};
  case 'campaign':return {notes:desc,goal:number(d.goal),raised:number(d.raised),due:day(d.due),status:choice(d.status,['active','completed','paused'],'active'),url:https(d.url)};
  case 'correspondence':return {notes:desc,organization:text(d.organization,160),assignee,status:choice(d.status,['open','waiting','closed'],'open'),due:day(d.due),category:choice(d.category,['sponsor','supplier','outreach','other'],'other')};
  case 'announcement':return {notes:desc,department,pinned:d.pinned===true,publish_at:iso(d.publish_at)};
@@ -67,6 +67,16 @@ export async function onRequest({request,env}){
   if(prior)await db(TABLE,{...filter,id:'eq.'+prior.id},'PATCH',value);else await db(TABLE,{},'POST',{...value,tracker_id:id,created_by:me.id,kind:'calendar'});
   return response({active:true,token},201);
  }
+ if(kind==='task_column'){
+  const columns=await rowsFor(id,'task_column');
+  if(m==='GET')return response(columns.reverse());
+  if(!access.manage)return response({error:'Manager access required'},403);
+  if(m!=='POST')return response({error:'Method not allowed'},405);
+  const title=text(body.title,50);if(!title)return response({error:'Enter a column name'},400);
+  if(columns.length>=12)return response({error:'Up to 12 additional columns are supported'},400);
+  if(['to do','in progress','done',...columns.map(x=>x.title.toLowerCase())].includes(title.toLowerCase()))return response({error:'Column already exists'},409);
+  return response((await db(TABLE,{},'POST',{tracker_id:id,created_by:me.id,kind,title,data:{}}))[0],201);
+ }
  if(!kinds.has(kind))return response({error:'Unknown section'},400);
  const depts=await deptsFor(id),deptNames=new Set(depts.map(x=>x.title)),myDepts=new Set(depts.filter(x=>(x.funding_meta?.member_ids||[]).includes(me.id)).map(x=>x.title));
  if(m==='GET'){
@@ -79,7 +89,14 @@ export async function onRequest({request,env}){
  const rowId=body.id,filter={id:'eq.'+rowId,tracker_id:'eq.'+id,kind:'eq.'+kind};
  if(m==='DELETE'){if(!uuid(rowId))return response({error:'Invalid record'},400);if(kind==='archive')return response({error:'Archives are immutable'},400);await db(TABLE,filter,'DELETE');return response({ok:true})}
  if(!['POST','PATCH'].includes(m))return response({error:'Method not allowed'},405);
- const title=text(body.title,160);if(!title)return response({error:'Enter a title'},400);
+ let existing=null;
+ if(kind==='task'&&m==='PATCH'){
+  if(!uuid(rowId))return response({error:'Invalid record'},400);
+  existing=(await db(TABLE,filter))[0];if(!existing)return response({error:'Record not found'},404);
+  if(body.expected_updated_at&&body.expected_updated_at!==existing.updated_at)return response({error:'Task was changed by another member. Reopen it and try again.'},409);
+  filter.updated_at='eq.'+existing.updated_at;
+ }
+ const title=text(body.title??existing?.title,160);if(!title)return response({error:'Enter a title'},400);
  if(kind==='archive'){
   if(m!=='POST')return response({error:'Archives are immutable'},400);
   const finance=await db('doweo_robotics_records',{tracker_id:'eq.'+id,select:'kind,title,department,amount,status,date',limit:1000});
@@ -91,7 +108,13 @@ export async function onRequest({request,env}){
   return response((await db(TABLE,{},'POST',{tracker_id:id,created_by:me.id,kind,title,data:snapshot}))[0],201);
  }
  const memberIds=new Set([access.tracker.owner_id,...(await membersFor(id)).map(x=>x.user_id)]);let data;
- try{data=cleanOperation(kind,body.data,memberIds,deptNames)}catch(err){return response({error:err.message},400)}
+ try{data=cleanOperation(kind,kind==='task'?{...existing?.data,...body.data}:body.data,memberIds,deptNames)}catch(err){return response({error:err.message},400)}
+ if(kind==='task'){
+  if(data.stage){const columns=await rowsFor(id,'task_column');if(!columns.some(c=>c.id===data.stage))return response({error:'Choose a column in this team'},400);data.status='doing'}
+  data.comments=Array.isArray(existing?.data?.comments)?existing.data.comments:[];
+  const comment=text(body.comment,1200);
+  if(comment){if(data.comments.length>=100)return response({error:'Comment limit reached'},400);data.comments=[...data.comments,{id:crypto.randomUUID(),author_id:me.id,text:comment,created_at:new Date().toISOString()}]}
+ }
  if(kind==='resource'&&!data.url)return response({error:'Enter an HTTPS resource link'},400);
  if(kind==='campaign'&&!(data.goal>0))return response({error:'Enter a positive fundraising goal'},400);
  if(kind==='task'&&data.dependency){
@@ -101,7 +124,7 @@ export async function onRequest({request,env}){
   while(cur){if(seen.has(cur.id))return response({error:'Circular task dependency'},400);seen.add(cur.id);cur=map.get(cur.data?.dependency)}
  }
  const value={title,data,updated_at:new Date().toISOString()};
- if(m==='PATCH'){if(!uuid(rowId))return response({error:'Invalid record'},400);const row=(await db(TABLE,filter,'PATCH',value))[0];return row?response(row):response({error:'Record not found'},404)}
+ if(m==='PATCH'){if(!uuid(rowId))return response({error:'Invalid record'},400);const row=(await db(TABLE,filter,'PATCH',value))[0];return row?response(row):response({error:kind==='task'?'Task changed. Refresh and try again.':'Record not found'},kind==='task'?409:404)}
  return response((await db(TABLE,{},'POST',{...value,tracker_id:id,created_by:me.id,kind}))[0],201);
  }catch{return response({error:'Operations workspace unavailable. Please retry.'},502)}
 }
