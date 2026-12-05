@@ -32,3 +32,6 @@ test('resource upload validates size and extension and keeps bytes',()=>{
  assert.throws(()=>decodeResourceFile({name:'large.pdf',base64:'A'.repeat(13981020)}));
  assert.equal(cleanOperation('resource',{file:{path:'foreign'}},new Set(),new Set()).file,undefined);
 });
+
+
+test('task timeline dates persist, remain optional, and reject backwards ranges',()=>{const clean=d=>cleanOperation('task',d,new Set(),new Set());assert.equal(clean({start:'2026-12-05',due:'2026-12-07'}).start,'2026-12-05');assert.equal(clean({due:'2026-12-07'}).start,'');assert.equal(clean({start:'2026-12-05'}).due,'');assert.throws(()=>clean({start:'2026-12-08',due:'2026-12-07'}),/Start date/)});

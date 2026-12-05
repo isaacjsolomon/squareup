@@ -1619,3 +1619,67 @@ body.dw-robotics [data-page=overview] .r-wide-recent .r-home-empty{margin:8px 0 
  body.dw-robotics [data-page=overview] .r-greeting-icon{width:34px;height:34px;flex-basis:34px}
 }
 @media(max-width:380px){body.dw-robotics [data-page=overview] .r-wide-hero .r-wide-team-tag{display:inline-block;margin-bottom:4px}}
+
+
+/* Timeline-first Gantt workspace, with a narrow department rail and real date positions. */
+body.dw-robotics .r-task-tools>select{max-width:190px}
+body.dw-robotics .r-task-hero:has(+.r-task-tabs [data-view=timeline][aria-pressed=true]){background:transparent;color:var(--task-text);padding:10px 0 12px;margin-bottom:5px;border-radius:0}
+body.dw-robotics .r-task-hero:has(+.r-task-tabs [data-view=timeline][aria-pressed=true]) h1{color:var(--task-text)}
+body.dw-robotics .r-task-hero:has(+.r-task-tabs [data-view=timeline][aria-pressed=true]) :is(p,.r-task-eyebrow){color:var(--task-muted)}
+body.dw-robotics .r-task-board[data-view=timeline]{display:block;min-width:0}
+body.dw-robotics .r-gantt-card{background:var(--task-panel);border:1px solid var(--task-border);border-radius:12px;min-width:0;color:var(--task-text);overflow:hidden}
+body.dw-robotics .r-gantt-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 12px;border-bottom:1px solid var(--task-border)}
+body.dw-robotics .r-gantt-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px}
+body.dw-robotics .r-gantt-tools .r-button,body.dw-robotics .r-gantt-tools select{min-height:34px;padding:5px 10px;font-size:12px}
+body.dw-robotics .r-gantt-scroll{overflow:auto;max-width:100%}
+body.dw-robotics .r-gantt-grid{--gantt-label:158px;min-width:calc(var(--gantt-label) + 900px);direction:ltr}
+body.dw-robotics .r-gantt-header,body.dw-robotics .r-gantt-row{display:grid;grid-template-columns:var(--gantt-label) minmax(0,1fr);min-width:0;border-bottom:1px solid var(--task-border)}
+body.dw-robotics .r-gantt-label{position:sticky;left:0;z-index:5;background:var(--task-panel);border-right:1px solid var(--task-border);padding:10px;display:flex;align-items:center;font-size:12px;font-weight:650;min-width:0}
+body.dw-robotics .r-gantt-header-label{align-items:flex-end}
+body.dw-robotics .r-gantt-head-time{min-width:0}
+body.dw-robotics .r-gantt-months,body.dw-robotics .r-gantt-weeks,body.dw-robotics .r-gantt-days{display:flex;min-width:0;border-bottom:1px solid var(--task-border)}
+body.dw-robotics .r-gantt-months span,body.dw-robotics .r-gantt-weeks span,body.dw-robotics .r-gantt-days span{flex:0 0 auto;min-width:0;box-sizing:border-box;overflow:hidden;white-space:nowrap;text-align:center;padding:8px 2px;border-right:1px solid var(--task-border);font-size:11px}
+body.dw-robotics .r-gantt-months span{text-align:left;padding-left:10px;font-weight:750;font-size:13px}
+body.dw-robotics .r-gantt-days span{padding:5px 0;color:var(--task-muted);font-size:10px}
+body.dw-robotics .r-gantt-days span[data-today=true]{background:#c9f2dd;color:#124934;font-weight:750}
+body.dw-robotics .r-gantt-body{position:relative;min-width:0}
+body.dw-robotics .r-gantt-track{position:relative;min-width:0;background-image:linear-gradient(to right,var(--task-border) 1px,transparent 1px),linear-gradient(to right,color-mix(in srgb,var(--task-border) 38%,transparent) 1px,transparent 1px);background-size:var(--gantt-week) 100%,var(--gantt-day) 100%;background-position:left top}
+body.dw-robotics .r-gantt-task-track{height:46px;box-sizing:border-box}
+body.dw-robotics .r-gantt-row{border-bottom:0;box-shadow:inset 0 -1px var(--task-border)}
+body.dw-robotics .r-gantt-group{min-height:32px}
+body.dw-robotics .r-gantt-group .r-gantt-label{box-shadow:inset 0 -1px var(--task-border)}
+body.dw-robotics .r-gantt-department.r-button{display:flex;gap:6px;align-items:center;text-align:left;min-width:0;width:100%;padding:0;min-height:30px;border:0!important;background:transparent!important;box-shadow:none!important;color:var(--task-text)!important;font-size:12px;white-space:normal}
+body.dw-robotics .r-gantt-department>span:nth-child(2){flex:1;overflow-wrap:anywhere}
+body.dw-robotics .r-gantt-department small{color:var(--task-muted);font-size:10px}
+body.dw-robotics .r-gantt-department>i{width:13px;height:10px;border-radius:2px;background:var(--gantt-ink);flex:none}
+body.dw-robotics :is(.r-gantt-department,.r-gantt-bar)[data-tint=mint]{--gantt-fill:#a7ebcd;--gantt-ink:#197650;--gantt-text:#0b3d2c}
+body.dw-robotics :is(.r-gantt-department,.r-gantt-bar)[data-tint=blue]{--gantt-fill:#245e85;--gantt-ink:#245e85;--gantt-text:#fff}
+body.dw-robotics :is(.r-gantt-department,.r-gantt-bar)[data-tint=navy]{--gantt-fill:#18366b;--gantt-ink:#18366b;--gantt-text:#fff}
+body.dw-robotics :is(.r-gantt-department,.r-gantt-bar)[data-tint=slate]{--gantt-fill:#c5dbe5;--gantt-ink:#4a7387;--gantt-text:#173750}
+body.dw-robotics .r-gantt-bar.r-button{position:absolute;z-index:3;top:8px;height:30px;min-height:30px;min-width:0;max-width:none;padding:0 6px;gap:5px;display:flex;align-items:center;justify-content:flex-start;border:0!important;border-radius:7px;background:var(--gantt-fill)!important;color:var(--gantt-text)!important;overflow:hidden;font-size:12px;box-shadow:none;white-space:nowrap}
+body.dw-robotics .r-gantt-bar>span,body.dw-robotics .r-gantt-bar>small{position:relative;z-index:1}
+body.dw-robotics .r-gantt-bar-title{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;text-align:left}
+body.dw-robotics .r-gantt-task-state{font-size:14px;flex:none}
+body.dw-robotics .r-gantt-percent{font-size:10px;color:inherit;flex:none}
+body.dw-robotics .r-gantt-progress{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--gantt-ink) 23%,transparent);pointer-events:none}
+body.dw-robotics .r-gantt-bar.r-gantt-point{padding:0;justify-content:center}
+body.dw-robotics .r-gantt-bar:has(.r-gantt-point-diamond){top:17px;height:12px;min-height:12px;transform:translateX(-50%) rotate(45deg);border-radius:2px;overflow:visible}
+body.dw-robotics .r-gantt-point-diamond{font-size:9px;transform:rotate(-45deg)}
+body.dw-robotics .r-gantt-point-label{position:absolute;top:15px;margin-left:10px;font-size:12px;line-height:16px;font-weight:600;max-width:20%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;z-index:2}
+body.dw-robotics .r-gantt-point-label-end{transform:translateX(-100%);margin-left:-9px}
+body.dw-robotics .r-gantt-today-line{position:absolute;top:0;bottom:0;border-left:1px dashed #24b886;z-index:2;pointer-events:none}
+body.dw-robotics .r-gantt-today-line span{position:absolute;top:1px;left:0;transform:translateX(-50%);font-size:10px;font-weight:700;background:#60f1ad;color:#102b40;padding:2px 5px;border-radius:5px}
+body.dw-robotics .r-gantt-dependencies{position:absolute;left:var(--gantt-label);width:calc(100% - var(--gantt-label));top:0;height:100%;pointer-events:none;color:var(--task-muted);z-index:2;overflow:visible}
+body.dw-robotics .r-gantt-event.r-button{position:absolute;z-index:3;display:flex;gap:6px;align-items:center;min-height:22px;padding:0 4px;border:0!important;background:transparent!important;color:var(--task-text)!important;box-shadow:none;font-size:11px;max-width:19%;white-space:nowrap}
+body.dw-robotics .r-gantt-event i{width:9px;height:9px;transform:rotate(45deg);background:#60f1ad;border:1px solid #197650;flex:none}
+body.dw-robotics .r-gantt-event span{overflow:hidden;text-overflow:ellipsis}
+body.dw-robotics .r-gantt-event-end{transform:translateX(-100%)}
+body.dw-robotics .r-gantt-no-events{font-size:11px;color:var(--task-muted);padding:16px;display:block}
+body.dw-robotics .r-gantt-collapsed{height:32px}
+body.dw-robotics .r-gantt-empty{height:72px;display:flex;align-items:center;padding:10px;font-size:12px;color:var(--task-muted)}
+body.dw-robotics .r-gantt-undated{padding:12px;border-top:1px solid var(--task-border)}
+body.dw-robotics .r-gantt-undated summary{cursor:pointer;font-size:13px;font-weight:650}
+body.dw-robotics .r-gantt-undated .r-button{margin:8px 6px 0 0;font-size:12px}
+body.dw-robotics .r-gantt-note{font-size:11px;color:var(--task-muted);padding:10px 12px;margin:0}
+body.dw-robotics.r-theme-dark :is(.r-gantt-department,.r-gantt-bar)[data-tint=navy]{--gantt-fill:#466da5;--gantt-ink:#466da5}
+@media(max-width:760px){body.dw-robotics .r-task-tools>select{max-width:none;min-width:0}body.dw-robotics .r-gantt-grid{--gantt-label:120px;min-width:calc(var(--gantt-label) + 790px)}body.dw-robotics .r-gantt-toolbar{padding:8px}body.dw-robotics .r-gantt-label{padding:6px}body.dw-robotics .r-gantt-department.r-button{font-size:11px}}
