@@ -28,6 +28,7 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await ctx.route(origin+'/api/**',async r=>{
     const path=new URL(r.request().url()).pathname.slice(5),method=r.request().method();let data=[];
     if(path==='ftc-directory'){const q=new URL(r.request().url()).searchParams;if(q.get('mode')==='events')data={season:2026,total:1,page:1,countries:['United States'],regions:['USNY'],types:['Qualifier'],events:[{code:'TESTQUAL',name:'Example FTC Qualifier',type:'Qualifier',region:'USNY',country:'United States',city:'New York',state:'New York',venue:'Example Venue',start:'2099-05-01',end:'2099-05-01'}]};else if(q.get('mode')==='roster')data={season:2026,page:1,pageTotal:1,teams:[{team_number:1234,name:'Test Team'}]};else data={teams:[]};}
+    else if(path==='events/import-ftc'&&method==='POST'){const body=r.request().postDataJSON();assert.equal(body.tracker_id,id);assert.equal(body.season,2026);assert.equal(body.code,'TESTQUAL');const existing=events.find(x=>x.robotics_options?.ftc_key==='2026:TESTQUAL');const event=existing||{id:'event-ftc',tracker_id:id,created_by:uid,title:'Example FTC Qualifier',location:'Example Venue, New York',starts_at:'2099-05-01T00:00:00Z',ends_at:'2099-05-02T00:00:00Z',robotics_options:{category:'competition',all_day:true,ftc_key:'2026:TESTQUAL',ftc_code:'TESTQUAL',ftc_season:2026,ftc_start:'2099-05-01',ftc_end:'2099-05-01'}};if(!existing)events.push(event);data={event,already_added:!!existing}}
     else if(path==='events'&&method==='GET')data=events;
     else if(path==='events'&&method==='POST'){data={...r.request().postDataJSON(),id:'event-'+(events.length+1),created_by:uid};events.push(data)}
     else if(path==='profile')data={displayName:'Test Profile',username:'test_profile',bio:'Team member'};
@@ -139,11 +140,21 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await page.locator('.r-event-section').filter({hasText:'Team Events'}).click();
    await page.locator('.r-schedule-row').filter({hasText:'Build session'}).waitFor();
    assert.equal(await page.locator('.r-schedule-row').filter({hasText:'Mentoring workshop'}).count(),0);
+   await page.locator('.r-event-section').filter({hasText:'Competitions'}).click();
+   await page.locator('.r-ftc-event-row').filter({hasText:'Example FTC Qualifier'}).click();
+   await page.locator('dialog').getByRole('button',{name:'Add to dashboard',exact:true}).click();
+   await page.locator('dialog').getByRole('button',{name:'Added to dashboard',exact:true}).waitFor();
+   assert.equal(events.filter(x=>x.robotics_options?.ftc_key==='2026:TESTQUAL').length,1);
+   await page.locator('dialog').getByRole('button',{name:'Close',exact:true}).click();
+   await page.locator('.r-ftc-event-row').filter({hasText:'Example FTC Qualifier'}).click();
+   assert.equal(await page.locator('dialog').getByRole('button',{name:'Added to dashboard',exact:true}).isDisabled(),true);
+   await page.locator('dialog').getByRole('button',{name:'Close',exact:true}).click();
    assert.equal(await page.locator('.r-sidebar-nav .r-finance-nav').count(),1);
    assert.equal(await page.locator('.r-sidebar-nav').getByRole('button',{name:'Purchases',exact:true}).count(),0);
    assert.equal(await page.locator('.r-sidebar-nav').getByRole('button',{name:'Outreach',exact:true}).count(),0);
    if(viewport.width<760)await page.locator('.r-mobile-nav').getByRole('button',{name:'Overview',exact:true}).click();else await page.locator('.r-sidebar-nav').getByRole('button',{name:'Overview',exact:true}).click();
    await page.getByRole('heading',{name:'Test Team',exact:true}).waitFor();
+   await page.locator('.r-schedule-row').filter({hasText:'Example FTC Qualifier'}).waitFor();
    if(viewport.width<760)await page.locator('.r-mobile-nav .r-finance-nav').click();else await page.locator('.r-sidebar-nav .r-finance-nav').click();
    assert.equal(await page.locator('.r-department-tile').count(),1,'only created departments are shown');
    await page.getByRole('button',{name:'Add department',exact:true}).click();
