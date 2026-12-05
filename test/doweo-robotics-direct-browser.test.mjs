@@ -20,7 +20,7 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
  try{
   for(const viewport of [{width:390,height:844},{width:1440,height:900}]){
    const tracker={id,name:'FTC #1234 · Test Team · 2026–27',currency:'USD',budget:3000,role:'owner',members:[{id:uid,name:'Test',role:'owner'}],memberCount:1};
-   const records=[{id:'department-mechanics',tracker_id:id,kind:'department',title:'Mechanics',amount:0,status:'recorded',member_ids:[],date:'2026-12-01'}];let empty=false,multi=false;const events=[],taskRows=[],taskColumns=[],joinRequests=[{id:'request-one',direction:'incoming',status:'pending',team_name:tracker.name,applicant_name:'Example applicant',unread:true},{id:'request-other',direction:'incoming',status:'pending',team_name:'FTC #5678 · Second Team · 2026–27',applicant_name:'Other applicant',unread:true}];const second={...tracker,id:'33333333-3333-4333-8333-333333333333',name:'FTC #5678 · Second Team · 2026–27',budget:2000};
+   const records=[{id:'department-mechanics',tracker_id:id,kind:'department',title:'Mechanics',amount:0,status:'recorded',member_ids:[],date:'2026-12-01'}];let empty=false,multi=false;const events=[],taskRows=[],taskColumns=[],duesData={fees:[{id:'season',name:'Season participation fee',cents:55000}],payments:[],waivers:[]};let duesRevision=0;const joinRequests=[{id:'request-one',direction:'incoming',status:'pending',team_name:tracker.name,applicant_name:'Example applicant',unread:true},{id:'request-other',direction:'incoming',status:'pending',team_name:'FTC #5678 · Second Team · 2026–27',applicant_name:'Other applicant',unread:true}];const second={...tracker,id:'33333333-3333-4333-8333-333333333333',name:'FTC #5678 · Second Team · 2026–27',budget:2000};
    const ctx=await browser.newContext({viewport,locale:'en-US',serviceWorkers:'block'});
    let releaseStartup;const startupGate=new Promise(resolve=>{releaseStartup=resolve});let firstTrackers=true;
    await ctx.route('https://esm.sh/**',r=>r.fulfill({contentType:'text/javascript',body:'export function createClient(){return {auth:{getSession:async()=>({data:{session:{user:{id:"'+uid+'",email:"test@example.test",user_metadata:{doweo_experience:"'+(viewport.width<760?'both':'robotics')+'"}},access_token:"test"}}}),onAuthStateChange:()=>({}),signOut:async()=>({})}}}'}));
@@ -34,6 +34,10 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
     else if(path==='profile')data={displayName:'Test Profile',username:'test_profile',bio:'Team member'};
     else if(path==='robotics-join-requests'&&method==='GET')data={requests:joinRequests};
     else if(path==='robotics-join-requests/request-one/approve'&&method==='POST'){joinRequests[0].status='approved';data={ok:true};}
+    else if(path==='robotics-operations'&&new URL(r.request().url()).searchParams.get('kind')==='dues'){
+     if(method==='POST'){const body=r.request().postDataJSON();assert.equal(body.revision,duesRevision);if(body.action==='payment'){assert.equal(body.member,uid);assert.equal(body.fee,'season');duesData.payments.push({id:'dues-payment-one',fee:body.fee,member:body.member,cents:body.cents,date:body.date,method:body.method,receipt:body.receipt,notes:body.notes});}else throw Error('Unexpected dues action');duesRevision++}
+     const collected=duesData.payments.reduce((n,p)=>n+p.cents,0);data={season:'2026–27',revision:duesRevision,data:duesData,roster:[uid],summary:{expected:55000,collected,outstanding:55000-collected,fullyPaid:collected===55000?1:0,waived:0,members:1,monthly:{},seasonFee:55000}};
+    }
     else if(path==='robotics-operations'){const kind=new URL(r.request().url()).searchParams.get('kind'),items=kind==='task_column'?taskColumns:taskRows;if(method==='GET')data=items;else{const body=r.request().postDataJSON();if(method==='POST'){data={id:kind==='task_column'?'44444444-4444-4444-8444-444444444444':'55555555-5555-4555-8555-555555555555',title:body.title,data:body.data||{},updated_at:'2026-12-04T12:00:00Z'};items.push(data)}else if(method==='PATCH'){data=items.find(x=>x.id===body.id);data.data={...data.data,...body.data};if(body.title)data.title=body.title;}else data={ok:true}}}
     else if(path==='notification-preferences')data={expenses:true,payments:true,messages:true,mentions:true,reminders:true,...(method==='PATCH'?r.request().postDataJSON():{})};
     else if(path==='trackers'){if(firstTrackers){firstTrackers=false;await startupGate}data=empty?[]:multi?[tracker,second]:[tracker];}
@@ -127,6 +131,24 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await page.goBack();await page.getByRole('heading',{name:'Test Team',exact:true}).waitFor();
    await page.waitForFunction(()=>document.querySelector('.r-hero-metric')?.textContent==='$2,650.00');
    assert.equal(await page.locator('.r-hero-metric').textContent(),'$2,650.00');
+   await page.goto(origin+'/robotics/?team='+id+'#dues');
+   await page.getByRole('heading',{name:'Team Dues',exact:true}).waitFor();
+   await page.locator('.r-dues-table').waitFor();
+   assert.equal(await page.locator('.r-finance-tabs').getByRole('button',{name:'Reports',exact:true}).count(),0);
+   await page.locator('.r-dues-table').getByRole('button',{name:'Log payment',exact:true}).click();
+   await page.locator('dialog input[name=dues-amount]').fill('200');
+   await page.locator('dialog').getByRole('button',{name:'Save',exact:true}).click();
+   await page.locator('dialog').waitFor({state:'detached'});
+   await page.locator('.r-dues-table [data-state=partial]').waitFor();
+   assert.equal(duesData.payments[0].cents,20000);
+   assert.match(await page.locator('.r-dues-table tbody').textContent(),/\$350\.00/);
+   await page.reload({waitUntil:'domcontentloaded'});
+   await page.locator('.r-dues-table [data-state=partial]').waitFor();
+   await page.locator('.r-finance-tabs').getByRole('button',{name:'Overview',exact:true}).click();
+   await page.locator('.r-dues-funding').getByText('$200.00',{exact:true}).first().waitFor();
+   await page.goto(origin+'/robotics/?team='+id+'#overview');
+   await page.getByRole('heading',{name:'Test Team',exact:true}).waitFor();
+
    assert.equal(await page.locator('.r-mobile-nav').isVisible(),viewport.width<760);
    assert.equal(await page.locator('.r-top-tabs').count(),0);
    assert.equal(await page.locator('.r-team-switch select').isVisible(),true);
