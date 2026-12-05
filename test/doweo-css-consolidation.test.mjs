@@ -308,7 +308,9 @@ test('smart inbox categories, preferences, unread filters and seven-day digest',
 
 test('Robotics editorial chat uses an external stylesheet isolated from personal DoWeo',()=>{
  const chat=read('robotics/editorial-chat.css');
- assert.ok(html.includes('<link rel="stylesheet" href="/robotics/editorial-chat.css?v=2">'));
+ assert.ok(html.includes('<link rel="stylesheet" href="/robotics/editorial-chat.css?v=2-inter">'));
+ assert.match(chat,/font-family:Inter,[^;{}]+sans-serif!important/);
+ assert.doesNotMatch(chat,/font-family:[^;{}]*(?:Georgia|Times New Roman)/i);
  assert.ok(html.includes("if(roboticsChatRoute)document.documentElement.classList.add('dw-robotics-editorial-chat')"));
  const rules=[...chat.matchAll(/([^{}]+)\{[^{}]*\}/g)];
  assert.ok(rules.length>=10);
@@ -330,4 +332,15 @@ test('Robotics team conversation logos are scoped to Robotics and validated',()=
  assert.ok(html.includes('applyRoboticsConversationLogo(b.firstElementChild,x)'));
  assert.ok(html.includes('applyRoboticsConversationLogo(face,x)'));
  assert.ok(html.includes('applyRoboticsConversationLogo(el,x)'));
+});
+
+
+test('Robotics uses Inter for headings and financial figures in both themes',()=>{
+ const robotics=read('robotics/index.html'), light=read('robotics/app.css'), dark=read('robotics/dark-theme.css');
+ assert.match(robotics,/fonts\.googleapis\.com\/css2\?family=Inter:wght@400;500;600;700;800;900/);
+ for(const css of [light,dark]){
+   assert.doesNotMatch(css,/font-family:[^;{}]*(?:Georgia|Times New Roman)|var\(--r-serif\)/i);
+   assert.match(css,/font-family:Inter,[^;{}]+sans-serif/);
+   assert.match(css,/\.r-wide-hero h1[^{}]*\{[^{}]*font-weight:800/);
+ }
 });
