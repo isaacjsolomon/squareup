@@ -137,6 +137,8 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    const duesGeometry=await page.locator('.r-dues-page').evaluate(el=>{const avatar=el.querySelector('.r-dues-member .r-avatar')?.getBoundingClientRect(),metrics=el.querySelector('.r-dues-metrics').getBoundingClientRect(),progress=el.querySelector('.r-dues-progress-card').getBoundingClientRect();return {avatarW:avatar?.width,avatarH:avatar?.height,space:progress.top-metrics.bottom,overflow:el.scrollWidth-el.clientWidth}});
    assert.ok(Math.abs(duesGeometry.avatarW-duesGeometry.avatarH)<1,'Dues avatar must be circular');
    assert.ok(duesGeometry.space>=8,'Dues sections must have spacing');
+   assert.ok(await page.locator('.r-dues-member-card').evaluate(el=>el.getBoundingClientRect().top-el.previousElementSibling.getBoundingClientRect().bottom)>=8,'Member card must have spacing');
+   assert.equal(await page.locator('.r-dues-progress-summary').evaluate(el=>getComputedStyle(el).display),'flex');
    assert.ok(duesGeometry.overflow<=3,'Dues page should not overflow horizontally');
    assert.equal(await page.locator('.r-finance-tabs').getByRole('button',{name:'Reports',exact:true}).count(),0);
    await page.locator('.r-dues-table').getByRole('button',{name:'Log payment',exact:true}).click();

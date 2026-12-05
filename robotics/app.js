@@ -958,7 +958,30 @@ async function duesWrite(action,values){const id=team.id,who=session?.user?.id,s
 function duesFeeForm(fee){const {d,f}=modal(fee?'Edit fee':'Add additional fee');d.classList.add('r-polished-dialog');const name=field(f,'Fee name',input('fee-name','text',{required:true,maxLength:80,value:fee?.name||''}),true),amount=field(f,'Amount per member ('+currency()+')',input('fee-amount','number',{required:true,min:0,max:1000000,step:.01,value:fee?fee.cents/100:''}),true);f.append(e('small','Applies to current team members. Waive individual fees as needed. Changing the amount does not change payment history.','r-wide r-note'));formActions(f,d,()=>duesWrite('save_fee',{fee:fee?.id,name:name.value.trim(),cents:Math.round(Number(amount.value)*100)}))}
 function duesPaymentForm(fee,member,data){const {d,f}=modal('Log dues payment');d.classList.add('r-polished-dialog');const outstanding=Math.max(0,fee.cents-duesPaid(data,fee.id,member));f.append(e('p',duesMemberName(member)+' · '+fee.name,'r-wide'),e('small','Outstanding: '+money(outstanding/100),'r-wide r-note'));const amount=field(f,'Amount received',input('dues-amount','number',{required:true,min:.01,max:outstanding/100,step:.01,value:outstanding/100})),when=field(f,'Date received',input('dues-date','date',{required:true,value:date(),max:date()})),method=field(f,'Payment method',select('dues-method',[['school','School payment'],['cash','Cash'],['check','Check'],['transfer','Bank transfer'],['other','Other']])),receipt=field(f,'Receipt reference (optional)',input('dues-receipt','text',{maxLength:200,placeholder:'Receipt number or reference'}),true),notes=field(f,'Notes (optional)',Object.assign(e('textarea'),{maxLength:500}),true);f.append(e('small','Record payments already received. Do not enter card or bank account details.','r-wide r-note'));formActions(f,d,()=>duesWrite('payment',{fee:fee.id,member,cents:Math.round(Number(amount.value)*100),date:when.value,method:method.value,receipt:receipt.value,notes:notes.value}))}
 function renderDues(main){
- main.classList.add('r-finance-page','r-dues-page');const value=duesSnapshot?.team===team.id?duesSnapshot.value:null,data=value?.data;
+ main.classList.add('r-finance-page','r-dues-page');
+ // Keep this small, page-specific layout with the markup so it cannot be lost
+ // when an older shared stylesheet is cached during a release.
+ if(!document.getElementById('r-dues-layout-v2')){
+ const style=e('style');style.id='r-dues-layout-v2';style.textContent=`
+ body.dw-robotics #r-app main[data-page="dues"]{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:14px!important}
+ body.dw-robotics #r-app main[data-page="dues"]>section.r-card,body.dw-robotics #r-app main[data-page="dues"]>.r-dues-metrics{margin:0!important}
+ body.dw-robotics #r-app main[data-page="dues"]>.r-titlebar,body.dw-robotics #r-app main[data-page="dues"]>.r-finance-tabs{margin-bottom:0!important}
+ body.dw-robotics #r-app main[data-page="dues"] .r-dues-progress-summary{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;margin-bottom:10px!important}
+ body.dw-robotics #r-app main[data-page="dues"] .r-dues-progress-amount{display:flex!important;align-items:baseline!important;gap:5px!important;margin:0 0 5px!important}
+ body.dw-robotics #r-app main[data-page="dues"] .r-dues-progress-amount strong{font-size:23px!important}
+ body.dw-robotics #r-app main[data-page="dues"] .r-dues-progress-percent{font-size:24px!important}
+ body.dw-robotics #r-app main[data-page="dues"] .r-dues-fee-row{display:flex!important;align-items:center!important;gap:12px!important;padding-bottom:12px!important;border-bottom:1px solid var(--r-border)}
+ body.dw-robotics #r-app main[data-page="dues"] .r-dues-fee-label{font-size:12px!important;font-weight:600}
+ body.dw-robotics #r-app main[data-page="dues"] .r-dues-fee-tabs .r-button{display:inline-flex!important;gap:8px!important;min-height:34px!important;padding:6px 10px!important;font-size:12px!important}
+ body.dw-robotics #r-app main[data-page="dues"] .r-dues-member{display:flex!important;align-items:center!important;gap:10px!important}
+ body.dw-robotics #r-app main[data-page="dues"] .r-dues-member .r-person-avatar{display:grid!important;place-items:center!important;box-sizing:border-box!important;width:34px!important;min-width:34px!important;max-width:34px!important;height:34px!important;min-height:34px!important;max-height:34px!important;flex:0 0 34px!important;aspect-ratio:1!important;border-radius:50%!important;overflow:hidden!important;padding:0!important}
+ body.dw-robotics #r-app main[data-page="dues"] .r-dues-member .r-person-avatar img{display:block!important;width:34px!important;height:34px!important;max-width:34px!important;max-height:34px!important;object-fit:cover!important;object-position:center!important;border-radius:50%!important}
+ body.dw-robotics #r-app main[data-page="dues"] .r-dues-table th:last-child{text-align:right!important}
+ body.dw-robotics #r-app main[data-page="dues"] .r-dues-row-actions{display:flex!important;justify-content:flex-end!important;align-items:center!important;gap:5px!important}
+ @media(max-width:760px){body.dw-robotics #r-app main[data-page="dues"]{gap:10px!important}body.dw-robotics #r-app main[data-page="dues"] .r-dues-fee-row{align-items:flex-start!important}}
+ `;document.head.append(style);
+ }
+const value=duesSnapshot?.team===team.id?duesSnapshot.value:null,data=value?.data;
  heading(main,'Team Dues',...(manage()&&data?[b('Edit season fee',()=>duesFeeForm(data.fees.find(f=>f.id==='season'))),b('+ Add fee',()=>duesFeeForm(null),true)]:[]));main.append(financeTabs('dues'));
  if(!value){const c=homeSection('Team dues');c.append(e('p',duesError||'Loading team dues…','r-note'));if(duesError)c.append(b('Retry',()=>{void loadDuesSummary()}));main.append(c);if(!duesLoading&&!duesError)void loadDuesSummary();return}
  const s=value.summary,grid=e('div',undefined,'r-dues-metrics');for(const [label,amount,ico] of [['Expected funding',money(s.expected/100),'budgets'],['Collected',money(s.collected/100),'budgets'],['Outstanding',money(s.outstanding/100),'approvals'],['Members fully paid',s.fullyPaid+' / '+s.members,'teams']])grid.append(financeMetric(label,amount,ico,label==='Collected'));main.append(grid);
