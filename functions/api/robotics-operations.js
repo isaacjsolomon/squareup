@@ -72,6 +72,45 @@ export async function onRequest({request,env}){
  const auth=await fetch(BASE+'/auth/v1/user',{headers:{apikey:key,authorization}});if(!auth.ok)return response({error:'Session expired'},401);const me=await auth.json();
  const body=['POST','PATCH','DELETE'].includes(m)?await request.json().catch(()=>({})):{};const id=u.searchParams.get('tracker_id')||body.tracker_id,kind=u.searchParams.get('kind')||body.kind;
  const access=await membership(id,me.id);if(!access)return response({error:'Access denied'},403);
+
+ if(kind==='dues'){
+  const season=access.tracker.name.split(' · ').at(-1),table='doweo_robotics_dues',filter={tracker_id:'eq.'+id,season:'eq.'+season};
+  const roster=[...new Set([access.tracker.owner_id,...(await membersFor(id)).map(x=>x.user_id)])],eligible=new Set(roster);
+  const current=(await db(table,{...filter,limit:1}))[0],revision=current?.revision||0;
+  const suggested=/^FTC #18657 · .+ · 2026–27$/.test(access.tracker.name)?55000:0;
+  const data=current?.data||{fees:[{id:'season',name:'Season participation fee',cents:suggested}],payments:[],waivers:[]};
+  const paid=(fee,member)=>data.payments.filter(p=>p.fee===fee&&p.member===member).reduce((n,p)=>n+p.cents,0);
+  function result(){
+   let expected=0,outstanding=0,fullyPaid=0,waived=0;const collected=data.payments.reduce((n,p)=>n+p.cents,0),monthly={};
+   for(const p of data.payments){const month=p.date.slice(0,7);monthly[month]=(monthly[month]||0)+p.cents}
+   for(const member of roster){let due=0,got=0,exempt=0;for(const f of data.fees){const amount=paid(f.id,member),skip=data.waivers.some(w=>w.fee===f.id&&w.member===member);if(skip){exempt++;expected+=Math.min(f.cents,amount)}else{expected+=f.cents;due+=Math.max(0,f.cents-amount)}got+=amount}outstanding+=due;if(exempt===data.fees.length)waived++;else if(!due&&data.fees.some(f=>f.cents>0))fullyPaid++}
+   const summary={expected,collected,outstanding,fullyPaid,waived,members:roster.length,monthly,seasonFee:data.fees.find(f=>f.id==='season')?.cents||0};
+   return {season,summary,...(access.manage?{revision,data,roster}: {})}
+  }
+  if(m==='GET')return response(result());
+  if(!access.manage)return response({error:'Manager access required'},403);
+  if(m!=='POST')return response({error:'Method not allowed'},405);
+  if(body.revision!==revision)return response({error:'Dues were changed by another manager. Refresh and try again.'},409);
+  const action=body.action,fee=data.fees.find(f=>f.id===body.fee),member=body.member;
+  const cents=v=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=0&&v<=100000000? v:null;
+  if(action==='save_fee'){
+   const name=text(body.name,80),amount=cents(body.cents);if(!name||amount===null||(!fee&&data.fees.length>=30))return response({error:'Enter a valid fee name and amount.'},400);
+   if(fee){fee.name=name;fee.cents=amount}else data.fees.push({id:crypto.randomUUID(),name,cents:amount});
+  }else if(action==='payment'){
+   const amount=cents(body.cents),when=day(body.date);if(!fee||!eligible.has(member)||!amount||!when||new Date(when+'T00:00:00Z').toISOString().slice(0,10)!==when||when>new Date().toISOString().slice(0,10)||data.payments.length>=2000)return response({error:'Enter a valid member, payment amount and date.'},400);
+   if(data.waivers.some(w=>w.fee===fee.id&&w.member===member)||amount>Math.max(0,fee.cents-paid(fee.id,member)))return response({error:'Payment exceeds outstanding dues or this fee is waived.'},400);
+   data.payments.push({id:crypto.randomUUID(),fee:fee.id,member,cents:amount,date:when,method:choice(body.method,['cash','check','transfer','school','other'],'other'),receipt:text(body.receipt,200),notes:text(body.notes,500),recorded_by:me.id});
+  }else if(action==='waive'){
+   if(!fee||!eligible.has(member)||typeof body.waived!=='boolean')return response({error:'Invalid waiver.'},400);
+   data.waivers=data.waivers.filter(w=>w.fee!==fee.id||w.member!==member);if(body.waived)data.waivers.push({fee:fee.id,member});
+  }else if(action==='delete_payment'){
+   if(!data.payments.some(p=>p.id===body.payment))return response({error:'Payment not found.'},404);data.payments=data.payments.filter(p=>p.id!==body.payment);
+  }else return response({error:'Unknown dues action.'},400);
+  const value={data,revision:revision+1,updated_at:new Date().toISOString()};
+  if(current){const saved=await db(table,{...filter,revision:'eq.'+revision},'PATCH',value);if(!saved.length)return response({error:'Dues changed. Refresh and try again.'},409)}
+  else{try{await db(table,{},'POST',{tracker_id:id,season,...value})}catch{return response({error:'Could not save dues. Refresh and try again.'},409)}}
+  return response({...result(),revision:revision+1});
+ }
  if(kind==='calendar'){
   const filter={tracker_id:'eq.'+id,created_by:'eq.'+me.id,kind:'eq.calendar'};const prior=(await db(TABLE,filter))[0];
   if(m==='GET')return response({active:!!prior});

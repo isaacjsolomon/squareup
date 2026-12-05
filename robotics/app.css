@@ -1838,3 +1838,25 @@ body.dw-robotics .r-sponsor-optional label[hidden]{display:none!important}
 @media(max-width:500px){body.dw-robotics .r-tier-edit-head,body.dw-robotics .r-tier-edit-row{grid-template-columns:37px minmax(0,1fr) minmax(0,.8fr) 29px;gap:5px}body.dw-robotics .r-tier-edit-row input{font-size:12px;padding-inline:5px}}
 
 body.dw-robotics .r-sponsor-amount-tier{display:flex;gap:5px;align-items:center;font-size:11px;font-weight:600;color:var(--r-text);line-height:1.35}body.dw-robotics .r-sponsor-amount-tier:empty{display:none}body.dw-robotics .r-sponsor-amount-tier i{width:9px;height:9px;flex:none;border-radius:50%}
+
+/* Team dues — finance workspace, scoped to the current theme. */
+body.dw-robotics .r-dues-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+body.dw-robotics .r-dues-funding{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+body.dw-robotics .r-dues-funding>div{display:grid;gap:5px;padding:12px;border:1px solid var(--r-border);border-radius:8px}
+body.dw-robotics .r-dues-funding small{color:var(--r-muted)}
+body.dw-robotics .r-dues-funding strong{font-size:20px}
+body.dw-robotics .r-dues-fee-tabs{display:flex;gap:8px;flex-wrap:wrap}
+body.dw-robotics .r-dues-fee-tabs [aria-pressed=true]{border-color:#39b78d;background:#d8f3e9;color:#17694e}
+body.dw-robotics .r-dues-tools{display:flex;gap:10px;margin:10px 0}
+body.dw-robotics .r-dues-tools input{flex:1;min-width:0}
+body.dw-robotics .r-dues-tools select{max-width:185px}
+body.dw-robotics .r-dues-member{display:flex;align-items:center;gap:8px}
+body.dw-robotics .r-dues-member .r-avatar{width:30px;height:30px;flex:none}
+body.dw-robotics .r-dues-status{display:inline-block;font-size:12px;padding:4px 7px;border-radius:6px;background:var(--r-soft);font-weight:600}
+body.dw-robotics .r-dues-status[data-state=paid]{background:#d7f3e5;color:#17694e}
+body.dw-robotics .r-dues-status[data-state=partial]{background:#e1ecf7;color:#245e85}
+body.dw-robotics .r-dues-table td:last-child .r-button{font-size:11px;min-height:32px;padding:6px 9px;margin:2px}
+body.dw-robotics .r-dues-payment{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--r-border)}
+body.dw-robotics .r-dues-payment>div{flex:1;min-width:0;display:grid;gap:4px;overflow-wrap:anywhere}
+body.dw-robotics .r-dues-payment small{color:var(--r-muted)}
+@media(max-width:800px){body.dw-robotics .r-dues-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}body.dw-robotics .r-dues-funding{grid-template-columns:1fr}body.dw-robotics .r-dues-tools{flex-wrap:wrap}body.dw-robotics .r-dues-payment{flex-wrap:wrap}}
