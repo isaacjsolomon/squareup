@@ -1294,3 +1294,53 @@ body.dw-robotics [data-page=members] .r-members-requests-heading h2{font-size:17
 body.dw-robotics [data-page=members] .r-members-requests .r-note{margin:5px 0}
 @media(max-width:1050px){body.dw-robotics [data-page=members] .r-roster-table-head{display:none}body.dw-robotics [data-page=members] .r-roster-line{grid-template-columns:minmax(0,1fr) auto;gap:6px 8px}body.dw-robotics [data-page=members] .r-roster-line .r-roster-role-cell{grid-area:2/1;justify-self:start;margin-inline-start:47px}body.dw-robotics [data-page=members] .r-roster-line .r-roster-departments{grid-area:3/1;margin-inline-start:47px}body.dw-robotics [data-page=members] .r-roster-line .r-roster-joined{grid-area:3/2;text-align:end}body.dw-robotics [data-page=members] .r-roster-line .r-roster-row-actions{grid-area:1/2/3/3}}
 @media(max-width:760px){body.dw-robotics .r-main.r-page[data-page=members] .r-members-balanced-hero{padding:12px!important;min-height:98px!important;background-image:none!important;background-color:var(--members-panel)!important}body.dw-robotics [data-page=members] .r-members-balanced-hero>.r-button{font-size:12px;padding:8px}body.dw-robotics [data-page=members] .r-members-balanced-hero p{font-size:11px}body.dw-robotics [data-page=members] .r-roster-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}body.dw-robotics [data-page=members] .r-roster-summary>.r-roster-stat{padding:8px 11px!important;min-height:56px;gap:9px}body.dw-robotics [data-page=members] .r-roster-stat small{font-size:11px}body.dw-robotics [data-page=members] .r-members-tabs .r-button{padding:8px 6px;gap:4px;font-size:12px;flex:1 1 0}body.dw-robotics [data-page=members] .r-members-tabs svg{width:15px;height:15px}body.dw-robotics [data-page=members] .r-roster-line{padding:8px;min-height:60px}body.dw-robotics [data-page=members] .r-roster-line .r-roster-departments,body.dw-robotics [data-page=members] .r-roster-line .r-roster-role-cell{margin-inline-start:47px}body.dw-robotics [data-page=members] .r-members-invite-preview>.r-button{margin:6px 0 0 6px}}
+
+/* Selected Members mockup: softly tinted header, independent table and understated cards. */
+body.dw-robotics:not(.r-theme-dark) .r-main.r-page[data-page=members]{
+ --members-panel:#f8fafb;--members-line:#dbe1e5;--members-soft:#edf1f3;
+ --members-text:#102633;--members-muted:#465664;--members-mint:#d8f3e9;--members-green:#176e53;
+}
+body.dw-robotics .r-main.r-page[data-page=members] .r-members-balanced-hero{
+ min-height:132px!important;padding:18px 22px!important;margin-bottom:20px;
+ background:linear-gradient(90deg,#f8fafb 0%,#f4f9fa 35%,#edf6f7db 54%,#d1e9eb70 69%,#153e4d00 88%),url('/robotics/chassis.svg') right center/auto 158% no-repeat,#153e4d;
+}
+body.dw-robotics.r-theme-dark .r-main.r-page[data-page=members] .r-members-balanced-hero{
+ background:linear-gradient(90deg,#102B40 0%,#102B40 35%,#173750d9 53%,#20415866 75%,#0A1B2E00 88%),url('/robotics/chassis.svg') right center/auto 158% no-repeat,#0A1B2E;
+}
+body.dw-robotics .r-main.r-page[data-page=members] .r-members-balanced-hero h1{font-size:clamp(30px,3.4vw,43px);margin:6px 0 5px}
+body.dw-robotics [data-page=members] .r-members-balanced-hero p{font-size:14px}
+body.dw-robotics [data-page=members] .r-roster-summary{gap:14px;margin-bottom:23px}
+body.dw-robotics .r-main.r-page[data-page=members] .r-roster-summary>.r-roster-stat{min-height:72px;padding:11px 17px!important;border-radius:11px!important;border-color:var(--members-line)!important;box-shadow:0 2px 6px #10263306!important;gap:14px}
+body.dw-robotics .r-main.r-page[data-page=members] .r-roster-summary>.r-roster-stat[aria-pressed=true]{border-color:#65ad99!important;background:var(--members-mint)!important}
+body.dw-robotics [data-page=members] .r-roster-stat svg{width:25px;height:25px}
+body.dw-robotics [data-page=members] .r-members-tabs{gap:5px;border-bottom:1px solid var(--members-line);margin:0 0 15px}
+body.dw-robotics .r-main.r-page[data-page=members] .r-members-tabs .r-button{border:0!important;border-bottom:2px solid transparent!important;border-radius:8px 8px 0 0;background:transparent!important;color:var(--members-text);padding:10px 20px;min-height:40px;gap:10px;font-size:14px}
+body.dw-robotics .r-main.r-page[data-page=members] .r-members-tabs .r-button[aria-selected=true]{background:var(--members-mint)!important;border-bottom-color:#39b78d!important;color:var(--members-green)}
+body.dw-robotics .r-main.r-page[data-page=members] .r-members-workspace>.r-roster-card{padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;margin-bottom:0}
+body.dw-robotics [data-page=members] .r-roster-tools{gap:10px;margin:0 0 17px}
+body.dw-robotics [data-page=members] .r-roster-search{background:var(--members-panel);border-radius:9px}
+body.dw-robotics [data-page=members] .r-roster-tools :is(.r-members-filters>summary,.r-roster-toolbar-menu>summary){background:var(--members-panel);border:1px solid var(--members-line);border-radius:9px}
+body.dw-robotics .r-main.r-page[data-page=members] .r-roster-table{border-color:var(--members-line);border-radius:12px;box-shadow:0 2px 6px #10263305}
+body.dw-robotics [data-page=members] .r-roster-table-head{padding:12px 18px;font-size:12px;border-color:var(--members-line);border-radius:11px 11px 0 0}
+body.dw-robotics [data-page=members] .r-roster-line{min-height:63px;padding:10px 18px}
+body.dw-robotics [data-page=members] .r-roster-line .r-roster-role-cell select{text-transform:none}
+body.dw-robotics [data-page=members] .r-members-balanced-footer{gap:14px;margin-top:25px}
+body.dw-robotics .r-main.r-page[data-page=members] .r-members-balanced-footer>:is(.r-members-invite-preview,.r-members-requests){background:var(--members-panel)!important;border:1px solid var(--members-line)!important;border-radius:12px!important;padding:17px 19px!important;box-shadow:0 2px 6px #10263306!important}
+body.dw-robotics [data-page=members] :is(.r-members-invite-preview h2,.r-members-requests-heading h2){font-size:18px}
+body.dw-robotics [data-page=members] .r-members-invite-preview p{margin:6px 0 12px}
+body.dw-robotics [data-page=members] .r-members-invite-preview input{margin-bottom:10px}
+body.dw-robotics [data-page=members] .r-members-invite-preview .r-button{min-height:35px;font-size:12px;padding:7px 11px}
+body.dw-robotics [data-page=members] .r-members-requests-heading{margin-bottom:10px}
+@media(max-width:1050px){body.dw-robotics [data-page=members] .r-roster-line{padding:10px 12px}body.dw-robotics [data-page=members] .r-roster-summary{gap:9px}}
+@media(max-width:760px){
+ body.dw-robotics .r-main.r-page[data-page=members] .r-members-balanced-hero{min-height:98px!important;padding:12px!important;background-image:none!important;background-color:var(--members-panel)!important;margin-bottom:12px}
+ body.dw-robotics .r-main.r-page[data-page=members] .r-members-balanced-hero h1{font-size:29px}
+ body.dw-robotics [data-page=members] .r-members-balanced-hero p{font-size:11px}
+ body.dw-robotics [data-page=members] .r-roster-summary{gap:8px;margin-bottom:16px}
+ body.dw-robotics .r-main.r-page[data-page=members] .r-roster-summary>.r-roster-stat{min-height:58px;padding:8px 10px!important;gap:8px}
+ body.dw-robotics .r-main.r-page[data-page=members] .r-members-tabs .r-button{padding:8px 6px;gap:5px;font-size:12px}
+ body.dw-robotics [data-page=members] .r-roster-tools{gap:6px;margin-bottom:10px}
+ body.dw-robotics [data-page=members] .r-roster-line{padding:9px}
+ body.dw-robotics [data-page=members] .r-members-balanced-footer{margin-top:15px;gap:10px}
+ body.dw-robotics .r-main.r-page[data-page=members] .r-members-balanced-footer>:is(.r-members-invite-preview,.r-members-requests){padding:13px!important}
+}

@@ -248,6 +248,10 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await page.goto(origin+'/robotics/?team='+id+'#members');
    await page.reload({waitUntil:'domcontentloaded'});
    await page.locator('.r-roster-table').waitFor();
+   assert.equal(await page.locator('.r-roster-role-cell[data-role=owner] span').textContent(),'Owner');
+   assert.equal(await page.locator('select[name=member-role] option[value=editor]').textContent(),'Editor');
+   assert.equal(await page.locator('select[name=member-role] option[value=viewer]').textContent(),'Viewer');
+   assert.equal(await page.locator('.r-roster-card').evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
    assert.equal(await page.locator('.r-members-footer').isVisible(),true);
    const inviteBanner=page.locator('.r-members-invite-preview'),createInvite=inviteBanner.getByRole('button',{name:'Create link',exact:true}),copyInvite=inviteBanner.getByRole('button',{name:'Copy link',exact:true});
    assert.equal(await copyInvite.isDisabled(),true);
