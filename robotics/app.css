@@ -1344,3 +1344,46 @@ body.dw-robotics [data-page=members] .r-members-requests-heading{margin-bottom:1
  body.dw-robotics [data-page=members] .r-members-balanced-footer{margin-top:15px;gap:10px}
  body.dw-robotics .r-main.r-page[data-page=members] .r-members-balanced-footer>:is(.r-members-invite-preview,.r-members-requests){padding:13px!important}
 }
+
+/* Operations workspaces use the established palette and shared controls. */
+body.dw-robotics .r-op-panel,body.dw-robotics .r-op-budget{background:var(--r-panel);color:var(--r-text);border:1px solid var(--r-border);border-radius:13px;padding:clamp(14px,2vw,22px);min-width:0}
+body.dw-robotics .r-op-panel{display:grid;gap:14px}
+body.dw-robotics .r-op-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+body.dw-robotics .r-op-head h2,body.dw-robotics .r-op-head p{margin:0}
+body.dw-robotics .r-op-head p{margin-top:5px;color:var(--r-muted);font-size:13px;max-width:650px}
+body.dw-robotics .r-op-tools{display:flex;flex-wrap:wrap;gap:8px}
+body.dw-robotics .r-op-tools input{flex:1;min-width:150px}
+body.dw-robotics .r-op-tools select{max-width:100%;width:auto}
+body.dw-robotics .r-op-list,body.dw-robotics .r-op-report{display:grid;gap:10px;min-width:0}
+body.dw-robotics .r-op-list.r-op-board{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+body.dw-robotics .r-op-column{display:grid;gap:9px;min-width:0;padding:10px;border-radius:10px;background:var(--r-soft)}
+body.dw-robotics .r-op-column h3{font-size:14px;margin:4px}
+body.dw-robotics .r-op-tile{display:grid;gap:9px;background:var(--r-panel);border:1px solid var(--r-border);border-radius:10px;padding:13px;min-width:0}
+body.dw-robotics .r-op-tile-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+body.dw-robotics .r-op-copy{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
+body.dw-robotics .r-op-tile small,body.dw-robotics .r-op-note{color:var(--r-muted);font-size:12px;line-height:1.5}
+body.dw-robotics .r-op-note{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+body.dw-robotics .r-op-tag{font-size:11px;background:var(--r-soft);padding:4px 7px;border-radius:5px;text-transform:capitalize}
+body.dw-robotics .r-op-tag[data-priority=high]{color:#b55b28}
+body.dw-robotics.r-theme-dark .r-op-tag[data-priority=high]{color:#ffc081}
+body.dw-robotics .r-op-actions{justify-content:flex-start;flex-wrap:wrap}
+body.dw-robotics .r-op-actions .r-button{min-height:31px;padding:6px 9px;font-size:12px}
+body.dw-robotics .r-op-empty{padding:18px;color:var(--r-muted)}
+body.dw-robotics .r-op-budget{display:grid;gap:11px}
+body.dw-robotics .r-op-budget-bar,body.dw-robotics .r-op-progress{display:flex;height:12px;overflow:hidden;border-radius:999px;background:var(--r-soft)}
+body.dw-robotics .r-op-budget-bar span{height:100%}
+body.dw-robotics .r-op-progress div{height:100%;background:#24875f;border-radius:999px}
+body.dw-robotics.r-theme-dark .r-op-progress div{background:#60F1AD}
+body.dw-robotics [data-segment=spent]{background:#326B83}
+body.dw-robotics [data-segment=committed]{background:#E1A64E}
+body.dw-robotics [data-segment=available]{background:#60DFA5}
+body.dw-robotics .r-op-budget-line{display:flex;align-items:center;gap:9px;font-size:13px}
+body.dw-robotics .r-op-budget-line i{width:9px;height:9px;border-radius:50%;flex:none}
+body.dw-robotics .r-op-budget-line strong{margin-inline-start:auto}
+body.dw-robotics .r-op-dep-progress{display:grid;gap:8px;border-top:1px solid var(--r-border);padding-top:12px;margin-top:4px}
+body.dw-robotics .r-op-dep-progress h3{margin:0 0 6px}
+body.dw-robotics .r-op-portfolio-preview svg{width:100%;height:auto;display:block;max-height:480px}
+body.dw-robotics .r-op-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+body.dw-robotics .r-sidebar-nav{min-height:0;flex-shrink:0}
+@media(max-width:1050px){body.dw-robotics .r-op-list.r-op-board{grid-template-columns:1fr}body.dw-robotics .r-op-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){body.dw-robotics .r-op-head{gap:9px}body.dw-robotics .r-op-panel{padding:12px}body.dw-robotics .r-op-tools select{flex:1}body.dw-robotics .r-op-tools input{flex:1 1 100%}}

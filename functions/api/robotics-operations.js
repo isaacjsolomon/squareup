@@ -1,0 +1,107 @@
+const BASE='https://pajrdqarszbnrlstoyly.supabase.co';
+const TABLE='doweo_robotics_operations';
+const kinds=new Set(['task','campaign','correspondence','announcement','resource','archive']);
+const uuid=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+const text=(v,n=2000)=>String(v??'').trim().slice(0,n);
+const number=v=>Math.max(0,Math.min(1e9,Number(v)||0));
+const choice=(v,options,fallback)=>options.includes(v)?v:fallback;
+const day=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')&&Number.isFinite(Date.parse(v))?v:'';
+const iso=v=>v&&Number.isFinite(Date.parse(v))?new Date(v).toISOString():'';
+const https=v=>{if(!v)return '';const u=new URL(v);if(u.protocol!=='https:'||u.username||u.password)throw Error('Use a valid HTTPS link');return u.href.slice(0,1000)};
+const response=(v,s=200)=>Response.json(v,{status:s,headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
+const digest=async v=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v))),b=>b.toString(16).padStart(2,'0')).join('');
+const recordKinds=['task','campaign','correspondence','announcement','resource','archive'];
+export function cleanOperation(kind,raw,memberIds,deptNames){
+ const d=raw&&typeof raw==='object'?raw:{},desc=text(d.notes,4000),assignee=memberIds.has(d.assignee)?d.assignee:'',department=deptNames.has(d.department)?d.department:'';
+ switch(kind){
+ case 'task':return {notes:desc,assignee,department,due:day(d.due),priority:choice(d.priority,['low','normal','high'],'normal'),status:choice(d.status,['todo','doing','done'],'todo'),dependency:uuid(d.dependency)?d.dependency:''};
+ case 'campaign':return {notes:desc,goal:number(d.goal),raised:number(d.raised),due:day(d.due),status:choice(d.status,['active','completed','paused'],'active'),url:https(d.url)};
+ case 'correspondence':return {notes:desc,organization:text(d.organization,160),assignee,status:choice(d.status,['open','waiting','closed'],'open'),due:day(d.due),category:choice(d.category,['sponsor','supplier','outreach','other'],'other')};
+ case 'announcement':return {notes:desc,department,pinned:d.pinned===true,publish_at:iso(d.publish_at)};
+ case 'resource':return {notes:desc,url:https(d.url),category:choice(d.category,['sponsorship','finance','outreach','policies','other'],'other')};
+ default:throw Error('Unsupported record');
+ }
+}
+export function visibleOperation(row,manager,departments,now=Date.now()){
+ if(row.kind!=='announcement'||manager)return true;
+ const d=row.data||{};return (!d.publish_at||Date.parse(d.publish_at)<=now)&&(!d.department||departments.has(d.department));
+}
+export function calendarText(events){
+ const esc=v=>String(v??'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;');
+ const stamp=v=>new Date(v).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+ const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//DoWeo//Robotics Calendar//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
+ for(const r of events){if(!Number.isFinite(Date.parse(r.starts_at))||!Number.isFinite(Date.parse(r.ends_at)))continue;
+ const o=r.robotics_options||{},all=o.all_day&&o.ftc_key;
+ lines.push('BEGIN:VEVENT','UID:'+r.id+'@doweo.app','DTSTAMP:'+stamp(r.updated_at||r.created_at||Date.now()),all?'DTSTART;VALUE=DATE:'+r.starts_at.slice(0,10).replace(/-/g,''):'DTSTART:'+stamp(r.starts_at),all?'DTEND;VALUE=DATE:'+r.ends_at.slice(0,10).replace(/-/g,''):'DTEND:'+stamp(r.ends_at),'SUMMARY:'+esc(r.title),'END:VEVENT');}
+ return [...lines,'END:VCALENDAR',''].join('\r\n');
+}
+export async function onRequest({request,env}){
+ const key=env.SUPABASE_SERVICE_ROLE_KEY;if(!key)return response({error:'Not configured'},503);
+ const u=new URL(request.url),m=request.method;
+ if(request.headers.get('Origin')&&request.headers.get('Origin')!==u.origin)return response({error:'Origin not allowed'},403);
+ const db=async(table,filters={},method='GET',body)=>{const q=new URL(BASE+'/rest/v1/'+table);for(const [k,v] of Object.entries(filters))q.searchParams.set(k,v);const r=await fetch(q,{method,headers:{apikey:key,authorization:'Bearer '+key,'Content-Type':'application/json',Prefer:'return=representation'},body:body===undefined?undefined:JSON.stringify(body)});if(!r.ok)throw Error('Database request failed');return r.json()};
+ const membership=async(id,user)=>{if(!uuid(id)||!uuid(user))return null;const tracker=(await db('trackers',{id:'eq.'+id,select:'id,name,owner_id,budget_amount,currency',limit:1}))[0];if(!tracker||!/^(FTC|FRC|FLL) #\d+ · .+ · \d{4}–\d{2}$/.test(tracker.name))return null;
+ const owner=tracker.owner_id===user,member=owner?null:(await db('tracker_members',{tracker_id:'eq.'+id,user_id:'eq.'+user,select:'role',limit:1}))[0];if(!owner&&!member)return null;
+ const saved=owner?null:(await db('squareup_tracker_permissions',{tracker_id:'eq.'+id,user_id:'eq.'+user,select:'add_expenses,change_settings',limit:1}))[0];
+ return {tracker,owner,manage:owner||saved?.change_settings===true,edit:owner||saved?.change_settings===true||(typeof saved?.add_expenses==='boolean'?saved.add_expenses:member?.role==='editor')};};
+ const rowsFor=(id,kind)=>db(TABLE,{tracker_id:'eq.'+id,kind:'eq.'+kind,order:'created_at.desc',limit:500});
+ const membersFor=id=>db('tracker_members',{tracker_id:'eq.'+id,select:'user_id',limit:1000});
+ const deptsFor=id=>db('doweo_robotics_records',{tracker_id:'eq.'+id,kind:'eq.department',select:'title,funding_meta',limit:500});
+ try{
+ if(m==='GET'&&u.searchParams.has('feed')){
+  const token=u.searchParams.get('feed')||'';if(!/^[0-9a-f]{64}$/.test(token))return response({error:'Invalid feed'},404);
+  const row=(await db(TABLE,{kind:'eq.calendar','data->>token_hash':'eq.'+await digest(token),limit:1}))[0];if(!row||!await membership(row.tracker_id,row.created_by))return response({error:'Feed revoked'},404);
+  const events=await db('squareup_events',{tracker_id:'eq.'+row.tracker_id,select:'id,title,starts_at,ends_at,updated_at,created_at,robotics_options',order:'starts_at.asc',limit:1000});
+  return new Response(calendarText(events),{headers:{'Content-Type':'text/calendar; charset=utf-8','Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow','Referrer-Policy':'no-referrer'}});
+ }
+ const authorization=request.headers.get('Authorization')||'';if(!authorization.startsWith('Bearer '))return response({error:'Sign in required'},401);
+ const auth=await fetch(BASE+'/auth/v1/user',{headers:{apikey:key,authorization}});if(!auth.ok)return response({error:'Session expired'},401);const me=await auth.json();
+ const body=['POST','PATCH','DELETE'].includes(m)?await request.json().catch(()=>({})):{};const id=u.searchParams.get('tracker_id')||body.tracker_id,kind=u.searchParams.get('kind')||body.kind;
+ const access=await membership(id,me.id);if(!access)return response({error:'Access denied'},403);
+ if(kind==='calendar'){
+  const filter={tracker_id:'eq.'+id,created_by:'eq.'+me.id,kind:'eq.calendar'};const prior=(await db(TABLE,filter))[0];
+  if(m==='GET')return response({active:!!prior});
+  if(m==='DELETE'){await db(TABLE,filter,'DELETE');return response({active:false})}
+  if(m!=='POST')return response({error:'Method not allowed'},405);
+  const token=Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join(''),value={title:'Private calendar subscription',data:{token_hash:await digest(token)},updated_at:new Date().toISOString()};
+  if(prior)await db(TABLE,{...filter,id:'eq.'+prior.id},'PATCH',value);else await db(TABLE,{},'POST',{...value,tracker_id:id,created_by:me.id,kind:'calendar'});
+  return response({active:true,token},201);
+ }
+ if(!kinds.has(kind))return response({error:'Unknown section'},400);
+ const depts=await deptsFor(id),deptNames=new Set(depts.map(x=>x.title)),myDepts=new Set(depts.filter(x=>(x.funding_meta?.member_ids||[]).includes(me.id)).map(x=>x.title));
+ if(m==='GET'){
+  if(kind==='correspondence'&&!access.edit)return response({error:'Correspondence requires editor access'},403);
+  if(kind==='archive'&&!access.manage)return response({error:'Archives require manager access'},403);
+  const rows=await rowsFor(id,kind);return response(rows.filter(r=>visibleOperation(r,access.manage,myDepts)));
+ }
+ const canWrite=kind==='task'||kind==='correspondence'?access.edit:access.manage;
+ if(!canWrite)return response({error:'Permission denied'},403);
+ const rowId=body.id,filter={id:'eq.'+rowId,tracker_id:'eq.'+id,kind:'eq.'+kind};
+ if(m==='DELETE'){if(!uuid(rowId))return response({error:'Invalid record'},400);if(kind==='archive')return response({error:'Archives are immutable'},400);await db(TABLE,filter,'DELETE');return response({ok:true})}
+ if(!['POST','PATCH'].includes(m))return response({error:'Method not allowed'},405);
+ const title=text(body.title,160);if(!title)return response({error:'Enter a title'},400);
+ if(kind==='archive'){
+  if(m!=='POST')return response({error:'Archives are immutable'},400);
+  const finance=await db('doweo_robotics_records',{tracker_id:'eq.'+id,select:'kind,title,department,amount,status,date',limit:1000});
+  const events=await db('squareup_events',{tracker_id:'eq.'+id,select:'title,starts_at,ends_at,robotics_options,description',limit:1000});
+  const resources=(await rowsFor(id,'resource')).map(r=>({title:r.title,url:r.data?.url,category:r.data?.category}));
+  const sum=(kind,status)=>finance.filter(r=>r.kind===kind&&(!status||r.status===status)).reduce((n,r)=>n+Math.round(Number(r.amount||0)*100),0)/100;
+  const outreach=events.filter(r=>String(r.description||'').startsWith('[DoWeo Outreach:'));
+  const snapshot={season:access.tracker.name.split(' · ').at(-1),budget:Number(access.tracker.budget_amount||0),currency:access.tracker.currency||'USD',spent:sum('purchase')+sum('request','completed'),committed:sum('request','approved'),funding:sum('funding','received'),outreach_count:outreach.length,people:outreach.reduce((n,r)=>n+number(r.robotics_options?.impact?.people),0),hours:outreach.reduce((n,r)=>n+number(r.robotics_options?.impact?.hours),0),finance,resources,notes:text(body.data?.notes,4000)};
+  return response((await db(TABLE,{},'POST',{tracker_id:id,created_by:me.id,kind,title,data:snapshot}))[0],201);
+ }
+ const memberIds=new Set([access.tracker.owner_id,...(await membersFor(id)).map(x=>x.user_id)]);let data;
+ try{data=cleanOperation(kind,body.data,memberIds,deptNames)}catch(err){return response({error:err.message},400)}
+ if(kind==='resource'&&!data.url)return response({error:'Enter an HTTPS resource link'},400);
+ if(kind==='campaign'&&!(data.goal>0))return response({error:'Enter a positive fundraising goal'},400);
+ if(kind==='task'&&data.dependency){
+  if(data.dependency===rowId)return response({error:'A task cannot depend on itself'},400);
+  const tasks=await rowsFor(id,'task'),map=new Map(tasks.map(r=>[r.id,r]));let cur=map.get(data.dependency),seen=new Set([rowId]);if(!cur)return response({error:'Dependency must be a task in this team'},400);
+  if(data.status==='done'&&cur.data?.status!=='done')return response({error:'Complete the prerequisite task first'},400);
+  while(cur){if(seen.has(cur.id))return response({error:'Circular task dependency'},400);seen.add(cur.id);cur=map.get(cur.data?.dependency)}
+ }
+ const value={title,data,updated_at:new Date().toISOString()};
+ if(m==='PATCH'){if(!uuid(rowId))return response({error:'Invalid record'},400);const row=(await db(TABLE,filter,'PATCH',value))[0];return row?response(row):response({error:'Record not found'},404)}
+ return response((await db(TABLE,{},'POST',{...value,tracker_id:id,created_by:me.id,kind}))[0],201);
+ }catch{return response({error:'Operations workspace unavailable. Please retry.'},502)}
+}
