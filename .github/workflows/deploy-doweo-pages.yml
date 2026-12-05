@@ -117,6 +117,8 @@ jobs:
           node --input-type=module --check < functions/api/ftc-directory.js
           node --input-type=module --check < functions/api/robotics-operations.js
           node --test test/doweo-robotics-operations.test.mjs
+          node --input-type=module --check < functions/api/robotics-graphic-ai.js
+          node --test test/doweo-robotics-graphic-ai.test.mjs
           node --test test/doweo-ftc-geography.test.mjs
           grep -Fq 'FTC_API_TOKEN' functions/api/ftc-directory.js
           grep -Fq 'openFtcDirectory' .pages-output/robotics/app.js
