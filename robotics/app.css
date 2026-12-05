@@ -2251,3 +2251,15 @@ body.dw-robotics.r-bg-selected #r-app main[data-page=overview] .r-wide-budget{bo
 @media(max-width:760px){
  body.dw-robotics.r-bg-selected #r-app .r-app-shell>.r-content{background-attachment:scroll!important;background-size:cover!important;background-position:center top!important}
 }
+
+/* Finance overview: one consistent spacing system, independent of card margins. */
+body.dw-robotics #r-app main[data-page=budgets] .r-budget-sections{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:14px!important;align-items:stretch!important;min-width:0}
+body.dw-robotics #r-app main[data-page=budgets] .r-budget-sections>*{margin:0!important;min-width:0;box-sizing:border-box}
+body.dw-robotics #r-app main[data-page=budgets] .r-budget-sections>.r-finance-overview{gap:14px!important;align-items:stretch}
+body.dw-robotics #r-app main[data-page=budgets] .r-budget-sections>.r-finance-overview>.r-card{margin:0!important;min-width:0}
+body.dw-robotics #r-app main[data-page=budgets] .r-budget-sections>.r-reference-finance-metrics{gap:14px!important}
+@media(max-width:760px){
+ body.dw-robotics #r-app main[data-page=budgets] .r-budget-sections,
+ body.dw-robotics #r-app main[data-page=budgets] .r-budget-sections>.r-finance-overview,
+ body.dw-robotics #r-app main[data-page=budgets] .r-budget-sections>.r-reference-finance-metrics{gap:10px!important}
+}

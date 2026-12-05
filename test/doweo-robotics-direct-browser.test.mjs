@@ -159,6 +159,9 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await page.locator('.r-dues-table [data-state=partial]').waitFor();
    await page.locator('.r-finance-tabs').getByRole('button',{name:'Overview',exact:true}).click();
    await page.locator('.r-dues-funding').getByText('$200.00',{exact:true}).first().waitFor();
+   const budgetGaps=await page.locator('.r-budget-sections').evaluate(el=>{const rects=[...el.children].map(n=>n.getBoundingClientRect());return rects.slice(1).map((r,i)=>r.top-rects[i].bottom)});
+   assert.ok(budgetGaps.length>=4&&budgetGaps.every(gap=>gap>=9&&gap<=15),'Budget cards must have consistent gaps: '+budgetGaps.join(', '));
+
    await page.goto(origin+'/robotics/?team='+id+'#overview');
    await page.getByRole('heading',{name:'Test Team',exact:true}).waitFor();
 
