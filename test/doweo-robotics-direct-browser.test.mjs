@@ -271,8 +271,12 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await page.locator('.r-roster-stat[data-role=viewer]').click();
    assert.equal(await page.locator('.r-roster-line').count(),0);
    await page.locator('.r-roster-stat[data-role=""]').click();
-   await page.locator('.r-roster-menu>summary').click();
-   await page.locator('.r-roster-menu-panel').getByRole('button',{name:'View profile',exact:true}).click();
+   const memberRow=page.locator('.r-roster-line').filter({has:page.getByText('Test',{exact:true})});
+   await page.getByLabel('More member actions',{exact:true}).click();
+   await page.locator('.r-roster-toolbar-menu').getByRole('button',{name:'Import',exact:true}).waitFor();
+   await page.getByLabel('More member actions',{exact:true}).click();
+   await memberRow.getByLabel('Member options · Test',{exact:true}).click();
+   await memberRow.getByRole('button',{name:'View profile',exact:true}).click();
    await page.locator('dialog').getByRole('button',{name:'Close',exact:true}).click();
    await page.getByLabel('Search members',{exact:true}).fill('not-a-member');
    assert.equal(await page.locator('.r-roster-line').count(),0);
