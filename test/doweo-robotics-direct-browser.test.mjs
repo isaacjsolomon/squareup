@@ -20,7 +20,7 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
  try{
   for(const viewport of [{width:390,height:844},{width:1440,height:900}]){
    const tracker={id,name:'FTC #1234 · Test Team · 2026–27',currency:'USD',budget:3000,role:'owner',members:[{id:uid,name:'Test',role:'owner'}],memberCount:1};
-   const records=[];let empty=false,multi=false;const events=[];const second={...tracker,id:'33333333-3333-4333-8333-333333333333',name:'FTC #5678 · Second Team · 2026–27',budget:2000};
+   const records=[{id:'department-mechanics',tracker_id:id,kind:'department',title:'Mechanics',amount:0,status:'recorded',member_ids:[],date:'2026-12-01'}];let empty=false,multi=false;const events=[];const second={...tracker,id:'33333333-3333-4333-8333-333333333333',name:'FTC #5678 · Second Team · 2026–27',budget:2000};
    const ctx=await browser.newContext({viewport,locale:'en-US',serviceWorkers:'block'});
    let releaseStartup;const startupGate=new Promise(resolve=>{releaseStartup=resolve});let firstTrackers=true;
    await ctx.route('https://esm.sh/**',r=>r.fulfill({contentType:'text/javascript',body:'export function createClient(){return {auth:{getSession:async()=>({data:{session:{user:{id:"'+uid+'",email:"test@example.test",user_metadata:{doweo_experience:"'+(viewport.width<760?'both':'robotics')+'"}},access_token:"test"}}}),onAuthStateChange:()=>({}),signOut:async()=>({})}}}'}));
@@ -29,7 +29,7 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
     const path=new URL(r.request().url()).pathname.slice(5),method=r.request().method();let data=[];
     if(path==='ftc-directory'){const q=new URL(r.request().url()).searchParams;if(q.get('mode')==='events')data={season:2026,total:1,page:1,countries:['United States'],regions:['USNY'],types:['Qualifier'],events:[{code:'TESTQUAL',name:'Example FTC Qualifier',type:'Qualifier',region:'USNY',country:'United States',city:'New York',state:'New York',venue:'Example Venue',start:'2099-05-01',end:'2099-05-01'}]};else if(q.get('mode')==='roster')data={season:2026,page:1,pageTotal:1,teams:[{team_number:1234,name:'Test Team'}]};else data={teams:[]};}
     else if(path==='events'&&method==='GET')data=events;
-    else if(path==='events'&&method==='POST'){data={...r.request().postDataJSON(),id:'event-1',created_by:uid};events.push(data)}
+    else if(path==='events'&&method==='POST'){data={...r.request().postDataJSON(),id:'event-'+(events.length+1),created_by:uid};events.push(data)}
     else if(path==='profile')data={displayName:'Test Profile',username:'test_profile',bio:'Team member'};
     else if(path==='notification-preferences')data={expenses:true,payments:true,messages:true,mentions:true,reminders:true,...(method==='PATCH'?r.request().postDataJSON():{})};
     else if(path==='trackers'){if(firstTrackers){firstTrackers=false;await startupGate}data=empty?[]:multi?[tracker,second]:[tracker];}
@@ -145,7 +145,7 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    if(viewport.width<760)await page.locator('.r-mobile-nav').getByRole('button',{name:'Overview',exact:true}).click();else await page.locator('.r-sidebar-nav').getByRole('button',{name:'Overview',exact:true}).click();
    await page.getByRole('heading',{name:'Test Team',exact:true}).waitFor();
    if(viewport.width<760)await page.locator('.r-mobile-nav .r-finance-nav').click();else await page.locator('.r-sidebar-nav .r-finance-nav').click();
-   assert.ok(await page.locator('.r-department-tile').count()>=5);
+   assert.equal(await page.locator('.r-department-tile').count(),1,'only created departments are shown');
    await page.getByRole('button',{name:'Add department',exact:true}).click();
    await page.locator('dialog input[name=title]').fill('Programming');
    await page.locator('dialog input[name=amount]').fill('300');
@@ -154,7 +154,7 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await page.locator('dialog input[name=department-member]').check();
    await page.locator('dialog').getByRole('button',{name:'Save',exact:true}).click();
    await page.locator('dialog').waitFor({state:'detached'});
-   assert.deepEqual(records.find(x=>x.kind==='department').member_ids,[uid]);
+   assert.deepEqual(records.find(x=>x.kind==='department'&&x.title==='Programming').member_ids,[uid]);
    if(viewport.width<760)await page.locator('.r-mobile-nav').getByRole('button',{name:'Overview',exact:true}).click();else await page.locator('.r-sidebar-nav').getByRole('button',{name:'Overview',exact:true}).click();
    await page.locator('.r-wide-hero').getByRole('button',{name:'Add',exact:true}).click();
    await page.locator('dialog').getByRole('button',{name:'Add sponsorship',exact:true}).click();
