@@ -874,3 +874,9 @@ body.dw-robotics.r-theme-dark{--r-bg:#0A1D2E;--r-panel:#102B40;--r-soft:#173750;
 .dw-robotics.r-theme-dark .r-content{background-color:#0A1D2E}
 .dw-robotics.r-theme-dark .r-sidebar-nav .r-nav-item[aria-current=page]{background:#1A4C59;color:#F3F8FC;box-shadow:inset 3px 0 #60F1AD}
 .dw-robotics.r-theme-dark .r-theme-setting .r-button[aria-pressed=true]{background:#204158!important;color:#60F1AD!important;border-color:#60F1AD!important}
+
+/* Keep dark theme typography aligned with the personal and light experiences. */
+body.dw-robotics.r-theme-dark{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body.dw-robotics.r-theme-dark :is(h1,h2,h3,h4,h5,h6){font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-weight:700;letter-spacing:-.025em}
+body.dw-robotics.r-theme-dark :is(.r-page h1,.r-wide-hero h1,.r-roster-hero h1){font-weight:800;letter-spacing:-.035em}
+body.dw-robotics.r-theme-dark :is(.r-value,.r-hero-metric,.r-reference-percent,.r-wide-spend,.r-wide-metric strong){font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-weight:700;font-variant-numeric:tabular-nums}

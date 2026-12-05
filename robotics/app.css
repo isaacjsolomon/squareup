@@ -868,10 +868,10 @@ body.dw-robotics{background:#f5f2eb}
 @media(max-width:760px){.dw-robotics .r-finance-page .r-reference-finance-metrics{gap:6px}.dw-robotics .r-finance-page .r-finance-metric{padding:10px 8px!important;min-height:65px;gap:6px}.dw-robotics .r-finance-metric>svg{display:none}.dw-robotics .r-finance-metric-copy small{font-size:11px}.dw-robotics .r-finance-metric-copy .r-value{font-size:17px}.dw-robotics .r-finance-page .r-finance-panel,.dw-robotics .r-finance-page .r-finance-overview>.r-card{padding:13px!important;margin-bottom:10px}.dw-robotics .r-finance-page .r-finance-overview{gap:0}.dw-robotics .r-finance-page .r-finance-toolbar{flex-wrap:wrap;gap:7px}.dw-robotics .r-finance-search{flex-basis:100%}.dw-robotics .r-finance-toolbar select{flex:1;max-width:100%;min-width:0}.dw-robotics .r-department-tile{padding:10px;grid-template-columns:22px minmax(0,1fr);gap:6px}.dw-robotics .r-department-tile>svg{width:20px;height:20px}.dw-robotics .r-department-tile strong{font-size:15px}.dw-robotics .r-add-menu-dialog .r-create-action{min-height:54px}}
 
 /* UI_RELEASE: robotics-editorial-v1 — one editorial design system for every Robotics route. */
-body.dw-robotics:where(:not(.r-theme-dark)){--r-bg:#f5f2eb;--r-panel:#fcfaf6;--r-soft:#f0eee8;--r-hover:#e6eae5;--r-text:#122a39;--r-muted:#51636b;--r-border:#d5d9d1;--r-accent:#5de7ac;--r-serif:Georgia,"Times New Roman",serif;--r-ink:#122a39;--r-green:#17694e;background:var(--r-bg);color:var(--r-text);color-scheme:light;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body.dw-robotics:where(:not(.r-theme-dark)){--r-bg:#f5f2eb;--r-panel:#fcfaf6;--r-soft:#f0eee8;--r-hover:#e6eae5;--r-text:#122a39;--r-muted:#51636b;--r-border:#d5d9d1;--r-accent:#5de7ac;--r-heading-font:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--r-ink:#122a39;--r-green:#17694e;background:var(--r-bg);color:var(--r-text);color-scheme:light;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 .dw-robotics:where(:not(.r-theme-dark)) .r-content{background:var(--r-bg);min-width:0}
 .dw-robotics:where(:not(.r-theme-dark)) :is(h1,h2,h3){color:var(--r-ink)}
-.dw-robotics:where(:not(.r-theme-dark)) :is(h1,h2){font-family:var(--r-serif);font-weight:700;letter-spacing:-.035em}
+.dw-robotics:where(:not(.r-theme-dark)) :is(h1,h2){font-family:var(--r-heading-font);font-weight:700;letter-spacing:-.035em}
 .dw-robotics:where(:not(.r-theme-dark)) .r-page h1{font-size:clamp(30px,3vw,43px)}
 .dw-robotics:where(:not(.r-theme-dark)) .r-page h2{font-size:21px}
 .dw-robotics:where(:not(.r-theme-dark)) .r-page .r-titlebar{padding-bottom:12px;border-bottom:1px solid var(--r-border);margin-bottom:16px}
@@ -880,7 +880,7 @@ body.dw-robotics:where(:not(.r-theme-dark)){--r-bg:#f5f2eb;--r-panel:#fcfaf6;--r
 .dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page :is(.r-card,.r-home-section,.r-finance-panel,.r-as-panel,.r-as-fold){color:var(--r-ink);border-color:var(--r-border)!important;border-radius:12px!important;box-shadow:0 2px 5px #122a3907;background-color:var(--r-panel)!important}
 .dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page :is(.r-card,.r-home-section):not(.r-roster-stat):not(.r-wide-metric):not(.r-finance-metric){padding:17px}
 .dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page .r-card small,.dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page p,.dw-robotics:where(:not(.r-theme-dark)) .r-note,.dw-robotics:where(:not(.r-theme-dark)) .r-message{color:var(--r-muted)}
-.dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page :is(.r-value,.r-hero-metric,.r-reference-percent,.r-wide-spend){color:var(--r-ink);font-family:var(--r-serif);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.025em}
+.dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page :is(.r-value,.r-hero-metric,.r-reference-percent,.r-wide-spend){color:var(--r-ink);font-family:var(--r-heading-font);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.025em}
 .dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page :is(.r-green,.r-positive){color:var(--r-green)!important}
 .dw-robotics:where(:not(.r-theme-dark)) .r-main.r-page .r-over,.dw-robotics:where(:not(.r-theme-dark)) .r-error{color:#a52a36!important}
 .dw-robotics:where(:not(.r-theme-dark)) :is(.r-main,.r-dialog) :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background:#fffdf9!important;color:var(--r-ink)!important;border-color:var(--r-border)!important;color-scheme:light!important}
@@ -1069,3 +1069,10 @@ body.dw-robotics .r-department-dialog .r-dept-icon-picker [aria-pressed=true]{ba
 body.dw-robotics .r-department-dialog .r-dept-icon-picker button:focus-visible{outline:2px solid #41C992;outline-offset:2px}
 body.dw-robotics .r-dept-allocation-info{display:flex;align-items:center;gap:10px;min-width:0}
 body.dw-robotics .r-dept-allocation-icon{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border-radius:9px;background:#173750;color:#60F1AD}
+
+/* Inter typography, shared with personal DoWeo; scoped to Robotics. */
+body.dw-robotics{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body.dw-robotics :is(button,input,select,textarea){font-family:inherit}
+body.dw-robotics :is(h1,h2,h3,h4,h5,h6){font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.025em;font-weight:700}
+body.dw-robotics :is(.r-page h1,.r-wide-hero h1,.r-roster-hero h1){font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-weight:800;letter-spacing:-.035em}
+body.dw-robotics :is(.r-value,.r-hero-metric,.r-reference-percent,.r-wide-spend,.r-wide-metric strong){font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-weight:700;font-variant-numeric:tabular-nums}
