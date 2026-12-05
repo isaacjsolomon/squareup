@@ -913,6 +913,7 @@ const resolvedRole = memberRow => {
         // The exact immutable-for-this-membership ledger label. Save APIs
         // validate entries against tracker_members.name, not display_name.
         ledgerName: m.name,
+        joinedAt: m.joined_at || null,
         role: resolvedRole(m),
         isYou: m.user_id === me.id,
         username: p?.username || '',

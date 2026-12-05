@@ -20,7 +20,7 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
  try{
   for(const viewport of [{width:390,height:844},{width:1440,height:900}]){
    const tracker={id,name:'FTC #1234 · Test Team · 2026–27',currency:'USD',budget:3000,role:'owner',members:[{id:uid,name:'Test',role:'owner'}],memberCount:1};
-   const records=[{id:'department-mechanics',tracker_id:id,kind:'department',title:'Mechanics',amount:0,status:'recorded',member_ids:[],date:'2026-12-01'}];let empty=false,multi=false;const events=[];const second={...tracker,id:'33333333-3333-4333-8333-333333333333',name:'FTC #5678 · Second Team · 2026–27',budget:2000};
+   const records=[{id:'department-mechanics',tracker_id:id,kind:'department',title:'Mechanics',amount:0,status:'recorded',member_ids:[],date:'2026-12-01'}];let empty=false,multi=false;const events=[],joinRequests=[{id:'request-one',direction:'incoming',status:'pending',team_name:tracker.name,applicant_name:'Example applicant',unread:true},{id:'request-other',direction:'incoming',status:'pending',team_name:'FTC #5678 · Second Team · 2026–27',applicant_name:'Other applicant',unread:true}];const second={...tracker,id:'33333333-3333-4333-8333-333333333333',name:'FTC #5678 · Second Team · 2026–27',budget:2000};
    const ctx=await browser.newContext({viewport,locale:'en-US',serviceWorkers:'block'});
    let releaseStartup;const startupGate=new Promise(resolve=>{releaseStartup=resolve});let firstTrackers=true;
    await ctx.route('https://esm.sh/**',r=>r.fulfill({contentType:'text/javascript',body:'export function createClient(){return {auth:{getSession:async()=>({data:{session:{user:{id:"'+uid+'",email:"test@example.test",user_metadata:{doweo_experience:"'+(viewport.width<760?'both':'robotics')+'"}},access_token:"test"}}}),onAuthStateChange:()=>({}),signOut:async()=>({})}}}'}));
@@ -32,6 +32,8 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
     else if(path==='events'&&method==='GET')data=events;
     else if(path==='events'&&method==='POST'){data={...r.request().postDataJSON(),id:'event-'+(events.length+1),created_by:uid};events.push(data)}
     else if(path==='profile')data={displayName:'Test Profile',username:'test_profile',bio:'Team member'};
+    else if(path==='robotics-join-requests'&&method==='GET')data={requests:joinRequests};
+    else if(path==='robotics-join-requests/request-one/approve'&&method==='POST'){joinRequests[0].status='approved';data={ok:true};}
     else if(path==='notification-preferences')data={expenses:true,payments:true,messages:true,mentions:true,reminders:true,...(method==='PATCH'?r.request().postDataJSON():{})};
     else if(path==='trackers'){if(firstTrackers){firstTrackers=false;await startupGate}data=empty?[]:multi?[tracker,second]:[tracker];}
     else if(path==='trackers/'+id&&method==='PATCH'){Object.assign(tracker,r.request().postDataJSON());data=tracker}
@@ -249,9 +251,20 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    const inviteBanner=page.locator('.r-roster-invite'),createInvite=inviteBanner.getByRole('button',{name:'Create link',exact:true}),copyInvite=inviteBanner.getByRole('button',{name:'Copy link',exact:true});
    assert.equal(await copyInvite.isDisabled(),true);
    await createInvite.click();
-   await page.waitForFunction(()=>document.querySelector('input[name=team-invite]')?.value.includes('test-robotics-invite-token'));
-   assert.equal(await inviteBanner.locator('input[name=team-invite]').inputValue(),origin+'/robotics/?join=test-robotics-invite-token');
+   await page.waitForFunction(()=>document.querySelector('input[name=team-invite]')?.value.includes('••••••••'));
+   assert.equal(await inviteBanner.locator('input[name=team-invite]').inputValue(),origin+'/robotics/?join=••••••••');
+   assert.equal(tracker.inviteToken,'test-robotics-invite-token');
    assert.equal(await copyInvite.isEnabled(),true);
+   await page.locator('.r-members-request').getByText('Example applicant',{exact:true}).waitFor();
+   assert.equal(await page.getByText('Other applicant',{exact:true}).count(),0);
+   await page.getByRole('tab',{name:'Departments',exact:true}).click();
+   await page.locator('.r-members-departments').waitFor();
+   await page.locator('.r-members-tabs').getByRole('tab',{name:/Requests/}).click();
+   await page.locator('.r-members-workspace .r-members-request').getByText('Example applicant',{exact:true}).waitFor();
+   await page.locator('.r-members-workspace .r-members-request').getByRole('button',{name:'Approve',exact:true}).click();
+   await page.getByText('No pending join requests.',{exact:true}).waitFor();
+   assert.equal(joinRequests[0].status,'approved');
+   await page.locator('.r-members-tabs').getByRole('tab',{name:'Roster',exact:true}).click();
    assert.equal(await page.getByLabel('Department',{exact:true}).count(),1);
    assert.equal(await page.locator('.r-roster-line .r-roster-departments').count(),1);
    assert.equal(await page.locator('.r-roster-line').count(),1);
