@@ -80,6 +80,22 @@ jobs:
           page.write_text(html)
           PY
           cp -R icons images beta privacy terms robotics .pages-output/
+          # Give Robotics its own release marker and immutable asset URLs on every deploy.
+          python3 - <<'PY'
+          from pathlib import Path
+          import os,re
+          page=Path('.pages-output/robotics/index.html')
+          html=page.read_text()
+          release=os.environ['GITHUB_SHA']
+          html=re.sub(r'<meta name="doweo-robotics-release" content="[^"]+">','',html)
+          assert '</head>' in html
+          html=html.replace('</head>','<meta name="doweo-robotics-release" content="'+release+'"></head>',1)
+          for asset in ('app.js','app.css','theme.css','dark-theme.css','locales.js'):
+              pattern=r'(/robotics/'+re.escape(asset)+r'\?v=[^"\s<>]+)'
+              html,n=re.subn(pattern,lambda m:m.group(1)+'&release='+release,html)
+              assert n==1, asset
+          page.write_text(html)
+          PY
           test -s .pages-output/robotics/index.html
           test -s .pages-output/robotics/theme.css
           test -s .pages-output/robotics/dark-theme.css
@@ -260,8 +276,11 @@ jobs:
                 }
                 const robotics=await get(base+'/robotics/?release='+release);
                 const roboticsLocal=readFileSync('.pages-output/robotics/index.html','utf8');
-                if(hash(robotics)!==hash(roboticsLocal))throw Error('Stale Robotics HTML at '+base);
-                for(const file of ['app.js','app.css']){
+                // Cloudflare may transform HTML in transit. Require the exact build marker
+                // and every executable/style URL, and compare the actual asset bytes below.
+                if(!robotics.includes('<meta name="doweo-robotics-release" content="'+release+'">'))throw Error('Wrong Robotics release at '+base+'; expected '+release+'; received '+(robotics.match(/name="doweo-robotics-release" content="([^"]+)"/)?.[1]||'no marker'));
+                if(hash(robotics)!==hash(roboticsLocal))console.log('Robotics HTML differs byte-for-byte; validating release and versioned asset contents at '+base);
+                for(const file of ['app.js','app.css','theme.css','dark-theme.css','locales.js']){
                   const url=roboticsLocal.split('"').find(x=>x.startsWith('/robotics/'+file+'?v='));
                   if(!url||!robotics.includes(url))throw Error('Missing versioned Robotics asset '+file+' at '+base);
                   if(hash(await get(base+url))!==hash(readFileSync('.pages-output/robotics/'+file,'utf8')))throw Error('Stale versioned Robotics asset '+file+' at '+base);
