@@ -61,7 +61,8 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    assert.match(await page.locator('body').evaluate(el=>el.style.getPropertyValue('--r-workspace-bg')), /Crescendo_Playing_Field/);
    assert.match(await page.locator('.r-home-hero').evaluate(el=>el.style.backgroundImage), /Crescendo_Playing_Field/);
    assert.equal(await page.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(245, 242, 235)');
-   assert.match(await page.locator('.r-home-hero h1').evaluate(el=>getComputedStyle(el).fontFamily),/Georgia/);
+   assert.match(await page.locator('.r-home-hero h1').evaluate(el=>getComputedStyle(el).fontFamily),/^Inter(?:,|$)/);
+   assert.match(await page.locator('.r-hero-metric').evaluate(el=>getComputedStyle(el).fontFamily),/^Inter(?:,|$)/);
    assert.equal(await page.locator('.r-wide-home-grid > section').count(),3);
    assert.equal(await page.locator('.r-wide-quick,.r-attention-row').count(),0);
    const geometry=await page.locator('[data-page=overview]').evaluate(el=>({width:el.getBoundingClientRect().width,parent:el.parentElement.getBoundingClientRect().width,scroll:el.scrollWidth}));
