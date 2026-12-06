@@ -31,6 +31,7 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
     else if(path==='events/import-ftc'&&method==='POST'){const body=r.request().postDataJSON();assert.equal(body.tracker_id,id);assert.equal(body.season,2026);assert.equal(body.code,'TESTQUAL');const existing=events.find(x=>x.robotics_options?.ftc_key==='2026:TESTQUAL');const event=existing||{id:'event-ftc',tracker_id:id,created_by:uid,title:'Example FTC Qualifier',location:'Example Venue, New York',starts_at:'2099-05-01T00:00:00Z',ends_at:'2099-05-02T00:00:00Z',robotics_options:{category:'competition',all_day:true,ftc_key:'2026:TESTQUAL',ftc_code:'TESTQUAL',ftc_season:2026,ftc_start:'2099-05-01',ftc_end:'2099-05-01'}};if(!existing)events.push(event);data={event,already_added:!!existing}}
     else if(path==='events'&&method==='GET')data=events;
     else if(path==='events'&&method==='POST'){data={...r.request().postDataJSON(),id:'event-'+(events.length+1),created_by:uid};events.push(data)}
+    else if(path==='beta-feedback'){if(method==='GET')data={ready:true};else{const payload=r.request().postDataJSON();assert.equal(payload.category,'rating');assert.equal(payload.rating,5);assert.equal(payload.title,'Useful team tool');assert.equal(payload.details,'Our team likes the planner.');assert.match(payload.page_path,/^\/robotics\/#(?:overview|more)$/);assert.equal(r.request().headers().authorization,'Bearer test');data={ok:true,email_sent:true,notice:'Your feedback was saved.'}}}
     else if(path==='profile')data={displayName:'Test Profile',username:'test_profile',bio:'Team member'};
     else if(path==='robotics-join-requests'&&method==='GET')data={requests:joinRequests};
     else if(path==='robotics-join-requests/request-one/approve'&&method==='POST'){joinRequests[0].status='approved';data={ok:true};}
@@ -65,6 +66,17 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await page.getByRole('heading',{name:'Test Team',exact:true}).waitFor();
    await page.locator('#r-loading').waitFor({state:'hidden'});
    assert.deepEqual(runtimeErrors,[],'Robotics startup must not throw');
+   if(viewport.width<760)await page.locator('.r-mobile-nav').getByRole('button',{name:'More',exact:true}).click();
+   await page.getByRole('button',{name:'Send feedback',exact:true}).click();
+   const feedback=page.locator('dialog.r-robotics-feedback');await feedback.waitFor();
+   await feedback.locator('[name=feedback-type]').selectOption('rating');
+   await feedback.locator('[name=feedback-rating]').selectOption('5');
+   await feedback.locator('[name=feedback-subject]').fill('Useful team tool');
+   await feedback.locator('[name=feedback-details]').fill('Our team likes the planner.');
+   await feedback.getByRole('button',{name:'Send feedback',exact:true}).click();
+   await feedback.getByText('Thank you for helping improve DoWeo Robotics!',{exact:true}).waitFor();
+   await feedback.getByRole('button',{name:'Close',exact:true}).click();
+   if(viewport.width<760)await page.locator('.r-mobile-nav').getByRole('button',{name:'Overview',exact:true}).click();
    const greeting=page.locator('.r-overview-greeting');
    await greeting.waitFor();
    assert.match(await greeting.locator('.r-greeting-title').textContent(),/^Good (morning|afternoon|evening|night)/);

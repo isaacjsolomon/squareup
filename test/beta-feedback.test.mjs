@@ -185,3 +185,17 @@ test('rating feedback includes a rating in the email without raw tracking metada
     assert.doesNotMatch(sent.html,/Feedback ID|User ID|Device:/);
   } finally { mock.restore(); }
 });
+
+test('Robotics feedback is tagged and sent to the existing private support inbox',async()=>{
+  const mock=mockBackend();
+  try {
+    const response=await onRequest({request:makeRequest({...submit,page_path:'/robotics/#tasks',device_info:'Mobile'}),env:emailEnv});
+    assert.equal(response.status,201);
+    const row=JSON.parse(mock.calls.find(x=>x.address.includes('/rest/v1/doweo_beta_feedback')&&x.method==='POST').body);
+    assert.equal(row.page_path,'/robotics/#tasks');
+    const sent=JSON.parse(mock.calls.find(x=>x.address.includes('api.resend.com/emails')).body);
+    assert.match(sent.subject,/^DoWeo Robotics feedback/);
+    assert.match(sent.html,/DoWeo Robotics/);
+    assert.deepEqual(sent.to,['help.doweo@gmail.com']);
+  } finally { mock.restore(); }
+});

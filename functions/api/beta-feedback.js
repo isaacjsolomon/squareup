@@ -82,9 +82,11 @@ export async function onRequest({request, env}) {
   }[category];
   const cleanSubject=title.replace(/[\r\n]+/g,' ').slice(0,100);
   const senderEmail=user.email||'Unknown account';
-  const emailSubject='DoWeo feedback | '+categoryLabel+': '+cleanSubject;
+  const isRobotics=/^\/robotics(?:\/|#|$)/.test(path);
+  const product=isRobotics?'DoWeo Robotics':'DoWeo';
+  const emailSubject=product+' feedback | '+categoryLabel+': '+cleanSubject;
   const emailText=[
-    'DOWEO  /  BETA FEEDBACK',
+    product.toUpperCase()+'  /  BETA FEEDBACK',
     '',
     categoryLabel.toUpperCase(),
     title,
@@ -94,7 +96,7 @@ export async function onRequest({request, env}) {
     '',
     'Submitted by: '+senderEmail,
     '',
-    '— DoWeo Beta Feedback'
+    '— '+product+' Beta Feedback'
   ].join('\n');
   const escapedDetails=escapeHtml(details).replace(/\r?\n/g,'<br>');
   const ratingSection=rating===null?'':[
@@ -110,7 +112,7 @@ export async function onRequest({request, env}) {
     "<body style='margin:0;padding:28px 12px;background:#eff3f8;font-family:Arial,Helvetica,sans-serif;color:#132b46'>",
     "<div style='max-width:600px;margin:0 auto;border:1px solid #dce6ef;border-radius:16px;overflow:hidden;background:#ffffff'>",
     "<div style='padding:28px 30px;background:#0b203d;color:#ffffff'>",
-    "<div style='font-size:28px;line-height:1.1;font-weight:800;letter-spacing:-1px'>DoWeo</div>",
+    "<div style='font-size:28px;line-height:1.1;font-weight:800;letter-spacing:-1px'>"+product+"</div>",
     "<div style='font-size:11px;font-weight:700;letter-spacing:2px;color:#a4d8e3;margin-top:9px'>BETA FEEDBACK</div>",
     "</div>",
     "<div style='padding:30px'>",
