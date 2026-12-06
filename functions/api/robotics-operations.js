@@ -11,7 +11,7 @@ export function decodeResourceFile(raw){
  return {name,bytes:Uint8Array.from(decoded,c=>c.charCodeAt(0))};
 }
 const validResourcePath=(id,path)=>typeof path==='string'&&path.startsWith(id+'/')&&uuid(path.slice(id.length+1));
-const kinds=new Set(['task','campaign','correspondence','announcement','resource','archive']);
+const kinds=new Set(['task','campaign','correspondence','announcement','resource','archive','meeting','competition_prep']);
 const uuid=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 const text=(v,n=2000)=>String(v??'').trim().slice(0,n);
 const number=v=>Math.max(0,Math.min(1e9,Number(v)||0));
@@ -26,6 +26,8 @@ export function cleanOperation(kind,raw,memberIds,deptNames){
  const d=raw&&typeof raw==='object'?raw:{},desc=text(d.notes,4000),assignee=memberIds.has(d.assignee)?d.assignee:'',department=deptNames.has(d.department)?d.department:'';
  switch(kind){
  case 'task':{const start=day(d.start),due=day(d.due);if(start&&due&&start>due)throw Error('Start date must be on or before the due date.');return {notes:desc,assignee,department,start,due,priority:choice(d.priority,['low','normal','high'],'normal'),status:choice(d.status,['todo','doing','done'],'todo'),dependency:uuid(d.dependency)?d.dependency:'',stage:uuid(d.stage)?d.stage:'',checklist:(Array.isArray(d.checklist)?d.checklist:[]).slice(0,50).map(x=>({text:text(x?.text,240),done:x?.done===true})).filter(x=>x.text),attachments:(Array.isArray(d.attachments)?d.attachments:[]).slice(0,20).map(x=>({name:text(x?.name,160),url:https(x?.url)})).filter(x=>x.url)};}
+ case 'meeting':{const when=day(d.date);if(!when)throw Error('Choose a meeting date');return {notes:desc,date:when,department,attendance:(Array.isArray(d.attendance)?d.attendance:[]).filter(x=>memberIds.has(x?.member)).slice(0,500).filter((x,i,a)=>a.findIndex(y=>y.member===x.member)===i).map(x=>({member:x.member,status:choice(x.status,['present','absent','excused'],'absent'),minutes:x.status==='present'?Math.min(1440,Math.round(number(x.minutes))):0}))};}
+ case 'competition_prep':return {notes:desc,date:day(d.date),location:text(d.location,240),goals:text(d.goals,2000),checklist:(Array.isArray(d.checklist)?d.checklist:[]).slice(0,100).map(x=>({text:text(x?.text,240),category:choice(x?.category,['Packing','Judging','Robot','Logistics'],'Logistics'),assignee:memberIds.has(x?.assignee)?x.assignee:'',done:x?.done===true})).filter(x=>x.text)};
  case 'campaign':return {notes:desc,goal:number(d.goal),raised:number(d.raised),due:day(d.due),status:choice(d.status,['active','completed','paused'],'active'),url:https(d.url)};
  case 'correspondence':return {notes:desc,organization:text(d.organization,160),assignee,status:choice(d.status,['open','waiting','closed'],'open'),due:day(d.due),category:choice(d.category,['sponsor','supplier','outreach','other'],'other')};
  case 'announcement':return {notes:desc,department,pinned:d.pinned===true,publish_at:iso(d.publish_at)};
@@ -167,7 +169,7 @@ export async function onRequest({request,env}){
  if(m==='DELETE'){if(!uuid(rowId))return response({error:'Invalid record'},400);if(kind==='archive')return response({error:'Archives are immutable'},400);const removed=await db(TABLE,filter,'DELETE');if(kind==='resource'){await removeFile(id,removed[0]?.data?.file);for(const v of removed[0]?.data?.versions||[])await removeFile(id,v)}return response({ok:true})}
  if(!['POST','PATCH'].includes(m))return response({error:'Method not allowed'},405);
  let existing=null;
- if(kind==='task'&&m==='PATCH'){
+ if(['task','meeting','competition_prep'].includes(kind)&&m==='PATCH'){
   if(!uuid(rowId))return response({error:'Invalid record'},400);
   existing=(await db(TABLE,filter))[0];if(!existing)return response({error:'Record not found'},404);
   if(body.expected_updated_at&&body.expected_updated_at!==existing.updated_at)return response({error:'Task was changed by another member. Reopen it and try again.'},409);
@@ -185,7 +187,7 @@ export async function onRequest({request,env}){
   return response((await db(TABLE,{},'POST',{tracker_id:id,created_by:me.id,kind,title,data:snapshot}))[0],201);
  }
  const memberIds=new Set([access.tracker.owner_id,...(await membersFor(id)).map(x=>x.user_id)]);let data;
- try{data=cleanOperation(kind,kind==='task'?{...existing?.data,...body.data}:body.data,memberIds,deptNames)}catch(err){return response({error:err.message},400)}
+ try{data=cleanOperation(kind,['task','meeting','competition_prep'].includes(kind)?{...existing?.data,...body.data}:body.data,memberIds,deptNames)}catch(err){return response({error:err.message},400)}
  if(kind==='task'){
   if(data.stage){const columns=await rowsFor(id,'task_column');if(!columns.some(c=>c.id===data.stage))return response({error:'Choose a column in this team'},400);data.status='doing'}
   data.comments=Array.isArray(existing?.data?.comments)?existing.data.comments:[];
