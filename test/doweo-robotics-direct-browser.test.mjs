@@ -307,7 +307,7 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    page.once('dialog',dialog=>dialog.accept());
    if(viewport.width>760){await confirmed.dragTo(page.locator('.r-kanban-col[data-stage=contacted]'));}
    else{await confirmed.click();await page.locator('dialog select[name=sponsor-move-stage]').selectOption('contacted');await page.locator('dialog').getByRole('button',{name:'Move sponsorship',exact:true}).click();}
-   const moved=page.locator('.r-kanban-col[data-stage=contacted] .r-kanban-tile');await moved.waitFor();assert.equal(records.find(x=>x.title==='Season grant').status,'contacted');
+   const moved=page.locator('.r-kanban-col[data-stage=contacted] .r-kanban-tile');await moved.waitFor();await page.locator('#r-loading').waitFor({state:'hidden'});assert.equal(records.find(x=>x.title==='Season grant').status,'contacted');assert.equal(await moved.getAttribute('draggable'),'true','Card must remain draggable after the first move');
    if(viewport.width>760){await moved.dragTo(page.locator('.r-kanban-col[data-stage=received]'));}
    else{await moved.click();await page.locator('dialog select[name=sponsor-move-stage]').selectOption('received');await page.locator('dialog').getByRole('button',{name:'Move sponsorship',exact:true}).click();}
    await confirmed.waitFor();assert.equal(records.find(x=>x.title==='Season grant').status,'received');
