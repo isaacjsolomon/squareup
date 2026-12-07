@@ -3558,7 +3558,8 @@ if (sub === 'robotics') {
     if(row.kind==='funding'){
       const status=body.status===undefined?row.status:String(body.status);
       if(!fundingStages.includes(status))return fail('Invalid sponsorship stage.',400);
-      if(row.status==='received'&&status!=='received')return fail('Received funding cannot be moved back to a prospect.',400);
+      if(body.expected_status!==undefined&&body.expected_status!==row.status)return fail('Record changed. Refresh and try again.',409);
+      if(row.status==='received'&&status!=='received'&&(body.confirm_received_reversal!==true||body.expected_status!=='received'))return fail('Confirm the change to received funding before moving it back.',400);
       const ids=scopeOf(body.funding_team_ids,originalScope);
       if(!ids)return fail('Choose at least one funding team.',400);
       if((ids.length>1||ids.some(x=>!originalScope.includes(x))||!ids.includes(row.tracker_id))&&!await canShare(ids))return fail('Shared funding requires teams you own in the same currency.',403);
