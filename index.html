@@ -1,6 +1,92 @@
 <!DOCTYPE html>
 <html lang="en" class="sq-auth-loading">
 <head>
+<style id="dw-global-back-and-theme-20261208">
+/* UI_RELEASE: doweo-global-back-and-theme-20261208-v2 */
+@layer dwGlobalBackTheme {
+html body:not(.dw-robotics){
+ --dw-back-surface:#102B40;--dw-back-edge:#355E72;--dw-back-text:#F3F8FC;--dw-back-accent:#60F1AD;
+ --dw-settings-panel:#102B40;--dw-settings-control:#173750;--dw-settings-edge:#355E72;
+ --dw-settings-text:#F3F8FC;--dw-settings-muted:#ABC6D7;--dw-settings-accent:#60F1AD;
+}
+html body.dw-personal-light:not(.dw-robotics){
+ --dw-ui-panel:#fcfaf6;--dw-ui-raised:#f0eee8;--dw-ui-edge:#d5d9d1;--dw-ui-text:#122a39;--dw-ui-muted:#51636b;--dw-ui-accent:#17694e;
+ --dw-settings-panel:#fcfaf6;--dw-settings-control:#f0eee8;--dw-settings-edge:#d5d9d1;
+ --dw-settings-text:#122a39;--dw-settings-muted:#51636b;--dw-settings-accent:#17694e;
+}
+html body :is(#settings-back,#notifications-back,#split-back,#sq-bills-back,#sq-ng-back,#sqev-back-home,#dw-chat-home,#dw-polls-mobile-back,#sq-sidebar-back,.dw-mobile-section-back button,.dw-mobile-more-back,.dw-trip-directory-back,.dw-standalone-back,.dw-more-category-back,.sq-social-back,#sq-ng-workspace-back,#sqev-back-events,#dw-chat-back,#dw-people-back,.tracker-settings-back){
+ align-items:center!important;justify-content:center!important;gap:8px!important;
+ box-sizing:border-box!important;width:max-content!important;max-width:100%!important;min-width:44px!important;
+ height:auto!important;min-height:42px!important;padding:9px 14px!important;
+ background:var(--dw-back-surface,#102B40)!important;background-image:none!important;
+ border:1px solid var(--dw-back-edge,#355E72)!important;border-radius:10px!important;
+ color:var(--dw-back-text,#F3F8FC)!important;-webkit-text-fill-color:currentColor!important;
+ font-family:inherit!important;font-size:14px!important;font-weight:650!important;line-height:1.2!important;
+ white-space:nowrap!important;box-shadow:none!important;text-shadow:none!important;cursor:pointer!important;
+}
+html body :is(#settings-back,#notifications-back,#split-back,#sq-bills-back,#sq-ng-back,#sqev-back-home,#dw-chat-home,#dw-polls-mobile-back,#sq-sidebar-back,.dw-mobile-section-back button,.dw-mobile-more-back,.dw-trip-directory-back,.dw-standalone-back,.dw-more-category-back,.sq-social-back,#sq-ng-workspace-back,#sqev-back-events,#dw-chat-back,#dw-people-back,.tracker-settings-back) :is(svg,span){
+ color:inherit!important;-webkit-text-fill-color:currentColor!important;
+}
+html body [data-dw-page-back] svg{width:18px!important;height:18px!important;flex:0 0 18px!important;color:var(--dw-back-accent,#60F1AD)!important;stroke:currentColor!important}
+html body [data-dw-page-back]:focus-visible{outline:2px solid var(--dw-back-accent,#60F1AD)!important;outline-offset:3px!important}
+html body [data-dw-page-back]:not([hidden]):hover{background:#173750!important;border-color:#60F1AD!important}
+html body #settings-page{
+ color:var(--dw-settings-text)!important;--text:var(--dw-settings-text);--muted:var(--dw-settings-muted);
+}
+html body #settings-page :is(.settings-panel,.dw-as-hero,.dw-as-payment-row,.settings-payment-member){
+ background:var(--dw-settings-panel)!important;background-image:none!important;border:1px solid var(--dw-settings-edge)!important;color:var(--dw-settings-text)!important;box-shadow:none!important;border-radius:14px!important;
+}
+html body #settings-page .settings-panel :is(h2,h3,h4,strong,label,.settings-field,#dw-as-name){
+ color:var(--dw-settings-text)!important;-webkit-text-fill-color:currentColor!important;opacity:1!important;
+}
+html body #settings-page :is(.settings-muted,.dw-as-counter,#dw-as-handle,.dw-as-payment-row>span:last-child,.settings-panel p,.settings-panel small,.settings-panel [data-dw-language-hint]){
+ color:var(--dw-settings-muted)!important;-webkit-text-fill-color:currentColor!important;opacity:1!important;
+}
+html body #settings-page .settings-heading{color:#F3F8FC!important;-webkit-text-fill-color:currentColor!important}
+html body #settings-page .dw-as-subtitle{color:#D0E2EF!important;-webkit-text-fill-color:currentColor!important}
+html body #settings-page :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){
+ background:var(--dw-settings-control)!important;color:var(--dw-settings-text)!important;-webkit-text-fill-color:currentColor!important;
+ border:1px solid var(--dw-settings-edge)!important;border-radius:9px!important;box-shadow:none!important;
+}
+html body #settings-page :is(input,textarea)::placeholder{color:var(--dw-settings-muted)!important;-webkit-text-fill-color:currentColor!important;opacity:1!important}
+html body #settings-page .settings-tab{
+ background:var(--dw-settings-control)!important;color:var(--dw-settings-text)!important;-webkit-text-fill-color:currentColor!important;
+ border:1px solid var(--dw-settings-edge)!important;border-radius:10px!important;box-shadow:none!important;min-height:46px!important;
+}
+html body #settings-page .settings-tab[aria-selected=true],
+html body #settings-page .settings-action[data-personal-theme][aria-pressed=true]{
+ background:#60F1AD!important;color:#0A1B2E!important;-webkit-text-fill-color:#0A1B2E!important;border-color:#60F1AD!important;
+}
+html body #settings-page .settings-action:not(.primary):not(#settings-delete-account):not(#settings-signout):not([aria-pressed=true]){
+ background:var(--dw-settings-control)!important;color:var(--dw-settings-text)!important;-webkit-text-fill-color:currentColor!important;border:1px solid var(--dw-settings-edge)!important;
+}
+html body #settings-page .dw-as-icon{background:var(--dw-settings-control)!important;color:var(--dw-settings-accent)!important}
+html body #settings-page .dw-as-chevron{border-color:var(--dw-settings-muted)!important}
+html body #settings-page .dw-as-payment-row{background:var(--dw-settings-control)!important;border-radius:10px!important}
+html body #settings-page #settings-profile-save{background:#60F1AD!important;color:#0A1B2E!important;-webkit-text-fill-color:#0A1B2E!important}
+html body #settings-page #settings-photo{min-height:42px!important;padding:10px 14px!important}
+html body.dw-personal-light #settings-page :is(input,select,textarea){color-scheme:light!important}
+html body:not(.dw-personal-light) #settings-page :is(input,select,textarea){color-scheme:dark!important}
+html body.dw-personal-light #dw-expense-workspace #history{background:#fcfaf6!important;border-color:#d5d9d1!important}
+html body.dw-personal-light #dw-expense-sidebar #nets .net .text,
+html body.dw-personal-light #dw-expense-sidebar #nets .net .text *{color:#122a39!important;-webkit-text-fill-color:#122a39!important}
+html body.dw-personal-light :is(#dw-all-topbar,#dw-all-top-tabs) button{color:#F3F8FC!important;-webkit-text-fill-color:currentColor!important}
+html body.dw-personal-light :is(#dw-all-topbar,#dw-all-top-tabs) button[aria-current=page]{color:#60F1AD!important}
+@media(min-width:901px){
+ html body:not(.dw-robotics):not(.sq-auth-guest):not(.sq-auth-loading):is(.settings-view,.friends-view,.about-view,.sq-help-view,.dw-polls-open) #backdrop>#dw-desktop-overview-shade{
+  display:block!important;position:absolute!important;inset:0!important;pointer-events:none!important;z-index:1!important;
+  background:linear-gradient(180deg,rgba(10,27,46,.55),rgba(10,27,46,.65) 55%,rgba(10,27,46,.58))!important;
+ }
+ html body.settings-view #settings-page .settings-heading-area{margin-bottom:24px!important}
+ html body.settings-view #settings-page .settings-tab-grid{gap:22px!important}
+ html body.settings-view #settings-page .settings-panel{padding:24px!important}
+}
+@media(max-width:900px){
+ html body [data-dw-page-back]{min-height:44px!important}
+}
+}
+</style>
+
 <style id="dw-personal-desktop-spacious-20261208">
 /* UI_RELEASE: doweo-personal-desktop-spacious-20261208-v1
    Responsive desktop layout. Do not affect mobile, authentication or robotics. */
@@ -17415,7 +17501,7 @@ html body.analytics-view #analytics-page#analytics-page [hidden]{display:none!im
 
 
 
-<script id="dw-shared-back-history-20261202">
+<script id="dw-shared-back-history-20261208">
 (function(){
  'use strict';
  if(window.dwPageBackHistory)return;
@@ -17432,19 +17518,20 @@ html body.analytics-view #analytics-page#analytics-page [hidden]{display:none!im
   ['analytics-view','analytics'],['friends-view','friends'],['sq-help-view','help'],
   ['about-view','about'],['trackers-view','trackers']
  ];
- let pending=null, restoring=false, restoreSerial=0;
+ let pending=null, restoring=false, restoreSerial=0, stable=null, settleTimer=0;
  const click=id=>{const el=get(id);if(el){el.click();return true}return false};
  const select=s=>document.querySelector(s);
  function snapshot(){
   if(active('sq-auth-guest')||active('sq-auth-loading'))return null;
   const dash=get('tracker-dashboard'),hub=get('sq-nextgen');
   const legal=get('dw-legal-standalone');
-  let page=legal&&!legal.hidden?'legal':(routes.find(([cls])=>active(cls))?.[1]||'dashboard');
+  let page=legal&&!legal.hidden&&legal.getAttribute('aria-hidden')!=='true'&&legal.getClientRects().length?'legal':(routes.find(([cls])=>active(cls))?.[1]||'dashboard');
   let sub='',id='';
   if(page==='dashboard'){
    sub=['overview','expenses','members','chat','budget'].find(t=>dash?.classList.contains('sq-tab-'+t))||'overview';
    id=window.sqLastOpenedTrackerDetail?.id||get('tracker-select')?.value||'';
   }
+  if(page==='settings')sub=get('settings-page')?.querySelector('[data-settings-tab][aria-selected=true]')?.dataset.settingsTab||'profile';
   if(page==='finance'){
    sub=hub?.dataset.section||'finance';
    if(sub==='finance')sub=active('dw-mobile-cashflow')||get('nav-cashflow')?.classList.contains('active')?'cashflow':'wallet';
@@ -17452,21 +17539,26 @@ html body.analytics-view #analytics-page#analytics-page [hidden]{display:none!im
   }
   return {page,sub,id,scroll:window.scrollY||0,hubScroll:hub?.scrollTop||0};
  }
- const same=(a,b)=>!!a&&!!b&&a.page===b.page&&a.sub===b.sub&&a.id===b.id;
+ const same=(a,b)=>!!a&&!!b&&a.page===b.page&&(a.page==='settings'||a.sub===b.sub)&&a.id===b.id;
  function push(route){
   if(!route||same(stack.at(-1),route))return;
   stack.push(route);if(stack.length>60)stack.shift();
  }
  function settle(){
-  if(!pending||restoring)return;
+  if(restoring)return;
   const now=snapshot();
-  if(!now){stack.length=0;pending=null;return}
-  if(same(pending.from,now))return;
-  if(!pending.recorded){
-   if(pending.localBack&&same(stack.at(-1),now))stack.pop();
-   else push(pending.from);
-   pending.recorded=true;
+  if(!now){stack.length=0;pending=null;stable=null;return}
+  const before=pending?.from||stable;
+  if(before&&!same(before,now)&&!pending?.recorded){
+   if(pending?.localBack&&same(stack.at(-1),now))stack.pop();
+   else push(before);
+   if(pending)pending.recorded=true;
   }
+  stable=now;
+ }
+ function scheduleSettle(){
+  clearTimeout(settleTimer);
+  settleTimer=setTimeout(settle,85);
  }
  function closeMore(){
   const more=get('sq-mobile-more-sheet');
@@ -17476,7 +17568,7 @@ html body.analytics-view #analytics-page#analytics-page [hidden]{display:none!im
   if(!tab||tab==='overview')return;
   select('#tracker-dashboard > .sq-workspace-tabs [data-sq-tab="'+tab+'"]')?.click();
  }
- function restore(route){
+ async function restore(route){
   const serial=++restoreSerial;
   restoring=true;pending=null;
   try{
@@ -17489,7 +17581,8 @@ html body.analytics-view #analytics-page#analytics-page [hidden]{display:none!im
     case 'dashboard':{
      const picker=get('tracker-select');
      if(route.id&&picker&&picker.value!==route.id&&[...picker.options].some(o=>o.value===route.id)){
-      picker.value=route.id;picker.dispatchEvent(new Event('change',{bubbles:true}));
+      if(typeof window.sqOpenTrackerForWeo==='function')await window.sqOpenTrackerForWeo(route.id);
+      else {picker.value=route.id;picker.dispatchEvent(new Event('change',{bubbles:true}));}
      }
      openTab(route.sub);break;
     }
@@ -17506,7 +17599,7 @@ html body.analytics-view #analytics-page#analytics-page [hidden]{display:none!im
     case 'polls':if(window.dwOpenPollsPage)window.dwOpenPollsPage();else click('nav-polls');break;
     case 'split':click('quick-split');break;
     case 'notifications':click('notifications-toggle');break;
-    case 'settings':click('nav-profile');break;
+    case 'settings':click('nav-profile');if(route.sub)click('settings-tab-'+route.sub);break;
     case 'analytics':click('nav-analytics');break;
     case 'friends':click('nav-friends');break;
     case 'trackers':click('nav-trackers');break;
@@ -17523,7 +17616,7 @@ html body.analytics-view #analytics-page#analytics-page [hidden]{display:none!im
     if(serial!==restoreSerial)return;
     window.scrollTo(0,route.scroll||0);
     if(route.page==='finance'&&get('sq-nextgen'))get('sq-nextgen').scrollTop=route.hubScroll||0;
-    restoring=false;
+    stable=snapshot();restoring=false;
    });
   }
  }
@@ -17532,6 +17625,7 @@ html body.analytics-view #analytics-page#analytics-page [hidden]{display:none!im
   const current=snapshot();let previous;
   while(stack.length){const entry=stack.pop();if(!same(entry,current)){previous=entry;break}}
   if(!previous)return false;
+  clearTimeout(settleTimer);
   restore(previous);return true;
  }
  // Window capture runs before the existing document/element back handlers.
@@ -17548,7 +17642,7 @@ html body.analytics-view #analytics-page#analytics-page [hidden]{display:none!im
     event.preventDefault();event.stopImmediatePropagation();return;
    }
   }
-  const from=snapshot();if(!from)return;
+  const from=snapshot();if(!from)return;stable=from;
   const transaction={from,recorded:false,localBack:button.matches(innerBack)||button.matches(mainBack)};
   pending=transaction;
   // Existing routes sometimes complete on the next animation frame or after
@@ -17557,23 +17651,35 @@ html body.analytics-view #analytics-page#analytics-page [hidden]{display:none!im
    if(pending===transaction)settle();
   },delay);
  },true);
- const observer=new MutationObserver(()=>{
-  if(active('sq-auth-guest')){stack.length=0;pending=null;}
-  // Clear stale Home labels only on page-level back controls, not form steps.
+ function decorateBack(){
   for(const el of document.querySelectorAll(mainBack)){
    if(el.id==='sq-sidebar-back')continue;
-   if(el.getAttribute('aria-label')!=='Back')el.setAttribute('aria-label','Back');
-   if(el.hasAttribute('title')&&/^Back to /i.test(el.title))el.title='Back';
-   const span=el.querySelector('span:not([aria-hidden="true"])');
-   if(span&&/^(?:Back to (?:Home|Dashboard|More)|Home|More)$/i.test(span.textContent.trim()))span.textContent='Back';
-   else if(!el.querySelector('svg')&&/^[←‹]\s*(?:Back to (?:Home|Dashboard|More)|Home|More)$/i.test(el.textContent.trim()))el.textContent='← Back';
-   else if(el.closest('.dw-mobile-section-back')){
-    for(const node of el.childNodes)if(node.nodeType===3&&/\bHome\b/.test(node.textContent))node.textContent=' Back';
+   if(!el.hasAttribute('data-dw-page-back')){
+    el.setAttribute('data-dw-page-back','');
+    el.setAttribute('aria-label','Back');
+    // Leave button identity and native listeners intact. Only replace the label.
+    el.replaceChildren();
+    const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
+    svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','2');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');
+    path.setAttribute('d','M19 12H5m7 7-7-7 7-7');svg.append(path);
+    const label=document.createElement('span');label.textContent='Back';el.append(svg,label);
+   }else{
+    const label=el.querySelector('span:not([aria-hidden=true])');
+    if(label&&/^(?:Home|More|Back to (?:Home|Dashboard|More))$/i.test(label.textContent.trim()))label.textContent='Back';
    }
   }
- });
+ }
+ const observer=new MutationObserver(()=>{decorateBack();scheduleSettle()});
  observer.observe(body,{attributes:true,attributeFilter:['class']});
- window.addEventListener('pageshow',()=>{if(active('sq-auth-guest')){stack.length=0;pending=null}});
+ const dash=get('tracker-dashboard'),hub=get('sq-nextgen');
+ if(dash)observer.observe(dash,{attributes:true,attributeFilter:['class','hidden']});
+ if(hub)observer.observe(hub,{attributes:true,attributeFilter:['data-section','data-dw-trip-detail','hidden']});
+ const legal=get('dw-legal-standalone');if(legal)observer.observe(legal,{attributes:true,attributeFilter:['hidden','aria-hidden']});
+ document.addEventListener('DOMContentLoaded',()=>{decorateBack();stable=snapshot();scheduleSettle()},{once:true});
+ window.addEventListener('pageshow',()=>{decorateBack();scheduleSettle()});
+ window.addEventListener('squareup:tracker-detail',scheduleSettle);
+ window.addEventListener('hashchange',scheduleSettle);
+ decorateBack();stable=snapshot();
  window.dwPageBackHistory={back:goBack,depth:()=>stack.length};
 })();
 </script>
