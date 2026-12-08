@@ -62,10 +62,11 @@ jobs:
           set -euo pipefail
           url=https://personal-ui-rebuild.doweo.pages.dev
           for attempt in {1..12}; do
-            if curl -fsSL --max-time 20 "$url/?release=$GITHUB_SHA" -o /tmp/preview.html && grep -Fq "content=\"$GITHUB_SHA\"" /tmp/preview.html && grep -Fq 'dw-personal-rebuild-foundation' /tmp/preview.html; then
+            if curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "$url/?release=$GITHUB_SHA&attempt=$attempt" -o /tmp/preview.html && grep -Fq "$GITHUB_SHA" /tmp/preview.html && curl -fsSL --max-time 20 "$url/doweo-personal-design.css?v=$GITHUB_SHA" -o /tmp/preview.css && cmp -s /tmp/preview.css .pages-output/doweo-personal-design.css; then
               echo "Verified preview: $url" >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
             sleep 5
           done
+          echo 'Preview did not serve the expected HTML and stylesheet bytes.' >&2
           exit 1

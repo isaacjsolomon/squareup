@@ -14,6 +14,65 @@ html.dw-personal-light body:not(.dw-robotics),html body.dw-personal-light:not(.d
 }
 }
 
+
+/* Stage 4: shared workspace layout. Keep existing routes, controls and data bindings. */
+@layer dwPersonalWorkspace {
+html body:not(.dw-robotics):not(.sq-auth-guest):not(.sq-auth-loading) {
+  --personal-gutter:clamp(18px,2.1vw,32px);
+  --personal-page-gap:clamp(16px,1.5vw,24px);
+  background-color:var(--personal-bg)!important;
+}
+html body:not(.dw-robotics):not(.sq-auth-guest):not(.sq-auth-loading) #backdrop {
+  background-color:var(--personal-bg)!important;
+}
+html body:not(.dw-robotics):not(.sq-auth-guest):not(.sq-auth-loading) #backdrop>#dw-desktop-overview-shade {
+  background:linear-gradient(180deg,rgba(10,27,46,.78),rgba(10,27,46,.90))!important;
+}
+html body.dw-personal-light:not(.dw-robotics) #backdrop>#dw-desktop-overview-shade {
+  background:rgba(238,243,245,.90)!important;
+}
+html body:not(.dw-robotics):not(.sq-auth-guest):not(.sq-auth-loading) :is(#dw-ref-home,#dw-expense-workspace,#sq-bills-page,#sq-tracker-profiles-card,#trackers-page,#settings-page,#analytics-page,#sqev-view,#sq-nextgen,#friends-page,#notifications-page,#dw-polls-page) {
+  color:var(--personal-ink)!important;min-width:0!important;
+}
+html body:not(.dw-robotics) :is(#dw-ref-home,#dw-expense-workspace,#sq-bills-page,#sq-tracker-profiles-card,#trackers-page,#settings-page,#analytics-page,#sqev-view,#sq-nextgen,#friends-page,#notifications-page,#dw-polls-page) :is(.dw-ref-card-heading h2,.dw-expenses-heading h2,.sq-bills-title h2,.sq-members-heading h2,.settings-heading) {
+  font-size:clamp(20px,1.7vw,26px)!important;line-height:1.25!important;font-weight:650!important;letter-spacing:-.025em!important;color:var(--personal-ink)!important;
+}
+html body:not(.dw-robotics) #dw-ref-home :is(.dw-ref-greeting-date,.dw-ref-stat-detail,.dw-ref-stat-label,.dw-ref-settle-heading p) {
+  color:var(--personal-muted)!important;-webkit-text-fill-color:currentColor!important;
+}
+html body:not(.dw-robotics) #dw-ref-home :is(.dw-ref-stat,.dw-ref-paper,.dw-ref-tracker-tile) {
+  background:var(--personal-panel)!important;border:1px solid var(--personal-line)!important;border-radius:var(--personal-radius)!important;box-shadow:none!important;color:var(--personal-ink)!important;
+}
+html body:not(.dw-robotics) #dw-ref-home :is(.dw-ref-time-icon,.dw-ref-stat-icon,.dw-ref-settle-icon) {
+  background:var(--personal-raised)!important;color:var(--personal-accent)!important;
+}
+html body:not(.dw-robotics) #dw-ref-home .dw-ref-text-link {color:var(--personal-accent)!important;}
+@media(min-width:901px){
+  html body:not(.dw-robotics):not(.sq-auth-guest):not(.sq-auth-loading){--ui-rail:224px;--dw-workspace-left:224px!important;}
+  html body.side-collapsed:not(.dw-robotics){--ui-rail:68px;--dw-workspace-left:68px!important;}
+  html body:not(.dw-robotics):not(.side-collapsed)>aside.sidebar .squareup-nav :is(.sq-nav-link,.dw-nav-social-trigger,summary,#dw-beta-launch){
+    min-height:38px!important;padding:7px 10px!important;font-size:13px!important;
+  }
+  html body:not(.dw-robotics)>aside.sidebar .squareup-nav :is(.sq-nav-label,.dw-nav-group-name,.dw-social-label){font-size:13px!important;}
+  html body:not(.dw-robotics)>aside.sidebar .squareup-nav :is(.active,[aria-current=page]){background:#193A40!important;color:#60F1AD!important;}
+  html body:not(.dw-robotics) #dw-all-topbar#dw-all-topbar{height:54px!important;min-height:54px!important;max-height:54px!important;}
+  html body:not(.dw-robotics) #dw-all-top-tabs button{height:54px!important;font-size:13px!important;}
+  html body:not(.dw-robotics):not(.sq-auth-guest):not(.sq-auth-loading):not(.dw-chats-open):not(.dw-standalone-active)>.wrap{padding:74px var(--personal-gutter) 36px!important;}
+  html body:not(.dw-robotics) #dw-ref-home .dw-ref-intro{margin:0 0 var(--personal-page-gap)!important;}
+  html body:not(.dw-robotics) #dw-ref-home .dw-ref-greeting{min-height:58px!important;}
+  html body:not(.dw-robotics) #dw-ref-home .dw-ref-stats{gap:var(--personal-page-gap)!important;}
+  html body:not(.dw-robotics) #dw-ref-home .dw-ref-stat{min-height:100px!important;padding:16px 14px 16px 60px!important;}
+  html body:not(.dw-robotics) #dw-ref-home .dw-ref-stat-amount{font-size:26px!important;}
+  html body:not(.dw-robotics) #dw-ref-home #dw-ref-trackers{margin:var(--personal-page-gap) 0!important;}
+  html body:not(.dw-robotics) #dw-ref-home .dw-ref-lower{gap:var(--personal-page-gap)!important;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)!important;}
+  html body:not(.dw-robotics) #dw-ref-home .dw-ref-paper{padding:20px!important;}
+  html body.sq-bills-open:not(.dw-robotics) #sq-bills-page:not([hidden]),html body.analytics-view:not(.dw-robotics) #analytics-page{inset:54px 0 0 var(--ui-rail)!important;padding:var(--personal-gutter)!important;}
+}
+@media(min-width:901px) and (max-width:1150px){
+  html body:not(.dw-robotics) #dw-ref-home .dw-ref-lower{grid-template-columns:minmax(0,1fr)!important;}
+}
+}
+
 @layer dwPersonalFoundation {
 body:not(.dw-robotics){--ui-bg:var(--personal-bg);--ui-card:var(--personal-panel);--ui-raised:var(--personal-raised);--ui-line:var(--personal-line);--ui-ink:var(--personal-ink);--ui-muted:var(--personal-muted);--ui-accent:var(--personal-accent);--ui-nav:var(--personal-nav);--ui-top:var(--personal-top);--ui-radius:var(--personal-radius);--ui-gap:var(--personal-gap)}
 html.dw-personal-light body:not(.dw-robotics),body.dw-personal-light:not(.dw-robotics){--ui-bg:var(--personal-bg);--ui-card:var(--personal-panel);--ui-raised:var(--personal-raised);--ui-line:var(--personal-line);--ui-ink:var(--personal-ink);--ui-muted:var(--personal-muted);--ui-accent:var(--personal-accent)}
