@@ -191,7 +191,8 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
 
    assert.equal(await page.locator('.r-mobile-nav').isVisible(),viewport.width<760);
    if(viewport.width<760){
-    assert.deepEqual(await page.locator('.r-mobile-nav button').allTextContents(),['Overview','Finance','+','Chat','More']);
+    assert.deepEqual(await page.locator('.r-mobile-nav button').evaluateAll(buttons=>buttons.map(button=>{const copy=button.cloneNode(true);copy.querySelectorAll('.r-chat-count').forEach(b=>b.remove());return copy.textContent.trim()})),['Overview','Finance','+','Chat','More']);
+    assert.equal(await page.locator('.r-mobile-nav .r-chat-count').textContent(),'','Zero unread messages must not display a badge');
     assert.equal(await page.locator('.r-top .r-brand img').getAttribute('src'),'/robotics/brand.svg?v=2');
     const mobileLayout=await page.evaluate(()=>({viewport:innerWidth,body:document.documentElement.scrollWidth,header:document.querySelector('.r-top').getBoundingClientRect().width,nav:document.querySelector('.r-mobile-nav').getBoundingClientRect().width}));
     assert.ok(mobileLayout.body<=mobileLayout.viewport+2,'Mobile layout must not overflow horizontally');
