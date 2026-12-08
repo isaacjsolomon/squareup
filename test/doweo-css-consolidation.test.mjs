@@ -20,6 +20,7 @@ const compatibilityIds=[
 ];
 // Review each scoped repair explicitly; keep rejecting unregistered inline styles.
 const scopedRepairIds=[
+ 'dw-mobile-home-option4-20261207',
  'dw-wrapped-stories-20261201',
  'dw-household-steps-v1',
  'dw-brand-first-paint',
@@ -343,4 +344,17 @@ test('Robotics uses Inter for headings and financial figures in both themes',()=
    assert.match(css,/font-family:Inter,[^;{}]+sans-serif/);
    assert.match(css,/\.r-wide-hero h1[^{}]*\{[^{}]*font-weight:800/);
  }
+});
+
+
+test('approved Option 4 mobile home and shared fluid assets remain registered and packaged',()=>{
+ const sheet=html.split('<style id="dw-mobile-home-option4-20261207">')[1]?.split('</style>')[0]||'';
+ assert.match(sheet,/@layer dwMobileHomeOptionFour/);
+ assert.match(sheet,/@media\(max-width:900px\)/);
+ assert.doesNotMatch(sheet,/@media\(min-width:901px\)/);
+ for(const page of [html,read('robotics/index.html')]){
+  for(const asset of ['doweo-interactions.js','doweo-editorial-cleanup.css'])assert.ok(page.includes('/'+asset+'?v='),'Missing shared asset '+asset);
+ }
+ const copy=deploy.split('\n').find(line=>line.trimStart().startsWith('cp index.html styles.css '));
+ for(const asset of ['doweo-interactions.js','doweo-editorial-cleanup.css'])assert.ok(copy?.split(/\s+/).includes(asset),'Missing packaged asset '+asset);
 });
