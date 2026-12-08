@@ -1,6 +1,155 @@
 <!DOCTYPE html>
 <html lang="en" class="sq-auth-loading">
-<head><link rel="stylesheet" href="/doweo-editorial-cleanup.css?v=20261208-personal-theme-v1">
+<head>
+<style id="dw-personal-consistent-ui-20261208">
+/* UI_RELEASE: doweo-personal-consistent-ui-20261208-v1
+   Canonical personal workspace presentation. Declare the layer first so older
+   important white-surface and tab rules cannot override the shared design. */
+@layer dwPersonalConsistent {
+html body:not(.dw-robotics):not(.sq-auth-guest):not(.sq-auth-loading){
+ --dw-ui-panel:#102B40;--dw-ui-raised:#173750;--dw-ui-edge:#355E72;
+ --dw-ui-text:#F3F8FC;--dw-ui-muted:#ABC6D7;--dw-ui-accent:#60F1AD;
+ --dw-ui-radius:14px;--dw-ui-control:9px;
+}
+html body:not(.dw-robotics) :is(#dw-expense-workspace,#sq-bills-page,#sq-tracker-profiles-card,#dw-ref-home,#trackers-page,#settings-page,#analytics-page,#friends-page,#notifications-page,#dw-polls-page,#sq-nextgen[data-section="finance"]){
+ --text:var(--dw-ui-text);--text-muted:var(--dw-ui-muted);--muted:var(--dw-ui-muted);
+ --surface-1:var(--dw-ui-panel);--surface-2:var(--dw-ui-raised);--border:var(--dw-ui-edge);
+ --dw-shell-ink:var(--dw-ui-text);--dw-shell-muted:var(--dw-ui-muted);--dw-shell-surface:var(--dw-ui-panel);--dw-shell-line:var(--dw-ui-edge);
+ color:var(--dw-ui-text)!important;
+}
+html body:not(.dw-robotics) :is(#dw-expense-workspace,#sq-bills-page,#dw-ref-home,#trackers-page,#settings-page,#analytics-page,#friends-page,#notifications-page,#dw-polls-page,#sq-nextgen[data-section="finance"]) :is(.card,.sq-bills-card,.sq-premium-calendar,.dw-bills-upcoming,.dw-bills-stat,.dw-bills-recurring,.sq-premium-metrics>article,.sq-bills-tracker-compact,.sq-analytics-panel,.analytics-stat,.settings-panel,.settings-card,.sq-ng-card,.dw-poll-card,.sq-poll-card,.friend-card,.sq-notification-group,.dw-ref-paper,#dw-expense-tools,#history){
+ background:var(--dw-ui-panel)!important;background-image:none!important;color:var(--dw-ui-text)!important;
+ border:1px solid var(--dw-ui-edge)!important;border-radius:var(--dw-ui-radius)!important;
+ box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html body:not(.dw-robotics) :is(#dw-expense-workspace,#sq-bills-page,#sq-tracker-profiles-card,#dw-ref-home,#trackers-page,#settings-page,#analytics-page,#friends-page,#notifications-page,#dw-polls-page,#sq-nextgen[data-section="finance"]) :is(h1,h2,h3,h4,.card-title){
+ color:var(--dw-ui-text)!important;-webkit-text-fill-color:currentColor!important;letter-spacing:-.025em!important;text-shadow:none!important;
+}
+html body:not(.dw-robotics) :is(#dw-expense-workspace,#sq-bills-page,#sq-tracker-profiles-card,#trackers-page,#settings-page,#analytics-page,#friends-page,#notifications-page,#dw-polls-page,#sq-nextgen[data-section="finance"]) :is(.hint,.muted,.feature-muted,.sq-bills-help,.dw-bills-subtitle,.dw-bills-stat-label,.dw-bills-stat small,.dw-bills-due-name small,.dw-bills-recurring-copy small,.sq-analytics-panel-heading p,.analytics-stat small,.sq-members-empty,.sq-member-detail-label,.dw-expenses-heading p,.dw-expense-copy small,.dw-feed-date,.sq-side-copy small,.sq-bills-title p){
+ color:var(--dw-ui-muted)!important;-webkit-text-fill-color:currentColor!important;opacity:1!important;text-shadow:none!important;
+}
+html body:not(.dw-robotics) :is(#dw-expense-workspace,#sq-bills-page,#settings-page,#analytics-page,#friends-page,#notifications-page,#dw-polls-page,#sq-nextgen[data-section="finance"]) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea){
+ background:var(--dw-ui-raised)!important;background-image:none!important;color:var(--dw-ui-text)!important;-webkit-text-fill-color:currentColor!important;
+ border:1px solid var(--dw-ui-edge)!important;border-radius:var(--dw-ui-control)!important;box-shadow:none!important;color-scheme:dark;
+}
+html body:not(.dw-robotics) :is(#dw-expense-workspace,#sq-bills-page,#settings-page,#analytics-page,#friends-page,#notifications-page,#dw-polls-page,#sq-nextgen[data-section="finance"]) :is(input,textarea)::placeholder{color:var(--dw-ui-muted)!important;-webkit-text-fill-color:currentColor!important;opacity:1!important}
+html body:not(.dw-robotics) :is(#dw-expense-workspace,#sq-bills-page,#sq-tracker-profiles-card,#trackers-page,#analytics-page,#settings-page,#friends-page,#notifications-page,#dw-polls-page,#sq-nextgen[data-section="finance"]) :is(button,a,input,select,textarea):focus-visible{outline:2px solid var(--dw-ui-accent)!important;outline-offset:3px!important}
+html body:not(.dw-robotics) :is(#dw-expense-workspace,#sq-bills-page) :is(.dw-expense-money strong,.dw-expense-copy strong,.sq-side-copy strong,.dw-bills-due-name strong,.dw-bills-due-price,.dw-bills-stat strong,.dw-bills-recurring-copy strong,.sq-premium-calhead strong){
+ color:var(--dw-ui-text)!important;-webkit-text-fill-color:currentColor!important;opacity:1!important;
+}
+html body:not(.dw-robotics) :is(#dw-expense-workspace,#sq-bills-page) :is(.dw-expense-icon,.sq-side-icon,.dw-bills-stat-icon){
+ background:var(--dw-ui-raised)!important;border-radius:10px!important;color:var(--dw-ui-accent)!important;box-shadow:none!important;
+}
+html body:not(.dw-robotics) #dw-expense-workspace :is(.sq-side-action,#nets .net,.entry){
+ background:transparent!important;background-image:none!important;color:var(--dw-ui-text)!important;box-shadow:none!important;
+}
+html body:not(.dw-robotics) #dw-expense-workspace :is(#nets .net,.sq-side-action) :is(strong,span:not(.sq-side-icon),small){
+ color:var(--dw-ui-text)!important;-webkit-text-fill-color:currentColor!important;
+}
+html body:not(.dw-robotics) #dw-expense-workspace :is(.dw-expense-tabs button,#dw-expense-filter-panel summary,#sq-export-expenses,.dw-expense-more,.dw-expense-pin){
+ background:var(--dw-ui-raised)!important;color:var(--dw-ui-text)!important;-webkit-text-fill-color:currentColor!important;
+ border:1px solid var(--dw-ui-edge)!important;border-radius:var(--dw-ui-control)!important;box-shadow:none!important;
+}
+html body:not(.dw-robotics) :is(#dw-expense-workspace,#sq-bills-page) :is(#dw-expense-pay,.dw-expenses-heading>button,.dw-expense-tabs button[aria-pressed=true],#dw-bills-add-desktop,.sq-premium-days button.chosen){
+ background:var(--dw-ui-accent)!important;background-image:none!important;color:#0A1B2E!important;-webkit-text-fill-color:#0A1B2E!important;border:1px solid transparent!important;box-shadow:none!important;
+}
+html body:not(.dw-robotics) #dw-expense-workspace .dw-expense-status[data-status="confirmed"]{
+ color:var(--dw-ui-accent)!important;-webkit-text-fill-color:currentColor!important;background:transparent!important;border:1px solid var(--dw-ui-accent)!important;
+}
+html body:not(.dw-robotics) #sq-bills-page .sq-premium-days button:not(.chosen){
+ color:var(--dw-ui-text)!important;-webkit-text-fill-color:currentColor!important;
+}
+html body:not(.dw-robotics) #sq-bills-page :is(.sq-premium-days .day-name,.sq-premium-selected,.dw-bills-due-group){
+ color:var(--dw-ui-muted)!important;-webkit-text-fill-color:currentColor!important;opacity:1!important;
+}
+html body:not(.dw-robotics) #sq-bills-page .dw-bills-due-date{
+ color:var(--dw-ui-text)!important;-webkit-text-fill-color:currentColor!important;background:var(--dw-ui-raised)!important;border:1px solid var(--dw-ui-edge)!important;
+}
+@media(min-width:901px){
+ /* Same desktop chrome on every tracker section; keep the real navigation
+    and account actions, using the shared header's existing event handlers. */
+ html body:not(.dw-robotics):not(.sq-auth-guest):not(.sq-auth-loading):not(.dw-all-secondary-view):not(.dw-chats-open):has(>#dw-all-topbar):has(#tracker-dashboard.sq-tab-overview:not(.dw-template-original)) #dw-all-topbar{
+  display:flex!important;visibility:visible!important;opacity:1!important;
+ }
+ html body:not(.dw-robotics):not(.dw-all-secondary-view):has(>#dw-all-topbar) #tracker-dashboard.sq-tab-overview:not(.dw-template-original)> .sq-workspace-tabs,
+ html body:not(.dw-robotics):not(.dw-all-secondary-view):has(>#dw-all-topbar) #tracker-dashboard.sq-tab-overview:not(.dw-template-original) #dw-ref-toolbar{
+  display:none!important;
+ }
+ html body:not(.dw-robotics) #dw-all-topbar{
+  left:calc(var(--dw-workspace-left,270px) + 32px)!important;right:32px!important;top:24px!important;
+  height:58px!important;gap:24px!important;justify-content:space-between!important;
+ }
+ html body:not(.dw-robotics) #dw-all-top-tabs{
+  position:relative!important;inset:auto!important;transform:none!important;
+  width:min(760px,calc(100% - 172px))!important;max-width:760px!important;min-width:0!important;
+  margin:0 auto!important;min-height:54px!important;height:54px!important;padding:0!important;gap:0!important;
+  background:transparent!important;background-image:none!important;border:0!important;border-bottom:1px solid var(--dw-ui-edge)!important;border-radius:0!important;box-shadow:none!important;
+ }
+ html body:not(.dw-robotics) :is(#dw-all-top-tabs,#tracker-dashboard>.sq-workspace-tabs,#sq-bills-page .sq-bills-workspace-tabs) button{
+  background:transparent!important;background-image:none!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;
+  box-shadow:none!important;color:var(--dw-ui-text)!important;-webkit-text-fill-color:currentColor!important;
+  font-size:clamp(13px,1.3vw,18px)!important;font-weight:650!important;min-height:50px!important;height:50px!important;padding:8px 4px!important;
+ }
+ html body:not(.dw-robotics) :is(#dw-all-top-tabs,#tracker-dashboard>.sq-workspace-tabs,#sq-bills-page .sq-bills-workspace-tabs) button:is([aria-current=page],[aria-selected=true]){
+  color:var(--dw-ui-accent)!important;-webkit-text-fill-color:currentColor!important;border-bottom-color:var(--dw-ui-accent)!important;background:transparent!important;
+ }
+ html body:not(.dw-robotics) #dw-all-top-tools{position:static!important;inset:auto!important;flex:0 0 auto!important;gap:10px!important;height:54px!important}
+ html body:not(.dw-robotics) :is(#dw-all-top-tools .dw-all-tool:not([data-dw-all-tool=account]),#dw-ref-toolbar .dw-ref-tool:not([data-ref-tool=account])){
+  background:var(--dw-ui-panel)!important;background-image:none!important;color:var(--dw-ui-text)!important;-webkit-text-fill-color:currentColor!important;
+  border:1px solid var(--dw-ui-edge)!important;border-radius:10px!important;box-shadow:none!important;width:42px!important;height:42px!important;flex-basis:42px!important;
+ }
+ html body:not(.dw-robotics) :is(#dw-all-top-tools .dw-all-tool[data-dw-all-tool=account],#dw-ref-toolbar .dw-ref-tool[data-ref-tool=account]){
+  border-radius:50%!important;width:48px!important;height:48px!important;flex-basis:48px!important;
+ }
+ html body:not(.dw-robotics) #tracker-dashboard:not(.sq-tab-overview)> .sq-workspace-tabs{border-radius:0!important;background:transparent!important;background-image:none!important;box-shadow:none!important}
+ html body:not(.dw-robotics) #tracker-dashboard.sq-tab-members #sq-tracker-profiles-card{
+  background:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  padding:0!important;max-width:none!important;width:100%!important;backdrop-filter:none!important;
+ }
+ html body:not(.dw-robotics) #sq-tracker-profiles-card .sq-members-heading{margin:0 0 16px!important;padding:0!important;background:transparent!important}
+ html body:not(.dw-robotics) #sq-tracker-profiles-card .sq-members-heading h2,
+ html body:not(.dw-robotics) #dw-expense-workspace .dw-expenses-heading h2,
+ html body:not(.dw-robotics) #sq-bills-page .sq-bills-title h2{
+  font-size:clamp(24px,2.2vw,32px)!important;line-height:1.2!important;font-weight:650!important;margin:0!important;letter-spacing:-.03em!important;
+ }
+ html body:not(.dw-robotics) #sq-tracker-profiles .sq-member-profile{
+  background:var(--dw-ui-panel)!important;background-image:none!important;color:var(--dw-ui-text)!important;
+  border:1px solid var(--dw-ui-edge)!important;border-radius:var(--dw-ui-radius)!important;box-shadow:none!important;
+  padding:20px!important;gap:15px!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ }
+ html body:not(.dw-robotics) #sq-tracker-profiles :is(.sq-member-profile-info strong,.sq-member-detail>span:last-child){
+  color:var(--dw-ui-text)!important;-webkit-text-fill-color:currentColor!important;
+ }
+ html body:not(.dw-robotics) #sq-tracker-profiles .sq-member-you{
+  color:var(--dw-ui-accent)!important;-webkit-text-fill-color:currentColor!important;
+ }
+ html body:not(.dw-robotics) #sq-tracker-profiles .sq-member-detail{line-height:1.5!important;gap:10px!important}
+ html body:not(.dw-robotics) #sq-tracker-profiles .avatar:not(.has-photo){background-color:var(--dw-ui-raised)!important;color:var(--dw-ui-text)!important}
+ html body:not(.dw-robotics):is(.sq-bills-open,:not(.dw-all-secondary-view):has(#tracker-dashboard.sq-tab-overview),:not(:is(.trackers-view,.settings-view,.analytics-view,.friends-view,.notifications-view,.about-view,.sq-finance-open,.split-view,.dw-chats-open,.dw-polls-open,.sqev-page-open)):has(#tracker-dashboard:is(.sq-tab-expenses,.sq-tab-members))) #backdrop>#dw-desktop-overview-shade{
+  display:block!important;position:absolute!important;inset:0!important;z-index:1!important;pointer-events:none!important;
+  background:linear-gradient(180deg,rgba(10,27,46,.40),rgba(10,27,46,.64) 55%,rgba(10,27,46,.58))!important;
+ }
+ html body:not(.dw-robotics).sq-bills-open #backdrop:has(>#dw-desktop-overview-shade)>#dw-bills-backdrop-shade{display:none!important}
+ html body:not(.dw-robotics) #sq-bills-page .sq-bills-title{gap:16px!important}
+ html body:not(.dw-robotics) #sq-bills-page .sq-bills-tracker-compact{padding:12px!important}
+}
+@media(max-width:900px){
+ /* Keep the approved Option 4 pill and mobile navigation. Match only the
+    styling of the other tracker tab rows, not their route geometry. */
+ html body:not(.dw-robotics) :is(#tracker-dashboard>.sq-workspace-tabs,#sq-bills-page .sq-bills-workspace-tabs){
+  background:#081F2C!important;background-image:none!important;border:1px solid #355E7255!important;border-radius:999px!important;box-shadow:none!important;
+ }
+ html body:not(.dw-robotics) :is(#tracker-dashboard>.sq-workspace-tabs,#sq-bills-page .sq-bills-workspace-tabs)>button{
+  background:transparent!important;background-image:none!important;color:var(--dw-ui-text)!important;-webkit-text-fill-color:currentColor!important;
+  border:0!important;border-radius:999px!important;box-shadow:none!important;
+ }
+ html body:not(.dw-robotics) :is(#tracker-dashboard>.sq-workspace-tabs,#sq-bills-page .sq-bills-workspace-tabs)>button[aria-selected=true]{
+  background:var(--dw-ui-accent)!important;color:#0A1B2E!important;-webkit-text-fill-color:#0A1B2E!important;
+ }
+}
+}
+</style>
+<link rel="stylesheet" href="/doweo-editorial-cleanup.css?v=20261208-personal-theme-v1">
 <style id="dw-mobile-home-option4-20261207">
 /* UI_RELEASE: doweo-mobile-home-option4-20261207-v1
    First important cascade layer, scoped to the regular mobile Overview.
@@ -13218,7 +13367,7 @@ const h=Math.ceil(sidebar.getBoundingClientRect().height);if(h>0)workspace.style
 
 <!-- Unified desktop shell and reviewed offline labels for every supported language. -->
 <link rel="stylesheet" href="/doweo-unified-shell.css?v=20261123-cashflow-visible-v4">
-<script defer src="/doweo-unified-shell.js?v=20261124-workspace-v6"></script>
+<script defer src="/doweo-unified-shell.js?v=20261208-consistent-v1"></script>
 <script defer src="/doweo-unified-localize.js?v=20261123-time-greeting-wide-v1-owed-v1"></script>
 <!-- This must load last, after the unified-shell and every legacy stylesheet. -->
 <link rel="stylesheet" href="/doweo-page-repairs.css?v=20261122-backdrop-colors-v1">
