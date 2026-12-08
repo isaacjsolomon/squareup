@@ -2,7 +2,7 @@
 <html lang="en" class="sq-auth-loading">
 <head>
 <style id="dw-global-back-and-theme-20261208">
-/* UI_RELEASE: doweo-global-back-and-theme-20261208-v2 */
+/* UI_RELEASE: doweo-global-back-and-theme-20261208-v3-circular */
 @layer dwGlobalBackTheme {
 html body:not(.dw-robotics){
  --dw-back-surface:#102B40;--dw-back-edge:#355E72;--dw-back-text:#F3F8FC;--dw-back-accent:#60F1AD;
@@ -14,22 +14,25 @@ html body.dw-personal-light:not(.dw-robotics){
  --dw-settings-panel:#fcfaf6;--dw-settings-control:#f0eee8;--dw-settings-edge:#d5d9d1;
  --dw-settings-text:#122a39;--dw-settings-muted:#51636b;--dw-settings-accent:#17694e;
 }
-html body :is(#settings-back,#notifications-back,#split-back,#sq-bills-back,#sq-ng-back,#sqev-back-home,#dw-chat-home,#dw-polls-mobile-back,#sq-sidebar-back,.dw-mobile-section-back button,.dw-mobile-more-back,.dw-trip-directory-back,.dw-standalone-back,.dw-more-category-back,.sq-social-back,#sq-ng-workspace-back,#sqev-back-events,#dw-chat-back,#dw-people-back,.tracker-settings-back){
- align-items:center!important;justify-content:center!important;gap:8px!important;
- box-sizing:border-box!important;width:max-content!important;max-width:100%!important;min-width:44px!important;
- height:auto!important;min-height:42px!important;padding:9px 14px!important;
- background:var(--dw-back-surface,#102B40)!important;background-image:none!important;
- border:1px solid var(--dw-back-edge,#355E72)!important;border-radius:10px!important;
- color:var(--dw-back-text,#F3F8FC)!important;-webkit-text-fill-color:currentColor!important;
- font-family:inherit!important;font-size:14px!important;font-weight:650!important;line-height:1.2!important;
- white-space:nowrap!important;box-shadow:none!important;text-shadow:none!important;cursor:pointer!important;
+/* Circular icon-only Back control: identical artwork on every Personal page.
+   Keep the existing display/position rules and accessible labels. */
+html body:not(.dw-robotics) :is(#settings-back,#notifications-back,#split-back,#sq-bills-back,#sq-ng-back,#sqev-back-home,#dw-chat-home,#dw-polls-mobile-back,#sq-sidebar-back,.dw-mobile-section-back button,.dw-mobile-more-back,.dw-trip-directory-back,.dw-standalone-back,.dw-more-category-back,.sq-social-back,#sq-ng-workspace-back,#sqev-back-events,#dw-chat-back,#dw-people-back,.tracker-settings-back,[data-dw-page-back]){
+ align-items:center!important;justify-content:center!important;gap:0!important;
+ box-sizing:border-box!important;width:46px!important;min-width:46px!important;max-width:46px!important;
+ height:46px!important;min-height:46px!important;max-height:46px!important;flex:0 0 46px!important;padding:0!important;
+ background-color:#17394D!important;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='m15 5-7 7 7 7' stroke='%23F3F8FC' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;
+ background-repeat:no-repeat!important;background-position:center!important;background-size:22px 22px!important;
+ border:0!important;border-radius:50%!important;
+ color:transparent!important;-webkit-text-fill-color:transparent!important;
+ font-size:0!important;line-height:0!important;white-space:nowrap!important;
+ box-shadow:none!important;text-shadow:none!important;cursor:pointer!important;
 }
-html body :is(#settings-back,#notifications-back,#split-back,#sq-bills-back,#sq-ng-back,#sqev-back-home,#dw-chat-home,#dw-polls-mobile-back,#sq-sidebar-back,.dw-mobile-section-back button,.dw-mobile-more-back,.dw-trip-directory-back,.dw-standalone-back,.dw-more-category-back,.sq-social-back,#sq-ng-workspace-back,#sqev-back-events,#dw-chat-back,#dw-people-back,.tracker-settings-back) :is(svg,span){
- color:inherit!important;-webkit-text-fill-color:currentColor!important;
+html body:not(.dw-robotics) :is(#settings-back,#notifications-back,#split-back,#sq-bills-back,#sq-ng-back,#sqev-back-home,#dw-chat-home,#dw-polls-mobile-back,#sq-sidebar-back,.dw-mobile-section-back button,.dw-mobile-more-back,.dw-trip-directory-back,.dw-standalone-back,.dw-more-category-back,.sq-social-back,#sq-ng-workspace-back,#sqev-back-events,#dw-chat-back,#dw-people-back,.tracker-settings-back,[data-dw-page-back]) :is(svg,span,i){
+ opacity:0!important;color:transparent!important;-webkit-text-fill-color:transparent!important;font-size:0!important;
 }
-html body [data-dw-page-back] svg{width:18px!important;height:18px!important;flex:0 0 18px!important;color:var(--dw-back-accent,#60F1AD)!important;stroke:currentColor!important}
-html body [data-dw-page-back]:focus-visible{outline:2px solid var(--dw-back-accent,#60F1AD)!important;outline-offset:3px!important}
-html body [data-dw-page-back]:not([hidden]):hover{background:#173750!important;border-color:#60F1AD!important}
+html body:not(.dw-robotics) :is(#settings-back,#notifications-back,#split-back,#sq-bills-back,#sq-ng-back,#sqev-back-home,#dw-chat-home,#dw-polls-mobile-back,#sq-sidebar-back,.dw-mobile-section-back button,.dw-mobile-more-back,.dw-trip-directory-back,.dw-standalone-back,.dw-more-category-back,.sq-social-back,#sq-ng-workspace-back,#sqev-back-events,#dw-chat-back,#dw-people-back,.tracker-settings-back,[data-dw-page-back]):hover{background-color:#20495E!important}
+html body:not(.dw-robotics) :is(#settings-back,#notifications-back,#split-back,#sq-bills-back,#sq-ng-back,#sqev-back-home,#dw-chat-home,#dw-polls-mobile-back,#sq-sidebar-back,.dw-mobile-section-back button,.dw-mobile-more-back,.dw-trip-directory-back,.dw-standalone-back,.dw-more-category-back,.sq-social-back,#sq-ng-workspace-back,#sqev-back-events,#dw-chat-back,#dw-people-back,.tracker-settings-back,[data-dw-page-back]):focus-visible{outline:2px solid #60F1AD!important;outline-offset:3px!important}
 html body #settings-page{
  color:var(--dw-settings-text)!important;--text:var(--dw-settings-text);--muted:var(--dw-settings-muted);
 }
@@ -17653,6 +17656,9 @@ html body.analytics-view #analytics-page#analytics-page [hidden]{display:none!im
   },delay);
  },true);
  function decorateBack(){
+  for(const el of document.querySelectorAll(innerBack+',.dw-more-category-back,.sq-social-back,.tracker-settings-back,#sq-sidebar-back')){
+   if(!el.hasAttribute('aria-label'))el.setAttribute('aria-label',el.textContent.trim().replace(/^[←‹]+\s*/,'')||'Back');
+  }
   for(const el of document.querySelectorAll(mainBack)){
    if(el.id==='sq-sidebar-back')continue;
    if(!el.hasAttribute('data-dw-page-back')){
@@ -17662,7 +17668,7 @@ html body.analytics-view #analytics-page#analytics-page [hidden]{display:none!im
     el.replaceChildren();
     const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
     svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','2');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');
-    path.setAttribute('d','M19 12H5m7 7-7-7 7-7');svg.append(path);
+    path.setAttribute('d','m15 5-7 7 7 7');svg.append(path);
     const label=document.createElement('span');label.textContent='Back';el.append(svg,label);
    }else{
     const label=el.querySelector('span:not([aria-hidden=true])');
