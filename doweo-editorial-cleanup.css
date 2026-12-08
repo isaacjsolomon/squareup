@@ -95,3 +95,38 @@ html body #tracker-dashboard #dw-ref-home .dw-ref-stat-detail{font-size:12px!imp
 html body #tracker-dashboard #dw-ref-home .dw-ref-tool{background:#102B40!important;color:#F3F8FC!important;border:1px solid #355E72!important;border-radius:10px!important;box-shadow:none!important}
 }
 }
+
+/* Personal appearance: Robotics' light palette with navy navigation and artwork preserved. */
+@layer dwVisibleOverview {
+html body #settings-personal-theme .dw-personal-theme-options{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+html body #settings-personal-theme .dw-personal-theme-options button{margin:0!important;min-height:44px!important;display:flex!important;justify-content:center;align-items:center;gap:8px;border:1px solid #355E72!important;border-radius:10px!important}
+html body #settings-personal-theme .dw-personal-theme-options button[aria-pressed=true]{background:#60F1AD!important;color:#122a39!important;-webkit-text-fill-color:#122a39!important;border-color:#17694e!important}
+html.dw-personal-light body.dw-personal-light{--bg:#f5f2eb!important;--surface-1:#fcfaf6!important;--surface-2:#f0eee8!important;--surface-3:#e6eae5!important;--text:#122a39!important;--text-muted:#51636b!important;--border:#d5d9d1!important;--border-strong:#d5d9d1!important;--ink:#122a39!important;--muted:#51636b!important;--card:#fcfaf6!important;--line:#d5d9d1!important;color:#122a39!important;color-scheme:light;background-color:#f5f2eb!important}
+html.dw-personal-light body #tracker-dashboard #dw-ref-home .dw-ref-stats{background:#fcfaf6!important;border-color:#d5d9d1!important}
+html.dw-personal-light body #tracker-dashboard #dw-ref-home .dw-ref-stats>.dw-ref-stat{background:transparent!important;border-color:#d5d9d1!important}
+html.dw-personal-light body #tracker-dashboard #dw-ref-home :is(.dw-ref-stat-label,.dw-ref-stat-detail){color:#51636b!important;-webkit-text-fill-color:#51636b!important}
+html.dw-personal-light body #tracker-dashboard #dw-ref-home .dw-ref-stat-amount{color:#122a39!important;-webkit-text-fill-color:#122a39!important}
+html.dw-personal-light body :is(#tracker-dashboard,#sq-nextgen,#sq-bills-page,#dw-chats,#settings-page,#friends-page) :is(.dw-ref-paper,.dw-ref-settle,.card,.sq-ng-card,.sq-bills-card,.cf-card,.settings-panel,.friend-card,.dw-poll-card,.sq-poll-card){background-color:#fcfaf6!important;color:#122a39!important;border-color:#d5d9d1!important}
+html.dw-personal-light body :is(#tracker-dashboard,#sq-nextgen,#sq-bills-page,#settings-page) :is(.dw-ref-paper,.dw-ref-settle,.card,.sq-ng-card,.sq-bills-card,.cf-card,.settings-panel) :is(h1,h2,h3,label,strong){color:#122a39!important;-webkit-text-fill-color:currentColor!important}
+html.dw-personal-light body :is(#tracker-dashboard,#sq-nextgen,#sq-bills-page,#settings-page) :is(.dw-ref-paper,.dw-ref-settle,.card,.sq-ng-card,.sq-bills-card,.cf-card,.settings-panel) :is(p,small,.settings-muted){color:#51636b!important;-webkit-text-fill-color:currentColor!important}
+html.dw-personal-light body :is(.modal,.sq-action-modal-inner,.sq-practical-modal){background-color:#fcfaf6!important;color:#122a39!important;border-color:#d5d9d1!important}
+html.dw-personal-light body #tracker-dashboard #dw-mobile-home-layered .dw-mh-finance-panel :is(.dw-mh-hero,.dw-mh-personal-summary){background:#fcfaf6!important;border-color:#d5d9d1!important}
+html.dw-personal-light body #tracker-dashboard #dw-mobile-home-layered .dw-mh-finance-panel :is(#dw-mh-amount,.dw-mh-hero-title,#dw-mh-caption,.dw-mh-personal-stat strong,.dw-mh-personal-stat small){color:#122a39!important;-webkit-text-fill-color:#122a39!important}
+html.dw-personal-light body #tracker-dashboard #dw-mobile-home-layered .dw-mh-personal-stat+.dw-mh-personal-stat{border-color:#d5d9d1!important}
+html.dw-personal-light body :is(aside.sidebar,.sq-mobile-nav,.sq-mobile-top){--text:#F3F8FC!important;--text-muted:#ABC6D7!important;--surface-1:#102B40!important;--surface-2:#173750!important;--border:#355E72!important;background-color:#0b2130!important;color:#F3F8FC!important}
+@media(min-width:901px){
+html:not(.dw-a11y-large) body:not(.dw-a11y-large):not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-greeting-copy h1{font-size:24px!important}
+html:not(.dw-a11y-large) body:not(.dw-a11y-large):not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-stat-amount{font-size:28px!important}
+html:not(.dw-a11y-large) body:not(.dw-a11y-large):not(.dw-robotics) #tracker-dashboard #dw-ref-home #dw-ref-stat-net .dw-ref-stat-amount{font-size:36px!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-stats>.dw-ref-stat{padding:12px 16px!important;min-height:0!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-greeting{min-height:52px!important;padding:4px 0!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home #dw-ref-trackers button.dw-ref-tracker-tile{height:108px!important;min-height:108px!important;max-height:108px!important}
+html:not(.dw-a11y-large) body:not(.dw-a11y-large) #tracker-dashboard #dw-ref-home #dw-ref-trackers .dw-ref-tracker-copy strong{font-size:16px!important}
+html:not(.dw-a11y-large) body:not(.dw-a11y-large) #tracker-dashboard #dw-ref-home :is(.dw-ref-card-heading h2,#dw-ref-trackers h2){font-size:22px!important}
+html body:not(.dw-robotics) #tracker-dashboard.sq-tab-overview:not(.dw-template-original){padding-top:76px!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-lower{gap:12px!important}
+html body:not(.dw-robotics):not(.side-collapsed)>aside.sidebar .logo-btn img.logo{width:44px!important;height:44px!important}
+html:not(.dw-a11y-large) body:not(.dw-a11y-large):not(.dw-a11y-targets):not(.dw-robotics)>aside.sidebar .squareup-nav :is(button.sq-nav-link,summary,.dw-nav-social-trigger){min-height:40px!important;height:auto!important;font-size:14px!important;padding-block:8px!important}
+html body:not(.dw-robotics):not(.side-collapsed)>aside.sidebar .dw-rail-add>summary{background:#60F1AD!important;border-radius:10px!important;box-shadow:none!important}
+}
+}

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" class="sq-auth-loading">
-<head><link rel="stylesheet" href="/doweo-editorial-cleanup.css?v=20261208-visible-v3">
+<head><link rel="stylesheet" href="/doweo-editorial-cleanup.css?v=20261208-personal-theme-v1">
 <style id="dw-mobile-home-option4-20261207">
 /* UI_RELEASE: doweo-mobile-home-option4-20261207-v1
    First important cascade layer, scoped to the regular mobile Overview.
@@ -2058,7 +2058,7 @@ html body #dw-household-create-dialog .dw-household-nav .dw-trip-create-feedback
           <button class="settings-action dw-as-edit-pay" type="button" id="dw-as-edit-pay">Manage payment handles</button>
         </div>
         <div class="settings-panel dw-as-fold" id="settings-experience-panel" data-user-content><h3 data-dw-mode-text="experience">DoWeo Experience</h3><p class="settings-muted" data-dw-mode-text="modeHint">Your choice is saved to your account. You can switch anytime.</p><label class="settings-field"><span data-dw-mode-text="experience">DoWeo Experience</span><select id="settings-experience"><option value="personal" data-dw-mode-text="personal">DoWeo Personal</option><option value="robotics" data-dw-mode-text="robotics">DoWeo Robotics</option><option value="both" data-dw-mode-text="both">Both</option></select></label><button type="button" class="settings-action primary" id="settings-experience-save" data-dw-mode-text="saveMode">Save and switch</button><p class="settings-muted" id="settings-experience-status" role="status"></p></div>
-        <div class="settings-panel dw-as-language" id="settings-language-panel"><h3 data-dw-language-title>Language</h3><div class="dw-language-preference" data-dw-language-scope><label data-dw-language-title for="settings-language-preference">Language</label><select id="settings-language-preference" data-dw-language-select><option value="auto">Automatic (browser language)</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="he">עברית</option><option value="zh-Hans">简体中文</option><option value="pt">Português</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="ja">日本語</option><option value="ar">العربية</option><option value="ko">한국어</option><option value="hi">हिन्दी</option></select><p data-dw-language-hint>Choose a language. More translations are coming soon.</p></div></div>
+        <div class="settings-panel" id="settings-personal-theme"><h3>Theme</h3><p class="settings-muted">Choose the appearance of your Personal workspace. Saved on this device for your account.</p><div class="dw-personal-theme-options" role="group" aria-label="Theme"><button type="button" class="settings-action" data-personal-theme="light" aria-pressed="false"><span aria-hidden="true">☀</span> Light theme</button><button type="button" class="settings-action" data-personal-theme="dark" aria-pressed="true"><span aria-hidden="true">☾</span> Dark theme</button></div></div><div class="settings-panel dw-as-language" id="settings-language-panel"><h3 data-dw-language-title>Language</h3><div class="dw-language-preference" data-dw-language-scope><label data-dw-language-title for="settings-language-preference">Language</label><select id="settings-language-preference" data-dw-language-select><option value="auto">Automatic (browser language)</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="he">עברית</option><option value="zh-Hans">简体中文</option><option value="pt">Português</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="ja">日本語</option><option value="ar">العربية</option><option value="ko">한국어</option><option value="hi">हिन्दी</option></select><p data-dw-language-hint>Choose a language. More translations are coming soon.</p></div></div>
         <details class="settings-panel dw-as-desktop-only dw-as-fold"><summary><div class="dw-as-section-title"><span class="dw-as-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 21 7v5c0 5-4 8-9 10-5-2-9-5-9-10V7z"/></svg></span><div><h3>Privacy</h3><p class="settings-muted">Review how your information is used and shared.</p></div></div><span class="dw-as-chevron" aria-hidden="true"></span></summary><div class="dw-as-fold-content"><p class="settings-muted">Your payment handles are shared with members of your shared trackers. Manage notification preferences or review DoWeo’s privacy policy.</p><a class="settings-action" href="/privacy/">Privacy policy</a><button class="settings-action" type="button" id="dw-as-notifications">Notification preferences</button></div></details>
         <details class="settings-panel dw-as-desktop-only dw-as-fold dw-as-danger"><summary><div class="dw-as-section-title"><span class="dw-as-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16m-13 0 1 14h8l1-14M9 7V3h6v4m-5 4v6m4-6v6"/></svg></span><div><h3>Danger Zone</h3><p class="settings-muted">Manage permanent account deletion.</p></div></div><span class="dw-as-chevron" aria-hidden="true"></span></summary><div class="dw-as-fold-content"><p class="settings-muted">Deleting your account also deletes trackers you own for their members. This cannot be undone.</p><button class="settings-action" type="button" id="dw-as-delete-link">Review account deletion</button></div></details>
       </div>
@@ -3272,6 +3272,21 @@ function closeAuth() {
   $("auth-form").reset();
 }
 
+
+// Personal appearance is independent of Robotics and scoped to the signed-in account.
+function applyPersonalTheme(user){
+ const id=user?.id;let mode='dark';
+ if(id)try{mode=localStorage.getItem('doweo-personal-theme:'+id)==='light'?'light':'dark'}catch(_){}
+ const light=!!id&&mode==='light'&&!roboticsChatRoute;
+ document.documentElement.classList.toggle('dw-personal-light',light);
+ document.body.classList.toggle('dw-personal-light',light);
+ document.querySelectorAll('[data-personal-theme]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.personalTheme===mode)));
+}
+document.getElementById('settings-personal-theme').addEventListener('click',event=>{
+ const button=event.target.closest('[data-personal-theme]');if(!button||!currentUser?.id)return;
+ try{localStorage.setItem('doweo-personal-theme:'+currentUser.id,button.dataset.personalTheme);applyPersonalTheme(currentUser)}catch(_){window.dwInteraction?.feedback('Unable to save appearance on this device.')}
+});
+
 function showUser(user) {
   if(!user && document.body.classList.contains("settings-view")) settingsRoute("dashboard");
   var loggedIn = !!user;
@@ -3279,6 +3294,7 @@ function showUser(user) {
     try { localStorage.setItem("doweo-last-provider", user.authProvider); } catch (_) {}
   }
   currentUser = user || null;
+  applyPersonalTheme(currentUser);
   if(user)$('settings-experience').value=user.experience;
   syncExperienceSwitches(user);
   applyExperience(user);
