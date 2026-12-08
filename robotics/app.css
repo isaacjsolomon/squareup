@@ -2336,3 +2336,14 @@ body.dw-robotics .r-kanban-tile[draggable=true]:active{cursor:grabbing}
 body.dw-robotics .r-kanban-grip{position:absolute;inset-inline-end:10px;top:10px;font-size:20px;line-height:1;opacity:.55;pointer-events:none}
 body.dw-robotics .r-kanban-tile.r-kanban-dragging{opacity:.4}
 body.dw-robotics .r-kanban-col[data-drag-over=true]{outline:2px dashed #48ad87!important;outline-offset:-3px;background:color-mix(in srgb,#60f1ad 12%,transparent)!important}
+
+/* Simplified Robotics shell: preserve existing theme tokens and responsive layouts. */
+.dw-robotics .r-simple-workspace-tabs{margin:0 0 14px;overflow-x:auto;max-width:100%;flex-wrap:nowrap;scrollbar-width:thin}
+.dw-robotics .r-simple-workspace-tabs>.r-button{flex:0 0 auto;white-space:nowrap}
+.dw-robotics .r-task-tabs>.r-button[aria-pressed=true]{border-color:var(--r-accent,#60f1ad);box-shadow:inset 0 -2px var(--r-accent,#60f1ad)}
+.dw-robotics .r-roster-summary[hidden]{display:none!important}
+@media(max-width:760px){
+ body.dw-robotics .r-mobile-nav .r-simple-dock-add{align-self:center;justify-self:center;display:grid!important;place-items:center;width:44px;height:44px;min-height:44px;padding:0!important;border:0!important;border-radius:50%!important;background:#60f1ad!important;color:#102b39!important;font-size:29px!important;line-height:1;font-weight:500}
+ body.dw-robotics .r-mobile-nav .r-chat-count{position:absolute;top:0;right:7px}
+ body.dw-robotics .r-mobile-nav .r-nav-item{position:relative}
+}
