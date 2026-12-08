@@ -54,3 +54,24 @@ html body :is(.r-value,.r-hero-metric,.sq-auth-phone-balance strong){font-varian
 @media(prefers-reduced-motion:reduce){
  html body .dw-ix-pop,html body .dw-ix-error{animation:none!important}
 }
+
+/* DoWeo fluid overview: deliberate priority over legacy important layers. */
+@layer dwVisibleOverview {
+@media(max-width:900px){
+html body #tracker-dashboard #dw-mobile-home-layered .dw-mh-finance-panel .dw-mh-hero{background:#102B40!important;background-image:none!important;border:1px solid #355E72!important;border-radius:12px!important;min-height:132px!important;padding:20px!important}
+html body #tracker-dashboard #dw-mobile-home-layered #dw-mh-amount{font-size:clamp(35px,9vw,48px)!important;font-weight:650!important;letter-spacing:-.045em!important}
+html body #tracker-dashboard #dw-mobile-home-layered .dw-mh-finance-panel .dw-mh-personal-summary{gap:0!important;border:1px solid #355E72!important;border-radius:12px!important;background:#102B40!important}
+html body #tracker-dashboard #dw-mobile-home-layered .dw-mh-finance-panel .dw-mh-personal-stat{border:0!important;background:transparent!important;border-radius:0!important;padding:14px 10px!important}
+html body #tracker-dashboard #dw-mobile-home-layered .dw-mh-finance-panel .dw-mh-personal-stat+.dw-mh-personal-stat{border-inline-start:1px solid #355E72!important}
+html body #tracker-dashboard #dw-mobile-home-layered .dw-mh-finance-panel .dw-mh-actions button svg{background:transparent!important;border:1px solid #355E72!important;border-radius:12px!important}
+}
+@media(min-width:901px){
+html body #tracker-dashboard #dw-ref-home :is(.dw-ref-paper,.dw-ref-settle){box-shadow:none!important;border-radius:10px!important}
+html body #tracker-dashboard #dw-ref-home .dw-ref-lower{gap:16px!important}
+}
+html body.dw-robotics #r-app [data-page=overview] .r-wide-metrics{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+html body.dw-robotics #r-app [data-page=overview] .r-wide-metrics>.r-wide-remaining{grid-column:1/-1!important;min-height:116px!important;padding:20px!important;border-radius:12px!important}
+html body.dw-robotics #r-app [data-page=overview] .r-wide-remaining .r-hero-metric{font-size:clamp(32px,5vw,46px)!important;font-weight:650!important;letter-spacing:-.04em!important}
+html body.dw-robotics #r-app [data-page=overview] .r-wide-metrics>.r-wide-metric:not(.r-wide-remaining){min-height:72px!important;border-radius:10px!important}
+@media(min-width:761px){html body.dw-robotics #r-app [data-page=overview] .r-wide-metrics{grid-template-columns:1.6fr 1fr 1fr!important}html body.dw-robotics #r-app [data-page=overview] .r-wide-metrics>.r-wide-remaining{grid-column:auto!important}}
+}

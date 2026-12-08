@@ -728,7 +728,7 @@ function renderOverview(main){
  overviewGreeting(main);homeHero(main);const s=stats();
  if(!team){const budget=homeSection('budget','View all',createTeam);budget.classList.add('r-budget-focus');budget.append(e('div','—','r-hero-metric'),e('small',t('remaining')));main.append(budget,homeTeamRail());return}
  const top=e('div',undefined,'r-reference-metrics r-wide-metrics'),use=e('button',undefined,'r-card r-wide-metric r-wide-use'),copy=e('div',undefined,'r-wide-metric-copy');use.type='button';copy.append(e('small',t('Budget Used')),e('strong',s.budget>0?Math.round(s.spent/s.budget*100)+'%':'—','r-value'));use.append(budgetRing(s),copy);use.onclick=()=>go('budgets');
- top.append(wideMetric('budget',money(s.budget),'budgets','budget'),wideMetric('spent',money(s.spent),'purchases','spent'),wideMetric('remaining',money(s.remaining),'budgets','remaining'));main.append(top);
+ top.append(wideMetric('remaining',money(s.remaining),'budgets','remaining'),wideMetric('budget',money(s.budget),'budgets','budget'),wideMetric('spent',money(s.spent),'purchases','spent'));main.append(top);
  const grid=e('div',undefined,'r-wide-home-grid r-compact-overview-grid'),events=wideSection(upcomingCard(),'events'),season=seasonChart(s),recent=wideSection(homeRecent(),'overview');events.classList.add('r-wide-upcoming');recent.classList.add('r-wide-recent');grid.append(events,season,recent);main.append(grid);
 }
 let sponsorTab='summary',sponsorScope=[],sponsorSnapshot=null,sponsorTicket=0,sponsorPending=false,sponsorError='';

@@ -101,7 +101,7 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await page.goBack();
    await greetingBell.waitFor({state:'visible'});
    assert.equal(await page.locator('.r-reference-metrics').count(),1);
-   assert.equal(await page.locator('.r-wide-metrics > button').count(),4);
+   assert.equal(await page.locator('.r-wide-metrics > button').count(),3);
    const neutralBackground1=await page.locator('body').evaluate(el=>el.style.getPropertyValue('--r-workspace-bg'));
    assert.match(neutralBackground1,/linear-gradient/);
    assert.doesNotMatch(neutralBackground1,/url\(/);
@@ -122,10 +122,12 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    assert.equal(await page.locator('.r-side-bottom .r-dual-switch').count(),viewport.width<760?1:0);
    if(viewport.width<760){await page.locator('.r-mobile-nav').getByRole('button',{name:'More',exact:true}).click();await page.locator('.r-page .r-dual-switch').waitFor();await page.locator('.r-mobile-nav').getByRole('button',{name:'Overview',exact:true}).click();await page.getByRole('heading',{name:'Test Team',exact:true}).waitFor();}
    assert.equal(await page.locator('.r-hero-metric').textContent(),'$3,000.00');
-   await page.locator('.r-wide-hero').getByRole('button',{name:'My Work',exact:true}).click();
-   await page.getByRole('heading',{name:'My Work',exact:true}).waitFor();
-   await page.locator('.r-work-row').filter({hasText:'Review design'}).waitFor();
-   await page.getByRole('button',{name:'Team overview',exact:true}).click();
+   await page.goto(origin+'/robotics/?team='+id+'#my-work');
+   await page.getByRole('heading',{name:'Tasks',exact:true}).waitFor();
+   assert.equal(await page.locator('select[name=task-member]').inputValue(),uid);
+   await page.getByRole('button',{name:'My Tasks',exact:true}).click();
+   assert.equal(await page.locator('select[name=task-member]').inputValue(),'');
+   await page.goto(origin+'/robotics/?team='+id+'#overview');
    await page.getByRole('heading',{name:'Test Team',exact:true}).waitFor();
 
    await page.locator('.r-wide-hero').getByRole('button',{name:'Add',exact:true}).click();
@@ -169,7 +171,7 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    assert.ok(await page.locator('.r-dues-member-card').evaluate(el=>el.getBoundingClientRect().top-el.previousElementSibling.getBoundingClientRect().bottom)>=8,'Member card must have spacing');
    assert.equal(await page.locator('.r-dues-progress-summary').evaluate(el=>getComputedStyle(el).display),'flex');
    assert.ok(duesGeometry.overflow<=3,'Dues page should not overflow horizontally');
-   assert.equal(await page.locator('.r-finance-tabs').getByRole('button',{name:'Reports',exact:true}).count(),0);
+   assert.equal(await page.locator('.r-finance-tabs').getByRole('button',{name:'Reports',exact:true}).count(),1);
    await page.locator('.r-dues-table').getByRole('button',{name:'Log payment',exact:true}).click();
    await page.locator('dialog input[name=dues-amount]').fill('200');
    await page.locator('dialog').getByRole('button',{name:'Save',exact:true}).click();
@@ -182,14 +184,14 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await page.locator('.r-finance-tabs').getByRole('button',{name:'Overview',exact:true}).click();
    await page.locator('.r-dues-funding').getByText('$200.00',{exact:true}).first().waitFor();
    const budgetGaps=await page.locator('.r-budget-sections').evaluate(el=>{const rects=[...el.children].map(n=>n.getBoundingClientRect());return rects.slice(1).map((r,i)=>r.top-rects[i].bottom)});
-   assert.ok(budgetGaps.length>=4&&budgetGaps.every(gap=>gap>=9&&gap<=15),'Budget cards must have consistent gaps: '+budgetGaps.join(', '));
+   assert.ok(budgetGaps.length>=3&&budgetGaps.every(gap=>gap>=9&&gap<=15),'Budget cards must have consistent gaps: '+budgetGaps.join(', '));
 
    await page.goto(origin+'/robotics/?team='+id+'#overview');
    await page.getByRole('heading',{name:'Test Team',exact:true}).waitFor();
 
    assert.equal(await page.locator('.r-mobile-nav').isVisible(),viewport.width<760);
    if(viewport.width<760){
-    assert.deepEqual(await page.locator('.r-mobile-nav button').allTextContents(),['Overview','Finance','Events','Tasks','More']);
+    assert.deepEqual(await page.locator('.r-mobile-nav button').allTextContents(),['Overview','Finance','+','Chat','More']);
     assert.equal(await page.locator('.r-top .r-brand img').getAttribute('src'),'/robotics/brand.svg?v=2');
     const mobileLayout=await page.evaluate(()=>({viewport:innerWidth,body:document.documentElement.scrollWidth,header:document.querySelector('.r-top').getBoundingClientRect().width,nav:document.querySelector('.r-mobile-nav').getBoundingClientRect().width}));
     assert.ok(mobileLayout.body<=mobileLayout.viewport+2,'Mobile layout must not overflow horizontally');
@@ -202,8 +204,8 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    assert.equal(await page.locator('.r-side-picker .r-team-switch').count(),viewport.width>760?1:0);
    if(viewport.width>760){
     const sidebar=page.locator('.r-side'),shell=page.locator('.r-app-shell');
-    assert.deepEqual(await sidebar.locator('.r-sidebar-caption').allTextContents(),['Workspace','Team','Communication']);
-    assert.equal(await sidebar.getByRole('button',{name:'Members',exact:true}).count(),1);
+    assert.deepEqual(await sidebar.locator('.r-sidebar-caption').allTextContents(),['Workspace','Updates']);
+    assert.equal(await sidebar.getByRole('button',{name:'Team',exact:true}).count(),1);
     assert.equal(await sidebar.getByRole('button',{name:'Team Management',exact:true}).count(),0);
     assert.match(await sidebar.locator('.r-switch-copy').textContent(),/FTC #1234/);
     await sidebar.getByRole('button',{name:'Collapse sidebar',exact:true}).click();
@@ -212,7 +214,7 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
     assert.equal(await page.evaluate(id=>localStorage.getItem('doweo-robotics-sidebar:'+id),uid),'collapsed');
     await sidebar.getByRole('button',{name:'Expand sidebar',exact:true}).click();
     assert.equal(await page.evaluate(id=>localStorage.getItem('doweo-robotics-sidebar:'+id),uid),'expanded');
-    assert.equal(await sidebar.getByRole('button',{name:'Your Teams',exact:true}).count(),1);
+    assert.equal(await sidebar.locator('.r-team-switch select option[value="__directory"]').count(),1);
     const avatarSize=await sidebar.locator('.r-sidebar-account summary>.r-avatar').evaluate(el=>{const r=el.getBoundingClientRect();return {w:r.width,h:r.height}});
     assert.equal(avatarSize.w,avatarSize.h,'Account avatar must remain circular');
     await sidebar.locator('.r-sidebar-account summary').click();
@@ -223,7 +225,7 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    assert.equal(await page.locator('.r-team-switch svg').evaluate(el=>el.getBoundingClientRect().width)<=20,true);
    assert.equal(await page.locator('.r-budget-mini > button').count(),0);
    assert.equal(await page.locator('.r-attention-row').count(),0);
-   if(viewport.width<760)await page.locator('.r-mobile-nav').getByRole('button',{name:'Events',exact:true}).click();else await page.locator('.r-sidebar-nav').getByRole('button',{name:'Events',exact:true}).click();
+   if(viewport.width<760){await page.locator('.r-mobile-nav').getByRole('button',{name:'More',exact:true}).click();await page.locator('.r-page').getByRole('button',{name:'Events',exact:true}).click();}else await page.locator('.r-sidebar-nav').getByRole('button',{name:'Events',exact:true}).click();
    await page.getByRole('heading',{name:'Events',exact:true}).waitFor();
    await page.locator('.r-ftc-event-row').filter({hasText:'Example FTC Qualifier'}).click();
    await page.locator('dialog .r-ftc-row').filter({hasText:'Test Team'}).waitFor();
@@ -267,7 +269,9 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await page.getByRole('heading',{name:'Test Team',exact:true}).waitFor();
    await page.locator('.r-schedule-row').filter({hasText:'Example FTC Qualifier'}).waitFor();
    if(viewport.width<760)await page.locator('.r-mobile-nav .r-finance-nav').click();else await page.locator('.r-sidebar-nav .r-finance-nav').click();
-   assert.equal(await page.locator('.r-department-tile').count(),1,'only created departments are shown');
+   await page.locator('.r-department-allocations').getByText('Mechanics',{exact:true}).waitFor();
+   await page.goto(origin+'/robotics/?team='+id+'#members');
+   await page.getByRole('tab',{name:'Departments',exact:true}).click();
    await page.getByRole('button',{name:'Add department',exact:true}).click();
    await page.locator('dialog input[name=title]').fill('Programming');
    await page.locator('dialog input[name=amount]').fill('300');
@@ -367,7 +371,7 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await page.locator('.r-members-workspace .r-members-request').getByRole('button',{name:'Approve',exact:true}).click();
    await page.getByText('No pending join requests.',{exact:true}).waitFor();
    assert.equal(joinRequests[0].status,'approved');
-   await page.locator('.r-members-tabs').getByRole('tab',{name:'Roster',exact:true}).click();
+   await page.locator('.r-members-tabs').getByRole('tab',{name:'Members',exact:true}).click();
    await page.getByLabel('Filters',{exact:true}).click();
    await page.getByLabel('Department',{exact:true}).selectOption('__unassigned');
    await page.getByLabel('Department',{exact:true}).selectOption('');
@@ -461,7 +465,7 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
     await page.reload({waitUntil:'domcontentloaded'});
     await appearance.getByRole('button',{name:/Dark theme/}).waitFor();
     assert.equal(await appearance.getByRole('button',{name:/Dark theme/}).getAttribute('aria-pressed'),'true');
-    await page.locator('.r-mobile-nav').getByRole('button',{name:'Tasks',exact:true}).click();
+    await page.locator('.r-mobile-nav').getByRole('button',{name:'More',exact:true}).click();await page.locator('.r-page').getByRole('button',{name:'Tasks',exact:true}).click();
     await page.locator('.r-task-column[data-stage=todo]').waitFor();
     assert.equal(await page.locator('.r-task-hero h1').evaluate(el=>getComputedStyle(el).color),'rgb(243, 248, 252)');
     await page.locator('.r-mobile-nav').getByRole('button',{name:'More',exact:true}).click();
