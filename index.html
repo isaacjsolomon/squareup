@@ -9982,7 +9982,7 @@ function desktopDestination(which){
 }
 document.addEventListener('click',event=>{
  const button=event.target.closest('.dw-section-tabs [data-dw-section]');
- if(button&&desktopSections.matches)open(button.dataset.dwSection);
+ if(button&&desktopSections.matches){if(button.dataset.dwSection==='trackers'){close();document.getElementById('nav-trackers')?.click()}else open(button.dataset.dwSection);}
 },false);
 function syncSectionTabs(){
  root.dataset.section=tab;
@@ -10057,7 +10057,7 @@ window.dwOpenMyWallet=()=>{
  const walletButton=document.getElementById('dw-personal-finance');
  walletButton?.classList.add('active');walletButton?.setAttribute('aria-current','page');
 };
-document.getElementById('sq-ng-back')?.addEventListener('click',()=>{close();document.getElementById('nav-home')?.click();});
+document.getElementById('sq-ng-back')?.addEventListener('click',()=>{const space=['trip','home'].includes(tab)&&desktopSections.matches;close();document.getElementById(space?'nav-trackers':'nav-home')?.click();});
 window.addEventListener('resize',()=>{if(!root.hidden)syncFinanceSidebar()});
 document.getElementById('side-toggle')?.addEventListener('click',()=>{if(!root.hidden)requestAnimationFrame(syncFinanceSidebar)});
 function switchFinanceTab(next){if(desktopDestination(next)||next===tab)return;previousFinanceTabs.push(tab);tab=next;openedWorkspaces.trip=null;openedWorkspaces.household=null;render();}
@@ -14499,8 +14499,9 @@ html body.dw-chats-open #sq-startup-overlay[hidden]{display:none!important}
  const panel=document.createElement('div');panel.id='dw-trackers-flyout';panel.className='dw-desktop-side-flyout';panel.hidden=true;panel.setAttribute('role','group');panel.setAttribute('aria-label','Tracker navigation');document.body.append(panel);
  const all=button('All Trackers','tracker','#nav-trackers');all.id='dw-all-trackers';all.className='sq-nav-link';
  const allIcon=document.createElement('span');allIcon.className='sq-nav-icon';allIcon.append(all.querySelector('svg'));all.prepend(allIcon);all.lastElementChild.classList.add('sq-nav-label');panel.append(all);
- function closeTrackers(){panel.hidden=true;menu.setAttribute('aria-expanded','false')}
- menu.onclick=()=>{if(!desktop.matches)return;if(!panel.hidden){closeTrackers();return}panel.hidden=false;menu.setAttribute('aria-expanded','true');const rect=menu.getBoundingClientRect(),w=panel.offsetWidth||230,h=panel.offsetHeight||160;panel.style.left=Math.round(rect.right+w+10>innerWidth?Math.max(10,rect.left-w-10):rect.right+10)+'px';panel.style.top=Math.round(Math.max(10,Math.min(rect.top,innerHeight-h-10)))+'px'};
+ function closeTrackers(){panel.hidden=true}
+ menu.onclick=()=>{if(!desktop.matches)return;closeTrackers();add.open=false;window.squareUpCloseFinanceHub?.();nativeTrackers.click()};
+ menu.removeAttribute('aria-expanded');menu.removeAttribute('aria-controls');caret.remove();
  panel.addEventListener('click',event=>{if(event.target.closest('button'))closeTrackers()});
  document.addEventListener('pointerdown',event=>{if(!panel.contains(event.target)&&!menu.contains(event.target))closeTrackers()},true);
  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!panel.hidden){closeTrackers();menu.focus()}});
