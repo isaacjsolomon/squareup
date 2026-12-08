@@ -5990,7 +5990,7 @@ document.getElementById('notifications-list').addEventListener('click',async fun
  var id=t.dataset.confirmPayment||t.dataset.disputePayment;
  if(id){
   var action=t.dataset.confirmPayment?'confirm':'dispute';
-  if(action==='dispute'){var disputeChoice=await window.squareUpAskPaymentDispute(t.dataset.trackerId,id);if(!disputeChoice)return;}else if(!confirm('Confirm you received this payment?'))return;
+  if(action==='dispute'){var disputeChoice=await window.squareUpAskPaymentDispute(t.dataset.trackerId,id);if(!disputeChoice)return;}else if(!(window.dwInteraction?await window.dwInteraction.confirm('Confirm you received this payment?','slide'):confirm('Confirm you received this payment?')))return;
   t.disabled=true;
   try{
    var detail=await api('trackers/'+t.dataset.trackerId+'/payments/'+id+'/'+action,'POST',action==='dispute'?{reason:disputeChoice.reason}:{});
@@ -11498,8 +11498,9 @@ document.getElementById('ac-copy-contact').addEventListener('click',async functi
  if(!state)return;
  status.textContent=(await copy(String(state.contact)))?'Contact copied.':'Could not copy automatically. Select the number shown above.';
 });
-document.getElementById('ac-log').addEventListener('click',function(){
- if(!state||!confirm('Did you complete the Apple Cash transfer? DoWeo cannot verify it. Only log the payment after sending.'))return;
+document.getElementById('ac-log').addEventListener('click',async function(){
+ if(!state||!(window.dwInteraction?await window.dwInteraction.confirm('Did you complete the Apple Cash transfer? DoWeo cannot verify it. Only log the payment after sending.','slide'):confirm('Did you complete the Apple Cash transfer? DoWeo cannot verify it. Only log the payment after sending.')))return;
+ if(!state)return;
  var details=state;close();
  if(typeof window.sqPrefillAppleCashPayment==='function'){
   var ok=window.sqPrefillAppleCashPayment(details);
