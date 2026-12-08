@@ -223,8 +223,18 @@ if(sidebar&&nav&&top&&logo){
  const who=document.getElementById('dw-as-name')?.textContent?.trim();if(who&&who!=='Your profile'&&account.querySelector('strong').textContent!==who)account.querySelector('strong').textContent=who;
  const avatar=document.querySelector('#me-avatar img,#settings-avatar img');if(avatar?.src&&account.querySelector('img').src!==avatar.src)account.querySelector('img').src=avatar.src;
 }
-const home=document.getElementById('dw-ref-home'),stats=home?.querySelector('.dw-ref-stats');
-if(stats){let hero=home.querySelector('.dw-personal-hero');if(!hero){hero=node('section','dw-personal-hero');hero.innerHTML='<div><h2></h2><p>Shared expenses and personal finances</p></div><button type="button">Add</button>';hero.querySelector('button').onclick=()=>{const add=document.querySelector('.dw-rail-add>summary');if(add)add.click();else document.getElementById('quick-expense')?.click()};stats.before(hero)}if(hero.querySelector('h2').textContent!==name)hero.querySelector('h2').textContent=name}
+// The current tracker remains accessible from the sidebar; the overview no longer
+// creates a duplicate tracker banner or duplicate Add action.
+const home=document.getElementById('dw-ref-home');
+if(home){
+ const hero=home.querySelector('.dw-personal-hero');if(hero)hero.remove();
+ const stats=home.querySelector('.dw-ref-stats');
+ if(stats&&!home.querySelector('.dw-personal-finance-heading')){
+  const heading=node('div','dw-personal-finance-heading');
+  heading.innerHTML='<h2>Financial overview</h2><span>Current balance and personal cash flow</span>';
+  stats.before(heading);
+ }
+}
 }
 function schedule(){if(!queued){queued=true;requestAnimationFrame(sync)}}
 new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
