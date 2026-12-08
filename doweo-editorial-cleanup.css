@@ -1,0 +1,40 @@
+/* UI_RELEASE: doweo-editorial-cleanup-20261207
+   Shared presentation only. Background artwork, charts, navigation, logo assets and semantic states remain intact. */
+:root{--dw-clean-radius:10px;--dw-clean-control:8px;--dw-clean-shadow:0 12px 32px #0003}
+html body:not(.dw-robotics){--radius-sm:8px;--radius-md:10px;--radius-lg:14px;--shadow-card:none}
+html body:not(.dw-robotics) :is(#tracker-dashboard,#sq-nextgen,#sq-bills-page,#dw-chats) :is(.card,.sq-ng-card,.sq-bills-card,.sq-ng-workspace-directory-card,.sq-details-card,.sq-poll-card,.dw-poll-card,.cf-card,.friend-card,.sq-template-card){box-shadow:none!important;border-radius:var(--dw-clean-radius)!important}
+html body:not(.dw-robotics) :is(#tracker-dashboard,#sq-nextgen,#sq-bills-page) :is(.card,.sq-ng-card,.sq-bills-card,.cf-card){background-image:none!important}
+html body:not(.dw-robotics) :is(#tracker-dashboard,#sq-nextgen,#sq-bills-page) :is(.card,.sq-ng-card,.sq-bills-card,.cf-card) :is(.card,.sq-ng-card,.cf-card){box-shadow:none!important}
+html body:not(.dw-robotics) :is(.modal,.sq-action-modal-inner,.sq-practical-modal){border-radius:14px!important;box-shadow:var(--dw-clean-shadow)!important}
+html body:not(.dw-robotics) :is(.modal,.sq-action-modal-inner,.sq-practical-modal) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea){border-radius:var(--dw-clean-control)!important}
+html body:not(.dw-robotics) :is(#tracker-dashboard,#sq-nextgen,#sq-bills-page,#dw-chats) :is(h1,h2,h3){letter-spacing:-.015em!important}
+html body:not(.dw-robotics) :is(#tracker-dashboard,#sq-nextgen,#sq-bills-page) :is(.sq-ng-trip-metrics,.sq-premium-metrics) article{box-shadow:none!important;border-radius:10px!important}
+html body #auth-modal .sq-auth-aura,html body #auth-modal .sq-auth-glass,html body .about-hero-art{display:none!important}
+html body #auth-modal .sq-auth-hero{box-shadow:none!important}
+html body #auth-modal .sq-auth-phone{transform:none!important;box-shadow:none!important}
+html body #auth-modal .sq-auth-phone-balance{box-shadow:none!important;border-radius:10px!important}
+html body #auth-modal .sq-auth-form-panel :is(input:not([type=checkbox]):not([type=radio]),select,button:not(.close)){border-radius:8px!important}
+html body #auth-modal .sq-auth-feature-strip{gap:8px!important}
+html body #auth-modal .sq-auth-feature-strip>span{box-shadow:none!important;border-radius:6px!important}
+html body .about-feature{box-shadow:none!important;border-radius:10px!important}
+html body .about-hero{grid-template-columns:minmax(0,1fr)!important}
+html body .dw-action-feedback{border-radius:10px!important;box-shadow:var(--dw-clean-shadow)!important}
+html body.dw-robotics #r-app :is(.r-card,.r-op-panel,.r-task-card,.r-kanban-tile,.r-event-workspace,.r-team-record,.r-notice-section,.r-as-panel){box-shadow:none!important;border-radius:10px!important}
+html body.dw-robotics #r-app :is(.r-card,.r-op-panel,.r-task-card,.r-kanban-tile,.r-event-workspace,.r-notice-section,.r-as-panel){background-image:none!important}
+html body.dw-robotics #r-app :is(.r-titlebar,.r-task-hero,.r-roster-hero,.r-notice-header) h1{font-weight:650!important;letter-spacing:-.025em!important}
+html body.dw-robotics #r-app :is(.r-card,.r-op-panel,.r-event-workspace) h2{letter-spacing:-.015em!important;font-weight:650!important}
+html body.dw-robotics #r-app :is(.r-button,.r-nav-item,.r-settings-link){box-shadow:none!important;border-radius:8px!important}
+html body.dw-robotics #r-app :is(.r-task-card,.r-kanban-tile) :is(.r-tag,.r-task-department,.r-task-priority){border-radius:5px!important}
+html body.dw-robotics #r-app :is(.r-wide-metric,.r-roster-stat,.r-fund-metric) .r-value{font-variant-numeric:tabular-nums;letter-spacing:-.025em}
+html body.dw-robotics #r-app :is(.r-mobile-auth-card,.r-auth){box-shadow:none!important;border-radius:14px!important}
+html body.dw-robotics #r-app .r-mobile-auth-wave{display:none!important}
+html body.dw-robotics dialog.r-dialog{border-radius:14px!important;box-shadow:var(--dw-clean-shadow)!important}
+html body.dw-robotics dialog.r-dialog :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),textarea,select,.r-button){border-radius:8px!important}
+html body.dw-robotics #r-app .r-wide-hero-number,html body.dw-robotics #r-app .r-wide-tagline{display:none!important}
+html body.dw-robotics #r-app .r-home-hero{box-shadow:none!important;border-radius:12px!important}
+html body.dw-robotics #r-app .r-side .r-sidebar-caption{letter-spacing:.02em!important;font-weight:600!important}
+html body.dw-robotics #r-app .r-home-section-head{gap:8px}
+html body.dw-robotics #r-app .r-home-section-head h2{margin-block:0}
+html body.dw-robotics #r-app .r-simple-dock-add{border-radius:50%!important}
+@media(max-width:760px){html body.dw-robotics #r-app :is(.r-mobile-auth-card,.r-card,.r-op-panel){border-radius:10px!important}html body.dw-robotics #r-app .r-mobile-auth-card{gap:12px!important}}
+@media(prefers-reduced-motion:reduce){html body .sq-auth-phone,html body .about-float-card,html body.dw-robotics .r-mobile-auth-wave{animation:none!important;transition:none!important}}
