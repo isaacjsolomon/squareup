@@ -1,6 +1,46 @@
 <!DOCTYPE html>
 <html lang="en" class="sq-auth-loading">
 <head>
+
+<style id="dw-personal-page-repair-dec8">
+@layer dwPersonalPageRepair {
+html body:not(.dw-robotics){--repair-panel:#102B40;--repair-soft:#173750;--repair-bg:#0A1B2E;--repair-edge:#355E72;--repair-ink:#F3F8FC;--repair-muted:#ABC6D7;--repair-accent:#60F1AD}
+html body.dw-personal-light:not(.dw-robotics),html.dw-personal-light body:not(.dw-robotics){--repair-panel:#fcfaf6;--repair-soft:#efeee8;--repair-bg:#f5f2eb;--repair-edge:#d5d9d1;--repair-ink:#122a39;--repair-muted:#51636b;--repair-accent:#17694e}
+html body:not(.dw-robotics) :is(#dw-expense-workspace,#friends-page,#trackers-page,#analytics-page,#sqev-view,#sq-bills-page,#sq-tracker-profiles-card) :is(h1,h2,h3,h4,strong,b){color:var(--repair-ink)!important;-webkit-text-fill-color:currentColor!important}
+html body:not(.dw-robotics) :is(#dw-expense-workspace #history,#dw-expense-workspace #sq-activity-content,#friends-page .sq-friend-row,#friends-page .sq-friend-actions button,#trackers-gallery .sq-favorite-toggle,#analytics-page .sq-analytics-panel,#analytics-page .sq-recap-stat,#sqev-view .sqev-feed,#sq-bills-page .dw-bills-stat,#sq-tracker-profiles .sq-member-profile){background:var(--repair-panel)!important;background-image:none!important;color:var(--repair-ink)!important;border-color:var(--repair-edge)!important;box-shadow:none!important}
+html body:not(.dw-robotics) :is(#dw-expense-workspace #history,#dw-expense-workspace #sq-activity-content,#friends-page .sq-friend-row) :is(strong,b,button,.dw-expense-money,.dw-expense-title,.sq-friend-info){color:var(--repair-ink)!important;-webkit-text-fill-color:currentColor!important}
+html body:not(.dw-robotics) :is(#dw-expense-workspace,#friends-page,#trackers-page) :is(small,.dw-expense-meta,.sq-feature-status,.sq-friend-info small){color:var(--repair-muted)!important;-webkit-text-fill-color:currentColor!important}
+html body:not(.dw-robotics) #friends-page .sq-friend-row{padding:12px!important;border:1px solid var(--repair-edge)!important;border-radius:8px!important}
+html body:not(.dw-robotics) #friends-page :is(button,a):not([aria-selected=true]):not([hidden]){color:var(--repair-ink)!important;-webkit-text-fill-color:currentColor!important;background-color:var(--repair-soft)!important;border-color:var(--repair-edge)!important}
+html body:not(.dw-robotics) #trackers-gallery .sq-favorite-toggle{color:var(--repair-ink)!important;-webkit-text-fill-color:currentColor!important;border:1px solid var(--repair-edge)!important}
+html body:not(.dw-robotics) #dw-chats :is(#dw-chat-host,#chat-card,#tracker-chat-messages,#dw-dm-panel,#dw-dm-messages){background:var(--repair-bg)!important;background-image:none!important;color:var(--repair-ink)!important;border-color:var(--repair-edge)!important;box-shadow:none!important}
+html body:not(.dw-robotics) #dw-chats :is(.chat-line time,.chat-line small,.chat-time){color:var(--repair-muted)!important;-webkit-text-fill-color:currentColor!important}
+html body:not(.dw-robotics) #dw-chats .chat-line.theirs .chat-bubble{background:var(--repair-soft)!important;color:var(--repair-ink)!important;-webkit-text-fill-color:currentColor!important}
+html body:not(.dw-robotics) #dw-chats .chat-line.mine .chat-bubble{color:#0A1B2E!important;-webkit-text-fill-color:#0A1B2E!important}
+@media(min-width:901px){
+html body:not(.dw-robotics):not(.sq-auth-guest):not(.sq-auth-loading):is(.analytics-view,.friends-view,.sqev-page-open,.trackers-view,.sq-bills-open,:has(#tracker-dashboard.sq-tab-expenses),:has(#tracker-dashboard.sq-tab-members))>.wrap{box-sizing:border-box!important;max-width:none!important;width:calc(100% - var(--dw-workspace-left,270px))!important;margin-inline:var(--dw-workspace-left,270px) 0!important;padding-inline:24px!important;padding-top:88px!important}
+html body:not(.dw-robotics) #tracker-dashboard:is(.sq-tab-members,.sq-tab-expenses){width:100%!important;max-width:none!important;margin:0!important;padding:0!important;min-width:0!important}
+html body:not(.dw-robotics) #tracker-dashboard.sq-tab-members #sq-tracker-profiles-card{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;position:relative!important;inset:auto!important;background:transparent!important;border:0!important}
+html body:not(.dw-robotics) #sq-tracker-profiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))!important;gap:12px!important}
+html body:not(.dw-robotics) #tracker-dashboard.sq-tab-expenses #dw-expense-workspace{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;grid-template-columns:minmax(0,2fr) minmax(240px,1fr)!important;gap:14px!important}
+html body.sq-bills-open #sq-bills-page#sq-bills-page{position:relative!important;inset:auto!important;width:100%!important;max-width:none!important;margin:0!important;padding:0 0 28px!important;min-height:0!important}
+html body.sq-bills-open #sq-bills-page .sq-bills-workspace-tabs{display:none!important}
+html body.sq-bills-open #sq-bills-page .sq-bills-title{margin:12px 0 16px!important;padding:0!important;min-height:0!important}
+html body:not(.dw-robotics) :is(#sq-bills-page,#trackers-page,#friends-page,#sqev-view) :is(.dw-page-header,.sqev-toolbar,.sq-feature-head){background:var(--repair-panel)!important;border:1px solid var(--repair-edge)!important;border-radius:10px!important;padding:16px!important;margin-bottom:12px!important;box-shadow:none!important}
+html body:not(.dw-robotics) :is(#trackers-page,#friends-page,#sqev-view){margin-top:0!important;max-width:none!important}
+html body.analytics-view #analytics-page#analytics-page{background:var(--repair-bg)!important;background-image:none!important}
+html body.analytics-view #analytics-page .dw-analytics-redesign{padding:16px 24px!important}
+html body.analytics-view #analytics-page .sq-analytics-header{background:transparent!important;border:0!important;padding:8px 0 14px!important;margin:0!important}
+html body.analytics-view #analytics-page #analytics-stats{background:transparent!important;padding:0!important;gap:10px!important;border:0!important}
+html body.analytics-view #analytics-page #analytics-stats .analytics-stat{background:var(--repair-panel)!important;border:1px solid var(--repair-edge)!important;border-radius:10px!important;padding:14px!important}
+html body.analytics-view #analytics-page #sq-monthly-recap{padding:16px!important}
+html body:not(.dw-robotics) #dw-all-topbar#dw-all-topbar{background:var(--repair-bg)!important;background-image:none!important;border-bottom:1px solid var(--repair-edge)!important}
+html body:not(.dw-robotics) #dw-all-top-tabs button{color:var(--repair-ink)!important;-webkit-text-fill-color:currentColor!important}
+html body:not(.dw-robotics) #dw-all-top-tabs button:is([aria-selected=true],[aria-current=page],.active){color:var(--repair-accent)!important}
+}
+}
+</style>
+
 <style id="dw-global-back-and-theme-20261208">
 /* UI_RELEASE: doweo-global-back-and-theme-20261208-v3-circular */
 @layer dwGlobalBackTheme {
@@ -17701,7 +17741,7 @@ html body.analytics-view #analytics-page#analytics-page [hidden]{display:none!im
 })();
 </script>
 <link rel="stylesheet" href="/robotics/editorial-chat.css?v=2-inter">
-<script defer src="/doweo-interactions.js?v=20261208-fluid-v1"></script>
+<script defer src="/doweo-interactions.js?v=20261208-personal-parity-v4"></script>
 
 </body>
 </html>
