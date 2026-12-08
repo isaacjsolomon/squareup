@@ -1,0 +1,63 @@
+name: DoWeo Personal rebuild preview
+on:
+  push:
+    branches: [personal-ui-rebuild]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: doweo-personal-rebuild-preview
+  cancel-in-progress: true
+jobs:
+  preview:
+    if: github.ref == 'refs/heads/personal-ui-rebuild'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package source without legacy production style injection
+        run: |
+          set -euo pipefail
+          mkdir -p .pages-output
+          cp index.html styles.css doweo-editorial-cleanup.css doweo-interactions.js doweo-mobile-overview.css doweo-mobile-app-theme.css doweo-page-repairs.css doweo-i18n.js doweo-translations.js manifest.webmanifest sw.js squareup-events.js beta-feedback.js weo-mascot.js weo-mascot.css weo-actions.js weo-actions.css weo-history.js doweo-localize-ui.js doweo-ui-catalog.mjs doweo-core-locales.mjs doweo-bills-mobile-dashboard.js doweo-bills-mobile-dashboard.css doweo-finance-planning.js doweo-trips-activity.js doweo-paylinks-currency.js doweo-trackers-tabs.css doweo-home-add-menu.js doweo-home-add-menu.css doweo-desktop-polish.css doweo-mobile-more-pages.js doweo-mobile-more-pages.css doweo-mobile-home-navy-cards.css doweo-mint-dashboard.css doweo-reference-home.css doweo-global-search.js doweo-reference-home.js doweo-desktop-standalone.css doweo-desktop-standalone.js doweo-cashflow-analytics.js doweo-polls-dashboard.js doweo-polls-dashboard.css doweo-unified-shell.css doweo-unified-shell.js doweo-unified-localize.js doweo-unified-locales.mjs doweo-beta-nudge.css doweo-beta-nudge.js doweo-first-run.js doweo-first-run.css doweo-split-bill-modal.css doweo-split-bill-modal.js doweo-backdrop-images.js doweo-backdrop-catalog.js doweo-backdrop-catalog.css doweo-web-chat.css doweo-ocean-welcome.css doweo-tracker-settings-hub.css .pages-output/
+          cp doweo-tracker-header.css doweo-tracker-header.js .pages-output/
+          cp -R icons images beta privacy terms robotics third_party .pages-output/
+          cp robots.txt sitemap.xml _headers .pages-output/
+          mkdir -p .pages-output/.well-known
+          cp .well-known/assetlinks.json .pages-output/.well-known/
+          cp beta/index.html .pages-output/beta.html
+          python3 - <<'PY'
+          from pathlib import Path
+          import os,re
+          p=Path('.pages-output/index.html')
+          h=p.read_text()
+          assert 'dw-personal-rebuild-foundation' in h
+          h=re.sub(r'<meta name="doweo-release" content="[^"]+">','',h)
+          h=h.replace('</head>','<meta name="doweo-release" content="'+os.environ['GITHUB_SHA']+'"></head>',1)
+          p.write_text(h)
+          PY
+          node scripts/verify-pages-assets.mjs .pages-output
+      - name: Upload preview build for inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: personal-rebuild-preview
+          path: .pages-output/
+          include-hidden-files: true
+      - name: Deploy only to non-production DoWeo branch
+        id: preview
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy .pages-output --project-name=doweo --branch=personal-ui-rebuild
+      - name: Verify branch preview release
+        run: |
+          set -euo pipefail
+          url=https://personal-ui-rebuild.doweo.pages.dev
+          for attempt in {1..12}; do
+            if curl -fsSL --max-time 20 "$url/?release=$GITHUB_SHA" -o /tmp/preview.html && grep -Fq "content=\"$GITHUB_SHA\"" /tmp/preview.html && grep -Fq 'dw-personal-rebuild-foundation' /tmp/preview.html; then
+              echo "Verified preview: $url" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
