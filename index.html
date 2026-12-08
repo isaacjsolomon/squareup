@@ -12673,7 +12673,7 @@ document.getElementById('ac-log').addEventListener('click',async function(){
  function build(){
   workspace=document.createElement('section');workspace.id='dw-expense-workspace';workspace.setAttribute('aria-label','Expenses workspace');
   sidebar=document.createElement('aside');sidebar.id='dw-expense-sidebar';sidebar.setAttribute('aria-label','Balances and tools');new ResizeObserver(size).observe(sidebar);
-  tools=document.createElement('section');tools.id='dw-expense-tools';tools.innerHTML='<h2>Tools</h2>';
+  tools=document.createElement('section');tools.id='dw-expense-tools';tools.innerHTML='<h2>Quick tools</h2>';
   heading=document.createElement('div');heading.className='dw-expenses-heading';heading.innerHTML='<div><h2>Expense History</h2><p>Track and manage shared expenses and payments.</p></div>';heading.append(action('＋ Add expense',()=>quick('quick-expense')));
   const add=document.createElement('details');add.id='dw-mobile-expense-add';add.innerHTML='<summary><span>＋ Add expense</span><svg class="dw-add-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div></div>';
   [['Add expense','quick-expense','<path d="M12 5v14M5 12h14"/>'],['Scan receipt','quick-receipt','<path d="M4 6h4l2-3h4l2 3h4v15H4V6Z"/><circle cx="12" cy="13" r="4"/>'],['Split bill','quick-split','<path d="M5 19 19 5"/><circle cx="6.5" cy="6.5" r="3"/><circle cx="17.5" cy="17.5" r="3"/>']].forEach(([label,id,path])=>{const option=action('',()=>{add.open=false;quick(id);});option.innerHTML='<span class="dw-mobile-option-icon" aria-hidden="true">'+icon(path)+'</span><span>'+label+'</span>';add.lastChild.append(option);});heading.append(add);
@@ -12681,7 +12681,7 @@ document.getElementById('ac-log').addEventListener('click',async function(){
 
   tabs=document.createElement('div');tabs.className='dw-expense-tabs';tabs.setAttribute('aria-label','Activity type');
   ['All','Expenses','Payments','Pending'].forEach(name=>{const b=action(name,()=>{type=name.toLowerCase();tabs.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));applyType();});b.setAttribute('aria-pressed',String(name==='All'));tabs.append(b);});
-  filterPanel=document.createElement('details');filterPanel.id='dw-expense-filter-panel';filterPanel.innerHTML='<summary>☷ Filters</summary>';
+  filterPanel=document.createElement('details');filterPanel.id='dw-expense-filter-panel';filterPanel.innerHTML='<summary>☷ More filters</summary>';
   side.querySelectorAll('.sq-side-icon').forEach(x=>{x.dataset.dwOriginalIcon=x.innerHTML;});
   const exp=side.querySelector('[data-sq-quick="quick-expense"]'),paybutton=side.querySelector('[data-sq-quick="quick-pay-now"]');
   [exp,paybutton].forEach(x=>{if(x){x.dataset.dwOriginalHidden=String(x.hidden);x.hidden=true;}});
@@ -12700,17 +12700,24 @@ document.getElementById('ac-log').addEventListener('click',async function(){
    const copy=document.createElement('div');copy.className='dw-expense-copy';const strong=document.createElement('strong');strong.textContent=title;const small=document.createElement('small');small.textContent=(e.from||'')+' → '+(e.to||'')+' · '+category;copy.append(strong,small);copy.tabIndex=0;copy.setAttribute('role','button');copy.setAttribute('aria-label','View '+title+' details');
    const open=()=>{const detail=row.querySelector('.sq-detail-btn');if(detail)detail.click();else window.squareUpOpenExpenseDetails?.(id);};copy.onclick=open;copy.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();open();}};
    const money=document.createElement('div');money.className='dw-expense-money';const amount=document.createElement('strong');amount.textContent=new Intl.NumberFormat('en-US',{style:'currency',currency:e.currency||'USD'}).format(e.amount);const badge=document.createElement('span');badge.className='dw-expense-status';badge.dataset.status=row.dataset.dwStatus;badge.textContent=row.dataset.dwStatus.charAt(0).toUpperCase()+row.dataset.dwStatus.slice(1);const date=document.createElement('small');date.className='dw-feed-date';const day=new Date(String(e.date||'').slice(0,10)+'T12:00:00');date.textContent=Number.isNaN(+day)?'':day.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});copy.append(date);money.append(amount,badge);
-   const more=document.createElement('div');more.className='dw-expense-more';more.append(action('⋯',ev=>{const btn=ev.currentTarget;closeMenu();menu=document.createElement('div');menu.className='dw-expense-menu';menu.setAttribute('role','group');menu.setAttribute('aria-label','Expense actions');menu.append(action('Details',()=>{closeMenu();open();}));if(e.type==='debt'&&e.canEdit===true)menu.append(action('Edit',()=>{closeMenu();open();document.getElementById('dw-expense-edit')?.click();}));menu.append(action('Delete',()=>{closeMenu();row.querySelector('[data-del]').click();}));document.body.append(menu);const r=btn.getBoundingClientRect();menu.style.left=Math.min(innerWidth-150,r.right-130)+'px';menu.style.top=Math.min(innerHeight-menu.offsetHeight-8,r.bottom+4)+'px';}));more.firstChild.setAttribute('aria-label','More actions for '+title);row.append(i,copy,money,more);
+   const payer=document.createElement('span');payer.className='dw-expense-party';payer.textContent=e.from||'—';
+   const tableDate=document.createElement('span');tableDate.className='dw-expense-table-date';tableDate.textContent=date.textContent||'—';
+   const tableStatus=document.createElement('span');tableStatus.className='dw-expense-table-status';tableStatus.append(badge.cloneNode(true));
+   const more=document.createElement('div');more.className='dw-expense-more';more.append(action('⋯',ev=>{const btn=ev.currentTarget;closeMenu();menu=document.createElement('div');menu.className='dw-expense-menu';menu.setAttribute('role','group');menu.setAttribute('aria-label','Expense actions');menu.append(action('Details',()=>{closeMenu();open();}));if(e.type==='debt'&&e.canEdit===true)menu.append(action('Edit',()=>{closeMenu();open();document.getElementById('dw-expense-edit')?.click();}));menu.append(action('Delete',()=>{closeMenu();row.querySelector('[data-del]').click();}));document.body.append(menu);const r=btn.getBoundingClientRect();menu.style.left=Math.min(innerWidth-150,r.right-130)+'px';menu.style.top=Math.min(innerHeight-menu.offsetHeight-8,r.bottom+4)+'px';}));more.firstChild.setAttribute('aria-label','More actions for '+title);row.append(i,copy,money,more,payer,tableDate,tableStatus);
   }applyType();
  }
  const chips=document.createElement('div');chips.className='dw-find-chips';
  const feedHeading=document.createElement('h3');feedHeading.className='dw-feed-heading';
- const emptyFeed=document.createElement('p');emptyFeed.className='dw-feed-empty';
+ const emptyFeed=document.createElement('div');emptyFeed.className='dw-feed-empty';
+ const emptyTitle=document.createElement('strong'),emptyNote=document.createElement('span'),emptyAdd=action('＋ Add your first expense',()=>quick('quick-expense'),'dw-feed-first-add');emptyFeed.append(emptyTitle,emptyNote,emptyAdd);
+ const tableHead=document.createElement('div');tableHead.className='dw-expense-table-head';tableHead.setAttribute('aria-hidden','true');tableHead.innerHTML='<span>Description</span><span>From</span><span>Date</span><span>Amount</span><span>Status</span><span></span><span></span>';
  function applyType(){
   if(!workspace?.isConnected)return;
   const controls=['search','time','category','member','status'].map(key=>document.getElementById('sq-expense-'+key));
   const active=controls.filter(el=>el.tagName==='INPUT'?el.value.trim():el.value&&el.value!=='all');
   if(feedHeading.parentNode!==history)history.prepend(feedHeading);
+  if(tableHead.parentNode!==history)feedHeading.after(tableHead);
+  if(emptyFeed.parentNode!==history)history.append(emptyFeed);
   chips.replaceChildren();
   function reset(el){
    const input=el.tagName==='INPUT';
@@ -12734,13 +12741,16 @@ document.getElementById('ac-log').addEventListener('click',async function(){
   chips.hidden=!filtered;
   feedHeading.textContent=filtered?'Search results':'Recent activity';
   emptyFeed.hidden=shown>0;
-  emptyFeed.textContent=filtered?'No matching activity. Try another search or remove a filter.':'No activity yet.';
+  tableHead.hidden=shown===0;
+  emptyTitle.textContent=filtered?'No matching activity':'No activity yet';
+  emptyNote.textContent=filtered?'Try another search or remove a filter.':'Add an expense or payment to get started.';
+  emptyAdd.hidden=filtered;
   document.getElementById('sq-expense-count').textContent=shown+' of '+rows.length+' activities shown';
  }
  function size(){if(!workspace?.isConnected)return;
   const bar=activity.querySelector('.sq-activity-filters>div'),time=document.getElementById('sq-expense-time');
-  if(!mq.matches){if(filterPanel.parentElement!==bar)bar.append(filterPanel);if(time.parentElement!==filters)filters.append(time);}
-  else{const extra=activity.querySelector('.sq-expense-extra');if(filterPanel.parentElement!==extra)extra.prepend(filterPanel);if(time.parentElement!==bar)bar.insertBefore(time,tabs);}
+  if(!mq.matches){if(filterPanel.parentElement!==bar)bar.append(filterPanel);if(time.parentElement!==filters)filters.append(time);if(tabs.parentElement!==bar)bar.append(tabs);}
+  else{const extra=activity.querySelector('.sq-expense-extra');if(filterPanel.parentElement!==extra)extra.prepend(filterPanel);if(time.parentElement!==bar)bar.append(time);if(tabs.parentElement!==extra)extra.prepend(tabs);}
   const mine=(typeof window.squareUpExpenseMembers==='function'?window.squareUpExpenseMembers():[]).find(x=>x.isYou)?.name;
   balance.querySelectorAll('#nets .net').forEach(row=>{const names=[...row.querySelectorAll('.text b')].map(x=>x.textContent);row.querySelector('.amount')?.setAttribute('data-dw-sign',mine?(names[0]===mine?'−':names[1]===mine?'+':''):'');});
 const h=Math.ceil(sidebar.getBoundingClientRect().height);if(h>0)workspace.style.setProperty('--dw-expense-height',h+'px');}
@@ -12748,16 +12758,16 @@ const h=Math.ceil(sidebar.getBoundingClientRect().height);if(h>0)workspace.style
   if(on&&!workspace?.isConnected){
    const sideMark=document.createComment('side-home');side.before(sideMark);homes.set(side,sideMark);
    if(!workspace)build();
-   d.querySelector('.sq-workspace-tabs').after(workspace);move(activity,workspace);workspace.append(sidebar);move(balance,sidebar);sidebar.append(tools);tools.append(side);move(filters,filterPanel);move(filterPanel,activity.querySelector('.sq-expense-extra'));activity.prepend(heading);history.before(chips);history.prepend(feedHeading);history.after(emptyFeed);activity.querySelector('.sq-activity-filters>div').append(tabs);history.setAttribute('tabindex','0');history.setAttribute('aria-label','Expense history, scroll for more');history.setAttribute('role','region');
+   d.querySelector('.sq-workspace-tabs').after(workspace);move(activity,workspace);workspace.append(sidebar);move(balance,sidebar);sidebar.append(tools);tools.append(side);move(filters,filterPanel);move(filterPanel,activity.querySelector('.sq-expense-extra'));activity.prepend(heading);history.before(chips);history.prepend(feedHeading);history.append(emptyFeed);activity.querySelector('.sq-activity-filters>div').append(tabs);history.setAttribute('tabindex','0');history.setAttribute('aria-label','Expense history, scroll for more');history.setAttribute('role','region');
    document.getElementById('sq-expense-status').value='all';side.append(exportTool);side.querySelector('[data-sq-quick="quick-receipt"] .sq-side-icon').innerHTML=icon('<path d="M5 3h14v19l-3-2-4 2-4-2-3 2V3Zm4 5h6m-6 4h6m-6 4h4"/>');side.querySelector('[data-sq-quick="quick-split"] .sq-side-icon').innerHTML=icon('<path d="M5 19 19 5"/><circle cx="6.5" cy="6.5" r="3"/><circle cx="17.5" cy="17.5" r="3"/>');d.classList.add('dw-expenses-redesign');side.querySelectorAll('[data-dw-original-hidden]').forEach(x=>x.hidden=true);document.getElementById('dw-expense-pay').hidden=false;decorate();size();
   }else if(!on&&workspace?.isConnected){
-   activity.querySelector('.sq-activity-filters>div').append(document.getElementById('sq-expense-time'));d.classList.remove('dw-expenses-redesign');closeMenu();heading.remove();tabs.remove();chips.remove();feedHeading.remove();emptyFeed.remove();
-   for(const [node,mark]of homes){if(mark.isConnected){mark.replaceWith(node);}}homes.clear();filterPanel.remove();workspace.remove();side.querySelectorAll('[data-dw-original-hidden]').forEach(x=>x.hidden=x.dataset.dwOriginalHidden==='true');exportTool.remove();side.querySelectorAll('[data-dw-original-icon]').forEach(x=>{x.innerHTML=x.dataset.dwOriginalIcon;});history.removeAttribute('tabindex');history.removeAttribute('role');history.removeAttribute('aria-label');history.querySelectorAll('.dw-expense-icon,.dw-expense-copy,.dw-expense-money,.dw-expense-more,.dw-expense-day').forEach(x=>x.remove());history.querySelectorAll('.entry').forEach(x=>x.classList.remove('dw-type-hidden'));document.getElementById('dw-expense-pay').hidden=true;
+   activity.querySelector('.sq-activity-filters>div').append(document.getElementById('sq-expense-time'));d.classList.remove('dw-expenses-redesign');closeMenu();heading.remove();tabs.remove();chips.remove();feedHeading.remove();tableHead.remove();emptyFeed.remove();
+   for(const [node,mark]of homes){if(mark.isConnected){mark.replaceWith(node);}}homes.clear();filterPanel.remove();workspace.remove();side.querySelectorAll('[data-dw-original-hidden]').forEach(x=>x.hidden=x.dataset.dwOriginalHidden==='true');exportTool.remove();side.querySelectorAll('[data-dw-original-icon]').forEach(x=>{x.innerHTML=x.dataset.dwOriginalIcon;});history.removeAttribute('tabindex');history.removeAttribute('role');history.removeAttribute('aria-label');history.querySelectorAll('.dw-expense-icon,.dw-expense-copy,.dw-expense-money,.dw-expense-more,.dw-expense-day,.dw-expense-party,.dw-expense-table-date,.dw-expense-table-status').forEach(x=>x.remove());history.querySelectorAll('.entry').forEach(x=>x.classList.remove('dw-type-hidden'));document.getElementById('dw-expense-pay').hidden=true;
   }else if(on){decorate();size();}
  }
  new ResizeObserver(size).observe(sidebar||side);
  new MutationObserver(()=>{if(!frame)frame=requestAnimationFrame(sync);}).observe(d,{attributes:true,attributeFilter:['class']});
- new MutationObserver(records=>{if(workspace?.isConnected&&records.some(r=>[...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&n.classList.contains('entry')))){decorate();size();}}).observe(history,{childList:true});
+ new MutationObserver(records=>{if(workspace?.isConnected&&records.some(r=>[...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&(n.classList.contains('entry')||n.classList.contains('empty'))))){decorate();size();}}).observe(history,{childList:true});
  // Existing filters own visibility; type tabs layer on top and keep date groups in sync.
  new MutationObserver(records=>{if(workspace?.isConnected&&records.some(r=>r.target.classList.contains('entry')&&r.oldValue!==r.target.getAttribute('hidden')))applyType();}).observe(history,{subtree:true,attributes:true,attributeFilter:['hidden'],attributeOldValue:true});
  document.querySelectorAll('#sq-expense-search,#sq-expense-time,#sq-expense-status,#sq-expense-category,#sq-expense-member').forEach(e=>e.addEventListener(e.id==='sq-expense-search'?'input':'change',()=>queueMicrotask(applyType)));
