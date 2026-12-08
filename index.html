@@ -17548,11 +17548,12 @@ html body.analytics-view #analytics-page#analytics-page [hidden]{display:none!im
   if(restoring)return;
   const now=snapshot();
   if(!now){stack.length=0;pending=null;stable=null;return}
-  const before=pending?.from||stable;
-  if(before&&!same(before,now)&&!pending?.recorded){
-   if(pending?.localBack&&same(stack.at(-1),now))stack.pop();
+  const transaction=pending;
+  const before=transaction?.from||stable;
+  if(before&&!same(before,now)){
+   if(transaction?.localBack&&same(stack.at(-1),now))stack.pop();
    else push(before);
-   if(pending)pending.recorded=true;
+   pending=null;
   }
   stable=now;
  }
@@ -17626,7 +17627,7 @@ html body.analytics-view #analytics-page#analytics-page [hidden]{display:none!im
   while(stack.length){const entry=stack.pop();if(!same(entry,current)){previous=entry;break}}
   if(!previous)return false;
   clearTimeout(settleTimer);
-  restore(previous);return true;
+  restore(previous).catch(error=>{console.warn('DoWeo could not restore the previous page',error);stable=snapshot();restoring=false;});return true;
  }
  // Window capture runs before the existing document/element back handlers.
  // Only actual user clicks start a history transaction: forwarded .click()
@@ -17643,12 +17644,12 @@ html body.analytics-view #analytics-page#analytics-page [hidden]{display:none!im
    }
   }
   const from=snapshot();if(!from)return;stable=from;
-  const transaction={from,recorded:false,localBack:button.matches(innerBack)||button.matches(mainBack)};
+  const transaction={from,localBack:button.matches(innerBack)||button.matches(mainBack)};
   pending=transaction;
   // Existing routes sometimes complete on the next animation frame or after
   // asynchronous tracker/event rendering; keep one entry per user action.
   for(const delay of [0,80,300,1000,2500])setTimeout(()=>{
-   if(pending===transaction)settle();
+   if(pending===transaction){settle();if(delay===2500&&pending===transaction)pending=null;}
   },delay);
  },true);
  function decorateBack(){
