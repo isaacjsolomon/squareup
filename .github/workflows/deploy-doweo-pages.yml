@@ -49,7 +49,7 @@ jobs:
       - name: Prepare Pages static assets
         run: |
           mkdir -p .pages-output
-          cp index.html styles.css doweo-interactions.js doweo-mobile-overview.css doweo-mobile-app-theme.css doweo-page-repairs.css doweo-i18n.js doweo-translations.js manifest.webmanifest sw.js squareup-events.js beta-feedback.js weo-mascot.js weo-mascot.css weo-actions.js weo-actions.css weo-history.js doweo-localize-ui.js doweo-ui-catalog.mjs doweo-core-locales.mjs doweo-bills-mobile-dashboard.js doweo-bills-mobile-dashboard.css doweo-finance-planning.js doweo-trips-activity.js doweo-paylinks-currency.js doweo-trackers-tabs.css doweo-home-add-menu.js doweo-home-add-menu.css doweo-desktop-polish.css doweo-mobile-more-pages.js doweo-mobile-more-pages.css doweo-mobile-home-navy-cards.css doweo-mint-dashboard.css doweo-reference-home.css doweo-global-search.js doweo-reference-home.js doweo-desktop-standalone.css doweo-desktop-standalone.js doweo-cashflow-analytics.js doweo-polls-dashboard.js doweo-polls-dashboard.css doweo-unified-shell.css doweo-unified-shell.js doweo-unified-localize.js doweo-unified-locales.mjs doweo-beta-nudge.css doweo-beta-nudge.js doweo-first-run.js doweo-first-run.css doweo-split-bill-modal.css doweo-split-bill-modal.js doweo-backdrop-images.js doweo-backdrop-catalog.js doweo-backdrop-catalog.css doweo-web-chat.css doweo-ocean-welcome.css doweo-tracker-settings-hub.css .pages-output/
+          cp index.html styles.css doweo-editorial-cleanup.css doweo-interactions.js doweo-mobile-overview.css doweo-mobile-app-theme.css doweo-page-repairs.css doweo-i18n.js doweo-translations.js manifest.webmanifest sw.js squareup-events.js beta-feedback.js weo-mascot.js weo-mascot.css weo-actions.js weo-actions.css weo-history.js doweo-localize-ui.js doweo-ui-catalog.mjs doweo-core-locales.mjs doweo-bills-mobile-dashboard.js doweo-bills-mobile-dashboard.css doweo-finance-planning.js doweo-trips-activity.js doweo-paylinks-currency.js doweo-trackers-tabs.css doweo-home-add-menu.js doweo-home-add-menu.css doweo-desktop-polish.css doweo-mobile-more-pages.js doweo-mobile-more-pages.css doweo-mobile-home-navy-cards.css doweo-mint-dashboard.css doweo-reference-home.css doweo-global-search.js doweo-reference-home.js doweo-desktop-standalone.css doweo-desktop-standalone.js doweo-cashflow-analytics.js doweo-polls-dashboard.js doweo-polls-dashboard.css doweo-unified-shell.css doweo-unified-shell.js doweo-unified-localize.js doweo-unified-locales.mjs doweo-beta-nudge.css doweo-beta-nudge.js doweo-first-run.js doweo-first-run.css doweo-split-bill-modal.css doweo-split-bill-modal.js doweo-backdrop-images.js doweo-backdrop-catalog.js doweo-backdrop-catalog.css doweo-web-chat.css doweo-ocean-welcome.css doweo-tracker-settings-hub.css .pages-output/
           # Bump these URLs in the published HTML to invalidate old browser-cached UI assets.
           sed -E -i 's#(doweo-bills-mobile-dashboard\.(css|js))\?v=[^\"]+#\1?v=20261122-backdrop-colors-v1#g' .pages-output/index.html
           # Version the cleaned tracker planning script to invalidate old broken navigation code.
@@ -126,6 +126,7 @@ jobs:
           grep -Fq 'darkSheet.media' .pages-output/robotics/app.js
           test -s .pages-output/robotics/editorial-chat.css
           grep -Fq '/robotics/editorial-chat.css?v=2-inter' .pages-output/index.html
+          test -s .pages-output/doweo-editorial-cleanup.css
           test -s .pages-output/doweo-interactions.js
           node --check .pages-output/doweo-interactions.js
           node --check .pages-output/robotics/locales.js
@@ -290,7 +291,7 @@ jobs:
           const hash=s=>createHash('sha256').update(s).digest('hex');
           const local=readFileSync('.pages-output/index.html','utf8');
           const release=process.env.GITHUB_SHA;
-          const assets=['doweo-interactions.js','doweo-reference-home.css','doweo-reference-home.js','doweo-unified-shell.js','squareup-events.js','styles.css','doweo-bills-mobile-dashboard.css','doweo-bills-mobile-dashboard.js','doweo-tracker-settings-hub.css','doweo-mobile-app-theme.css','doweo-mobile-more-pages.js','doweo-mobile-more-pages.css'];
+          const assets=['doweo-editorial-cleanup.css','doweo-interactions.js','doweo-reference-home.css','doweo-reference-home.js','doweo-unified-shell.js','squareup-events.js','styles.css','doweo-bills-mobile-dashboard.css','doweo-bills-mobile-dashboard.js','doweo-tracker-settings-hub.css','doweo-mobile-app-theme.css','doweo-mobile-more-pages.js','doweo-mobile-more-pages.css'];
           const markers=['dw-mobile-polls-navy-contrast-v2','doweo-icon-category-stays-open-20261128-v1','doweo-upcoming-bills-white-20261128-v1','dw-expanded-bill-icons-v1','dw-bills-desktop-redesign-v2','dw-mobile-polls-approved-v1','dw-poll-extra-features-v1','doweo-startup-hide-rail-arrow-20261128-v1'];
           async function get(url){const r=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error(url+' HTTP '+r.status);return r.text();}
           for(let attempt=0;attempt<12;attempt++){
