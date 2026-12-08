@@ -1,6 +1,146 @@
 <!DOCTYPE html>
 <html lang="en" class="sq-auth-loading">
 <head>
+<style id="dw-personal-desktop-spacious-20261208">
+/* UI_RELEASE: doweo-personal-desktop-spacious-20261208-v1
+   Responsive desktop layout. Do not affect mobile, authentication or robotics. */
+@layer dwPersonalDesktopSpacious {
+@media(min-width:901px){
+ html body:not(.dw-robotics):not(.sq-auth-guest):not(.sq-auth-loading){
+  --dw-desktop-gutter:clamp(20px,2.2vw,42px);--dw-desktop-gap:clamp(18px,1.8vw,30px);
+ }
+ html body:not(.dw-robotics):not(.sq-auth-guest):not(.sq-auth-loading):is(.sq-bills-open,.trackers-view,:not(:is(.settings-view,.analytics-view,.friends-view,.notifications-view,.about-view,.sq-finance-open,.split-view,.dw-chats-open,.chat-view,.dw-polls-open,.sqev-page-open)):has(#tracker-dashboard:is(.sq-tab-overview,.sq-tab-expenses,.sq-tab-members):not([hidden])))>.wrap{
+  box-sizing:border-box!important;width:calc(100% - var(--dw-workspace-left,270px))!important;max-width:none!important;min-width:0!important;
+  margin-inline:var(--dw-workspace-left,270px) 0!important;
+  padding-inline:var(--dw-desktop-gutter)!important;padding-bottom:48px!important;
+ }
+ html body:not(.dw-robotics) :is(#tracker-dashboard,#trackers-page,#sq-bills-page,#dw-ref-home){
+  width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important;
+ }
+ html body:not(.dw-robotics) #tracker-dashboard:is(.sq-tab-expenses,.sq-tab-members){
+  margin:0!important;padding-inline:0!important;padding-block-start:12px!important;
+ }
+ html body:not(.dw-robotics).dw-all-secondary-view:is(.trackers-view,:has(#tracker-dashboard:is(.sq-tab-expenses,.sq-tab-members))):not(:is(.sq-finance-open,.settings-view,.analytics-view,.friends-view,.notifications-view,.about-view,.split-view,.dw-chats-open,.dw-polls-open,.sqev-page-open))>.wrap{
+  padding-top:calc(var(--dw-workspace-clearance,120px) + 4px)!important;
+ }
+ html body:not(.dw-robotics) #tracker-dashboard.dw-expenses-redesign #dw-expense-workspace{
+  display:grid!important;grid-template-columns:minmax(0,2.1fr) minmax(290px,1fr)!important;
+  gap:var(--dw-desktop-gap)!important;align-items:start!important;margin:0!important;padding:0!important;width:100%!important;
+ }
+ html body:not(.dw-robotics) #dw-expense-workspace #sq-activity-card{
+  height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;
+  padding:0!important;margin:0!important;background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;
+ }
+ html body:not(.dw-robotics) #dw-expense-workspace #sq-activity-content{
+  height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;
+ }
+ html body:not(.dw-robotics) #dw-expense-workspace .dw-expenses-heading{
+  padding:0!important;border:0!important;margin:0 0 26px!important;gap:20px!important;align-items:center!important;
+ }
+ html body:not(.dw-robotics) #dw-expense-workspace .dw-expenses-heading h2{font-size:clamp(27px,2.3vw,36px)!important}
+ html body:not(.dw-robotics) #dw-expense-workspace .dw-expenses-heading p{font-size:14px!important;margin-top:8px!important}
+ html body:not(.dw-robotics) #dw-expense-workspace .sq-activity-filters{margin:0 0 14px!important}
+ html body:not(.dw-robotics) #dw-expense-workspace .sq-activity-filters>div{
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(120px,0.35fr)!important;gap:12px!important;align-items:center!important;
+ }
+ html body:not(.dw-robotics) #dw-expense-workspace #sq-expense-search,
+ html body:not(.dw-robotics) #dw-expense-workspace #sq-expense-time{
+  height:44px!important;min-height:44px!important;width:100%!important;max-width:none!important;font-size:14px!important;min-width:0!important;
+ }
+ html body:not(.dw-robotics) #dw-expense-workspace .dw-expense-tabs{
+  grid-column:1/-1!important;display:flex!important;flex-wrap:wrap!important;gap:8px!important;width:100%!important;margin:2px 0 0!important;
+ }
+ html body:not(.dw-robotics) #dw-expense-workspace .dw-expense-tabs button{
+  min-height:40px!important;padding:9px 15px!important;font-size:13px!important;
+ }
+ html body:not(.dw-robotics) #dw-expense-workspace .sq-expense-extra{gap:12px!important;margin:0 0 20px!important}
+ html body:not(.dw-robotics) #dw-expense-workspace :is(#dw-expense-filter-panel summary,#sq-export-expenses){min-height:40px!important;padding:10px 14px!important;font-size:13px!important}
+ html body:not(.dw-robotics) #dw-expense-workspace #history{
+  height:auto!important;min-height:260px!important;max-height:none!important;overflow:visible!important;flex:none!important;
+  padding:20px 22px!important;box-sizing:border-box!important;background:#102B40!important;border:1px solid #355E72!important;border-radius:14px!important;
+ }
+ html body:not(.dw-robotics) #dw-expense-workspace #history> .entry{
+  min-height:82px!important;padding:14px 0!important;gap:12px!important;
+  grid-template-columns:40px minmax(0,1fr) auto 36px 36px!important;
+ }
+ html body:not(.dw-robotics) #dw-expense-workspace .dw-expense-copy :is(strong,small){
+  white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.45!important;
+ }
+ html body:not(.dw-robotics) #dw-expense-workspace .dw-expense-copy strong{font-size:15px!important}
+ html body:not(.dw-robotics) #dw-expense-workspace #sq-expense-count{padding:4px 2px!important;margin:12px 0!important;color:#ABC6D7!important}
+ html body:not(.dw-robotics) #dw-expense-sidebar{gap:22px!important}
+ html body:not(.dw-robotics) #dw-expense-sidebar :is(#balances-card,#dw-expense-tools){padding:23px!important;margin:0!important}
+ html body:not(.dw-robotics) #dw-expense-sidebar :is(#balances-card,#dw-expense-tools) h2{margin:0 0 18px!important;font-size:19px!important}
+ html body:not(.dw-robotics) #dw-expense-sidebar #nets .net{
+  padding:12px!important;gap:10px!important;border-color:#355E72!important;border-radius:10px!important;min-height:70px!important;
+ }
+ html body:not(.dw-robotics) #dw-expense-sidebar #nets .net .text,
+ html body:not(.dw-robotics) #dw-expense-sidebar #nets .net .text *{
+  color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important;opacity:1!important;font-size:13px!important;line-height:1.45!important;white-space:normal!important;overflow-wrap:anywhere!important;
+ }
+ html body:not(.dw-robotics) #dw-expense-sidebar .sq-side-action{
+  min-height:68px!important;padding:13px 12px!important;border-color:#355E72!important;gap:12px!important;
+ }
+ html body:not(.dw-robotics) #dw-expense-sidebar .sq-expense-side{gap:12px!important}
+ html body:not(.dw-robotics) #dw-expense-pay{min-height:44px!important;margin-top:18px!important}
+ /* Directory: no empty white segmented control, preserve existing buttons
+    and hidden route states. Responsive grid uses the available workspace. */
+ html body:not(.dw-robotics).trackers-view:not(.sq-bills-open) #trackers-page{
+  margin:0!important;padding:0!important;
+ }
+ html body:not(.dw-robotics).trackers-view:not(.sq-bills-open) #trackers-page>.dw-section-tabs{
+  background:#102B40!important;background-image:none!important;border:1px solid #355E72!important;
+  box-shadow:none!important;border-radius:12px!important;padding:5px!important;gap:6px!important;width:fit-content!important;max-width:100%!important;
+  margin:0 0 24px!important;
+ }
+ html body:not(.dw-robotics).trackers-view:not(.sq-bills-open) #trackers-page>.dw-section-tabs button:not([hidden]){
+  flex:0 1 auto!important;min-width:140px!important;padding:10px 20px!important;border:0!important;border-radius:8px!important;box-shadow:none!important;color:#F3F8FC!important;-webkit-text-fill-color:currentColor!important;background:transparent!important;
+ }
+ html body:not(.dw-robotics).trackers-view:not(.sq-bills-open) #trackers-page>.dw-section-tabs button[aria-current=page]{
+  color:#60F1AD!important;-webkit-text-fill-color:#60F1AD!important;background:#173750!important;
+ }
+ html body:not(.dw-robotics).trackers-view:not(.sq-bills-open) #trackers-gallery{
+  display:grid!important;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))!important;
+  gap:var(--dw-desktop-gap)!important;margin:0!important;padding:0 0 32px!important;align-items:stretch!important;
+ }
+ html body:not(.dw-robotics).trackers-view:not(.sq-bills-open) #trackers-gallery>.sq-create-tracker-row{
+  grid-column:1/-1!important;gap:18px!important;margin:0 0 6px!important;padding:0!important;
+ }
+ html body:not(.dw-robotics).trackers-view:not(.sq-bills-open) #trackers-gallery>.tracker-tile{
+  min-height:0!important;height:auto!important;max-width:none!important;border:1px solid #355E72!important;border-radius:14px!important;box-shadow:none!important;
+ }
+ html body:not(.dw-robotics).trackers-view:not(.sq-bills-open) #trackers-gallery>.tracker-tile>.tracker-tile-banner{
+  height:clamp(128px,11vw,175px)!important;min-height:128px!important;
+ }
+ html body:not(.dw-robotics).trackers-view:not(.sq-bills-open) #trackers-gallery>.tracker-tile>.tracker-tile-body{
+  padding:22px!important;gap:14px!important;flex:1!important;
+ }
+ html body:not(.dw-robotics).trackers-view:not(.sq-bills-open) #trackers-gallery .tracker-tile-head h3{
+  font-size:20px!important;line-height:1.3!important;
+ }
+ html body:not(.dw-robotics).trackers-view:not(.sq-bills-open) #trackers-gallery .tracker-tile-actions{margin-top:auto!important;padding-top:6px!important}
+ /* Use a shared spacing rhythm on the other workspace sections. */
+ html body:not(.dw-robotics) #dw-ref-home .dw-ref-stats>.dw-ref-stat{padding:22px 24px!important}
+ html body:not(.dw-robotics) #dw-ref-home .dw-ref-lower{gap:var(--dw-desktop-gap)!important}
+ html body:not(.dw-robotics) #dw-ref-home #dw-ref-trackers{margin:26px 0!important}
+ html body:not(.dw-robotics) #dw-ref-home #dw-ref-trackers .dw-ref-trackers-rail{gap:16px!important}
+ html body:not(.dw-robotics) #sq-bills-page .sq-premium-overview{gap:var(--dw-desktop-gap)!important}
+ html body:not(.dw-robotics) #sq-bills-page .dw-bills-stats{gap:16px!important}
+ html body:not(.dw-robotics) #sq-bills-page :is(.dw-bills-upcoming,.sq-premium-calendar){padding:24px!important;min-height:380px!important}
+ html body:not(.dw-robotics) #sq-bills-page .dw-bills-stat{padding:18px!important}
+ html body:not(.dw-robotics) #sq-tracker-profiles{gap:var(--dw-desktop-gap)!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))!important}
+ html body:not(.dw-robotics) #sq-tracker-profiles .sq-member-profile{padding:24px!important;gap:18px!important}
+ html body:not(.dw-robotics) #sq-tracker-profiles .sq-member-profile-info{gap:8px!important}
+}
+@media(min-width:901px) and (max-width:1150px){
+ html body:not(.dw-robotics) #tracker-dashboard.dw-expenses-redesign #dw-expense-workspace{grid-template-columns:minmax(0,1fr)!important}
+ html body:not(.dw-robotics) #dw-expense-sidebar{grid-column:1!important;grid-row:2!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:start!important}
+ html body:not(.dw-robotics) #dw-expense-workspace #history{padding:16px!important}
+ html body:not(.dw-robotics) #dw-expense-sidebar :is(#balances-card,#dw-expense-tools){padding:16px!important}
+}
+}
+</style>
+
 <style id="dw-personal-consistent-ui-20261208">
 /* UI_RELEASE: doweo-personal-consistent-ui-20261208-v1
    Canonical personal workspace presentation. Declare the layer first so older
