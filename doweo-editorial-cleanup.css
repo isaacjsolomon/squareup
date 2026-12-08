@@ -38,3 +38,19 @@ html body.dw-robotics #r-app .r-home-section-head h2{margin-block:0}
 html body.dw-robotics #r-app .r-simple-dock-add{border-radius:50%!important}
 @media(max-width:760px){html body.dw-robotics #r-app :is(.r-mobile-auth-card,.r-card,.r-op-panel){border-radius:10px!important}html body.dw-robotics #r-app .r-mobile-auth-card{gap:12px!important}}
 @media(prefers-reduced-motion:reduce){html body .sq-auth-phone,html body .about-float-card,html body.dw-robotics .r-mobile-auth-wave{animation:none!important;transition:none!important}}
+
+/* Fluid interface refinements: functional chrome only; never blur user artwork or data. */
+html body :is(.sq-mobile-nav,.r-mobile-nav){font-variant-numeric:tabular-nums}
+html body :is(.sq-mobile-nav,.r-mobile-nav) button{touch-action:manipulation}
+html body.dw-robotics #r-app :is(.r-main h1,.r-main h2){font-optical-sizing:auto}
+html body :is(.r-value,.r-hero-metric,.sq-auth-phone-balance strong){font-variant-numeric:tabular-nums}
+@supports(backdrop-filter:blur(12px)){
+ html body.dw-robotics.r-theme-dark #r-app .r-top{background:rgba(10,27,46,.94)!important;backdrop-filter:blur(12px)}
+ html body.dw-robotics:not(.r-theme-dark) #r-app .r-top{background:rgba(11,33,48,.95)!important;backdrop-filter:blur(12px)}
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
+ html body.dw-robotics #r-app .r-top{background:#0b2130!important;backdrop-filter:none!important}
+}
+@media(prefers-reduced-motion:reduce){
+ html body .dw-ix-pop,html body .dw-ix-error{animation:none!important}
+}
