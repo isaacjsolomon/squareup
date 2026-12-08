@@ -1,6 +1,126 @@
 <!DOCTYPE html>
 <html lang="en" class="sq-auth-loading">
 <head>
+<style id="dw-mobile-home-option4-20261207">
+/* UI_RELEASE: doweo-mobile-home-option4-20261207-v1
+   First important cascade layer, scoped to the regular mobile Overview.
+   Existing wallpaper, routes, state, and bottom navigation remain intact. */
+@layer dwMobileHomeOptionFour {
+@media(max-width:900px){
+ html body #tracker-dashboard.dw-mobile-layered-home.sq-tab-overview:not(.dw-template-original)> .sq-workspace-tabs {
+  background:#081f2ceF!important;border:1px solid #355E7255!important;border-radius:999px!important;
+  padding:3px!important;gap:3px!important;margin:0 0 10px!important;min-height:40px!important;box-shadow:none!important;
+ }
+ html body #tracker-dashboard.dw-mobile-layered-home.sq-tab-overview:not(.dw-template-original)> .sq-workspace-tabs button[data-sq-tab] {
+  color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important;background:transparent!important;
+  border:0!important;box-shadow:none!important;border-radius:999px!important;min-height:34px!important;font-size:clamp(11px,3.2vw,14px)!important;
+ }
+ html body #tracker-dashboard.dw-mobile-layered-home.sq-tab-overview:not(.dw-template-original)> .sq-workspace-tabs button[data-sq-tab][aria-selected="true"] {
+  background:#60F1AD!important;color:#0A1B2E!important;-webkit-text-fill-color:#0A1B2E!important;
+ }
+ html body:not(.sq-auth-guest):not(.sq-auth-loading):not(.trackers-view):not(.analytics-view):not(.settings-view):not(.friends-view):not(.notifications-view):not(.about-view):not(.split-view):not(.sq-bills-open):not(.sq-finance-open):not(.dw-chats-open):not(.chat-view):not(.dw-polls-open):not(.sqev-page-open):not(.dw-all-secondary-view):has(>.wrap>#tracker-dashboard.dw-mobile-layered-home.sq-tab-overview:not(.dw-template-original):not([hidden])){
+  padding-top:calc(var(--dw-mobile-content-top,calc(max(10px,env(safe-area-inset-top,0px)) + 76px)) - 10px)!important;
+ }
+ html body:has(#tracker-dashboard.dw-mobile-layered-home.sq-tab-overview:not(.dw-template-original)) #backdrop #dw-mobile-spotify-shade:not([hidden]){
+  background:linear-gradient(180deg,rgba(10,27,46,.38) 0%,rgba(10,27,46,.29) 15%,rgba(10,27,46,.58) 32%,#071d2b 53%,#071d2b 100%)!important;
+ }
+ html body #tracker-dashboard.dw-mobile-layered-home.sq-tab-overview:not(.dw-template-original) #dw-mobile-home-layered{
+  display:flex!important;flex-direction:column!important;gap:19px!important;padding:4px 3px 22px!important;
+  background:transparent!important;box-shadow:none!important;border:0!important;min-width:0!important;
+ }
+ #dw-mobile-home-layered .dw-mh-intro{
+  display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:start!important;
+  gap:8px!important;min-height:76px!important;padding:4px 3px 16px!important;margin:0!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+ }
+ #dw-mobile-home-layered .dw-mh-time-icon,#dw-mobile-home-layered .dw-mh-kicker{display:none!important}
+ #dw-mobile-home-layered #dw-mh-greeting{
+  font-size:clamp(19px,5.3vw,26px)!important;line-height:1.17!important;letter-spacing:-.035em!important;
+  font-weight:750!important;color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important;
+  text-shadow:0 1px 5px #0A1B2EAA!important;margin:0!important;
+ }
+ #dw-mobile-home-layered #dw-mh-date{color:#D2E3EC!important;-webkit-text-fill-color:#D2E3EC!important;font-size:13px!important;margin-top:4px!important}
+ #dw-mobile-home-layered #dw-mh-status{align-self:start!important;margin-top:3px!important;font-size:11px!important;padding:5px 8px!important}
+ #dw-mobile-home-layered .dw-mh-finance-panel{
+  display:flex!important;flex-direction:column!important;gap:16px!important;width:100%!important;
+  padding:0!important;margin:0!important;background:transparent!important;border:0!important;
+  border-radius:0!important;box-shadow:none!important;overflow:visible!important;isolation:auto!important;
+ }
+ #dw-mobile-home-layered .dw-mh-finance-panel::before,#dw-mobile-home-layered .dw-mh-finance-panel::after{display:none!important;content:none!important}
+ #dw-mobile-home-layered .dw-mh-finance-panel .dw-mh-hero{
+  position:relative!important;display:block!important;box-sizing:border-box!important;min-height:110px!important;
+  padding:15px 16px!important;margin:0!important;
+  background:linear-gradient(145deg,#173B4DEB,#0D293BED)!important;background-image:linear-gradient(145deg,#173B4DEB,#0D293BED)!important;
+  border:1px solid #446476!important;border-radius:16px!important;box-shadow:none!important;overflow:visible!important;
+ }
+ #dw-mobile-home-layered .dw-mh-hero::before,#dw-mobile-home-layered .dw-mh-hero::after{display:none!important}
+ #dw-mobile-home-layered .dw-mh-hero-title{color:#C5DCE8!important;font-size:13px!important;gap:7px!important}
+ #dw-mobile-home-layered #dw-mh-amount{
+  font-size:clamp(30px,8.6vw,43px)!important;line-height:1.12!important;letter-spacing:-.035em!important;
+  color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important;max-width:calc(100% - 48px)!important;margin:5px 0!important;
+ }
+ #dw-mobile-home-layered #dw-mh-caption{color:#BCD1DE!important;-webkit-text-fill-color:#BCD1DE!important;font-size:12px!important;line-height:1.35!important;max-width:100%!important}
+ #dw-mobile-home-layered .dw-mh-finance-panel .dw-mh-balance-icon{
+  position:absolute!important;top:29px!important;right:15px!important;display:grid!important;place-items:center!important;
+  width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;padding:0!important;
+  border:0!important;border-radius:50%!important;background:#60F1AD!important;color:#0A1B2E!important;
+  box-shadow:none!important;cursor:pointer!important;
+ }
+ #dw-mobile-home-layered .dw-mh-balance-icon svg{width:21px!important;height:21px!important;color:#0A1B2E!important}
+ #dw-mobile-home-layered .dw-mh-finance-panel .dw-mh-actions{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;
+  padding:0!important;margin:0!important;background:transparent!important;border:0!important;
+ }
+ #dw-mobile-home-layered .dw-mh-finance-panel .dw-mh-actions button{
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:start!important;
+  gap:6px!important;min-height:66px!important;padding:0 2px!important;min-width:0!important;
+  color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important;background:transparent!important;
+  border:0!important;border-radius:12px!important;box-shadow:none!important;font-size:clamp(11px,3.1vw,14px)!important;
+  line-height:1.2!important;white-space:normal!important;
+ }
+ #dw-mobile-home-layered .dw-mh-finance-panel .dw-mh-actions button svg{
+  display:block!important;box-sizing:content-box!important;width:22px!important;height:22px!important;padding:11px!important;
+  background:#153D46!important;border:1px solid #315865!important;border-radius:50%!important;
+  color:#60F1AD!important;flex:none!important;
+ }
+ #dw-mobile-home-layered .dw-mh-finance-panel .dw-mh-actions button span{color:#F3F8FC!important;-webkit-text-fill-color:#F3F8FC!important}
+ #dw-mobile-home-layered .dw-mh-finance-panel .dw-mh-personal-summary{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;
+  border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;margin:0!important;
+ }
+ #dw-mobile-home-layered .dw-mh-finance-panel .dw-mh-personal-summary .dw-mh-personal-stat{
+  display:flex!important;align-items:center!important;gap:9px!important;min-width:0!important;min-height:65px!important;
+  background:#112F40!important;border:1px solid #3A5B6D!important;border-radius:14px!important;box-shadow:none!important;padding:10px!important;
+ }
+ #dw-mobile-home-layered .dw-mh-personal-stat small{font-size:11px!important;color:#BCD1DE!important;line-height:1.3!important}
+ #dw-mobile-home-layered .dw-mh-personal-stat strong{font-size:clamp(13px,4.2vw,20px)!important;line-height:1.2!important;letter-spacing:-.02em!important}
+ #dw-mobile-home-layered .dw-mh-personal-icon{width:29px!important;height:29px!important;flex:0 0 29px!important}
+ #dw-mobile-home-layered .dw-mh-personal-icon svg{width:18px!important;height:18px!important}
+ #dw-mobile-home-layered .dw-mh-tracker-section{
+  border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;padding:0!important;margin:0!important;
+ }
+ #dw-mobile-home-layered .dw-mh-tracker-section .dw-mh-section-head{margin:0 2px 9px!important;padding:0!important}
+ #dw-mobile-home-layered .dw-mh-tracker-section .dw-mh-section-head h3{font-size:20px!important;font-weight:750!important;letter-spacing:-.025em!important}
+ #dw-mobile-home-layered .dw-mh-tracker-section .dw-mh-trackers{gap:8px!important;padding:2px 1px 4px!important;overflow-x:auto!important;scrollbar-width:none!important}
+ #dw-mobile-home-layered .dw-mh-tracker-section .dw-mh-tracker-tile{
+  flex:0 0 max(92px,calc((100% - 16px)/3))!important;box-sizing:border-box!important;height:104px!important;min-height:104px!important;
+  max-height:none!important;border-radius:14px!important;border:1px solid #466475!important;padding:9px!important;box-shadow:none!important;
+ }
+ #dw-mobile-home-layered .dw-mh-tracker-section .dw-mh-tracker-tile:only-child{flex-basis:100%!important}
+ #dw-mobile-home-layered .dw-mh-tracker-section .dw-mh-tracker-tile[aria-current="true"]{border:2px solid #60F1AD!important;outline:none!important;box-shadow:none!important}
+ #dw-mobile-home-layered .dw-mh-tracker-copy strong{font-size:13px!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.2!important}
+ #dw-mobile-home-layered .dw-mh-tracker-copy small{font-size:11px!important;line-height:1.2!important}
+ #dw-mobile-home-layered .dw-mh-activity{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+ #dw-mobile-home-layered button:focus-visible{outline:2px solid #60F1AD!important;outline-offset:2px!important}
+}
+@media(max-width:350px){
+ #dw-mobile-home-layered .dw-mh-intro{grid-template-columns:minmax(0,1fr)!important;gap:5px!important}
+ #dw-mobile-home-layered #dw-mh-status{grid-column:1!important;justify-self:start!important}
+ #dw-mobile-home-layered .dw-mh-finance-panel .dw-mh-personal-summary .dw-mh-personal-stat{padding:7px!important;gap:5px!important}
+ #dw-mobile-home-layered .dw-mh-personal-icon{width:24px!important;height:24px!important;flex-basis:24px!important}
+}
+}
+</style>
 <style id="dw-wrapped-stories-20261201">
 /* Shared application surfaces and navigation interaction states. */
 @layer dwNightShell {
@@ -12818,7 +12938,7 @@ const h=Math.ceil(sidebar.getBoundingClientRect().height);if(h>0)workspace.style
 <section class="dw-mh-finance-panel" aria-label="Financial overview">
 <section class="dw-mh-hero" aria-label="Your balance">
   <div class="dw-mh-hero-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M16 13h5M7 6V4h11"/></svg><span id="dw-mh-balance-label">Net balance</span></div>
-  <strong id="dw-mh-amount">—</strong><span id="dw-mh-caption">Your tracker balance</span><span class="dw-mh-balance-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 17 6-6 4 4 6-8m-5 0h5v5"/></svg></span>
+  <strong id="dw-mh-amount">—</strong><span id="dw-mh-caption">Your tracker balance</span><button type="button" class="dw-mh-balance-icon" data-mh-action="sq-clean-settle" aria-label="View and settle balance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
 </section>
 <div class="dw-mh-actions" role="group" aria-label="Payment actions">
   <button type="button" data-mh-action="sq-clean-settle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 8 4-4 4 4M8 4v12M20 16l-4 4-4-4m4 4V8"/></svg><span class="dw-mh-settle-label">Settle up</span></button>
