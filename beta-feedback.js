@@ -55,7 +55,7 @@ export function initBetaFeedback({api,getUser}) {
   const launcher=document.createElement('button');
   launcher.id='dw-beta-launch';
   launcher.type='button';
-  launcher.textContent='✦ Beta Feedback';
+  launcher.innerHTML='<span class="sq-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H9l-5 4z"/></svg></span><span class="sq-nav-label">Send feedback</span>';launcher.setAttribute('aria-label','Send feedback');
   launcher.setAttribute('aria-haspopup','dialog');
   const modal=document.createElement('div');
   modal.id='dw-beta-modal';
@@ -165,7 +165,8 @@ export function initBetaFeedback({api,getUser}) {
     const ai=document.getElementById('sq-ai-launch');
     const aiChatOpen=ai?.getAttribute('aria-expanded')==='true';
     const canSubmit=Boolean(getUser?.() && emailReady);
-    launcher.style.display=canSubmit&&!aiChatOpen?'inline-flex':'none';
+    launcher.style.display=Boolean(getUser?.())&&!aiChatOpen?'inline-flex':'none';
+    launcher.title=emailReady?'Send feedback':'Feedback delivery is temporarily unavailable';
     // CSS hides the floating button on mobile, irrespective of inline display.
     // The More-sheet entry is only available to signed-in users when email works.
     if(mobileAction)mobileAction.style.display=canSubmit?'flex':'none';
