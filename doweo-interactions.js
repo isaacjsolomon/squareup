@@ -96,7 +96,7 @@ const style=document.createElement('style');
 style.textContent=`
 @layer dwPersonalWorkspaceDec8 {
 html body:not(.dw-robotics){--dw-page-bg:#0A1B2E;--dw-page-panel:#102B40;--dw-page-line:#355E72;--dw-page-ink:#F3F8FC;--dw-page-muted:#ABC6D7}
-html.dw-personal-light body:not(.dw-robotics){--dw-page-bg:#f5f2eb;--dw-page-panel:#fcfaf6;--dw-page-line:#d5d9d1;--dw-page-ink:#122a39;--dw-page-muted:#51636b}
+html.dw-personal-light body:not(.dw-robotics){--dw-page-bg:#F1F4F5;--dw-page-panel:#FFFFFF;--dw-page-line:#D2DEE2;--dw-page-ink:#122a39;--dw-page-muted:#526976}
 @media(min-width:901px){
 html body:not(.dw-robotics)>aside.sidebar{background:#0B2130!important;background-image:none!important;border-inline-end:1px solid #29495D!important;box-shadow:none!important;padding:17px 12px!important}
 html body:not(.dw-robotics):not(.side-collapsed)>aside.sidebar .sidebar-top-row{min-height:38px!important;margin:0 0 12px!important;padding:0 9px!important}
@@ -150,7 +150,7 @@ if(document.body.classList.contains('dw-robotics'))return;
 const style=document.createElement('style');
 style.textContent=`
 @layer dwGlobalBackTheme {
-html body.dw-personal-light,html.dw-personal-light body {--p-panel:#fcfaf6;--p-soft:#efeee8;--p-line:#d5d9d1;--p-ink:#122a39;--p-muted:#51636b;--p-accent:#17694e;--p-page:#f5f2eb}
+html body.dw-personal-light,html.dw-personal-light body {--p-panel:#FFFFFF;--p-soft:#E7EEF0;--p-line:#D2DEE2;--p-ink:#122a39;--p-muted:#526976;--p-accent:#17694e;--p-page:#F1F4F5}
 html body:not(.dw-personal-light):not(.dw-robotics){--p-panel:#102B40;--p-soft:#173750;--p-line:#355E72;--p-ink:#F3F8FC;--p-muted:#ABC6D7;--p-accent:#60F1AD;--p-page:#0A1B2E}
 html body:not(.dw-robotics) :is(#dw-ref-home,#settings-page,#analytics-page,#sqev-view,#sq-bills-page,#sq-nextgen,#trackers-page,#friends-page,#sq-details-overlay) :is(.settings-panel,.sq-analytics-panel,.sqev-feed,.sq-ng-card,.sq-bills-card,.sq-details-card,.dw-ref-paper,.dw-ref-settle,.dw-ref-stat,.cf-card,.friend-card){background:var(--p-panel)!important;background-image:none!important;color:var(--p-ink)!important;border:1px solid var(--p-line)!important;border-radius:10px!important;box-shadow:none!important}
 html body:not(.dw-robotics) :is(#settings-page,#analytics-page,#sqev-view,#sq-bills-page,#sq-nextgen,#trackers-page,#friends-page,#sq-details-overlay) :is(h1,h2,h3,h4){color:var(--p-ink)!important;-webkit-text-fill-color:currentColor!important;letter-spacing:-.025em!important}
@@ -217,16 +217,101 @@ if(sidebar&&nav&&top&&logo){
  if(!logo.querySelector('.dw-personal-brand-label'))logo.append(node('span','dw-personal-brand-label','DoWeo'));
  if(!top.querySelector('.dw-personal-collapse')){const b=node('button','dw-personal-collapse');b.type='button';b.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m7-12-4 4 4 4"/></svg>';b.setAttribute('aria-label','Toggle sidebar');b.onclick=()=>document.getElementById('side-toggle')?.click();top.append(b)}
  let context=sidebar.querySelector('.dw-personal-context');
- if(!context){context=node('button','dw-personal-context');context.type='button';context.innerHTML='<span class="dw-personal-context-icon">'+svg+'</span><span class="dw-personal-context-copy"><strong></strong><small>Current tracker</small></span><span aria-hidden="true">⌄</span>';context.onclick=()=>{const target=document.getElementById('dw-trackers-menu')||document.getElementById('nav-trackers');target?.click()};nav.before(context);const caption=node('div','dw-personal-section-caption','Workspace');nav.before(caption)}
+ if(!context){context=node('button','dw-personal-context');context.type='button';context.innerHTML='<span class="dw-personal-context-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg></span><span class="dw-personal-context-copy"><strong></strong><small>Current tracker</small></span><span class="dw-personal-context-chevron" aria-hidden="true">⌄</span>';context.onclick=()=>{const target=document.getElementById('dw-trackers-menu')||document.getElementById('nav-trackers');target?.click()};nav.before(context);const caption=node('div','dw-personal-section-caption','Workspace');nav.before(caption)}
  if(context.querySelector('strong').textContent!==name)context.querySelector('strong').textContent=name;
  let account=sidebar.querySelector('.dw-personal-account');if(!account){account=node('button','dw-personal-account');account.type='button';account.innerHTML='<img src="/icons/icon-192.png" alt=""><span class="dw-personal-account-copy"><strong>My account</strong><small>Account settings</small></span><span aria-hidden="true">⋯</span>';account.onclick=()=>document.getElementById('nav-profile')?.click();sidebar.querySelector('.side-account')?.append(account)}
+
+// Keep utility controls pinned below the scrollable navigation, using the
+// original buttons so their event listeners and authentication state survive.
+
+// A single presentation-only rail, insulated from legacy navigation CSS.
+// Original destinations remain in place and keep their handlers.
+const desktop=matchMedia('(min-width:901px)').matches;
+const enabled=desktop&&!document.body.matches('.dw-robotics,.sq-auth-guest,.sq-auth-loading');
+let host=sidebar.querySelector('#dw-clean-personal-rail');
+if(enabled&&!host){
+ host=document.createElement('div');host.id='dw-clean-personal-rail';
+ const root=host.attachShadow({mode:'open'});
+ root.innerHTML=`<style>
+ :host{display:block;position:absolute;inset:0;z-index:30;background:#111F2D;color:#F3F8FC;font:14px/1.3 Inter,system-ui,sans-serif}
+ *{box-sizing:border-box}button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;text-align:left;min-width:0;outline-offset:2px}
+ .rail{display:flex;flex-direction:column;height:100%;padding:12px;gap:4px;overflow:hidden}
+ .brand{display:flex;align-items:center;justify-content:space-between;height:36px;flex:none;padding:0 7px;font-weight:600}
+ .brand button{padding:5px}.context{display:flex;align-items:center;gap:9px;padding:10px;border:1px solid #355E72;border-radius:8px;background:#102B40;min-height:60px;flex:none;width:100%}
+ .copy{display:flex;flex-direction:column;min-width:0;flex:1;gap:2px}.copy strong{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.copy small{font-size:12px;color:#ABC6D7}
+ .add{height:34px;flex:none;text-align:center;background:#60F1AD;color:#0A1B2E;border-radius:6px;font-weight:600}
+ .caption{font-size:11px;color:#ABC6D7;padding:8px 7px 4px}
+ .row{display:flex;align-items:center;gap:10px;height:36px;flex:none;width:100%;padding:0 8px;border-radius:6px;font-size:13px;white-space:nowrap}
+ .row:hover{background:#192F40}.row.active{background:#1C3D42;color:#60F1AD}
+ svg{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+ .space{flex:1;min-height:6px}.utility{display:flex;flex-direction:column;gap:3px;border-top:1px solid #355E72;padding-top:9px}
+ .switch{border:1px solid #355E72;color:#60F1AD;margin-top:3px}.account{display:flex;align-items:center;gap:9px;min-height:58px;border-top:1px solid #355E72;margin-top:8px;padding:10px 7px 0;width:100%;flex:none}.account img{width:27px;height:27px;border-radius:50%;object-fit:cover}
+ [hidden]{display:none!important}
+ @media(max-height:740px){.row{height:32px}.context{min-height:50px;padding:7px}.rail{gap:2px}.account{min-height:48px}.caption{padding:5px 7px 3px}}
+ @media(max-height:580px){.row{height:26px;font-size:12px}.rail{padding:7px;gap:1px}.brand{height:28px}.context{min-height:39px}.add{height:27px}.utility{padding-top:4px}.account{min-height:38px;padding-top:4px;margin-top:4px}.caption{font-size:10px}}
+ /* Give the tracker selector, Add button and workspace heading distinct breathing room. */
+ .context{margin-top:3px;margin-bottom:6px}
+ .add{margin-bottom:5px}
+ .caption{padding-top:12px;padding-bottom:6px}
+ @media(max-height:740px){.context{margin-top:2px;margin-bottom:4px}.add{margin-bottom:3px}.caption{padding-top:8px;padding-bottom:4px}}
+ @media(max-height:580px){.context{margin:0}.add{margin:0}.caption{padding-top:5px;padding-bottom:3px}}
+ :host([data-collapsed]) .label,:host([data-collapsed]) .copy,:host([data-collapsed]) .caption,:host([data-collapsed]) .chevron{display:none}
+ :host([data-collapsed]) .row,:host([data-collapsed]) .context,:host([data-collapsed]) .account{justify-content:center;padding-inline:0}
+ </style><div class="rail"></div>`;
+ const rail=root.querySelector('.rail');
+ const paths={home:'<path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/>',chat:'<path d="M20 4H4v13h4v4l5-4h7z"/>',layers:'<path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/>',wallet:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18m-5 5h3"/>',users:'<circle cx="9" cy="7" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3m3-10v8m-4-4h8"/>',more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>',robot:'<rect x="4" y="7" width="16" height="13" rx="4"/><path d="M12 7V3M8 12h1m6 0h1m-7 4h6"/>',collapse:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m7-12-4 4 4 4"/>'};
+ const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+paths[k]+'</svg>';
+ const button=(cls,markup,action)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.innerHTML=markup;b.onclick=action;rail.append(b);return b;};
+ const click=id=>document.getElementById(id)?.click();
+ const brand=document.createElement('div');brand.className='brand';brand.innerHTML='<span class="label">DoWeo</span><button aria-label="Toggle sidebar">'+icon('collapse')+'</button>';brand.querySelector('button').onclick=()=>click('side-toggle');rail.append(brand);
+ button('context',icon('layers')+'<span class="copy"><strong id="tracker-name">My trackers</strong><small>Current tracker</small></span><span class="chevron">⌄</span>',()=>click('nav-trackers'));
+ button('add','+ Add',()=>sidebar.querySelector('.dw-rail-add summary')?.click());
+ const cap=document.createElement('div');cap.className='caption';cap.textContent='WORKSPACE';rail.append(cap);
+ const row=(label,k,id,action)=>{const b=button('row',icon(k)+'<span class="label">'+label+'</span>',action);b.dataset.destination=id;b.title=label;b.setAttribute('aria-label',label);return b;};
+ row('Overview','home','nav-home',()=>click('nav-home'));
+ row('Chat','chat','nav-chat',()=>click('nav-chat'));
+ row('Trackers','layers','nav-trackers',()=>click('nav-trackers'));
+ row('Personal Finance','wallet','dw-personal-finance',()=>click('dw-personal-finance'));
+ row('Social','users','social',()=>sidebar.querySelector('.dw-nav-social-trigger')?.click());
+ row('More','more','more',()=>sidebar.querySelector('summary[aria-controls="dw-more-flyout"]')?.click());
+ const space=document.createElement('div');space.className='space';rail.append(space);
+ const utility=document.createElement('div');utility.className='utility';rail.append(utility);
+ utility.append(row('Settings','settings','nav-profile',()=>click('nav-profile')));
+ utility.append(row('Send feedback','chat','dw-beta-launch',()=>click('dw-beta-launch')));
+ const sw=row('Switch to Robotics','robot','dw-switch-robotics-web',()=>click('dw-switch-robotics-web'));sw.classList.add('switch');utility.append(sw);
+ button('account','<img src="/icons/icon-192.png" alt=""><span class="copy"><strong>My account</strong><small>Account settings</small></span><span class="chevron">⋯</span>',()=>click('nav-profile'));
+ sidebar.append(host);
+}
+if(host){
+ host.hidden=!enabled;
+ host.toggleAttribute('data-collapsed',document.body.classList.contains('side-collapsed'));
+ const root=host.shadowRoot;
+ const title=root.getElementById('tracker-name');if(title.textContent!==name)title.textContent=name;
+ for(const b of root.querySelectorAll('[data-destination]')){
+ const target=document.getElementById(b.dataset.destination);
+ b.classList.toggle('active',!!target?.classList.contains('active'));
+ if(b.dataset.destination==='dw-switch-robotics-web')b.hidden=!target||target.hidden;
+ }
+ const avatar=document.querySelector('#me-avatar img,#settings-avatar img');const img=root.querySelector('.account img');if(avatar?.src&&img.src!==avatar.src)img.src=avatar.src;
+}
+
  const who=document.getElementById('dw-as-name')?.textContent?.trim();if(who&&who!=='Your profile'&&account.querySelector('strong').textContent!==who)account.querySelector('strong').textContent=who;
  const avatar=document.querySelector('#me-avatar img,#settings-avatar img');if(avatar?.src&&account.querySelector('img').src!==avatar.src)account.querySelector('img').src=avatar.src;
 }
-const home=document.getElementById('dw-ref-home'),stats=home?.querySelector('.dw-ref-stats');
-if(stats){let hero=home.querySelector('.dw-personal-hero');if(!hero){hero=node('section','dw-personal-hero');hero.innerHTML='<div><h2></h2><p>Shared expenses and personal finances</p></div><button type="button">Add</button>';hero.querySelector('button').onclick=()=>{const add=document.querySelector('.dw-rail-add>summary');if(add)add.click();else document.getElementById('quick-expense')?.click()};stats.before(hero)}if(hero.querySelector('h2').textContent!==name)hero.querySelector('h2').textContent=name}
+// The current tracker remains accessible from the sidebar; the overview no longer
+// creates a duplicate tracker banner or duplicate Add action.
+const home=document.getElementById('dw-ref-home');
+if(home){
+ const hero=home.querySelector('.dw-personal-hero');if(hero)hero.remove();
+ const stats=home.querySelector('.dw-ref-stats');
+ if(stats&&!home.querySelector('.dw-personal-finance-heading')){
+  const heading=node('div','dw-personal-finance-heading');
+  heading.innerHTML='<h2>Financial overview</h2><span>Current balance and personal cash flow</span>';
+  stats.before(heading);
+ }
+}
 }
 function schedule(){if(!queued){queued=true;requestAnimationFrame(sync)}}
 new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
-document.addEventListener('change',schedule);schedule();
+new MutationObserver(schedule).observe(document.body,{attributes:true,attributeFilter:['class']});document.addEventListener('click',schedule);window.addEventListener('hashchange',schedule);document.addEventListener('change',schedule);window.addEventListener('resize',schedule);schedule();
 })();

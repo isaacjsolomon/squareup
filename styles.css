@@ -1797,11 +1797,12 @@ body.trackers-view #trackers-gallery>.sq-gallery-loading{
 }
 #trackers-gallery .sq-gallery-loading .doweo-loading-logo{width:86px;height:86px;display:block;overflow:visible}
 #trackers-gallery .sq-gallery-loading .doweo-logo-trace{
- stroke-dasharray:1;stroke-dashoffset:1;animation:doweo-logo-draw 3.2s ease-in-out infinite;
+ stroke-dasharray:1;stroke-dashoffset:1;animation:dw-gallery-logo-fast .42s ease-out both;
 }
-#trackers-gallery .sq-gallery-loading .doweo-logo-right{animation-delay:.12s}
-#trackers-gallery .sq-gallery-loading .doweo-logo-front{animation-delay:.24s}
-#trackers-gallery .sq-gallery-loading .doweo-logo-d{animation-delay:.4s}
+#trackers-gallery .sq-gallery-loading .doweo-logo-right{animation-delay:.035s}
+#trackers-gallery .sq-gallery-loading .doweo-logo-front{animation-delay:.07s}
+#trackers-gallery .sq-gallery-loading .doweo-logo-d{animation-delay:.10s}
+@keyframes dw-gallery-logo-fast{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 #sq-banner-editor.tracker-banner-editor{
  position:fixed!important;inset:0!important;display:flex!important;align-items:center!important;
  justify-content:center!important;box-sizing:border-box!important;
