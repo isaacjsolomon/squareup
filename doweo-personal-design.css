@@ -316,6 +316,13 @@ html body:not(.dw-robotics).dw-polls-open #dw-poll-workspace .dw-poll-quick-pane
 
 /* Robotics-style desktop rail: fixed viewport, compact navigation and utility footer. */
 
+@layer dwPersonalIsolatedRail {
+@media(min-width:901px){
+html body:not(.dw-robotics)>aside.sidebar:has(#dw-clean-personal-rail:not([hidden])){overflow:visible!important;background:#111F2D!important;}
+html body:not(.dw-robotics)>aside.sidebar:has(#dw-clean-personal-rail:not([hidden]))>.side-account{visibility:hidden!important;}
+html body:not(.dw-robotics)>aside.sidebar #dw-clean-personal-rail:not([hidden]){display:block!important;position:absolute!important;inset:0!important;visibility:visible!important;}
+}
+}
 @layer dwPersonalRailExact {
 @media(min-width:901px){
 html body:not(.dw-robotics)>aside.sidebar{background:#111F2D!important;overflow:hidden!important;padding:12px!important;}

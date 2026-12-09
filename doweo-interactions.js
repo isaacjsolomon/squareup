@@ -223,18 +223,71 @@ if(sidebar&&nav&&top&&logo){
 
 // Keep utility controls pinned below the scrollable navigation, using the
 // original buttons so their event listeners and authentication state survive.
-if(matchMedia('(min-width:901px)').matches){
- let footer=nav.querySelector('.dw-personal-utility-footer');
- if(!footer){footer=node('div','dw-personal-utility-footer');nav.append(footer);}
- const settings=document.getElementById('dw-rail-settings')||document.getElementById('nav-profile');
- const feedback=document.getElementById('dw-beta-launch'),robotics=document.getElementById('dw-switch-robotics-web');
- const items=[settings,feedback,robotics].filter(Boolean);
- if(items.some((button,i)=>footer.children[i]!==button)||footer.children.length!==items.length){
-  for(const child of [...footer.children])if(!items.includes(child))nav.insertBefore(child,footer);
-  for(const button of items)footer.append(button);
+
+// A single presentation-only rail, insulated from legacy navigation CSS.
+// Original destinations remain in place and keep their handlers.
+const desktop=matchMedia('(min-width:901px)').matches;
+const enabled=desktop&&!document.body.matches('.dw-robotics,.sq-auth-guest,.sq-auth-loading');
+let host=sidebar.querySelector('#dw-clean-personal-rail');
+if(enabled&&!host){
+ host=document.createElement('div');host.id='dw-clean-personal-rail';
+ const root=host.attachShadow({mode:'open'});
+ root.innerHTML=`<style>
+ :host{display:block;position:absolute;inset:0;z-index:30;background:#111F2D;color:#F3F8FC;font:14px/1.3 Inter,system-ui,sans-serif}
+ *{box-sizing:border-box}button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;text-align:left;min-width:0;outline-offset:2px}
+ .rail{display:flex;flex-direction:column;height:100%;padding:12px;gap:4px;overflow:hidden}
+ .brand{display:flex;align-items:center;justify-content:space-between;height:36px;flex:none;padding:0 7px;font-weight:600}
+ .brand button{padding:5px}.context{display:flex;align-items:center;gap:9px;padding:10px;border:1px solid #355E72;border-radius:8px;background:#102B40;min-height:60px;flex:none;width:100%}
+ .copy{display:flex;flex-direction:column;min-width:0;flex:1;gap:2px}.copy strong{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.copy small{font-size:12px;color:#ABC6D7}
+ .add{height:34px;flex:none;text-align:center;background:#60F1AD;color:#0A1B2E;border-radius:6px;font-weight:600}
+ .caption{font-size:11px;color:#ABC6D7;padding:8px 7px 4px}
+ .row{display:flex;align-items:center;gap:10px;height:36px;flex:none;width:100%;padding:0 8px;border-radius:6px;font-size:13px;white-space:nowrap}
+ .row:hover{background:#192F40}.row.active{background:#1C3D42;color:#60F1AD}
+ svg{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+ .space{flex:1;min-height:6px}.utility{display:flex;flex-direction:column;gap:3px;border-top:1px solid #355E72;padding-top:9px}
+ .switch{border:1px solid #355E72;color:#60F1AD;margin-top:3px}.account{display:flex;align-items:center;gap:9px;min-height:58px;border-top:1px solid #355E72;margin-top:8px;padding:10px 7px 0;width:100%;flex:none}.account img{width:27px;height:27px;border-radius:50%;object-fit:cover}
+ [hidden]{display:none!important}
+ @media(max-height:740px){.row{height:32px}.context{min-height:50px;padding:7px}.rail{gap:2px}.account{min-height:48px}.caption{padding:5px 7px 3px}}
+ @media(max-height:580px){.row{height:26px;font-size:12px}.rail{padding:7px;gap:1px}.brand{height:28px}.context{min-height:39px}.add{height:27px}.utility{padding-top:4px}.account{min-height:38px;padding-top:4px;margin-top:4px}.caption{font-size:10px}}
+ :host([data-collapsed]) .label,:host([data-collapsed]) .copy,:host([data-collapsed]) .caption,:host([data-collapsed]) .chevron{display:none}
+ :host([data-collapsed]) .row,:host([data-collapsed]) .context,:host([data-collapsed]) .account{justify-content:center;padding-inline:0}
+ </style><div class="rail"></div>`;
+ const rail=root.querySelector('.rail');
+ const paths={home:'<path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/>',chat:'<path d="M20 4H4v13h4v4l5-4h7z"/>',layers:'<path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/>',wallet:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18m-5 5h3"/>',users:'<circle cx="9" cy="7" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3m3-10v8m-4-4h8"/>',more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>',robot:'<rect x="4" y="7" width="16" height="13" rx="4"/><path d="M12 7V3M8 12h1m6 0h1m-7 4h6"/>',collapse:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m7-12-4 4 4 4"/>'};
+ const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+paths[k]+'</svg>';
+ const button=(cls,markup,action)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.innerHTML=markup;b.onclick=action;rail.append(b);return b;};
+ const click=id=>document.getElementById(id)?.click();
+ const brand=document.createElement('div');brand.className='brand';brand.innerHTML='<span class="label">DoWeo</span><button aria-label="Toggle sidebar">'+icon('collapse')+'</button>';brand.querySelector('button').onclick=()=>click('side-toggle');rail.append(brand);
+ button('context',icon('layers')+'<span class="copy"><strong id="tracker-name">My trackers</strong><small>Current tracker</small></span><span class="chevron">⌄</span>',()=>click('nav-trackers'));
+ button('add','+ Add',()=>sidebar.querySelector('.dw-rail-add summary')?.click());
+ const cap=document.createElement('div');cap.className='caption';cap.textContent='WORKSPACE';rail.append(cap);
+ const row=(label,k,id,action)=>{const b=button('row',icon(k)+'<span class="label">'+label+'</span>',action);b.dataset.destination=id;b.title=label;b.setAttribute('aria-label',label);return b;};
+ row('Overview','home','nav-home',()=>click('nav-home'));
+ row('Chat','chat','nav-chat',()=>click('nav-chat'));
+ row('Trackers','layers','nav-trackers',()=>click('nav-trackers'));
+ row('Personal Finance','wallet','dw-personal-finance',()=>click('dw-personal-finance'));
+ row('Social','users','social',()=>sidebar.querySelector('.dw-nav-social-trigger')?.click());
+ row('More','more','more',()=>sidebar.querySelector('summary[aria-controls="dw-more-flyout"]')?.click());
+ const space=document.createElement('div');space.className='space';rail.append(space);
+ const utility=document.createElement('div');utility.className='utility';rail.append(utility);
+ utility.append(row('Settings','settings','nav-profile',()=>click('nav-profile')));
+ utility.append(row('Send feedback','chat','dw-beta-launch',()=>click('dw-beta-launch')));
+ const sw=row('Switch to Robotics','robot','dw-switch-robotics-web',()=>click('dw-switch-robotics-web'));sw.classList.add('switch');utility.append(sw);
+ button('account','<img src="/icons/icon-192.png" alt=""><span class="copy"><strong>My account</strong><small>Account settings</small></span><span class="chevron">⋯</span>',()=>click('nav-profile'));
+ sidebar.append(host);
+}
+if(host){
+ host.hidden=!enabled;
+ host.toggleAttribute('data-collapsed',document.body.classList.contains('side-collapsed'));
+ const root=host.shadowRoot;
+ const title=root.getElementById('tracker-name');if(title.textContent!==name)title.textContent=name;
+ for(const b of root.querySelectorAll('[data-destination]')){
+ const target=document.getElementById(b.dataset.destination);
+ b.classList.toggle('active',!!target?.classList.contains('active'));
+ if(b.dataset.destination==='dw-switch-robotics-web')b.hidden=!target||target.hidden;
  }
- if(nav.lastElementChild!==footer)nav.append(footer);
-}else{const footer=nav.querySelector('.dw-personal-utility-footer');if(footer){while(footer.firstChild)nav.insertBefore(footer.firstChild,footer);footer.remove();}}
+ const avatar=document.querySelector('#me-avatar img,#settings-avatar img');const img=root.querySelector('.account img');if(avatar?.src&&img.src!==avatar.src)img.src=avatar.src;
+}
 
  const who=document.getElementById('dw-as-name')?.textContent?.trim();if(who&&who!=='Your profile'&&account.querySelector('strong').textContent!==who)account.querySelector('strong').textContent=who;
  const avatar=document.querySelector('#me-avatar img,#settings-avatar img');if(avatar?.src&&account.querySelector('img').src!==avatar.src)account.querySelector('img').src=avatar.src;
@@ -254,5 +307,5 @@ if(home){
 }
 function schedule(){if(!queued){queued=true;requestAnimationFrame(sync)}}
 new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
-document.addEventListener('change',schedule);window.addEventListener('resize',schedule);schedule();
+new MutationObserver(schedule).observe(document.body,{attributes:true,attributeFilter:['class']});document.addEventListener('click',schedule);window.addEventListener('hashchange',schedule);document.addEventListener('change',schedule);window.addEventListener('resize',schedule);schedule();
 })();
