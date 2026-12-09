@@ -265,7 +265,27 @@ if(enabled&&!host){
  const click=id=>document.getElementById(id)?.click();
  const brand=document.createElement('div');brand.className='brand';brand.innerHTML='<span class="label">DoWeo</span><button aria-label="Toggle sidebar">'+icon('collapse')+'</button>';brand.querySelector('button').onclick=()=>click('side-toggle');rail.append(brand);
  button('context',icon('layers')+'<span class="copy"><strong id="tracker-name">My trackers</strong><small>Current tracker</small></span><span class="chevron">⌄</span>',()=>click('nav-trackers'));
- button('add','+ Add',()=>sidebar.querySelector('.dw-rail-add summary')?.click());
+ // The visible sidebar owns its Add menu; never proxy to hidden legacy details.
+ const addButton=button('add','+ Add',null);
+ addButton.dataset.dwNativeAdd='true';addButton.setAttribute('aria-expanded','false');
+ addButton.setAttribute('aria-haspopup','true');
+ const addMenu=document.createElement('div');addMenu.id='dw-rail-create-menu';addMenu.hidden=true;addMenu.setAttribute('role','group');addMenu.setAttribute('aria-label','Create new');
+ addButton.setAttribute('aria-controls',addMenu.id);
+ const addStyle=document.createElement('style');
+ addStyle.textContent='#dw-rail-create-menu{position:fixed;inset:auto;margin:0;z-index:2147483000;display:grid;gap:3px;padding:6px;width:232px;max-width:calc(100vw - 20px);border:1px solid var(--mc-line,#353642);background:var(--mc-panel,#20212d);color:var(--mc-ink,#eeedf5);border-radius:10px;box-shadow:0 12px 32px #0005;box-sizing:border-box}#dw-rail-create-menu[hidden]{display:none!important}#dw-rail-create-menu button{display:block;width:100%;font:600 13px/1.4 Inter,system-ui,sans-serif;text-align:left;color:inherit;background:transparent;border:0;border-radius:6px;padding:10px 12px;cursor:pointer}#dw-rail-create-menu button:hover,#dw-rail-create-menu button:focus-visible{background:var(--mc-raised,#292a36);outline:none}';
+ // Place the menu in the document rather than the rail, so overflow and shadow-root styles cannot clip it.
+ document.head.append(addStyle);document.body.append(addMenu);
+ function closeRailAdd(restoreFocus=false){addMenu.hidden=true;addButton.setAttribute('aria-expanded','false');if(restoreFocus)addButton.focus()}
+ function openRailAdd(){const rect=addButton.getBoundingClientRect();addMenu.style.left=Math.max(10,Math.min(rect.left,window.innerWidth-242))+'px';addMenu.style.top=Math.min(rect.bottom+6,Math.max(10,window.innerHeight-270))+'px';addMenu.hidden=false;addButton.setAttribute('aria-expanded','true')}
+ for(const [label,id] of [['Add expense','quick-expense'],['Pay now','quick-pay-now'],['Log payment','quick-payment'],['Split bill','quick-split'],['Scan receipt','quick-receipt'],['Create tracker','tb-new']]){
+  const item=document.createElement('button');item.type='button';item.textContent=label;
+  item.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();closeRailAdd();const target=document.getElementById(id);if(!target){alert('This action is currently unavailable.');return}if(id!=='tb-new'&&!window.sqLastOpenedTrackerDetail?.id){alert('Open a tracker first.');return}target.click()});addMenu.append(item);
+ }
+ addButton.addEventListener('click',event=>{event.preventDefault();event.stopImmediatePropagation();if(addMenu.hidden)openRailAdd();else closeRailAdd()},true);
+ document.addEventListener('pointerdown',event=>{const path=event.composedPath();if(!path.includes(addButton)&&!path.includes(addMenu))closeRailAdd()},true);
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!addMenu.hidden)closeRailAdd(true)});
+ window.addEventListener('resize',()=>closeRailAdd());window.addEventListener('hashchange',()=>closeRailAdd());
+ sidebar.addEventListener('scroll',()=>closeRailAdd(),{passive:true});
  const cap=document.createElement('div');cap.className='caption';cap.textContent='WORKSPACE';rail.append(cap);
  const row=(label,k,id,action)=>{const b=button('row',icon(k)+'<span class="label">'+label+'</span>',action);b.dataset.destination=id;b.title=label;b.setAttribute('aria-label',label);return b;};
  row('Overview','home','nav-home',()=>click('nav-home'));
