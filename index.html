@@ -21,7 +21,23 @@ html body #sq-startup-overlay .dw-load-waves path:nth-child(3){animation-duratio
 @keyframes dwLoaderEnter{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){html body #sq-startup-overlay :is(.doweo-loading-logo,.dw-load-progress i,.dw-load-waves svg,.dw-load-waves path){animation:none!important;}}
 }
-</style><style id="dw-hybrid-visual-v1">
+</style><style id="dw-overview-grid-alignment">
+@layer dwOverviewAlignment {
+@media(min-width:901px){
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home:not([data-tracker-overview="trip"]):not([data-tracker-overview="household"]){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:20px!important;align-items:stretch!important;}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home>.dw-ref-intro{margin:0!important;padding:0!important;}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home>:is(.dw-ref-stats,.dw-ref-chart){box-sizing:border-box!important;align-self:stretch!important;justify-self:stretch!important;width:100%!important;max-width:none!important;height:auto!important;min-height:210px!important;max-height:none!important;margin:0!important;padding:20px!important;border-radius:14px!important;}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-chart-body{flex:1 1 auto!important;min-height:0!important;}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home #dw-ref-trackers{margin:0!important;padding:0!important;}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-lower{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:20px!important;align-items:stretch!important;margin:0!important;}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-lower>.dw-ref-paper{box-sizing:border-box!important;width:100%!important;max-width:none!important;height:auto!important;align-self:stretch!important;margin:0!important;padding:20px!important;border-radius:14px!important;}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-tracker-tile{box-sizing:border-box!important;min-height:84px!important;max-height:84px!important;height:84px!important;margin:0!important;flex-basis:calc((100% - 60px)/4)!important;}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home :is(.dw-ref-tracker-rail,.dw-ref-trackers-rail){gap:20px!important;}
+}
+@media(min-width:901px) and (max-width:1150px){html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-tracker-tile{flex-basis:calc((100% - 20px)/2)!important;}}
+}
+</style>
+<style id="dw-hybrid-visual-v1">
 @layer dwHybridVisual {
 html body:not(.dw-robotics){--hybrid-font:Manrope,Inter,system-ui,sans-serif;--hybrid-panel:linear-gradient(145deg,#122c38,#0d202c);--hybrid-edge:#304b59;}
 html body.dw-personal-light:not(.dw-robotics){--hybrid-panel:#fff;--hybrid-edge:#dce5e9;}
