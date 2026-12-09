@@ -47,6 +47,7 @@ jobs:
       - name: Check shared design stylesheet
         run: |
           test -s .pages-output/doweo-personal-design.css
+          test -s .pages-output/doweo-global-search.js
           grep -Fq -- '--personal-panel:#102B40' .pages-output/doweo-personal-design.css
           grep -Fq -- '--personal-panel:#f9fbfc' .pages-output/doweo-personal-design.css
           grep -Fq '/doweo-personal-design.css?v=' .pages-output/index.html
