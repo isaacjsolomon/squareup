@@ -1,6 +1,101 @@
 <!DOCTYPE html>
 <html lang="en" class="sq-auth-loading">
 <head>
+<style id="dw-mercury-mobile-pages-v5">
+@layer dwMercuryMobilePages {
+@media(max-width:900px){
+/* Keep the actual app dock on top of the Cash Flow workspace, including error/loading states. */
+html body:not(.dw-robotics).dw-mobile-cashflow #sq-nextgen:not([hidden]){position:fixed!important;inset:0 0 calc(70px + env(safe-area-inset-bottom,0px))!important;height:auto!important;min-height:0!important;max-height:none!important;background:var(--mc-bg)!important;background-image:none!important;box-shadow:none!important}
+html body:not(.dw-robotics).dw-mobile-cashflow #sq-nextgen .sq-ng-shell{padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 30px!important;background:var(--mc-bg)!important;background-image:none!important;color:var(--mc-ink)!important}
+html body:not(.dw-robotics).dw-mobile-cashflow .sq-mobile-nav[data-mc-finance-dock]{position:fixed!important;inset:auto 0 0!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;width:100%!important;max-width:none!important;height:calc(70px + env(safe-area-inset-bottom,0px))!important;min-height:0!important;box-sizing:border-box!important;margin:0!important;padding:0 8px env(safe-area-inset-bottom,0px)!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;transform:none!important;z-index:2147483001!important;background:var(--mc-nav)!important;border-top:1px solid var(--mc-line)!important;overflow:visible!important}
+html body:not(.dw-robotics) .sq-mobile-nav[data-mc-finance-dock] button{visibility:visible!important;pointer-events:auto!important}
+html body:not(.dw-robotics) .sq-mobile-nav[data-mc-finance-dock] button.sq-add{overflow:visible!important}
+html body:not(.dw-robotics) .sq-mobile-nav[data-mc-finance-dock] #dw-mc-finance-nav{color:var(--mc-link)!important}
+html body:not(.dw-robotics).dw-mobile-cashflow #sq-nextgen #sq-ng-back{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:38px!important;min-width:38px!important;height:38px!important;padding:8px!important;background:var(--mc-raised)!important;border:1px solid var(--mc-line)!important;border-radius:10px!important;color:var(--mc-ink)!important;box-shadow:none!important}
+html body:not(.dw-robotics).dw-mobile-cashflow #sq-nextgen #sq-ng-back span{display:none!important}
+html body:not(.dw-robotics).dw-mobile-cashflow #sq-nextgen #sq-ng-title{font-size:29px!important;font-weight:750!important;letter-spacing:-.035em!important;color:var(--mc-ink)!important}
+html body:not(.dw-robotics).dw-mobile-cashflow #sq-nextgen #sq-ng-subtitle{font-size:14px!important;color:var(--mc-muted)!important;line-height:1.45!important}
+html body:not(.dw-robotics).dw-mobile-cashflow #sq-nextgen .dw-space-load-error{box-sizing:border-box!important;width:100%!important;padding:22px 16px!important;display:grid!important;gap:12px!important;justify-items:center!important;background:var(--mc-panel)!important;border:1px solid var(--mc-line)!important;border-radius:12px!important;color:var(--mc-muted)!important;text-align:center!important}
+html body:not(.dw-robotics).dw-mobile-cashflow #sq-nextgen .dw-space-load-error p{font-size:14px!important;line-height:1.5!important;color:var(--mc-muted)!important;margin:0!important}
+html body:not(.dw-robotics).dw-mobile-cashflow #sq-nextgen .dw-space-load-error button{min-height:40px!important;padding:9px 17px!important;border:1px solid var(--mc-line)!important;border-radius:8px!important;background:var(--mc-raised)!important;color:var(--mc-link)!important;font-weight:650!important;font-size:14px!important}
+html body:not(.dw-robotics) #dw-cf-mobile{color:var(--mc-ink)!important;gap:12px!important}
+html body:not(.dw-robotics) #dw-cf-mobile :is(.cf-card,.cf-hole){background:var(--mc-panel)!important;border-color:var(--mc-line)!important;box-shadow:none!important}
+html body:not(.dw-robotics) #dw-cf-mobile :is(button,select){background:var(--mc-raised)!important;color:var(--mc-ink)!important;border-color:var(--mc-line)!important;border-radius:9px!important}
+html body:not(.dw-robotics) #dw-cf-mobile :is(h2,.cf-net){color:var(--mc-ink)!important}
+html body:not(.dw-robotics) #dw-cf-mobile :is(.cf-muted,.cf-delete){color:var(--mc-muted)!important}
+html body:not(.dw-robotics) #dw-cf-mobile .cf-mint{color:var(--mc-positive)!important}
+html body:not(.dw-robotics) #dw-cf-mobile :is(.cf-row,.cf-legend>div){border-color:var(--mc-line)!important}
+html body:not(.dw-robotics) #dw-cf-mobile :is(.cf-heading button,.cf-delete){background:transparent!important;color:var(--mc-link)!important}
+html body:not(.dw-robotics) #dw-cf-mobile :is(#sq-ng-open-transaction,.cf-cats button[aria-pressed=true]),html body:not(.dw-robotics).dw-mobile-cashflow #sq-ng-txn-overlay .sq-ng-txn-save{background:var(--mc-accent)!important;color:var(--mc-on)!important;border-color:transparent!important;font-weight:650!important}
+html body:not(.dw-robotics).dw-mobile-cashflow #sq-ng-txn-overlay,html body:not(.dw-robotics).dw-mobile-cashflow #sq-ng-txn-overlay .sq-ng-txn-dialog{background:var(--mc-panel)!important;color:var(--mc-ink)!important;border-color:var(--mc-line)!important}
+html body:not(.dw-robotics).dw-mobile-cashflow #sq-ng-txn-overlay :is(input:not([type=hidden]),select,textarea){background:var(--mc-bg)!important;color:var(--mc-ink)!important;border-color:var(--mc-line)!important;font-size:16px!important}
+/* Solid shared workspace background, rather than tracker artwork around individual page rectangles. */
+html body:not(.dw-robotics):is(.settings-view,.trackers-view:not(.sq-bills-open),.dw-mobile-cashflow){background:var(--mc-bg)!important;background-image:none!important}
+html body:not(.dw-robotics):is(.settings-view,.trackers-view:not(.sq-bills-open),.dw-mobile-cashflow) #backdrop{background:var(--mc-bg)!important;background-image:none!important}
+html body:not(.dw-robotics):is(.settings-view,.trackers-view:not(.sq-bills-open),.dw-mobile-cashflow) #backdrop>*{visibility:hidden!important}
+html body:not(.dw-robotics):is(.settings-view,.trackers-view:not(.sq-bills-open)) .wrap{background:var(--mc-bg)!important;background-image:none!important;box-shadow:none!important}
+html body:not(.dw-robotics):is(.settings-view,.trackers-view:not(.sq-bills-open)) .wrap>.sq-mobile-top{background:var(--mc-nav)!important;border:0!important;box-shadow:none!important;margin-inline:0!important}
+/* Trackers collection: compact title, search, filter, and neutral tiles. */
+html body:not(.dw-robotics).trackers-view:not(.sq-bills-open) #trackers-page{box-sizing:border-box!important;width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;padding:12px 0 92px!important;background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important}
+html body:not(.dw-robotics).trackers-view:not(.sq-bills-open) #trackers-page>:is(.trackers-header,.sq-mobile-trackers-title,.dw-section-tabs){display:none!important}
+html body:not(.dw-robotics) #dw-trackers-toolbar{display:flex!important;flex-direction:column!important;gap:14px!important;padding:0!important;margin:0 0 18px!important;background:transparent!important}
+html body:not(.dw-robotics) #dw-trackers-toolbar .dw-trackers-title{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important}
+html body:not(.dw-robotics) #dw-trackers-toolbar h2{font-size:29px!important;font-weight:750!important;line-height:1.15!important;letter-spacing:-.035em!important;margin:0!important}
+html body:not(.dw-robotics) #dw-trackers-new{font-size:13px!important;font-weight:650!important;white-space:nowrap!important;min-height:42px!important;padding:10px 14px!important;border-radius:9px!important}
+html body:not(.dw-robotics) #dw-trackers-toolbar .dw-trackers-search-field{display:flex!important;align-items:center!important;gap:10px!important;border:1px solid var(--mc-line)!important;background:var(--mc-panel)!important;border-radius:10px!important;padding:0 12px!important;box-shadow:none!important}
+html body:not(.dw-robotics) #dw-trackers-toolbar .dw-trackers-search-field svg{position:static!important;transform:none!important;flex:0 0 18px!important;width:18px!important;height:18px!important;color:var(--mc-muted)!important}
+html body:not(.dw-robotics) #dw-trackers-search{width:100%!important;min-width:0!important;height:46px!important;min-height:46px!important;border:0!important;background:transparent!important;padding:0!important;margin:0!important;font-size:16px!important;box-shadow:none!important}
+html body:not(.dw-robotics) #dw-trackers-search::placeholder{color:var(--mc-muted)!important}
+html body:not(.dw-robotics) #trackers-page #trackers-gallery{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;min-width:0!important;width:100%!important;padding:0!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+html body:not(.dw-robotics) #trackers-gallery .dw-trackers-collection-heading{order:-1!important;grid-column:1/-1!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:9px!important;padding:0 0 3px!important}
+html body:not(.dw-robotics) #trackers-gallery .dw-trackers-collection-heading h3{font-size:19px!important;font-weight:700!important;letter-spacing:-.02em!important;margin:0!important}
+html body:not(.dw-robotics) #trackers-gallery .dw-trackers-collection-heading>div{display:flex!important;gap:2px!important;align-items:center!important;padding:3px!important;border:1px solid var(--mc-line)!important;border-radius:9px!important}
+html body:not(.dw-robotics) #trackers-gallery .dw-trackers-collection-heading button{font-size:12px!important;font-weight:600!important;padding:8px 10px!important;border:0!important;border-radius:6px!important;min-height:34px!important}
+html body:not(.dw-robotics) #trackers-gallery>.tracker-tile:not(.dw-trackers-hidden){border-radius:12px!important;box-shadow:none!important;min-width:0!important;overflow:hidden!important;padding:12px!important}
+html body:not(.dw-robotics) #trackers-gallery>.tracker-tile.dw-featured-tracker{grid-column:1/-1!important;min-height:148px!important;padding:15px!important}
+html body:not(.dw-robotics) #trackers-gallery .tracker-tile h3{font-size:15px!important;line-height:1.25!important;font-weight:650!important}
+html body:not(.dw-robotics) #trackers-gallery .tracker-tile .tile-open{border-radius:8px!important;min-height:40px!important;font-weight:650!important}
+html body:not(.dw-robotics) #trackers-gallery :is(.sq-gallery-loading,.trackers-empty,.dw-trackers-empty){grid-column:1/-1!important;background:var(--mc-panel)!important;border:1px solid var(--mc-line)!important;border-radius:12px!important;color:var(--mc-muted)!important;text-align:center!important;font-size:14px!important;line-height:1.5!important;padding:20px 16px!important;min-height:0!important;margin:0!important}
+html body:not(.dw-robotics) #trackers-gallery :is(.sq-gallery-loading,.trackers-empty,.dw-trackers-empty) button{display:inline-flex!important;min-height:34px!important;padding:7px 13px!important;margin:7px 3px 0!important;border:1px solid var(--mc-line)!important;border-radius:7px!important;background:var(--mc-raised)!important;color:var(--mc-link)!important;font-size:13px!important;font-weight:600!important}
+/* Settings: shared header and tab styling, compact profile and form panels. */
+html body:not(.dw-robotics).settings-view #settings-page{box-sizing:border-box!important;width:100%!important;max-width:none!important;min-width:0!important;padding:12px 0 92px!important;margin:0!important;background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important}
+html body:not(.dw-robotics) #settings-page #settings-signed-in:not([hidden]){display:block!important;width:100%!important;min-width:0!important;background:transparent!important;padding:0!important}
+html body:not(.dw-robotics) #settings-page .settings-heading-area{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:5px!important;min-height:0!important;margin:0 0 18px!important;padding:0!important;background:transparent!important}
+html body:not(.dw-robotics) #settings-page #settings-back{display:none!important}
+html body:not(.dw-robotics) #settings-page .settings-heading{font-size:29px!important;font-weight:750!important;letter-spacing:-.035em!important;line-height:1.2!important;margin:0!important;color:var(--mc-ink)!important}
+html body:not(.dw-robotics) #settings-page .dw-as-subtitle{display:block!important;font-size:13px!important;line-height:1.45!important;color:var(--mc-muted)!important;margin:0!important}
+html body:not(.dw-robotics) #settings-page .settings-tabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:3px!important;width:100%!important;box-sizing:border-box!important;padding:4px!important;margin:0 0 14px!important;border:1px solid var(--mc-line)!important;border-radius:10px!important;background:var(--mc-panel)!important;box-shadow:none!important}
+html body:not(.dw-robotics) #settings-page .settings-tab{display:flex!important;align-items:center!important;justify-content:center!important;min-width:0!important;min-height:40px!important;padding:6px 2px!important;background:transparent!important;border:0!important;border-radius:7px!important;color:var(--mc-muted)!important;-webkit-text-fill-color:currentColor!important;font-size:clamp(10px,3vw,13px)!important;font-weight:600!important;white-space:normal!important;box-shadow:none!important}
+html body:not(.dw-robotics) #settings-page .settings-tab:is(.active,[aria-selected=true]){background:var(--mc-raised)!important;color:var(--mc-link)!important}
+html body:not(.dw-robotics) #settings-page .settings-tab-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;padding:0!important;margin:0!important;background:transparent!important}
+html body:not(.dw-robotics) #settings-page .settings-panel{box-sizing:border-box!important;min-width:0!important;padding:16px!important;margin:0!important;border:1px solid var(--mc-line)!important;border-radius:12px!important;background:var(--mc-panel)!important;background-image:none!important;box-shadow:none!important;color:var(--mc-ink)!important}
+html body:not(.dw-robotics) #settings-page .settings-panel h3{color:var(--mc-ink)!important;font-size:18px!important;font-weight:700!important;line-height:1.3!important;margin:0 0 10px!important}
+html body:not(.dw-robotics) #settings-page :is(.settings-muted,.dw-as-handle,.dw-as-counter){color:var(--mc-muted)!important;font-size:12px!important;line-height:1.45!important}
+html body:not(.dw-robotics) #settings-page .dw-as-hero{min-height:0!important}
+html body:not(.dw-robotics) #settings-page .settings-avatar-row{display:flex!important;flex-wrap:wrap!important;gap:12px!important;align-items:center!important;margin:0!important;padding:0!important;border:0!important}
+html body:not(.dw-robotics) #settings-page #settings-avatar{display:grid!important;place-items:center!important;width:56px!important;height:56px!important;flex:0 0 56px!important;border:1px solid var(--mc-line)!important;border-radius:50%!important;background:var(--mc-raised)!important;color:var(--mc-link)!important}
+html body:not(.dw-robotics) #settings-page .dw-as-photo-actions{flex:1 1 150px!important;min-width:0!important;margin:0!important;padding:0!important}
+html body:not(.dw-robotics) #settings-page .dw-as-identity{min-width:0!important;color:var(--mc-ink)!important}
+html body:not(.dw-robotics) #settings-page .dw-as-section-title{display:flex!important;gap:10px!important;align-items:center!important;margin:0 0 14px!important}
+html body:not(.dw-robotics) #settings-page .dw-as-section-title h3{margin:0!important}
+html body:not(.dw-robotics) #settings-page .dw-as-icon{display:grid!important;place-items:center!important;width:34px!important;height:34px!important;flex:0 0 34px!important;border-radius:8px!important;background:var(--mc-raised)!important;color:var(--mc-link)!important}
+html body:not(.dw-robotics) #settings-page .dw-as-fields{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:13px!important}
+html body:not(.dw-robotics) #settings-page .settings-field{color:var(--mc-ink)!important;font-size:13px!important;font-weight:600!important}
+html body:not(.dw-robotics) #settings-page .settings-panel :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){box-sizing:border-box!important;width:100%!important;min-width:0!important;min-height:44px!important;padding:10px 11px!important;background:var(--mc-bg)!important;color:var(--mc-ink)!important;-webkit-text-fill-color:currentColor!important;border:1px solid var(--mc-line)!important;border-radius:8px!important;font-size:16px!important;box-shadow:none!important}
+html body:not(.dw-robotics) #settings-page .settings-panel :is(input,textarea)::placeholder{color:var(--mc-muted)!important}
+html body:not(.dw-robotics) #settings-page .settings-action{background:var(--mc-raised)!important;color:var(--mc-ink)!important;-webkit-text-fill-color:currentColor!important;border:1px solid var(--mc-line)!important;border-radius:8px!important;min-height:40px!important;padding:9px 12px!important;font-size:13px!important;font-weight:650!important;box-shadow:none!important}
+html body:not(.dw-robotics) #settings-page .settings-action.primary{background:var(--mc-accent)!important;color:var(--mc-on)!important;border-color:transparent!important}
+html body:not(.dw-robotics) #settings-page #settings-profile-save{position:static!important;display:block!important;width:100%!important;margin:14px 0 0!important}
+html body:not(.dw-robotics) #settings-page .settings-action[aria-pressed=true]{border-color:var(--mc-link)!important;color:var(--mc-link)!important}
+html body:not(.dw-robotics) #settings-page #settings-delete-account{color:var(--mc-negative)!important;border-color:var(--mc-negative)!important}
+html body:not(.dw-robotics) #settings-page :is(.dw-as-payment-row,.settings-actions,.sq-preference){border-color:var(--mc-line)!important}
+html body:not(.dw-robotics) #settings-page input[type=checkbox]{accent-color:var(--mc-accent)!important}
+html body:not(.dw-robotics) #settings-page [hidden]{display:none!important}
+html body:not(.dw-robotics).settings-view .sq-mobile-nav button.active:not(#sq-mobile-more){color:var(--mc-muted)!important}
+html body:not(.dw-robotics).settings-view .sq-mobile-nav #sq-mobile-more{color:var(--mc-link)!important}
+}
+}
+</style>
 <style id="dw-mercury-mobile-auth-v4">
 /* Tester: fix intrinsic sizing and replace legacy onboarding skin, without replacing auth handlers. */
 @layer dwMercuryMobileAuth {
@@ -10598,7 +10693,7 @@ async function render(){
  if(mobileSpace)root.dataset.dwSpaceRoute=tab;else root.removeAttribute('data-dw-space-route');
  syncSectionTabs();
  document.body.classList.toggle('dw-mobile-cashflow',!desktopSections.matches&&tab==='finance'&&financeOpenSource==='cashflow');
- if(document.body.classList.contains('dw-mobile-cashflow')){if(root.parentNode!==document.body){root._dwOriginalParent=root.parentNode;root._dwOriginalNext=root.nextSibling;document.body.appendChild(root);}root.style.setProperty('background','#0A1B2E','important');root.style.setProperty('position','fixed','important');root.style.setProperty('inset','0','important');root.style.setProperty('width','100%','important');root.style.setProperty('max-width','none','important');root.style.setProperty('height','100%','important');root.style.setProperty('transform','none','important');root.style.setProperty('opacity','1','important');root.style.setProperty('z-index','2147483000','important');}else{root.querySelector(':scope > .cf-nav')?.remove();for(const prop of ['background','position','inset','width','max-width','height','transform','opacity','z-index'])root.style.removeProperty(prop);if(root.parentNode===document.body&&root._dwOriginalParent&&!mobileSpace)root._dwOriginalParent.insertBefore(root,root._dwOriginalNext?.parentNode===root._dwOriginalParent?root._dwOriginalNext:null);}
+ if(document.body.classList.contains('dw-mobile-cashflow')){if(root.parentNode!==document.body){root._dwOriginalParent=root.parentNode;root._dwOriginalNext=root.nextSibling;document.body.appendChild(root);}root.style.setProperty('background','var(--mc-bg)','important');root.style.setProperty('position','fixed','important');root.style.setProperty('inset','0 0 calc(70px + env(safe-area-inset-bottom,0px))','important');root.style.setProperty('width','100%','important');root.style.setProperty('max-width','none','important');root.style.setProperty('height','auto','important');root.style.setProperty('transform','none','important');root.style.setProperty('opacity','1','important');root.style.setProperty('z-index','2147483000','important');}else{root.querySelector(':scope > .cf-nav')?.remove();for(const prop of ['background','position','inset','width','max-width','height','transform','opacity','z-index'])root.style.removeProperty(prop);if(root.parentNode===document.body&&root._dwOriginalParent&&!mobileSpace)root._dwOriginalParent.insertBefore(root,root._dwOriginalNext?.parentNode===root._dwOriginalParent?root._dwOriginalNext:null);}
  if(mobileSpace){if(root.parentNode!==document.body){root._dwOriginalParent=root.parentNode;root._dwOriginalNext=root.nextSibling;document.body.appendChild(root);}root.scrollTop=0;measureSpaceNav();requestAnimationFrame(measureSpaceNav);}
  document.getElementById('sq-ng-mobile-select').value=tab;
  root.querySelectorAll('[data-ng-tab]').forEach(b=>b.classList.toggle('selected',b.dataset.ngTab===tab));
@@ -10617,7 +10712,7 @@ async function render(){
    await drawWallet();
   }else await drawWorkspace(stale);
  }catch(e){
-  if(!stale()){content.innerHTML='<div class="sq-ng-empty dw-space-load-error"><p>'+esc(e.message||'Could not load this section')+'</p><button type="button">Try again</button></div>';content.querySelector('button').onclick=()=>render();}
+  if(!stale()){content.innerHTML='<div class="sq-ng-empty dw-space-load-error"><p>'+esc(document.body.classList.contains('dw-mobile-cashflow')&&/backend not configured|service_role_key/i.test(String(e.message))?'Cash Flow is temporarily unavailable on this preview. Please try again later.':e.message||'Could not load this section')+'</p><button type="button">Try again</button></div>';content.querySelector('button').onclick=()=>render();}
  }
 }
 function measureSpaceNav(){if(!root.hasAttribute('data-dw-space-route'))return;const nav=document.querySelector('.sq-mobile-nav');const rect=nav?.getBoundingClientRect();if(rect&&rect.height>0)root.style.setProperty('--dw-space-nav-height',Math.ceil(Math.max(rect.height,window.innerHeight-rect.top))+'px');}
@@ -10625,7 +10720,7 @@ window.addEventListener('resize',measureSpaceNav,{passive:true});window.visualVi
 let cfPeriod='month',cfCategory='',cfAllCategories=false,cfAllActivity=false;
 function drawMobileCashFlow(){
  root.querySelector(':scope > .cf-nav')?.remove();
- root.style.setProperty('background','#0A1B2E','important');
+ root.style.setProperty('background','var(--mc-bg)','important');
  const backdrop=document.getElementById('backdrop'),art=backdrop?getComputedStyle(backdrop).backgroundImage:'none';
  root.style.setProperty('--cf-art',art&&art!=='none'?art:'linear-gradient(145deg,#204158,#102B40)');
  const now=new Date(),start=new Date(now.getFullYear(),now.getMonth(),1),day=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -13372,6 +13467,19 @@ const h=Math.ceil(sidebar.getBoundingClientRect().height);if(h>0)workspace.style
 
 <!-- Mobile Home trial: isolated module; remove these two blocks to restore the prior mobile overview. -->
 
+<script id="dw-mc-finance-dock-v5">
+(function(){
+'use strict';
+const dock=document.querySelector('.sq-mobile-nav'),hub=document.getElementById('sq-nextgen'),mobile=matchMedia('(max-width:900px)');if(!dock||!hub)return;
+const homeParent=dock.parentNode,homeNext=dock.nextSibling;
+let portaled=false,frame=0;
+function restore(){if(!portaled)return;portaled=false;dock.removeAttribute('data-mc-finance-dock');homeParent.insertBefore(dock,homeNext?.parentNode===homeParent?homeNext:null);}
+function sync(){frame=0;const active=mobile.matches&&document.body.classList.contains('dw-mobile-cashflow')&&!hub.hidden&&!document.body.classList.contains('dw-robotics');if(active&&!portaled){portaled=true;dock.setAttribute('data-mc-finance-dock','');document.body.append(dock);}else if(!active)restore();if(active){for(const b of dock.querySelectorAll('button')){const on=b.id==='dw-mc-finance-nav';if(b.classList.contains('active')!==on)b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');else if(b.hasAttribute('aria-current'))b.removeAttribute('aria-current');}}else {const b=dock.querySelector('#dw-mc-finance-nav');if(b?.hasAttribute('aria-current'))b.removeAttribute('aria-current');}}
+function queue(){if(!frame)frame=requestAnimationFrame(sync);}
+dock.addEventListener('click',event=>{if(!portaled)return;const b=event.target.closest('button');if(!b||b.id==='dw-mc-finance-nav')return;window.squareUpCloseFinanceHub?.();restore();},true);
+new MutationObserver(queue).observe(document.body,{attributes:true,attributeFilter:['class']});new MutationObserver(queue).observe(hub,{attributes:true,attributeFilter:['hidden']});mobile.addEventListener('change',queue);window.addEventListener('pageshow',queue);queue();
+})();
+</script>
 <script id="dw-mc-mobile-shell-v4">
 (function(){
 'use strict';
@@ -16757,14 +16865,14 @@ function restore(){for(const [el,props] of saved)for(const [key,[value,priority]
 'use strict';
 const page=document.getElementById('trackers-page'),gallery=document.getElementById('trackers-gallery'),media=matchMedia('(max-width:900px)');
 if(!page||!gallery)return;
-const white='#F3F8FC',muted='#ABC6D7',mint='#60F1AD',navy='#102B40',ink='#0A1B2E';
+const white='var(--mc-ink)',muted='var(--mc-muted)',mint='var(--mc-accent)',navy='var(--mc-panel)',ink='var(--mc-on)';
 const saved=new Map();
 function paint(el,props){if(!el)return;if(!saved.has(el))saved.set(el,new Map());const previous=saved.get(el);for(const [key,value] of Object.entries(props)){if(!previous.has(key))previous.set(key,[el.style.getPropertyValue(key),el.style.getPropertyPriority(key)]);if(el.style.getPropertyValue(key)!==value||el.style.getPropertyPriority(key)!=='important')el.style.setProperty(key,value,'important')}}
 function restore(){for(const [el,props] of saved)for(const [key,[value,priority]] of props){if(value)el.style.setProperty(key,value,priority);else el.style.removeProperty(key)}saved.clear()}
 function color(el,value){paint(el,{color:value,'-webkit-text-fill-color':value,'text-shadow':'none'})}
 function all(root,selector,fn){root.querySelectorAll(selector).forEach(fn)}
 function background(el,value){paint(el,{background:value,'box-shadow':'none'})}
-const cardSurface='rgba(10,35,53,.94)';
+const cardSurface='var(--mc-panel)';
 let frame=0;
 function sync(){
  frame=0;
@@ -16772,26 +16880,26 @@ function sync(){
  for(const el of saved.keys())if(!el.isConnected)saved.delete(el);
  const toolbar=document.getElementById('dw-trackers-toolbar'),search=document.getElementById('dw-trackers-search'),create=document.getElementById('dw-trackers-new');
  paint(toolbar,{background:'transparent','background-image':'none',border:'0','box-shadow':'none'});
- for(const h of page.querySelectorAll('#dw-trackers-toolbar h2,.dw-trackers-collection-heading h3')){color(h,white);paint(h,{'text-shadow':'0 1px 4px rgba(10,27,46,.9)'})}
+ for(const h of page.querySelectorAll('#dw-trackers-toolbar h2,.dw-trackers-collection-heading h3')){color(h,white);paint(h,{'text-shadow':'none'})}
  paint(create,{background:mint,'border-color':mint,'box-shadow':'none'});color(create,ink);
- paint(search,{background:'rgba(16,43,64,.84)',border:'1px solid #537E92','box-shadow':'none','caret-color':mint});color(search,white);
- all(gallery,'.dw-trackers-collection-heading > div',el=>paint(el,{background:navy,'border-color':'#355E72','box-shadow':'none'}));
+ paint(search,{background:'transparent',border:'0','box-shadow':'none','caret-color':mint});color(search,white);
+ all(gallery,'.dw-trackers-collection-heading > div',el=>paint(el,{background:navy,'border-color':'var(--mc-line)','box-shadow':'none'}));
  all(gallery,'.dw-trackers-collection-heading button',el=>{const active=el.getAttribute('aria-pressed')==='true';background(el,active?mint:'transparent');color(el,active?ink:white)});
  all(gallery,'.tracker-tile',card=>{
-  paint(card,{background:cardSurface,border:'1px solid #4B6D80','box-shadow':'none','-webkit-backdrop-filter':'none','backdrop-filter':'none'});
+  paint(card,{background:cardSurface,border:'1px solid var(--mc-line)','box-shadow':'none','-webkit-backdrop-filter':'none','backdrop-filter':'none'});
   color(card,white);
   all(card,'.tracker-tile-body,.tracker-tile-head,.tracker-tile-members,.tracker-people,.tracker-tile-actions,.dw-trackers-meta',el=>background(el,'transparent'));
   all(card,'.tracker-tile-head h3',el=>color(el,white));
   all(card,'.dw-trackers-meta,.dw-trackers-meta span,.tracker-sub,.tracker-people-names,.sq-tile-last,.sq-gallery-member-count,.tracker-stat span',el=>color(el,muted));
   all(card,'.tracker-stat b',el=>color(el,white));
-  all(card,'.dw-trackers-icon,.tracker-tile-icon',el=>{paint(el,{background:'#173750','border-color':'#537E92','box-shadow':'none'});color(el,mint);all(el,'svg,svg path',svg=>paint(svg,{stroke:mint,color:mint}))});
-  all(card,'.tracker-avatar',el=>{paint(el,{background:'#102B40',border:'2px solid #537E92','box-shadow':'none'});color(el,white)});
+  all(card,'.dw-trackers-icon,.tracker-tile-icon',el=>{paint(el,{background:'var(--mc-raised)','border-color':'var(--mc-line)','box-shadow':'none'});color(el,mint);all(el,'svg,svg path',svg=>paint(svg,{stroke:mint,color:mint}))});
+  all(card,'.tracker-avatar',el=>{paint(el,{background:'var(--mc-panel)',border:'2px solid var(--mc-line)','box-shadow':'none'});color(el,white)});
   all(card,'.tracker-tile-menu > summary',el=>{background(el,'transparent');color(el,white)});
   all(card,'.sq-favorite-toggle',el=>{background(el,'transparent');color(el,mint)});
   all(card,'.tile-open',el=>{paint(el,{background:mint,'border-color':mint,'box-shadow':'none'});color(el,ink)});
-  all(card,'.sq-restore-tracker',el=>{paint(el,{background:navy,'border-color':'#355E72'});color(el,white)});
+  all(card,'.sq-restore-tracker',el=>{paint(el,{background:navy,'border-color':'var(--mc-line)'});color(el,white)});
  });
- all(gallery,'.sq-archive-toggle',el=>{paint(el,{background:cardSurface,'border-color':'#4B6D80','box-shadow':'none'});color(el,muted)});
+ all(gallery,'.sq-archive-toggle',el=>{paint(el,{background:cardSurface,'border-color':'var(--mc-line)','box-shadow':'none'});color(el,muted)});
  all(gallery,'.dw-trackers-empty,.trackers-empty',el=>color(el,white));
 }
 function queue(){if(!frame)frame=requestAnimationFrame(sync)}
