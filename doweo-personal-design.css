@@ -24,6 +24,58 @@ html.dw-personal-light body:not(.dw-robotics),html body.dw-personal-light:not(.d
 /* Tracker directory sections and Slack/Linear-inspired chat workspace. */
 
 /* Approved Expenses workspace: native ledger rows, no synthetic transactions. */
+
+/* Bills: same editorial workspace as Expenses and Overview. */
+@layer dwPersonalBills {
+@media(min-width:901px){
+ html body:not(.dw-robotics).sq-bills-open #backdrop{background:var(--personal-bg)!important;background-image:none!important;}
+ html body:not(.dw-robotics).sq-bills-open #backdrop>:is(#dw-bills-backdrop-shade,#dw-desktop-overview-shade){background:var(--personal-bg)!important;}
+ html body:not(.dw-robotics).sq-bills-open #trackers-page>.dw-section-tabs{display:none!important;}
+ html body:not(.dw-robotics).sq-bills-open #sq-bills-page#sq-bills-page:not([hidden]){position:fixed!important;inset:49px 0 0 var(--ui-rail,214px)!important;width:auto!important;max-width:none!important;height:auto!important;margin:0!important;padding:28px var(--personal-gutter,32px) 36px!important;overflow:auto!important;background:var(--personal-bg)!important;border:0!important;box-shadow:none!important;color:var(--personal-ink)!important;box-sizing:border-box!important;}
+ html body:not(.dw-robotics).sq-bills-open #sq-bills-page :is(#sq-bills-back,.sq-bills-workspace-tabs){display:none!important;}
+ html body:not(.dw-robotics).sq-bills-open #sq-bills-page .sq-bills-title{display:flex!important;position:static!important;align-items:center!important;justify-content:space-between!important;gap:18px!important;margin:0 0 24px!important;padding:0!important;background:transparent!important;border:0!important;flex-wrap:wrap!important;}
+ html body:not(.dw-robotics).sq-bills-open #sq-bills-page .sq-bills-title h2{font-size:27px!important;font-weight:650!important;letter-spacing:-.035em!important;color:var(--personal-ink)!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important;margin:0!important;}
+ html body:not(.dw-robotics).sq-bills-open #sq-bills-page .dw-bills-subtitle{display:block!important;font-size:13px!important;color:var(--personal-muted)!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important;margin:6px 0 0!important;}
+ html body:not(.dw-robotics).sq-bills-open #sq-bills-page .sq-bills-tracker-compact{position:static!important;inset:auto!important;transform:none!important;display:flex!important;align-items:center!important;gap:9px!important;width:auto!important;min-width:0!important;background:transparent!important;border:0!important;padding:0!important;margin:0!important;}
+ html body:not(.dw-robotics).sq-bills-open #sq-bills-page .sq-bills-tracker-compact label{font-size:12px!important;color:var(--personal-muted)!important;white-space:nowrap!important;}
+ html body:not(.dw-robotics).sq-bills-open #sq-bills-page #sq-bills-tracker{width:190px!important;max-width:100%!important;min-height:36px!important;background:var(--personal-panel)!important;color:var(--personal-ink)!important;-webkit-text-fill-color:currentColor!important;border:1px solid var(--personal-line)!important;border-radius:7px!important;font-size:12px!important;}
+ html body:not(.dw-robotics).sq-bills-open #sq-bills-page .sq-premium-overview{display:grid!important;grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr)!important;gap:20px!important;align-items:start!important;padding:0!important;background:transparent!important;}
+ html body:not(.dw-robotics).sq-bills-open #sq-bills-page .dw-bills-stats{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:0!important;grid-column:1/-1!important;border:1px solid var(--personal-line)!important;border-radius:10px!important;background:var(--personal-panel)!important;overflow:hidden!important;}
+ html body:not(.dw-robotics).sq-bills-open #sq-bills-page .dw-bills-stat{position:relative!important;display:block!important;min-height:100px!important;padding:16px!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;}
+ html body:not(.dw-robotics).sq-bills-open #sq-bills-page .dw-bills-stat+.dw-bills-stat{border-inline-start:1px solid var(--personal-line)!important;}
+ html body:not(.dw-robotics).sq-bills-open #sq-bills-page .dw-bills-stat-icon{width:28px!important;height:28px!important;flex:0 0 28px!important;border-radius:6px!important;background:var(--personal-raised)!important;color:var(--personal-accent)!important;}
+ html body:not(.dw-robotics).sq-bills-open #sq-bills-page .dw-bills-stat>.dw-bills-stat-icon{position:absolute!important;right:14px!important;top:14px!important;}
+ html body:not(.dw-robotics).sq-bills-open #sq-bills-page .dw-bills-stat-icon svg{width:17px!important;height:17px!important;}
+ html body:not(.dw-robotics).sq-bills-open #sq-bills-page .dw-bills-stat-label{font-size:12px!important;color:var(--personal-muted)!important;padding-right:28px!important;}
+ html body:not(.dw-robotics).sq-bills-open #sq-bills-page .dw-bills-stat strong{font-size:27px!important;font-weight:600!important;margin:6px 0!important;color:var(--personal-ink)!important;-webkit-text-fill-color:currentColor!important;}
+ html body:not(.dw-robotics).sq-bills-open #sq-bills-page .dw-bills-stat small{font-size:11px!important;color:var(--personal-muted)!important;}
+ html body:not(.dw-robotics).sq-bills-open #sq-bills-page :is(.dw-bills-upcoming,.sq-premium-calendar,.dw-bills-recurring,.sq-bills-column){background:var(--personal-panel)!important;background-image:none!important;border:1px solid var(--personal-line)!important;border-radius:10px!important;box-shadow:none!important;padding:18px!important;min-height:0!important;color:var(--personal-ink)!important;backdrop-filter:none!important;}
+ html body:not(.dw-robotics).sq-bills-open #sq-bills-page :is(.dw-bills-panel-head h3,.sq-premium-calhead h3,.sq-bills-list-head h3){font-size:17px!important;font-weight:600!important;color:var(--personal-ink)!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important;}
+ html body:not(.dw-robotics).sq-bills-open #sq-bills-page #dw-bills-add-desktop{min-height:34px!important;padding:7px 12px!important;border-radius:7px!important;font-size:12px!important;font-weight:600!important;background:var(--personal-accent)!important;color:var(--personal-on-accent)!important;-webkit-text-fill-color:currentColor!important;}
+ html body:not(.dw-robotics).sq-bills-open #sq-bills-page #dw-bills-upcoming-list{min-height:0!important;max-height:none!important;overflow:visible!important;}
+ html body:not(.dw-robotics).sq-bills-open #sq-bills-page #dw-bills-upcoming-list>p{padding:24px 8px!important;margin:0!important;font-size:13px!important;color:var(--personal-muted)!important;-webkit-text-fill-color:currentColor!important;text-align:center!important;}
+ html body:not(.dw-robotics).sq-bills-open #sq-bills-page .dw-bills-retry{display:block!important;margin:0 auto 16px!important;padding:7px 12px!important;border:1px solid var(--personal-line)!important;border-radius:6px!important;background:var(--personal-raised)!important;color:var(--personal-ink)!important;font-size:12px!important;}
+ html body:not(.dw-robotics).sq-bills-open #sq-bills-page .dw-bills-due-row{min-height:54px!important;border-bottom:1px solid var(--personal-line)!important;}
+ html body:not(.dw-robotics).sq-bills-open #sq-bills-page .dw-bills-due-name strong{font-size:13px!important;font-weight:600!important;color:var(--personal-ink)!important;}
+ html body:not(.dw-robotics).sq-bills-open #sq-bills-page .dw-bills-due-name small{font-size:11px!important;color:var(--personal-muted)!important;}
+ html body:not(.dw-robotics).sq-bills-open #sq-bills-page .dw-bills-due-date{background:var(--personal-raised)!important;border:0!important;border-radius:5px!important;color:var(--personal-muted)!important;}
+ html body:not(.dw-robotics).sq-bills-open #sq-bills-page .sq-premium-days{gap:3px!important;flex:none!important;}
+ html body:not(.dw-robotics).sq-bills-open #sq-bills-page .sq-premium-days button{min-height:34px!important;height:34px!important;border-radius:6px!important;font-size:12px!important;}
+ html body:not(.dw-robotics).sq-bills-open #sq-bills-page .sq-premium-days button.chosen{background:var(--personal-accent)!important;color:var(--personal-on-accent)!important;-webkit-text-fill-color:currentColor!important;}
+ html body:not(.dw-robotics).sq-bills-open #sq-bills-page :is(#sq-premium-prev,#sq-premium-next){width:28px!important;height:28px!important;min-height:28px!important;border-radius:6px!important;}
+ html body:not(.dw-robotics).sq-bills-open #sq-bills-page #sq-premium-month{font-size:13px!important;font-weight:600!important;}
+ html body:not(.dw-robotics).sq-bills-open #sq-bills-page .dw-bills-recurring{min-height:58px!important;margin:20px 0 0!important;padding:12px 16px!important;}
+ html body:not(.dw-robotics).sq-bills-open #sq-bills-page .dw-bills-recurring-copy strong{font-size:14px!important;font-weight:600!important;}
+ html body:not(.dw-robotics).sq-bills-open #sq-bills-page #dw-bills-recurring-label{font-size:12px!important;color:var(--personal-accent)!important;}
+ html body:not(.dw-robotics).sq-bills-open #sq-bills-message{color:var(--personal-muted)!important;-webkit-text-fill-color:currentColor!important;}
+}
+@media(min-width:901px) and (max-width:1150px){
+ html body:not(.dw-robotics).sq-bills-open #sq-bills-page .sq-premium-overview{grid-template-columns:1fr!important;}
+ html body:not(.dw-robotics).sq-bills-open #sq-bills-page .sq-premium-calendar{grid-column:1!important;grid-row:3!important;}
+ html body:not(.dw-robotics).sq-bills-open #sq-bills-page .dw-bills-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+}
+}
+
 @layer dwPersonalExpenses {
 .dw-expense-table-head,.dw-expense-party,.dw-expense-table-date,.dw-expense-table-status{display:none}
 @media(min-width:901px){

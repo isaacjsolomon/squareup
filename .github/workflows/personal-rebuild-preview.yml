@@ -59,6 +59,15 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy .pages-output --project-name=doweo --branch=personal-ui-rebuild
+      - name: Verify preview API configuration
+        run: |
+          set -euo pipefail
+          url=https://personal-ui-rebuild.doweo.pages.dev/api/trackers
+          status=$(curl -sS --max-time 20 -o /tmp/preview-api.json -w '%{http_code}' "$url")
+          if [ "$status" != 401 ]; then
+            echo "::error::Preview API returned HTTP $status instead of the expected unauthenticated 401. Check preview environment secrets and Functions deployment."
+            exit 1
+          fi
       - name: Verify branch preview release
         run: |
           set -euo pipefail
