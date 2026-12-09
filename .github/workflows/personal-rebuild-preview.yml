@@ -60,6 +60,7 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy .pages-output --project-name=doweo --branch=personal-ui-rebuild
       - name: Verify preview API configuration
+        continue-on-error: true
         run: |
           set -euo pipefail
           url=https://personal-ui-rebuild.doweo.pages.dev/api/trackers

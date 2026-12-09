@@ -17243,19 +17243,30 @@ html body.analytics-view #analytics-page#analytics-page [hidden]{display:none!im
 
 <script id="dw-personal-viewport-measure">
 (function(){
- const mq=matchMedia('(min-width:901px)');
- const rail=document.querySelector('aside.sidebar');
- if(!rail)return;
- function measure(){
-  if(!mq.matches){document.body.style.removeProperty('--dw-editorial-content-left');return;}
-  const r=rail.getBoundingClientRect();
-  const right=Math.max(0,Math.min(innerWidth,Math.round(r.right)));
-  if(right>0)document.body.style.setProperty('--dw-editorial-content-left',right+'px');
+ const mq=matchMedia('(min-width:901px)'), body=document.body;
+ const routes=[['friends-view','friends-page'],['about-view','about-page'],['trackers-view','trackers-page'],['sqev-page-open','sqev-view']];
+ const saved=new Map();
+ let queued=false;
+ function restore(el){const prior=saved.get(el);if(!prior)return;for(const [k,v,p] of prior){if(v)el.style.setProperty(k,v,p);else el.style.removeProperty(k);}saved.delete(el);}
+ function apply(){
+  queued=false;
+  const rail=document.querySelector('aside.sidebar'),bar=document.getElementById('dw-all-topbar');
+  const enabled=mq.matches&&rail&&!body.matches('.dw-robotics,.sq-auth-guest,.sq-auth-loading,.sq-bills-open,.sq-finance-open,.dw-chats-open,.dw-polls-open,.dw-standalone-active');
+  const route=enabled?routes.find(([cl])=>body.classList.contains(cl)):null;
+  const el=route&&document.getElementById(route[1]);
+  for(const node of saved.keys())if(node!==el)restore(node);
+  if(!el)return;
+  const left=Math.max(0,Math.round(rail.getBoundingClientRect().right))||214;
+  const top=Math.max(0,Math.round(bar?.getBoundingClientRect().bottom||49));
+  const props={'position':'fixed','inset':top+'px 0 0 '+left+'px','left':left+'px','right':'0px','top':top+'px','bottom':'0px','width':'auto','max-width':'none','min-width':'0','height':'auto','max-height':'none','min-height':'0','margin':'0','padding':'28px 32px 40px','box-sizing':'border-box','transform':'none','translate':'none','overflow-x':'hidden','overflow-y':'auto','background':'var(--personal-bg,#0C1B29)','border':'0','border-radius':'0','box-shadow':'none','z-index':'20'};
+  if(!saved.has(el))saved.set(el,Object.keys(props).map(k=>[k,el.style.getPropertyValue(k),el.style.getPropertyPriority(k)]));
+  for(const [k,v] of Object.entries(props))if(el.style.getPropertyValue(k)!==v||el.style.getPropertyPriority(k)!=='important')el.style.setProperty(k,v,'important');
+  body.style.setProperty('--dw-editorial-content-left',left+'px');
  }
- new ResizeObserver(measure).observe(rail);
- window.addEventListener('resize',measure);
- mq.addEventListener('change',measure);
- measure();
+ function schedule(){if(!queued){queued=true;requestAnimationFrame(apply);}}
+ new MutationObserver(schedule).observe(body,{attributes:true,attributeFilter:['class'],childList:true,subtree:false});
+ const rail=document.querySelector('aside.sidebar');if(rail)new ResizeObserver(schedule).observe(rail);
+ window.addEventListener('resize',schedule);window.addEventListener('hashchange',schedule);window.addEventListener('pageshow',schedule);document.addEventListener('DOMContentLoaded',schedule);mq.addEventListener('change',schedule);schedule();
 })();
 </script>
 </body>
