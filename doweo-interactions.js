@@ -220,6 +220,16 @@ if(sidebar&&nav&&top&&logo){
  if(!context){context=node('button','dw-personal-context');context.type='button';context.innerHTML='<span class="dw-personal-context-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg></span><span class="dw-personal-context-copy"><strong></strong><small>Current tracker</small></span><span class="dw-personal-context-chevron" aria-hidden="true">⌄</span>';context.onclick=()=>{const target=document.getElementById('dw-trackers-menu')||document.getElementById('nav-trackers');target?.click()};nav.before(context);const caption=node('div','dw-personal-section-caption','Workspace');nav.before(caption)}
  if(context.querySelector('strong').textContent!==name)context.querySelector('strong').textContent=name;
  let account=sidebar.querySelector('.dw-personal-account');if(!account){account=node('button','dw-personal-account');account.type='button';account.innerHTML='<img src="/icons/icon-192.png" alt=""><span class="dw-personal-account-copy"><strong>My account</strong><small>Account settings</small></span><span aria-hidden="true">⋯</span>';account.onclick=()=>document.getElementById('nav-profile')?.click();sidebar.querySelector('.side-account')?.append(account)}
+
+// Keep utility controls pinned below the scrollable navigation, using the
+// original buttons so their event listeners and authentication state survive.
+if(matchMedia('(min-width:901px)').matches){
+ let footer=nav.querySelector('.dw-personal-utility-footer');
+ if(!footer){footer=node('div','dw-personal-utility-footer');nav.append(footer);}
+ const ids=['nav-profile','dw-beta-launch','dw-switch-robotics-web'];
+ for(const id of ids){const button=document.getElementById(id);if(button&&button.parentElement!==footer)footer.append(button);}
+ if(footer.lastElementChild?.id!=='dw-switch-robotics-web'){const b=document.getElementById('dw-switch-robotics-web');if(b&&b.parentElement===footer)footer.append(b);}
+}else{const footer=nav.querySelector('.dw-personal-utility-footer');if(footer){while(footer.firstChild)nav.insertBefore(footer.firstChild,footer);footer.remove();}}
  const who=document.getElementById('dw-as-name')?.textContent?.trim();if(who&&who!=='Your profile'&&account.querySelector('strong').textContent!==who)account.querySelector('strong').textContent=who;
  const avatar=document.querySelector('#me-avatar img,#settings-avatar img');if(avatar?.src&&account.querySelector('img').src!==avatar.src)account.querySelector('img').src=avatar.src;
 }
@@ -238,5 +248,5 @@ if(home){
 }
 function schedule(){if(!queued){queued=true;requestAnimationFrame(sync)}}
 new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
-document.addEventListener('change',schedule);schedule();
+document.addEventListener('change',schedule);window.addEventListener('resize',schedule);schedule();
 })();
