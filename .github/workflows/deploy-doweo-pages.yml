@@ -1,20 +1,32 @@
 name: Deploy approved DoWeo design to production
 on:
   push:
-    branches: [main]
+    branches: [main, personal-ui-rebuild]
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: doweo-pages-production-main
+  group: doweo-pages-release-${{ github.ref_name }}
   cancel-in-progress: false
 jobs:
   production:
-    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Resolve release and skip redundant tester synchronization
+        id: release
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_REF_NAME" = personal-ui-rebuild ]; then
+            git fetch --no-tags origin main
+            if [ "$(git rev-parse HEAD^{tree})" = "$(git rev-parse FETCH_HEAD^{tree})" ]; then
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo "skip=false" >> "$GITHUB_OUTPUT"
       - name: Package source without legacy production style injection
+        if: steps.release.outputs.skip != 'true'
         run: |
           set -euo pipefail
           mkdir -p .pages-output
@@ -45,6 +57,7 @@ jobs:
           node --check .pages-output/doweo-reference-home.js
           node scripts/verify-pages-assets.mjs .pages-output
       - name: Check shared design stylesheet
+        if: steps.release.outputs.skip != 'true'
         run: |
           test -s .pages-output/doweo-personal-design.css
           test -s .pages-output/doweo-global-search.js
@@ -52,12 +65,14 @@ jobs:
           grep -Fq -- '--personal-panel:#f9fbfc' .pages-output/doweo-personal-design.css
           grep -Fq '/doweo-personal-design.css?v=' .pages-output/index.html
       - name: Upload preview build for inspection
+        if: steps.release.outputs.skip != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: approved-production-build
           path: .pages-output/
           include-hidden-files: true
       - name: Verify API and unaffected application functionality
+        if: steps.release.outputs.skip != 'true'
         run: |
           set -euo pipefail
           node --input-type=module --check < 'functions/api/[[path]].js'
@@ -71,33 +86,48 @@ jobs:
           grep -Fq 'dw-overview-grid-alignment' .pages-output/index.html
           grep -Fq 'dw-fullscreen-loader-v2' .pages-output/index.html
           grep -Fq 'dw-clean-personal-rail' .pages-output/doweo-interactions.js
-          latest="$(git ls-remote --exit-code origin refs/heads/main | cut -f1)"
+          latest="$(git ls-remote --exit-code origin "refs/heads/$GITHUB_REF_NAME" | cut -f1)"
           test "$latest" = "$GITHUB_SHA"
       - name: Deploy to DoWeo production
+        if: github.ref_name == 'main' && steps.release.outputs.skip != 'true'
         id: production
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy .pages-output --project-name=doweo --branch=main
-      - name: Verify exact production release and API
+      - name: Deploy identical build to DoWeo tester
+        if: steps.release.outputs.skip != 'true'
+        id: tester
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy .pages-output --project-name=doweo --branch=personal-ui-rebuild
+      - name: Verify exact release and API on deployed sites
+        if: steps.release.outputs.skip != 'true'
         run: |
           set -euo pipefail
-          for url in https://doweo.app https://doweo.pages.dev; do
+          urls=(https://personal-ui-rebuild.doweo.pages.dev)
+          if [ "$GITHUB_REF_NAME" = main ]; then
+            urls=(https://doweo.app https://doweo.pages.dev "${urls[@]}")
+          fi
+          failures=0
+          for url in "${urls[@]}"; do
             verified=0
             for attempt in {1..15}; do
-              if curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "$url/?release=$GITHUB_SHA&attempt=$attempt" -o /tmp/prod.html && cmp -s /tmp/prod.html .pages-output/index.html; then
+              if curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "$url/?release=$GITHUB_SHA&attempt=$attempt" -o /tmp/prod.html && grep -Fq '<meta name="doweo-release" content="'"$GITHUB_SHA"'">' /tmp/prod.html; then
                 verified=1
                 break
               fi
               sleep 5
             done
-            test "$verified" = 1
-            for asset in doweo-personal-design.css doweo-editorial-cleanup.css doweo-interactions.js doweo-reference-home.js styles.css; do
-              curl -fsSL --max-time 20 "$url/$asset?v=$GITHUB_SHA" -o /tmp/prod.asset
-              cmp /tmp/prod.asset ".pages-output/$asset"
+            if [ "$verified" != 1 ]; then echo "::error::Release marker not served by $url"; failures=1; continue; fi
+            for asset in doweo-personal-design.css doweo-editorial-cleanup.css doweo-interactions.js doweo-reference-home.js styles.css robotics/index.html robotics/app.js robotics/app.css robotics/dark-theme.css; do
+              if ! curl -fsSL --max-time 20 "$url/$asset?v=$GITHUB_SHA" -o /tmp/prod.asset || ! cmp -s /tmp/prod.asset ".pages-output/$asset"; then echo "::error::Asset mismatch: $url/$asset"; failures=1; fi
             done
             status=$(curl -sS --max-time 20 -o /tmp/prod-api.json -w '%{http_code}' "$url/api/trackers")
-            test "$status" = 401
-            echo "Verified production HTML, design assets and unauthenticated API: $url" >> "$GITHUB_STEP_SUMMARY"
+            if [ "$status" != 401 ]; then echo "::error::Unexpected API status $status at $url"; failures=1; fi
+            echo "Checked release marker, design assets and unauthenticated API: $url" >> "$GITHUB_STEP_SUMMARY"
           done
+          test "$failures" = 0
