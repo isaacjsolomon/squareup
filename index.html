@@ -4873,7 +4873,7 @@ async function renderTrackerGallery(){
     });
     // Keep archive controls below the active tracker cards.
     gallery.append(archiveToggle,archivedWrap);
-  }catch(err){if(serial===trackerGallerySerial){sqGalleryKeepCreateRow(gallery);var msg=document.createElement('div');msg.className='trackers-empty';msg.textContent='Could not load trackers: '+(err.message||'Unknown error');gallery.append(msg);}}
+  }catch(err){if(serial===trackerGallerySerial){sqGalleryKeepCreateRow(gallery);var msg=document.createElement('div');msg.className='trackers-empty';msg.textContent=String(err.message||'').includes('Backend not configured')?'Trackers are temporarily unavailable because the preview backend is not configured.':'Could not load trackers. Please retry.';var retry=document.createElement('button');retry.type='button';retry.className='dw-tracker-retry';retry.textContent='Retry';retry.onclick=()=>renderTrackerGallery();msg.append(retry);gallery.append(msg);}}
 }
 // The gallery may first render before authentication finishes on a hard reload.
 // Refresh when the session becomes available, and when returning to the tab.
