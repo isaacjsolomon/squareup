@@ -13557,20 +13557,6 @@ function rail(){const host=document.getElementById('dw-clean-personal-rail'),roo
 @media(max-height:760px){.row{height:30px!important}.brand{height:32px!important}.context{min-height:43px!important}.rail{gap:2px!important}.add{height:31px!important}}
 `;root.append(style);
  const container=root.querySelector('.rail'),find=id=>root.querySelector('[data-destination="'+id+'"]');
- const addButton=root.querySelector('button.add');
- if(addButton){
-  const menu=document.createElement('div');menu.className='dw-mc-rail-add-menu';menu.hidden=true;menu.setAttribute('role','group');menu.setAttribute('aria-label','Create new');
-  const menuStyle=document.createElement('style');menuStyle.textContent='.dw-mc-rail-add-menu{display:grid;gap:2px;flex:none;padding:5px;border:1px solid var(--mc-line);border-radius:8px;background:var(--mc-panel);box-shadow:0 6px 16px #0002}.dw-mc-rail-add-menu[hidden]{display:none!important}.dw-mc-rail-add-menu button{display:block;width:100%;min-height:32px;padding:7px 9px;border-radius:5px;color:var(--mc-ink);font-size:13px;white-space:nowrap}.dw-mc-rail-add-menu button:hover,.dw-mc-rail-add-menu button:focus-visible{background:var(--mc-raised)}';
-  root.append(menuStyle);addButton.after(menu);addButton.setAttribute('aria-expanded','false');menu.id='dw-visible-rail-add-menu';addButton.setAttribute('aria-controls',menu.id);
-  function closeAdd(){menu.hidden=true;addButton.setAttribute('aria-expanded','false')}
-  for(const [label,id] of [['Add expense','quick-expense'],['Pay now','quick-pay-now'],['Log payment','quick-payment'],['Split bill','quick-split'],['Scan receipt','quick-receipt'],['Create tracker','tb-new']]){
-   const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{closeAdd();if(id!=='tb-new'&&!window.sqLastOpenedTrackerDetail?.id){alert('Open a tracker first.');return}const target=document.getElementById(id);if(target)target.click();else alert('This action is currently unavailable.');};menu.append(b);
-  }
-  addButton.onclick=()=>{if(menu.hidden){menu.hidden=false;addButton.setAttribute('aria-expanded','true')}else closeAdd()};
-  document.addEventListener('pointerdown',e=>{const path=e.composedPath();if(!path.includes(addButton)&&!path.includes(menu))closeAdd()},true);
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){closeAdd();addButton.focus()}});
-  window.addEventListener('resize',closeAdd);
- }
 
  if(container&&find('nav-home')){
  const defs=[['Expenses','expense','<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>'],['Bills','bills','<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16"/>'],['Cash Flow','nav-cashflow','<path d="M3 3v18h18M6 16l5-5 3 2 5-7"/>'],['Analytics','nav-analytics','<path d="M3 3v18h18M7 16v-5m5 5V7m5 9V5"/>']];
@@ -17973,7 +17959,7 @@ html body.analytics-view #analytics-page#analytics-page [hidden]{display:none!im
 })();
 </script>
 <link rel="stylesheet" href="/robotics/editorial-chat.css?v=2-inter">
-<script defer src="/doweo-interactions.js?v=20261208-editorial-v5"></script>
+<script defer src="/doweo-interactions.js?v=20261209-sidebar-add-v2"></script>
 
 <script id="dw-personal-viewport-measure">
 (function(){
