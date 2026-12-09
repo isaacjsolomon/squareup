@@ -1481,11 +1481,11 @@ body.side-collapsed .sidebar :is(.dw-rail-quick,.dw-rail-add,.dw-rail-short-labe
   /* Animate the actual SVG paths, not an <img> whose internals CSS cannot reach. */
   html body #sq-startup-overlay .doweo-loading-logo .doweo-logo-trace{
     stroke-dasharray:1;stroke-dashoffset:1;opacity:1;
-    animation:dw-startup-logo-draw 1.08s cubic-bezier(.25,.7,.22,1) both;
+    animation:dw-startup-logo-draw .42s cubic-bezier(.2,.7,.25,1) both;
   }
-  html body #sq-startup-overlay .doweo-loading-logo .doweo-logo-right{animation-delay:.12s}
-  html body #sq-startup-overlay .doweo-loading-logo .doweo-logo-front{animation-delay:.24s}
-  html body #sq-startup-overlay .doweo-loading-logo .doweo-logo-d{animation-delay:.4s}
+  html body #sq-startup-overlay .doweo-loading-logo .doweo-logo-right{animation-delay:.035s}
+  html body #sq-startup-overlay .doweo-loading-logo .doweo-logo-front{animation-delay:.07s}
+  html body #sq-startup-overlay .doweo-loading-logo .doweo-logo-d{animation-delay:.10s}
   @keyframes dw-startup-logo-draw{
     from{stroke-dashoffset:1}
     to{stroke-dashoffset:0}
@@ -1682,27 +1682,19 @@ html body #dw-household-create-dialog .dw-household-nav .dw-trip-create-feedback
 </g></svg></div>
 </div>
 <script id="dw-startup-logo-controller">
-/* Maintain a visible first-paint logo on fast cached loads as well as cold starts. */
+/* Never hold a ready app hostage to an animation. Only show subsequent
+   full-screen loaders when the request takes longer than a brief threshold. */
 (function(){
   'use strict';
-  var started=performance.now();
-  var firstLaunch=true,sequence=0,hideTimer=null;
-  var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var firstLaunch=true,showTimer=null,sequence=0;
   window.dwSetStartupScreen=function(loading){
     var screen=document.getElementById('sq-startup-overlay');
     if(!screen)return;
     var ticket=++sequence;
-    if(hideTimer!==null){clearTimeout(hideTimer);hideTimer=null;}
-    if(loading){screen.hidden=false;return;}
-    var remaining=firstLaunch&&!reduced?Math.max(0,1650-(performance.now()-started)):0;
-    var finish=function(){
-      if(ticket!==sequence)return;
-      screen.hidden=true;
-      firstLaunch=false;
-      hideTimer=null;
-    };
-    if(remaining>0)hideTimer=setTimeout(finish,remaining);
-    else finish();
+    if(showTimer!==null){clearTimeout(showTimer);showTimer=null;}
+    if(!loading){screen.hidden=true;firstLaunch=false;return;}
+    if(firstLaunch||!screen.hidden){screen.hidden=false;return;}
+    showTimer=setTimeout(function(){if(ticket===sequence)screen.hidden=false;showTimer=null;},180);
   };
 })();
 </script>
