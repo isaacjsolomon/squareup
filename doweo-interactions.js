@@ -249,6 +249,12 @@ if(enabled&&!host){
  [hidden]{display:none!important}
  @media(max-height:740px){.row{height:32px}.context{min-height:50px;padding:7px}.rail{gap:2px}.account{min-height:48px}.caption{padding:5px 7px 3px}}
  @media(max-height:580px){.row{height:26px;font-size:12px}.rail{padding:7px;gap:1px}.brand{height:28px}.context{min-height:39px}.add{height:27px}.utility{padding-top:4px}.account{min-height:38px;padding-top:4px;margin-top:4px}.caption{font-size:10px}}
+ /* Give the tracker selector, Add button and workspace heading distinct breathing room. */
+ .context{margin-top:3px;margin-bottom:6px}
+ .add{margin-bottom:5px}
+ .caption{padding-top:12px;padding-bottom:6px}
+ @media(max-height:740px){.context{margin-top:2px;margin-bottom:4px}.add{margin-bottom:3px}.caption{padding-top:8px;padding-bottom:4px}}
+ @media(max-height:580px){.context{margin:0}.add{margin:0}.caption{padding-top:5px;padding-bottom:3px}}
  :host([data-collapsed]) .label,:host([data-collapsed]) .copy,:host([data-collapsed]) .caption,:host([data-collapsed]) .chevron{display:none}
  :host([data-collapsed]) .row,:host([data-collapsed]) .context,:host([data-collapsed]) .account{justify-content:center;padding-inline:0}
  </style><div class="rail"></div>`;
