@@ -1,6 +1,21 @@
 <!DOCTYPE html>
 <html lang="en" class="sq-auth-loading">
-<head>
+<head><style id="dw-personal-theme-priority">
+@layer dwPersonalAppearancePriority {
+html body[data-personal-theme="light"]:not(.dw-robotics):not(.sq-auth-guest):not(.sq-auth-loading) {background:#F1F4F5!important;color:#142A38!important;}
+html body[data-personal-theme="light"]:not(.dw-robotics):not(.sq-auth-guest):not(.sq-auth-loading) #backdrop{background:#F1F4F5!important;background-image:none!important;}
+html body[data-personal-theme="light"]:not(.dw-robotics):not(.sq-auth-guest):not(.sq-auth-loading) #backdrop>:is(#dw-desktop-overview-shade,#dw-bills-backdrop-shade){background:#F1F4F5!important;background-image:none!important;}
+html body[data-personal-theme="light"]:not(.dw-robotics) :is(#dw-ref-home,#dw-expense-workspace,#friends-page,#about-page,#trackers-page,#sq-bills-page,#sq-nextgen,#sqev-view,#dw-polls-page,#analytics-page,#settings-page,#notifications-page,#dw-chats){--personal-bg:#F1F4F5!important;--personal-panel:#FFFFFF!important;--personal-raised:#E7EEF0!important;--personal-line:#D2DEE2!important;--personal-ink:#142A38!important;--personal-muted:#526976!important;--personal-accent:#147451!important;--personal-on-accent:#FFFFFF!important;color:#142A38!important;}
+html body[data-personal-theme="light"]:not(.dw-robotics) :is(#friends-page,#about-page,#trackers-page,#sq-bills-page,#sq-nextgen,#sqev-view,#dw-polls-page,#analytics-page,#settings-page,#notifications-page,#dw-chats){background:#F1F4F5!important;background-image:none!important;}
+html body[data-personal-theme="light"]:not(.dw-robotics) #tracker-dashboard #dw-ref-home{background:transparent!important;}
+html body[data-personal-theme="light"]:not(.dw-robotics) #tracker-dashboard #dw-ref-home :is(.dw-ref-stats,.dw-ref-paper,.dw-ref-tracker-tile){background:#FFFFFF!important;background-image:none!important;border-color:#D2DEE2!important;color:#142A38!important;}
+html body[data-personal-theme="light"]:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-stats>.dw-ref-stat{background:transparent!important;border-color:#D2DEE2!important;color:#142A38!important;}
+html body[data-personal-theme="light"]:not(.dw-robotics) #tracker-dashboard #dw-ref-home :is(h1,h2,h3,strong,.dw-ref-stat-amount,.dw-ref-stat-label){color:#142A38!important;-webkit-text-fill-color:currentColor!important;}
+html body[data-personal-theme="light"]:not(.dw-robotics) #tracker-dashboard #dw-ref-home :is(.dw-ref-time-icon,.dw-ref-stat-icon,.dw-ref-settle-icon){background:#E7EEF0!important;color:#147451!important;}
+html body[data-personal-theme="light"]:not(.dw-robotics) #tracker-dashboard #dw-ref-home :is(.dw-ref-empty,.dw-ref-activity-empty,.dw-ref-trackers-empty){background:#E7EEF0!important;color:#526976!important;border-color:#D2DEE2!important;}
+html body[data-personal-theme="light"]:not(.dw-robotics) #tracker-dashboard #dw-ref-home :is(.dw-ref-text-link,.dw-ref-trackers-all){color:#147451!important;}
+}
+</style>
 
 <link id="dw-personal-rebuild-foundation" rel="stylesheet" href="/doweo-personal-design.css?v=20261208-stage3-v1">
 
@@ -3184,6 +3199,12 @@ function applyPersonalTheme(user){
  const light=!!id&&mode==='light'&&!roboticsChatRoute;
  document.documentElement.classList.toggle('dw-personal-light',light);
  document.body.classList.toggle('dw-personal-light',light);
+ const palette=light?{bg:'#F1F4F5',panel:'#FFFFFF',raised:'#E7EEF0',line:'#D2DEE2',ink:'#142A38',muted:'#526976',accent:'#147451','on-accent':'#FFFFFF'}:{bg:'#0C1B29',panel:'#112435',raised:'#192F40',line:'#294151',ink:'#F3F8FC',muted:'#9DB2C2',accent:'#60F1AD','on-accent':'#0A1B2E'};
+ const aliases={'ui-bg':'bg','ui-card':'panel','ui-raised':'raised','ui-line':'line','ui-ink':'ink','ui-muted':'muted','ui-accent':'accent','p-page':'bg','p-panel':'panel','p-soft':'raised','p-line':'line','p-ink':'ink','p-muted':'muted','p-accent':'accent','dw-page-bg':'bg','dw-page-panel':'panel','dw-page-line':'line','dw-page-ink':'ink','dw-page-muted':'muted','dw-ui-panel':'panel','dw-ui-raised':'raised','dw-ui-edge':'line','dw-ui-text':'ink','dw-ui-muted':'muted','dw-ui-accent':'accent','dw-settings-panel':'panel','dw-settings-control':'raised','dw-settings-edge':'line','dw-settings-text':'ink','dw-settings-muted':'muted','dw-settings-accent':'accent'};
+ for(const [key,value] of Object.entries(palette))document.body.style.setProperty('--personal-'+key,value,'important');
+ for(const [key,value] of Object.entries(aliases))document.body.style.setProperty('--'+key,palette[value],'important');
+ document.body.dataset.personalTheme=light?'light':'dark';
+
  document.querySelectorAll('[data-personal-theme]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.personalTheme===mode)));
 }
 document.getElementById('settings-personal-theme').addEventListener('click',event=>{
