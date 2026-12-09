@@ -2347,3 +2347,45 @@ body.dw-robotics .r-kanban-col[data-drag-over=true]{outline:2px dashed #48ad87!i
  body.dw-robotics .r-mobile-nav .r-chat-count{position:absolute;top:0;right:7px}
  body.dw-robotics .r-mobile-nav .r-nav-item{position:relative}
 }
+
+/* Compact sponsorship editor: isolated from all other dialogs. */
+html body.dw-robotics dialog.r-dialog.r-sponsor-compact{--sc-bg:#f4f6f8;--sc-ink:#152d3a;--sc-muted:#526b79;--sc-panel:#e4ebef;--sc-field:#f9fafb;--sc-border:#c2cdd3;width:min(720px,94vw)!important;max-width:94vw!important;max-height:calc(100dvh - 32px)!important;padding:0!important;background:var(--sc-bg)!important;color:var(--sc-ink)!important;border:1px solid #4c6573!important;border-radius:18px!important;overflow:auto;box-sizing:border-box;}
+html body.dw-robotics.r-theme-dark dialog.r-dialog.r-sponsor-compact{--sc-bg:#102b40;--sc-ink:#f3f8fc;--sc-muted:#abc6d7;--sc-panel:#173750;--sc-field:#142f43;--sc-border:#355e72;}
+html body.dw-robotics .r-sponsor-compact-header{position:relative;display:flex;align-items:center;gap:14px;padding:22px 24px;background:#102b40;color:#f3f8fc;overflow:hidden;isolation:isolate;}
+html body.dw-robotics .r-sponsor-compact-header:before,html body.dw-robotics .r-sponsor-compact-header:after{content:"";position:absolute;z-index:-1;pointer-events:none;right:-8%;bottom:-58%;width:67%;height:125%;background:#1b605b55;border-radius:46% 52% 0 0;transform:rotate(-12deg)}
+html body.dw-robotics .r-sponsor-compact-header:after{right:-2%;bottom:-76%;width:78%;background:#318b7760;transform:rotate(9deg)}
+html body.dw-robotics .r-sponsor-compact-header>div{flex:1;min-width:0;}
+html body.dw-robotics .r-sponsor-compact-header h2{font-size:25px!important;line-height:1.2!important;margin:0 0 4px!important;color:#f3f8fc!important;}
+html body.dw-robotics .r-sponsor-compact-header .r-dialog-subtitle{font-size:13px!important;color:#abc6d7!important;margin:0!important;}
+html body.dw-robotics .r-sponsor-compact-icon{width:42px;height:42px;display:grid;place-items:center;flex:0 0 42px;border-radius:10px;background:#204b50;color:#60f1ad;}
+html body.dw-robotics .r-sponsor-compact-icon svg{width:24px;height:24px;}
+html body.dw-robotics button.r-sponsor-compact-x{align-self:flex-start;display:grid;place-items:center;width:32px;height:32px;padding:0!important;min-width:0!important;border:0!important;background:transparent!important;color:#f3f8fc!important;font-size:26px!important;cursor:pointer;}
+html body.dw-robotics dialog.r-sponsor-compact > .r-form{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:16px 22px!important;margin:0!important;padding:22px 24px!important;}
+html body.dw-robotics .r-sponsor-compact-summary{display:flex;align-items:center;gap:16px;padding:15px 16px;border-radius:12px;background:var(--sc-panel)!important;min-width:0;}
+html body.dw-robotics .r-sponsor-compact-summary .r-sponsor-logo{width:116px!important;height:54px!important;flex:0 0 116px!important;border:0!important;border-radius:6px!important;background:#fff!important;}
+html body.dw-robotics .r-sponsor-compact-summary .r-sponsor-logo img{width:100%;height:100%;object-fit:contain;}
+html body.dw-robotics .r-sponsor-compact-identity{display:grid;gap:3px;flex:1;min-width:0;border-left:1px solid var(--sc-border);padding-left:16px;}
+html body.dw-robotics .r-sponsor-compact-identity strong{font-size:17px;color:var(--sc-ink)!important;overflow-wrap:anywhere;}
+html body.dw-robotics .r-sponsor-compact-identity small{font-size:13px;color:var(--sc-muted)!important;}
+html body.dw-robotics .r-sponsor-compact-summary .r-tag[data-state=received]{background:#a3edce!important;color:#13563d!important;border-color:transparent!important;}
+html body.dw-robotics .r-sponsor-compact .r-form label>span,html body.dw-robotics .r-sponsor-team-field>span{font-size:13px!important;font-weight:650;color:var(--sc-ink)!important;}
+html body.dw-robotics .r-sponsor-compact .r-form :is(input:not([type=checkbox]):not([type=radio]),select,textarea),html body.dw-robotics .r-sponsor-team-select>summary{border:1px solid var(--sc-border)!important;background:var(--sc-field)!important;color:var(--sc-ink)!important;border-radius:8px!important;min-height:42px!important;padding:10px 12px!important;box-sizing:border-box;max-width:100%;}
+html body.dw-robotics .r-sponsor-compact .r-sponsor-amount-tier{display:none!important;}
+html body.dw-robotics .r-sponsor-team-field{display:grid;gap:6px;align-content:start;min-width:0;}
+html body.dw-robotics .r-sponsor-team-select>summary{display:flex;align-items:center;flex-wrap:wrap;gap:5px;cursor:pointer;list-style:none;}
+html body.dw-robotics .r-sponsor-team-select>summary::-webkit-details-marker{display:none;}
+html body.dw-robotics .r-sponsor-team-select>summary svg{margin-left:auto;width:15px;height:15px;}
+html body.dw-robotics .r-sponsor-team-chip{padding:3px 9px;border-radius:5px;background:var(--sc-panel);font-size:13px;}
+html body.dw-robotics .r-sponsor-team-select fieldset{margin:8px 0 0;padding:8px;border:1px solid var(--sc-border)!important;border-radius:8px;min-width:0;}
+html body.dw-robotics .r-sponsor-extra{border:0;background:transparent!important;color:var(--sc-muted)!important;padding:0!important;}
+html body.dw-robotics .r-sponsor-extra>summary{cursor:pointer;font-size:13px;font-weight:600;padding:4px 0;}
+html body.dw-robotics .r-sponsor-extra>.r-form{padding-top:12px;}
+html body.dw-robotics dialog.r-sponsor-compact .r-actions.r-wide{position:static!important;display:flex!important;align-items:center;justify-content:flex-start!important;gap:9px!important;background:transparent!important;border-top:1px solid var(--sc-border)!important;padding:16px 0 0!important;margin:0!important;flex-wrap:wrap;}
+html body.dw-robotics dialog.r-sponsor-compact .r-actions .r-button{min-width:0!important;min-height:40px!important;padding:10px 13px!important;font-size:13px!important;font-weight:650!important;white-space:nowrap;}
+html body.dw-robotics dialog.r-sponsor-compact .r-actions .r-primary{background:#60eab1!important;color:#102b39!important;border-color:#60eab1!important;}
+html body.dw-robotics dialog.r-sponsor-compact .r-actions :is(.r-sponsor-move,.r-sponsor-cancel){background:var(--sc-field)!important;color:var(--sc-ink)!important;border:1px solid var(--sc-border)!important;}
+html body.dw-robotics dialog.r-sponsor-compact .r-actions .r-sponsor-delete{margin-left:auto;background:transparent!important;border:0!important;color:#c83d48!important;}
+html body.dw-robotics.r-theme-dark dialog.r-sponsor-compact .r-actions .r-sponsor-delete{color:#ff9097!important;}
+html body.dw-robotics dialog.r-sponsor-compact > .r-message:not(:empty){padding:0 24px 16px;margin:0;}
+html body.dw-robotics dialog.r-sponsor-compact [hidden]{display:none!important;}
+@media(max-width:560px){html body.dw-robotics dialog.r-dialog.r-sponsor-compact{padding:0!important;max-width:calc(100vw - 18px)!important;}html body.dw-robotics .r-sponsor-compact-header{padding:16px!important;gap:10px;}html body.dw-robotics .r-sponsor-compact-header h2{font-size:21px!important;}html body.dw-robotics dialog.r-sponsor-compact>.r-form{padding:16px!important;gap:12px!important;grid-template-columns:minmax(0,1fr)!important;}html body.dw-robotics .r-sponsor-compact-summary{gap:9px;padding:10px;flex-wrap:wrap;}html body.dw-robotics .r-sponsor-compact-summary .r-sponsor-logo{width:84px!important;flex-basis:84px!important;height:42px!important;}html body.dw-robotics .r-sponsor-compact-identity{padding-left:9px;}html body.dw-robotics dialog.r-sponsor-compact .r-actions .r-sponsor-delete{margin-left:0;} }

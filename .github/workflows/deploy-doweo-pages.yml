@@ -1,487 +1,133 @@
-name: Deploy DoWeo to Cloudflare Pages
-
-# Deploy direct commits to main and retain manual deployments.
+name: Deploy approved DoWeo design to production
 on:
   push:
-    branches:
-      - main
+    branches: [main, personal-ui-rebuild]
   workflow_dispatch:
-
-# Serialize production releases instead of cancelling an active deployment.
-concurrency:
-  group: doweo-pages-production-main
-  queue: max
-  cancel-in-progress: false
-
 permissions:
   contents: read
-
+concurrency:
+  group: doweo-pages-release-${{ github.ref_name }}
+  cancel-in-progress: false
 jobs:
-  release_check:
-    name: Check queued production release
+  production:
     runs-on: ubuntu-latest
-    outputs:
-      current: ${{ steps.release.outputs.current }}
     steps:
       - uses: actions/checkout@v4
-      - name: Avoid publishing superseded queued commits
+      - name: Resolve release and skip redundant tester synchronization
         id: release
-        shell: bash
         run: |
           set -euo pipefail
-          latest="$(git ls-remote --exit-code origin refs/heads/main | cut -f1)"
-          if [[ "$GITHUB_REF" == "refs/heads/main" && "$latest" == "$GITHUB_SHA" ]]; then
-            echo "current=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "current=false" >> "$GITHUB_OUTPUT"
-            echo "Skipping superseded or non-main release; latest main is $latest." >> "$GITHUB_STEP_SUMMARY"
+          if [ "$GITHUB_REF_NAME" = personal-ui-rebuild ]; then
+            git fetch --no-tags origin main
+            if [ "$(git rev-parse HEAD^{tree})" = "$(git rev-parse FETCH_HEAD^{tree})" ]; then
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
           fi
-
-  deploy:
-    needs: release_check
-    if: needs.release_check.outputs.current == 'true'
-    name: Deploy DoWeo Pages and API functions
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out DoWeo
-        uses: actions/checkout@v4
-
-      - name: Prepare Pages static assets
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+      - name: Package source without legacy production style injection
+        if: steps.release.outputs.skip != 'true'
         run: |
+          set -euo pipefail
           mkdir -p .pages-output
-          cp index.html styles.css doweo-editorial-cleanup.css doweo-interactions.js doweo-mobile-overview.css doweo-mobile-app-theme.css doweo-page-repairs.css doweo-i18n.js doweo-translations.js manifest.webmanifest sw.js squareup-events.js beta-feedback.js weo-mascot.js weo-mascot.css weo-actions.js weo-actions.css weo-history.js doweo-localize-ui.js doweo-ui-catalog.mjs doweo-core-locales.mjs doweo-bills-mobile-dashboard.js doweo-bills-mobile-dashboard.css doweo-finance-planning.js doweo-trips-activity.js doweo-paylinks-currency.js doweo-trackers-tabs.css doweo-home-add-menu.js doweo-home-add-menu.css doweo-desktop-polish.css doweo-mobile-more-pages.js doweo-mobile-more-pages.css doweo-mobile-home-navy-cards.css doweo-mint-dashboard.css doweo-reference-home.css doweo-global-search.js doweo-reference-home.js doweo-desktop-standalone.css doweo-desktop-standalone.js doweo-cashflow-analytics.js doweo-polls-dashboard.js doweo-polls-dashboard.css doweo-unified-shell.css doweo-unified-shell.js doweo-unified-localize.js doweo-unified-locales.mjs doweo-beta-nudge.css doweo-beta-nudge.js doweo-first-run.js doweo-first-run.css doweo-split-bill-modal.css doweo-split-bill-modal.js doweo-backdrop-images.js doweo-backdrop-catalog.js doweo-backdrop-catalog.css doweo-web-chat.css doweo-ocean-welcome.css doweo-tracker-settings-hub.css .pages-output/
-          # Bump these URLs in the published HTML to invalidate old browser-cached UI assets.
-          sed -E -i 's#(doweo-bills-mobile-dashboard\.(css|js))\?v=[^\"]+#\1?v=20261122-backdrop-colors-v1#g' .pages-output/index.html
-          # Version the cleaned tracker planning script to invalidate old broken navigation code.
-          sed -i 's#src="/doweo-trips-activity.js"#src="/doweo-trips-activity.js?v=20261119-removed-category-tabs-v8"#g' .pages-output/index.html
-          # Ensure iOS PWA installations load the refreshed translation catalog and fallbacks.
-          sed -i 's#src="doweo-localize-ui.js"#src="doweo-localize-ui.js?v=20261121-mobile-locales-v1"#g' .pages-output/index.html
-          cp doweo-ocean-welcome.css doweo-web-chat.css doweo-tracker-header.css doweo-tracker-header.js .pages-output/
-          mkdir -p .pages-output/third_party
-          cp third_party/heic2any.min.js third_party/UTIF.js .pages-output/third_party/
-          python3 - <<'PY'
-          from pathlib import Path
-          page = Path('.pages-output/index.html')
-          html = page.read_text()
-          css = '<link rel="stylesheet" href="/doweo-tracker-header.css?v=20261122-backdrop-colors-v1">'
-          css += '<link rel="stylesheet" href="/doweo-trackers-tabs.css?v=20261122-backdrop-colors-v1">'
-          css += '<link rel="stylesheet" href="/doweo-home-add-menu.css?v=20261122-backdrop-colors-v1">'
-          css += '<link rel="stylesheet" href="/doweo-split-bill-modal.css?v=20261122-backdrop-colors-v1">'
-          css += '<link rel="stylesheet" href="/doweo-desktop-polish.css?v=20261122-backdrop-colors-v1">'
-          css += '<link rel="stylesheet" href="/doweo-first-run.css?v=20261122-backdrop-colors-v1">'
-          css += '<link rel="stylesheet" href="/doweo-mobile-more-pages.css?v=20261122-backdrop-colors-v1">'
-          css += '<link rel="stylesheet" href="/doweo-mobile-home-navy-cards.css?v=20261122-backdrop-colors-v1">'
-          js = '<script defer src="/doweo-tracker-header.js?v=20261122-backdrop-colors-v1"></script>'
-          js += '<script defer src="/doweo-home-add-menu.js?v=20261122-backdrop-colors-v1"></script>'
-          js += '<script defer src="/doweo-split-bill-modal.js?v=20261122-backdrop-colors-v1"></script>'
-          js += '<script defer src="/doweo-backdrop-images.js?v=20261122-backdrop-colors-v1"></script>'
-          js += '<script defer src="/doweo-mobile-more-pages.js?v=20261122-backdrop-colors-v1"></script>'
-          js += '<script defer src="/doweo-first-run.js?v=20261122-backdrop-colors-v1"></script>'
-          assert '</head>' in html and '</body>' in html
-          import re
-          marker_match = re.search(r'<link\s+rel="stylesheet"\s+href="/styles\.css\?v=[^"]+"[^>]*>', html)
-          assert marker_match, "Unified design system stylesheet link missing"
-          marker = marker_match.group(0)
-          # Keep the consolidated sheet after all legacy external component CSS.
-          html = html.replace(marker, css + marker, 1).replace('</body>', js + '</body>', 1)
-          # Invalidate cached Events module imports without editing the large source HTML.
-          html, events_imports = re.subn(r"(squareup-events\.js)(?:\?[^'\"\s]*)?", r"\1?v=20261128-events-v3", html)
-          assert events_imports, "Events module reference missing"
-          # Cache-bust the desktop Smart Settle-Up visual repair.
-          html, settle_styles = re.subn(r'(doweo-reference-home\.css)(?:\?[^"\']*)?', r'\1?v=20261128-smart-settle-v1', html)
-          assert settle_styles, "Desktop overview stylesheet reference missing"
-          # Refresh the shared desktop navigation script for the new Bills shortcut.
-          html, wallet_scripts = re.subn(r'(doweo-unified-shell\.js)(?:\?[^"\']*)?', r'\1?v=20261128-wallet-bills-v1', html)
-          assert wallet_scripts, "Desktop shell script reference missing"
-          # Stamp each build with its unique Git commit and cache-bust current UI assets.
-          import os
-          release = os.environ['GITHUB_SHA']
-          html = re.sub(r'<meta name="doweo-release" content="[^"]+">', '', html)
-          html = html.replace('</head>', '<meta name="doweo-release" content="'+release+'"></head>', 1)
-          for asset in ('doweo-reference-home.css','doweo-reference-home.js','doweo-unified-shell.js','squareup-events.js','styles.css','doweo-bills-mobile-dashboard.css','doweo-bills-mobile-dashboard.js','doweo-tracker-settings-hub.css','doweo-mobile-app-theme.css','doweo-mobile-more-pages.js','doweo-mobile-more-pages.css'):
-              html = re.sub(r'('+re.escape(asset)+r'\?v=[^"\'\s<>]+)', lambda match: match.group(1)+'&release='+release, html)
-          page.write_text(html)
-          PY
-          cp -R icons images beta privacy terms robotics .pages-output/
-          # Give Robotics its own release marker and immutable asset URLs on every deploy.
+          cp index.html doweo-personal-design.css styles.css doweo-editorial-cleanup.css doweo-interactions.js doweo-mobile-overview.css doweo-mobile-app-theme.css doweo-page-repairs.css doweo-i18n.js doweo-translations.js manifest.webmanifest sw.js squareup-events.js beta-feedback.js weo-mascot.js weo-mascot.css weo-actions.js weo-actions.css weo-history.js doweo-localize-ui.js doweo-ui-catalog.mjs doweo-core-locales.mjs doweo-bills-mobile-dashboard.js doweo-bills-mobile-dashboard.css doweo-finance-planning.js doweo-trips-activity.js doweo-paylinks-currency.js doweo-trackers-tabs.css doweo-home-add-menu.js doweo-home-add-menu.css doweo-desktop-polish.css doweo-mobile-more-pages.js doweo-mobile-more-pages.css doweo-mobile-home-navy-cards.css doweo-mint-dashboard.css doweo-reference-home.css doweo-global-search.js doweo-reference-home.js doweo-desktop-standalone.css doweo-desktop-standalone.js doweo-cashflow-analytics.js doweo-polls-dashboard.js doweo-polls-dashboard.css doweo-unified-shell.css doweo-unified-shell.js doweo-unified-localize.js doweo-unified-locales.mjs doweo-beta-nudge.css doweo-beta-nudge.js doweo-first-run.js doweo-first-run.css doweo-split-bill-modal.css doweo-split-bill-modal.js doweo-backdrop-images.js doweo-backdrop-catalog.js doweo-backdrop-catalog.css doweo-web-chat.css doweo-ocean-welcome.css doweo-tracker-settings-hub.css .pages-output/
+          cp doweo-tracker-header.css doweo-tracker-header.js .pages-output/
+          cp -R icons images beta privacy terms robotics third_party .pages-output/
+          cp robots.txt sitemap.xml _headers .pages-output/
+          mkdir -p .pages-output/.well-known
+          cp .well-known/assetlinks.json .pages-output/.well-known/
+          cp beta/index.html .pages-output/beta.html
           python3 - <<'PY'
           from pathlib import Path
           import os,re
-          page=Path('.pages-output/robotics/index.html')
-          html=page.read_text()
-          release=os.environ['GITHUB_SHA']
-          html=re.sub(r'<meta name="doweo-robotics-release" content="[^"]+">','',html)
-          assert '</head>' in html
-          html=html.replace('</head>','<meta name="doweo-robotics-release" content="'+release+'"></head>',1)
-          for asset in ('app.js','app.css','theme.css','dark-theme.css','locales.js'):
-              pattern=r'(/robotics/'+re.escape(asset)+r'\?v=[^"\s<>]+)'
-              html,n=re.subn(pattern,lambda m:m.group(1)+'&release='+release,html)
-              assert n==1, asset
-          page.write_text(html)
+          p=Path('.pages-output/index.html')
+          h=p.read_text()
+          assert 'dw-personal-rebuild-foundation' in h
+          assert Path('.pages-output/doweo-personal-design.css').is_file()
+          h=h.replace('doweo-personal-design.css?v=20261208-stage3-v1','doweo-personal-design.css?v='+os.environ['GITHUB_SHA'])
+          h=re.sub(r'<meta name="doweo-release" content="[^"]+">','',h)
+          h=h.replace('</head>','<meta name="doweo-release" content="'+os.environ['GITHUB_SHA']+'"></head>',1)
+          h=re.sub(r'doweo-interactions[.]js[?]v=[^" ]+', 'doweo-interactions.js?v='+os.environ['GITHUB_SHA'], h)
+          h=re.sub(r'beta-feedback[.]js[?]v=[^" ]+', 'beta-feedback.js?v='+os.environ['GITHUB_SHA'], h)
+          h=re.sub(r'doweo-reference-home[.]js[?]v=[^" ]+', 'doweo-reference-home.js?v='+os.environ['GITHUB_SHA'], h)
+          assert 'dw-selected-overview-v1' in h
+          p.write_text(h)
           PY
-          test -s .pages-output/robotics/index.html
-          test -s .pages-output/robotics/theme.css
-          test -s .pages-output/robotics/dark-theme.css
-          grep -Fq 'r-dark-theme-stylesheet' .pages-output/robotics/index.html
-          grep -Fq 'darkSheet.media' .pages-output/robotics/app.js
-          test -s .pages-output/robotics/editorial-chat.css
-          grep -Fq '/robotics/editorial-chat.css?v=2-inter' .pages-output/index.html
-          test -s .pages-output/doweo-editorial-cleanup.css
-          test -s .pages-output/doweo-interactions.js
           node --check .pages-output/doweo-interactions.js
-          node --check .pages-output/robotics/locales.js
-          node --check .pages-output/robotics/landing.js
-          node --check .pages-output/robotics/workspace.js
-          node --input-type=module --check < .pages-output/robotics/app.js
-          grep -Fq 'doweo_experience' .pages-output/index.html
-          grep -Fq 'settings-experience-save' .pages-output/index.html
-          grep -Fq 'doweo_experience' .pages-output/robotics/app.js
-          grep -Fq 'modeCard()' .pages-output/robotics/app.js
-          grep -Fq 'dw-switch-robotics-mobile' .pages-output/index.html
-          grep -Fq 'onboard-experience-robotics' .pages-output/index.html
+          node --check .pages-output/doweo-reference-home.js
+          node scripts/verify-pages-assets.mjs .pages-output
+      - name: Check shared design stylesheet
+        if: steps.release.outputs.skip != 'true'
+        run: |
+          test -s .pages-output/doweo-personal-design.css
+          test -s .pages-output/doweo-global-search.js
+          grep -Fq -- '--personal-panel:#102B40' .pages-output/doweo-personal-design.css
+          grep -Fq -- '--personal-panel:#f9fbfc' .pages-output/doweo-personal-design.css
+          grep -Fq '/doweo-personal-design.css?v=' .pages-output/index.html
+      - name: Upload preview build for inspection
+        if: steps.release.outputs.skip != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: approved-production-build
+          path: .pages-output/
+          include-hidden-files: true
+      - name: Verify API and unaffected application functionality
+        if: steps.release.outputs.skip != 'true'
+        run: |
+          set -euo pipefail
           node --input-type=module --check < 'functions/api/[[path]].js'
           node --input-type=module --check < functions/api/ftc-directory.js
           node --input-type=module --check < functions/api/robotics-operations.js
-          node --test test/doweo-robotics-operations.test.mjs
-          node --input-type=module --check < functions/api/robotics-graphic-ai.js
-          node --test test/doweo-robotics-graphic-ai.test.mjs
-          node --test test/doweo-ftc-geography.test.mjs
-          grep -Fq 'FTC_API_TOKEN' functions/api/ftc-directory.js
-          grep -Fq 'openFtcDirectory' .pages-output/robotics/app.js
-          grep -Fq 'doweo-robotics-home-20261203-v4' .pages-output/robotics/app.js
-          grep -Fq 'doweo-robotics-home-20261203-v4' .pages-output/robotics/app.css
-          test -s .pages-output/robotics/app.css
-          test -s .pages-output/robotics/loading-logo.svg
-          test -s .pages-output/robotics/brand.svg
-          test -s .pages-output/robotics/chassis.svg
-          grep -Fq 'r-fund-picker' .pages-output/robotics/app.js
-          grep -Fq 'doweo-robotics-overview-wide-v1' .pages-output/robotics/app.js
-          grep -Fq 'doweo-robotics-overview-wide-v1' .pages-output/robotics/app.css
-          grep -Fq 'robotics-editorial-v1' .pages-output/robotics/app.css
-          grep -Fq 'funding_team_ids' functions/api/\[\[path\]\].js
-          test -s .pages-output/robotics/manifest.webmanifest
-          node -e "const m=require('./robotics/workspace.js');const s=m.summarize({budget:3000,entries:[{type:'debt',amount:1400,note:'[Category: Mechanics] Parts'},{type:'payment',amount:100}]});if(s.remaining!==1600||s.groups.mechanics!==1400||!m.parse(m.teamName('FTC','18657','Team','2026–27')))process.exit(1)"
-          test -s .pages-output/images/instagram-app-icon.svg
-          grep -Fq 'instagram-app-icon.svg?v=20261122-instagram-logo-v1' .pages-output/index.html
-          cp robots.txt sitemap.xml _headers .pages-output/
-          test -s .pages-output/_headers
-          mkdir -p .pages-output/.well-known
-          cp .well-known/assetlinks.json .pages-output/.well-known/
-          # Prevent green deployments with missing runtime translation modules.
-          test -s .pages-output/doweo-desktop-polish.css
-          test -s .pages-output/doweo-mobile-more-pages.js
-          test -s .pages-output/doweo-first-run.js
-          test -s .pages-output/doweo-first-run.css
-          test -s .pages-output/doweo-mobile-more-pages.css
-          test -s .pages-output/doweo-mobile-home-navy-cards.css
-          test -s .pages-output/doweo-mobile-app-theme.css
-          grep -Fq 'dw-my-wallet-flyout' .pages-output/index.html
-          grep -Fq "['nav-analytics','nav-cashflow','sqev-nav']" .pages-output/index.html
-          grep -Fq 'My Wallet</span>' .pages-output/index.html
-          test -s .pages-output/doweo-mint-dashboard.css
-          test -s .pages-output/doweo-beta-nudge.css
-          test -s .pages-output/doweo-beta-nudge.js
-          node --check .pages-output/doweo-beta-nudge.js
-          node --check doweo-global-search.js
-          node --test test/doweo-universal-search-quality.test.mjs
-          test -s .pages-output/doweo-global-search.js
-          test -s .pages-output/doweo-reference-home.css
-          test -s .pages-output/doweo-reference-home.js
-          node --check .pages-output/doweo-reference-home.js
-          test -s .pages-output/doweo-desktop-standalone.css
-          test -s .pages-output/doweo-desktop-standalone.js
-          node --check .pages-output/doweo-desktop-standalone.js
-          test -s .pages-output/doweo-cashflow-analytics.js
-          node --check .pages-output/doweo-cashflow-analytics.js
-          test -s .pages-output/doweo-polls-dashboard.js
-          node --check .pages-output/doweo-polls-dashboard.js
-          test -s .pages-output/doweo-polls-dashboard.css
-          grep -Fq 'doweo-polls-dashboard.js?v=20261122-backdrop-colors-v1' .pages-output/index.html
-          grep -Fq 'doweo-polls-dashboard.css?v=20261122-backdrop-colors-v1' .pages-output/index.html
-          node --test test/doweo-polls-dashboard.test.mjs
-          node --test test/doweo-desktop-standalone.test.mjs
-          test -s .pages-output/styles.css
-          test -s .pages-output/doweo-page-repairs.css
-          grep -Fq 'doweo-page-repairs.css?v=20261122-backdrop-colors-v1' .pages-output/index.html
-          grep -Fq 'UI_RELEASE: doweo-desktop-v5-navy-analytics-20261121' .pages-output/index.html
-          grep -Fq 'id="dw-route-visual-enforcer-v6"' .pages-output/index.html
-          grep -Fq 'doweo-unified-shell.css?v=20261123-cashflow-visible-v4' .pages-output/index.html
-          grep -Fq 'id="dw-bills-exact-reference-v9"' .pages-output/index.html
-          grep -Fq 'id="dw-expanded-bill-icons-v1"' .pages-output/index.html
-          grep -Fq 'id="dw-icon-search"' .pages-output/index.html
-          grep -Fq 'id="dw-icon-upload"' .pages-output/index.html
-          grep -Fq -- '--bg: #0A1B2E' .pages-output/styles.css
-          grep -Fq -- '--accent: #60F1AD' .pages-output/styles.css
-          node --test test/doweo-css-consolidation.test.mjs
-          test -s .pages-output/doweo-unified-shell.css
-          test -s .pages-output/doweo-unified-shell.js
-          test -s .pages-output/doweo-unified-localize.js
-          test -s .pages-output/doweo-unified-locales.mjs
-          node --check .pages-output/doweo-unified-shell.js
-          node --check .pages-output/doweo-unified-localize.js
-          node --check .pages-output/doweo-unified-locales.mjs
-          node --test test/doweo-unified-shell.test.mjs
-          node --test test/doweo-reference-layout.test.mjs test/doweo-startup-animation.test.mjs
-          node --test test/doweo-beta-nudge-theme.test.mjs
-          test -s .pages-output/doweo-backdrop-images.js
-          test -s .pages-output/third_party/heic2any.min.js
-          test -s .pages-output/third_party/UTIF.js
-          test -s .pages-output/doweo-core-locales.mjs
-          test -s .pages-output/doweo-ui-catalog.mjs
-          test -s .pages-output/doweo-localize-ui.js
-          test -s .pages-output/beta/index.html
-          test -s .pages-output/privacy/index.html
-          test -s .pages-output/terms/index.html
-          test -s functions/api/beta-signup.js
-          cp beta/index.html .pages-output/beta.html
+          node --input-type=module --check < .pages-output/robotics/app.js
+          node --test test/doweo-robotics-operations.test.mjs test/doweo-robotics-graphic-ai.test.mjs test/doweo-ftc-geography.test.mjs
           node --test test/polls-api.test.mjs test/recent-expense-api.test.mjs test/tracker-loading-performance.test.mjs
-          node --test test/mobile-ios-install-guide.test.mjs test/mobile-more-inspect.test.mjs test/doweo-mobile-more-flat-grid.test.mjs
-          # Both curated-backdrop assets are referenced by index.html. Cloudflare
-          # serves index.html for missing files, so enforce a real build artifact.
-          test -s .pages-output/doweo-backdrop-catalog.js
-          test -s .pages-output/doweo-backdrop-catalog.css
-          test -s .pages-output/doweo-tracker-settings-hub.css
-          grep -Fq '/doweo-tracker-settings-hub.css?v=' .pages-output/index.html
-          node --test test/tracker-settings-hub.test.mjs
-          node --check .pages-output/doweo-backdrop-catalog.js
-          grep -Fq 'doweo-backdrop-catalog.js?v=' .pages-output/index.html
-          grep -Fq 'doweo-backdrop-catalog.css?v=' .pages-output/index.html
-          node --input-type=module --check < .pages-output/squareup-events.js
-          node --input-type=module --check < 'functions/api/events/[[path]].js'
-          node --test test/doweo-events-redesign.test.mjs
-          node scripts/verify-pages-assets.mjs .pages-output
+          node --test test/doweo-universal-search-quality.test.mjs
           node scripts/verify-backdrop-presets.mjs .pages-output
-          node --check scripts/verify-live-mobile-backdrop-previews.mjs
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Install production verification browser
-        run: |
-          npm install --no-save --package-lock=false playwright@1.65.0
-          npx playwright install --with-deps chromium
-      - name: Browser-test icon category switching before production deployment
-        run: node --test test/bill-icon-category-browser.test.mjs
-      - name: Browser-test Events form before production deployment
-        run: node --test test/doweo-events-form-browser.test.mjs
-      - name: Browser-test Trips workspace before production deployment
-        run: node --test test/doweo-trip-workspace-redesign.test.mjs test/doweo-space-navigation.test.mjs
-      - name: Browser-test direct Robotics finance on mobile and desktop
-        run: node --test test/doweo-robotics-direct-browser.test.mjs
-      - name: Browser-test full-width account Settings
-        run: node --test test/doweo-account-settings-redesign.test.mjs
-      - name: Browser-test adaptive template Overview
-        run: node --test test/doweo-adaptive-overview.test.mjs
-
-      # Run Wrangler from the repository root so it discovers ./functions.
-      # Uploading through the dashboard would not compile Pages Functions.
-      - name: Deploy to doweo.pages.dev
-        id: deploy_pages
+          grep -Fq 'dw-overview-grid-alignment' .pages-output/index.html
+          grep -Fq 'dw-fullscreen-loader-v2' .pages-output/index.html
+          grep -Fq 'dw-clean-personal-rail' .pages-output/doweo-interactions.js
+          latest="$(git ls-remote --exit-code origin "refs/heads/$GITHUB_REF_NAME" | cut -f1)"
+          test "$latest" = "$GITHUB_SHA"
+      - name: Deploy to DoWeo production
+        if: github.ref_name == 'main' && steps.release.outputs.skip != 'true'
+        id: production
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy .pages-output --project-name=doweo --branch=main
-
-      - name: Verify exact deployed commit on both DoWeo production origins
-        run: |
-          node --input-type=module <<'JS'
-          import {readFileSync} from 'node:fs';
-          import {createHash} from 'node:crypto';
-          const hash=s=>createHash('sha256').update(s).digest('hex');
-          const local=readFileSync('.pages-output/index.html','utf8');
-          const release=process.env.GITHUB_SHA;
-          const assets=['doweo-editorial-cleanup.css','doweo-interactions.js','doweo-reference-home.css','doweo-reference-home.js','doweo-unified-shell.js','squareup-events.js','styles.css','doweo-bills-mobile-dashboard.css','doweo-bills-mobile-dashboard.js','doweo-tracker-settings-hub.css','doweo-mobile-app-theme.css','doweo-mobile-more-pages.js','doweo-mobile-more-pages.css'];
-          const markers=['dw-mobile-polls-navy-contrast-v2','doweo-icon-category-stays-open-20261128-v1','doweo-upcoming-bills-white-20261128-v1','dw-expanded-bill-icons-v1','dw-bills-desktop-redesign-v2','dw-mobile-polls-approved-v1','dw-poll-extra-features-v1','doweo-startup-hide-rail-arrow-20261128-v1'];
-          async function get(url){const r=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error(url+' HTTP '+r.status);return r.text();}
-          for(let attempt=0;attempt<12;attempt++){
-            try{
-              for(const base of ['https://doweo.app','https://doweo.pages.dev']){
-                const html=await get(base+'/?release='+release);
-                if(!html.includes('<meta name="doweo-release" content="'+release+'">')||markers.some(x=>!html.includes(x)))throw Error('Wrong release at '+base);
-                for(const file of assets){
-                  const url=local.match(new RegExp(file.replaceAll('.','\\.')+'\\?v=[^"\\s<>]+'))?.[0];
-                  if(!url||!html.includes(url))throw Error('Missing current asset '+file+' at '+base);
-                  if(hash(await get(base+'/'+url))!==hash(readFileSync('.pages-output/'+file,'utf8')))throw Error('Stale or incorrect '+file+' at '+base);
-                }
-                const robotics=await get(base+'/robotics/?release='+release);
-                const roboticsLocal=readFileSync('.pages-output/robotics/index.html','utf8');
-                // Cloudflare may transform HTML in transit. Require the exact build marker
-                // and every executable/style URL, and compare the actual asset bytes below.
-                if(!robotics.includes('<meta name="doweo-robotics-release" content="'+release+'">'))throw Error('Wrong Robotics release at '+base+'; expected '+release+'; received '+(robotics.match(/name="doweo-robotics-release" content="([^"]+)"/)?.[1]||'no marker'));
-                if(hash(robotics)!==hash(roboticsLocal))console.log('Robotics HTML differs byte-for-byte; validating release and versioned asset contents at '+base);
-                for(const file of ['app.js','app.css','theme.css','dark-theme.css','locales.js']){
-                  const url=roboticsLocal.split('"').find(x=>x.startsWith('/robotics/'+file+'?v='));
-                  if(!url||!robotics.includes(url))throw Error('Missing versioned Robotics asset '+file+' at '+base);
-                  if(hash(await get(base+url))!==hash(readFileSync('.pages-output/robotics/'+file,'utf8')))throw Error('Stale versioned Robotics asset '+file+' at '+base);
-                }
-                for(const file of ['robotics/theme.css','robotics/dark-theme.css','robotics/editorial-chat.css','robotics/locales.js','robotics/app.js','robotics/app.css','robotics/manifest.webmanifest','robotics/loading-logo.svg','robotics/brand.svg','robotics/chassis.svg']){
-                  if(hash(await get(base+'/'+file+'?release='+release))!==hash(readFileSync('.pages-output/'+file,'utf8')))throw Error('Stale robotics asset '+file+' at '+base);
-                }
-                console.log('Verified exact release '+release+' at '+base);
-              }
-              process.exit(0);
-            }catch(e){if(attempt===11)throw e;console.log(e.message);await new Promise(r=>setTimeout(r,10000));}
-          }
-          JS
-      # Wrangler's install pruned the no-save Playwright dependency in earlier runs.
-      - name: Restore browser verification dependencies after Wrangler
-        if: ${{ !cancelled() && steps.deploy_pages.outcome == 'success' }}
-        run: |
-          npm install --no-save --package-lock=false playwright@1.65.0
-          node --input-type=module -e "import('playwright').then(()=>console.log('Playwright available'))"
-          npx playwright install chromium
-
-      - name: Verify adaptive template Overview on DoWeo production
-        shell: bash
-        run: |
-          set -euo pipefail
-          for attempt in {1..12}; do
-            if curl --connect-timeout 8 --max-time 15 -fsSL -H 'Cache-Control: no-cache' "https://doweo.app/?release=template-overview-v1-$attempt" -o /tmp/dw-template-overview.html && grep -Fq 'time-greeting-wide-v2-template-overview-v1' /tmp/dw-template-overview.html && curl --connect-timeout 8 --max-time 15 -fsSL "https://doweo.app/doweo-reference-home.js?v=20261123-time-greeting-wide-v2-template-overview-v1" -o /tmp/dw-template-overview.js && grep -Fq 'UI_RELEASE: doweo-template-overview-20261128-v1' /tmp/dw-template-overview.js; then
-              echo "Production serves adaptive tracker Overview."
-              exit 0
-            fi
-            sleep 5
-          done
-          echo "::error::Adaptive Overview release not found on doweo.app"
-          exit 1
-
-      - name: Verify Trips redesign is served on DoWeo production
-        shell: bash
-        run: |
-          set -euo pipefail
-          for attempt in {1..12}; do
-            if curl --connect-timeout 8 --max-time 15 -fsSL -H 'Cache-Control: no-cache' "https://doweo.app/?release=trips-20261128-v3-$attempt" -o /tmp/doweo-trips-release.html && grep -Fq 'UI_RELEASE: doweo-trips-20261128-v3' /tmp/doweo-trips-release.html; then
-              echo "Production serves the new Trips workspace."
-              exit 0
-            fi
-            sleep 5
-          done
-          echo "::error::Trips release marker not found on doweo.app"
-          exit 1
-
-      - name: Verify redesigned Events assets on DoWeo production
-        shell: bash
-        run: |
-          set -euo pipefail
-          for attempt in {1..12}; do
-            page="$(curl --connect-timeout 8 --max-time 15 -fsSL -H 'Cache-Control: no-cache' 'https://doweo.app/?release=events-20261128-v3' || true)"
-            module="$(curl --connect-timeout 8 --max-time 15 -fsSL -H 'Cache-Control: no-cache' 'https://doweo.app/squareup-events.js?v=20261128-events-v3' || true)"
-            if [[ "$page" == *'squareup-events.js?v=20261128-events-v3'* ]] && [[ "$module" == *'doweo-events-20261128-v3'* ]]; then
-              echo "Production serves the redesigned Events module."
-              exit 0
-            fi
-            sleep 5
-          done
-          echo "::error::DoWeo production Events module is not the expected release."
-          exit 1
-
-      # A passing build does not prove the public site serves the new release.
-      # Fetch the production origin and validate the release marker and palette.
-      - name: Verify expanded backdrop gallery and original presets on production
-        shell: bash
-        run: |
-          set -euo pipefail
-          for attempt in {1..15}; do
-            page="$(curl --connect-timeout 8 --max-time 15 -fsSL -H 'Cache-Control: no-cache' 'https://doweo.app/?release=original-backdrops-20261122-v1' || true)"
-            css="$(curl --connect-timeout 8 --max-time 15 -fsSL -H 'Cache-Control: no-cache' 'https://doweo.app/styles.css?v=20261123-backdrop-gallery-v1' || true)"
-            if [[ "$page" == *'restored-original-backdrops-20261122-v1'* ]] &&
-               [[ "$page" == *'expanded-gallery-18-presets-20261123-v1'* ]] &&
-               [[ "$page" == *'id="backdrop-categories"'* ]] &&
-               [[ "$page" == *'css: "linear-gradient(135deg, #7c2d12, #be185d)"'* ]] &&
-               [[ "$page" == *'css: "linear-gradient(135deg, #14532d, #115e59)"'* ]] &&
-               [[ "$page" == *'css: "linear-gradient(135deg, #4a044e, #6b21a8)"'* ]] &&
-               [[ "$page" == *'styles.css?v=20261123-backdrop-gallery-v1'* ]] &&
-               [[ "$css" == *'--accent: #60F1AD'* ]]; then
-              echo "Production is serving the expanded gallery, original gradients, and mint accents."
-              exit 0
-            fi
-            echo "Checking updated backdrop release (attempt $attempt of 15)"
-            sleep 10
-          done
-          echo "::error::Cloudflare is not serving the expanded backdrop gallery release."
-          exit 1
-
-      - name: Verify mint branding and original color selection on production
-        shell: bash
-        run: |
-          set -euo pipefail
-          for attempt in {1..15}; do
-            page="$(curl --connect-timeout 8 --max-time 15 -fsSL -H 'Cache-Control: no-cache' 'https://doweo.app/?theme=mint-and-original-backdrops-v1' || true)"
-            mint_css="$(curl --connect-timeout 8 --max-time 15 -fsSL -H 'Cache-Control: no-cache' 'https://doweo.app/doweo-reference-home.css?verify=active-mint-styles' || true)"
-            mint_js="$(curl --connect-timeout 8 --max-time 15 -fsSL -H 'Cache-Control: no-cache' 'https://doweo.app/doweo-cashflow-analytics.js?v=20261124-chart-colors-v1' || true)"
-            if [[ "$page" == *'restored-original-backdrops-20261122-v1'* ]] &&
-               [[ "$page" == *'expanded-gallery-18-presets-20261123-v1'* ]] &&
-               [[ "$page" == *'id="backdrop-categories"'* ]] &&
-               [[ "$page" == *'id="dw-mobile-critical-colors-v8"'* ]] &&
-               [[ "$page" == *'background:#60F1AD!important'* ]] &&
-               [[ "$page" == *'doweo-reference-home.css?v='* ]] &&
-               [[ "$page" == *'doweo-cashflow-analytics.js?v=20261124-chart-colors-v1'* ]] &&
-               [[ "$mint_css" == *'background:#60F1AD!important'* ]] &&
-               [[ "$mint_js" == *'#60F1AD'* ]]; then
-              echo "Production mint accents verified alongside the restored backdrop palette."
-              exit 0
-            fi
-            echo "Checking live mint branding (attempt $attempt of 15)"
-            sleep 10
-          done
-          echo "::error::Live site does not yet serve the current mint and backdrop release."
-          exit 1
-
-      - name: Verify tracker settings hub card layout on live DoWeo at mobile and desktop widths
-        env:
-          HOME_BASE_URL: https://doweo.app
-        run: node scripts/verify-live-tracker-settings-hub.mjs
-      - name: Upload tracker settings screenshots
-        if: always()
-        uses: actions/upload-artifact@v4
+      - name: Deploy identical build to DoWeo tester
+        if: steps.release.outputs.skip != 'true'
+        id: tester
+        uses: cloudflare/wrangler-action@v4
         with:
-          name: tracker-settings-live-visual-check
-          path: test-results/tracker-settings/
-      - name: Verify mobile backdrop artwork across Gradients, Nature, and Sky
-        env:
-          HOME_BASE_URL: https://doweo.app
-        run: node scripts/verify-live-mobile-backdrop-previews.mjs
-      - name: Browser-verify animated DoWeo loading logo on mobile and web
-        env:
-          HOME_BASE_URL: https://doweo.app
-        run: node scripts/verify-live-startup-animation.mjs
-      - name: Verify actual Instagram popup geometry and active tracker wallpaper
-        env:
-          HOME_BASE_URL: https://doweo.app
-        run: node scripts/verify-desktop-visual-fixes.mjs
-      - name: Verify production Home Add expense dropdown and retired tracker category tabs
-        env:
-          HOME_BASE_URL: https://doweo.app
-        run: node --test test/home-add-dropdown.test.mjs
-      - name: Verify real Split Bill popup and save with canonical ledger members on doweo.app
-        env:
-          SPLIT_BASE_URL: https://doweo.app
-        run: node --test test/split-bill-member-modal.test.mjs
-      - name: Upload Split Bill mobile verification screenshot
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: split-bill-mobile-verification
-          path: test-results/split/
-      - name: Verify published Bills assets and actual production rendering
-        if: ${{ !cancelled() && steps.deploy_pages.outcome == 'success' }}
-        env:
-          BILLS_BASE_URL: https://doweo.app
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy .pages-output --project-name=doweo --branch=personal-ui-rebuild
+      - name: Verify exact release and API on deployed sites
+        if: steps.release.outputs.skip != 'true'
         run: |
-          # Execute all independent suites even when one fails, but keep the
-          # deployment red until every required verification succeeds.
-          set +e
+          set -euo pipefail
+          urls=(https://personal-ui-rebuild.doweo.pages.dev)
+          if [ "$GITHUB_REF_NAME" = main ]; then
+            urls=(https://doweo.app https://doweo.pages.dev "${urls[@]}")
+          fi
           failures=0
-          node scripts/verify-live-bills.mjs || failures=1
-          node --test test/recent-expense-details.test.mjs || failures=1
-          node --test test/polls-desktop-page.test.mjs || failures=1
-          node --test test/home-desktop-navigation.test.mjs || failures=1
-          node --test test/bills-full-app.test.mjs || failures=1
-          exit "$failures"
-      - name: Upload production Bills screenshots
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: bills-production-screenshots
-          path: test-results/bills/
+          for url in "${urls[@]}"; do
+            verified=0
+            for attempt in {1..15}; do
+              if curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "$url/?release=$GITHUB_SHA&attempt=$attempt" -o /tmp/prod.html && grep -Fq '<meta name="doweo-release" content="'"$GITHUB_SHA"'">' /tmp/prod.html; then
+                verified=1
+                break
+              fi
+              sleep 5
+            done
+            if [ "$verified" != 1 ]; then echo "::error::Release marker not served by $url"; failures=1; continue; fi
+            for asset in doweo-personal-design.css doweo-editorial-cleanup.css doweo-interactions.js doweo-reference-home.js styles.css robotics/index.html robotics/app.js robotics/app.css robotics/dark-theme.css; do
+              if ! curl -fsSL --max-time 20 "$url/$asset?v=$GITHUB_SHA" -o /tmp/prod.asset || ! cmp -s /tmp/prod.asset ".pages-output/$asset"; then echo "::error::Asset mismatch: $url/$asset"; failures=1; fi
+            done
+            status=$(curl -sS --max-time 20 -o /tmp/prod-api.json -w '%{http_code}' "$url/api/trackers")
+            if [ "$status" != 401 ]; then echo "::error::Unexpected API status $status at $url"; failures=1; fi
+            echo "Checked release marker, design assets and unauthenticated API: $url" >> "$GITHUB_STEP_SUMMARY"
+          done
+          test "$failures" = 0

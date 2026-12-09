@@ -11,22 +11,50 @@ html body #sq-startup-overlay .dw-load-wordmark{font:650 42px/1.1 Inter,system-u
 html body #sq-startup-overlay .dw-load-message{font:400 15px/1.4 Inter,system-ui,sans-serif!important;color:#abc6d7!important;}
 html body #sq-startup-overlay .dw-load-progress{width:min(260px,70vw);height:5px;background:#294653;border-radius:8px;overflow:hidden;margin-top:15px;}
 html body #sq-startup-overlay .dw-load-progress i{display:block;width:40%;height:100%;background:#60f1ad;border-radius:8px;animation:dwLoaderProgress 1.15s ease-in-out infinite;}
-html body #sq-startup-overlay .dw-load-waves{position:absolute;inset:auto -8% -8% -8%;height:55%;pointer-events:none;z-index:0;overflow:hidden;}
-html body #sq-startup-overlay .dw-load-waves svg{width:100%;height:100%;overflow:visible;}
-html body #sq-startup-overlay .dw-load-waves path{transform-origin:center bottom;animation:dwLoaderWave 2.4s ease-in-out infinite alternate;will-change:transform;}
-html body #sq-startup-overlay .dw-load-waves path:nth-child(2){animation-duration:2.9s;animation-delay:-1.3s;}
-html body #sq-startup-overlay .dw-load-waves path:nth-child(3){animation-duration:3.3s;animation-delay:-.7s;}
-@keyframes dwLoaderWave{from{transform:translate3d(-4%,4%,0) scale(1.12,1.03)}to{transform:translate3d(4%,-8%,0) scale(1.12,1.18)}}
-@keyframes dwLoaderProgress{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+html body #sq-startup-overlay .dw-load-waves{position:absolute;inset:auto -12% -9%;height:58%;pointer-events:none;z-index:0;overflow:visible;}
+html body #sq-startup-overlay .dw-load-waves svg{position:absolute;inset:0;width:100%;height:100%;transform-origin:center bottom;animation:dwLoaderWave 4.2s ease-in-out infinite alternate;will-change:transform;backface-visibility:hidden;}
+html body #sq-startup-overlay .dw-load-waves svg:nth-child(2){animation-duration:5.1s;animation-delay:-2s;}
+html body #sq-startup-overlay .dw-load-waves svg:nth-child(3){animation-duration:5.8s;animation-delay:-1s;}
+@keyframes dwLoaderWave{from{transform:translate3d(-3%,2%,0) scale(1.08,1.04)}to{transform:translate3d(3%,-5%,0) scale(1.08,1.13)}}
+@keyframes dwLoaderProgress{0%{transform:translate3d(-105%,0,0)}100%{transform:translate3d(255%,0,0)}}
 @keyframes dwLoaderEnter{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){html body #sq-startup-overlay :is(.doweo-loading-logo,.dw-load-progress i,.dw-load-waves svg,.dw-load-waves path){animation:none!important;}}
 }
-</style><style id="dw-overview-grid-alignment">
+</style><style id="dw-compact-finance-v2">
+@layer dwCompactFinance {
+@media(min-width:901px){
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home>:is(.dw-ref-stats,.dw-ref-chart){box-sizing:border-box!important;height:220px!important;min-height:220px!important;max-height:220px!important;padding:14px 18px!important;margin:0!important;overflow:hidden!important;}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-stat{min-height:0!important;padding-block:5px!important;gap:4px!important;}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-stat-detail{line-height:1.25!important;margin:0!important;}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-chart{display:flex!important;flex-direction:column!important;gap:6px!important;}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-chart-body{display:grid!important;grid-template-rows:auto minmax(0,1fr) auto!important;gap:5px!important;flex:1 1 0!important;min-height:0!important;height:auto!important;}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-chart-summary{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:6px!important;margin:0!important;padding:0!important;min-height:0!important;font-size:11px!important;color:var(--personal-muted)!important;}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-chart-net{display:flex!important;gap:6px!important;align-items:center!important;background:transparent!important;color:var(--personal-muted)!important;padding:0!important;}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-month-chart{position:relative!important;display:grid!important;grid-template-columns:1fr!important;grid-template-rows:1fr!important;min-height:0!important;height:100%!important;max-height:none!important;padding:0 0 17px 0!important;margin:0!important;}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-chart-grid{position:absolute!important;inset:0 0 17px!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important;height:auto!important;}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-chart-gridline{display:flex!important;align-items:center!important;gap:7px!important;height:0!important;font-size:10px!important;color:var(--personal-muted)!important;}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-chart-gridline span{width:37px!important;flex:0 0 37px!important;text-align:right!important;color:var(--personal-muted)!important;}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-chart-gridline i{flex:1!important;border:0!important;border-top:1px solid var(--hybrid-edge)!important;}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-chart-months{position:absolute!important;inset:0 0 17px 44px!important;display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:4px!important;height:auto!important;}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-chart-month{position:relative!important;display:block!important;height:100%!important;min-height:0!important;padding:0!important;}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-chart-tracks{display:flex!important;justify-content:center!important;align-items:flex-end!important;gap:4px!important;height:100%!important;min-height:0!important;}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-chart-track{display:flex!important;align-items:flex-end!important;height:100%!important;width:clamp(5px,1.3vw,18px)!important;}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-chart-bar{width:100%!important;min-height:0!important;border-radius:4px 4px 0 0!important;}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-bar-income{background:var(--personal-accent)!important;}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-bar-expense{background:#7799af!important;}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-chart-month small{position:absolute!important;top:100%!important;left:0!important;right:0!important;text-align:center!important;font-size:10px!important;color:var(--personal-muted)!important;margin:3px 0 0!important;}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-empty-month{display:none!important;}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-chart-legend{display:flex!important;align-items:center!important;justify-content:center!important;gap:14px!important;margin:0!important;padding:0!important;font-size:10px!important;color:var(--personal-muted)!important;position:static!important;}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-chart-empty{grid-row:1/-1!important;align-self:center!important;min-height:0!important;padding:8px!important;}
+}
+}
+</style>
+<style id="dw-overview-grid-alignment">
 @layer dwOverviewAlignment {
 @media(min-width:901px){
 html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home:not([data-tracker-overview="trip"]):not([data-tracker-overview="household"]){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:20px!important;align-items:stretch!important;}
 html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home>.dw-ref-intro{margin:0!important;padding:0!important;}
-html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home>:is(.dw-ref-stats,.dw-ref-chart){box-sizing:border-box!important;align-self:stretch!important;justify-self:stretch!important;width:100%!important;max-width:none!important;height:auto!important;min-height:210px!important;max-height:none!important;margin:0!important;padding:20px!important;border-radius:14px!important;}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home>:is(.dw-ref-stats,.dw-ref-chart){box-sizing:border-box!important;align-self:stretch!important;justify-self:stretch!important;width:100%!important;max-width:none!important;height:220px!important;min-height:220px!important;max-height:220px!important;margin:0!important;padding:14px 18px!important;border-radius:14px!important;}
 html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-chart-body{flex:1 1 auto!important;min-height:0!important;}
 html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home #dw-ref-trackers{margin:0!important;padding:0!important;}
 html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-lower{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:20px!important;align-items:stretch!important;margin:0!important;}
@@ -36,6 +64,9 @@ html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home :is(.dw-ref-tracker-
 }
 @media(min-width:901px) and (max-width:1150px){html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-tracker-tile{flex-basis:calc((100% - 20px)/2)!important;}}
 }
+</style>
+<style id="dw-members-route-isolation">
+html body:not(.dw-robotics) #tracker-dashboard:not(.sq-tab-overview) > #dw-ref-home { display:none!important; }
 </style>
 <style id="dw-hybrid-visual-v1">
 @layer dwHybridVisual {
@@ -49,7 +80,7 @@ html body:not(.dw-robotics) #dw-polls-page .dw-poll-dashboard-stat :is(strong,b,
 html body:not(.dw-robotics) #dw-polls-page #dw-polls-tracker-picker{background:var(--personal-panel)!important;border-color:var(--hybrid-edge)!important;}
 html body:not(.dw-robotics) #dw-polls-page #dw-polls-tracker-select{color:var(--personal-ink)!important;}
 @media(min-width:901px){
-html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home:not([data-tracker-overview="trip"]):not([data-tracker-overview="household"]){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:18px!important;}
+html body:not(.dw-robotics) #tracker-dashboard.sq-tab-overview #dw-ref-home:not([data-tracker-overview="trip"]):not([data-tracker-overview="household"]){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:18px!important;}
 html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home>:is(.dw-ref-intro,#dw-ref-trackers,.dw-ref-lower,.dw-home-context,.dw-personal-finance-heading){grid-column:1/-1!important;}
 html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-personal-finance-heading{display:none!important;}
 html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-intro{margin:0!important;}
@@ -1756,23 +1787,29 @@ html body #dw-household-create-dialog .dw-household-nav .dw-trip-create-feedback
  <path class="doweo-logo-trace doweo-logo-front" pathLength="1" d="M380 688 L535 500" stroke="url(#doweo-loader-front)" stroke-width="176"/>
  <path class="doweo-logo-trace doweo-logo-d" pathLength="1" d="M128 240 H616 C741 240 830 335 830 450 C830 549 758 652 669 700" stroke="#F3F8FC" stroke-width="130"/>
 </g></svg><strong class="dw-load-wordmark">DoWeo</strong><span class="dw-load-message">Loading your workspace…</span><div class="dw-load-progress" aria-hidden="true"><i></i></div></div>
-<div class="dw-load-waves" aria-hidden="true"><svg viewBox="0 0 1440 430" preserveAspectRatio="none"><path fill="#12374a" d="M0 170Q210 130 480 285T950 230T1440 65V430H0Z"/><path fill="#185653" opacity=".72" d="M0 380Q260 420 580 270T1040 100T1440 15V430H0Z"/><path fill="#0b2839" d="M0 410Q350 260 670 365T1440 140V430H0Z"/></svg></div></div>
+<div class="dw-load-waves" aria-hidden="true"><svg class="dw-wave-layer" viewBox="0 0 1440 430" preserveAspectRatio="none"><defs><linearGradient id="dw-wave-fill-0" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#153b4e"/><stop offset="1" stop-color="#0e2636"/></linearGradient></defs><path fill="url(#dw-wave-fill-0)" d="M0 210 C240 90 400 310 690 215 S1150 20 1440 95 V430 H0Z"/></svg><svg class="dw-wave-layer" viewBox="0 0 1440 430" preserveAspectRatio="none"><defs><linearGradient id="dw-wave-fill-1" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#216c66"/><stop offset="1" stop-color="#103c47"/></linearGradient></defs><path fill="url(#dw-wave-fill-1)" d="M0 365 C320 420 570 245 830 210 S1210 35 1440 5 V430 H0Z"/></svg><svg class="dw-wave-layer" viewBox="0 0 1440 430" preserveAspectRatio="none"><defs><linearGradient id="dw-wave-fill-2" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#123a4b"/><stop offset="1" stop-color="#091c2a"/></linearGradient></defs><path fill="url(#dw-wave-fill-2)" d="M0 380 C280 250 470 390 790 340 S1200 155 1440 195 V430 H0Z"/></svg></div></div>
 <script id="dw-startup-logo-controller">
-/* Never hold a ready app hostage to an animation. Only show subsequent
-   full-screen loaders when the request takes longer than a brief threshold. */
 (function(){
-  'use strict';
-  var firstLaunch=true,showTimer=null,sequence=0,started=performance.now(),hideTimer=null;
-  window.dwSetStartupScreen=function(loading){
-    var screen=document.getElementById('sq-startup-overlay');
-    if(!screen)return;
-    var ticket=++sequence;
-    if(showTimer!==null){clearTimeout(showTimer);showTimer=null;}
-    if(hideTimer!==null){clearTimeout(hideTimer);hideTimer=null;}
-    if(!loading){var remaining=firstLaunch&&!matchMedia('(prefers-reduced-motion:reduce)').matches?Math.max(0,850-(performance.now()-started)):0;firstLaunch=false;if(remaining){hideTimer=setTimeout(function(){if(ticket===sequence)screen.hidden=true;hideTimer=null;},remaining);}else screen.hidden=true;return;}
-    if(firstLaunch||!screen.hidden){screen.hidden=false;return;}
-    showTimer=setTimeout(function(){if(ticket===sequence)screen.hidden=false;showTimer=null;},250);
-  };
+ 'use strict';
+ let first=true,desired=true,showTimer=null,hideTimer=null,shownAt=performance.now();
+ const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const clear=()=>{clearTimeout(showTimer);clearTimeout(hideTimer);showTimer=hideTimer=null;};
+ window.dwSetStartupScreen=function(loading){
+  const screen=document.getElementById('sq-startup-overlay');if(!screen)return;
+  loading=Boolean(loading);
+  if(loading===desired && (loading?!screen.hidden||showTimer!==null:screen.hidden||hideTimer!==null))return;
+  desired=loading;clear();
+  if(loading){
+   if(!screen.hidden)return;
+   showTimer=setTimeout(()=>{showTimer=null;if(desired){shownAt=performance.now();screen.hidden=false;}},250);
+   return;
+  }
+  if(screen.hidden){first=false;return;}
+  const minimum=reduced()?0:first?850:450;
+  const remaining=Math.max(0,minimum-(performance.now()-shownAt));
+  const finish=()=>{hideTimer=null;if(!desired){screen.hidden=true;first=false;}};
+  if(remaining)hideTimer=setTimeout(finish,remaining);else finish();
+ };
 })();
 </script>
 <button type="button" id="guest-auth-button" hidden>Log in or create account</button>
@@ -1996,7 +2033,7 @@ html body #dw-household-create-dialog .dw-household-nav .dw-trip-create-feedback
     <div class="table-scroll" id="matrix"></div>
   </div>
 
-  <footer><button id="clear">Clear everything</button></footer>
+  <footer hidden style="display:none!important"><button id="clear" hidden tabindex="-1">Clear everything</button></footer>
   </div><!-- /tracker-dashboard -->
 
   <section id="analytics-page" aria-label="Spending analytics">
