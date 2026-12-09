@@ -3,9 +3,10 @@
 <head>
 <style id="dw-workspace-wallpaper-style">
 @layer dwWorkspaceWallpaper {
-html body[data-dw-wallpaper]:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading),html body[data-dw-wallpaper]:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) :is(#dw-desktop-overview-shade,#dw-mobile-spotify-shade,#dw-bills-backdrop-shade,#friends-page,#about-page,#trackers-page,#sq-bills-page,#sq-nextgen,#sqev-view,#dw-polls-page,#analytics-page,#settings-page,#notifications-page,#dw-chats){background-color:var(--dw-wall-base)!important;background-image:var(--dw-wall-art)!important;background-size:cover!important;background-position:center!important;}
+html body[data-dw-wallpaper]:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading),html body[data-dw-wallpaper]:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) :is(#dw-desktop-overview-shade,#dw-mobile-spotify-shade,#dw-bills-backdrop-shade,#friends-page,#about-page,#trackers-page,#sq-bills-page,#sq-nextgen,#sqev-view,#dw-polls-page,#analytics-page,#settings-page,#notifications-page,#dw-chats){background-color:var(--dw-wall-base)!important;background-image:var(--dw-wall-art)!important;background-size:var(--dw-wall-size,cover)!important;background-position:center!important;}
 html body[data-dw-wallpaper]:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) :is(#dw-desktop-overview-shade,#dw-mobile-spotify-shade,#dw-bills-backdrop-shade){opacity:1!important;}
 html body[data-dw-wallpaper]:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) .wrap{background-color:transparent!important;background-image:none!important;}
+html body:not(.dw-robotics) #settings-page #dw-workspace-background-panel{grid-column:1/-1!important;min-width:0!important;width:100%!important;box-sizing:border-box!important;}
 }
 </style>
 <style id="dw-mercury-mobile-pages-v5">
@@ -3790,45 +3791,93 @@ function closeAuth() {
 // Personal appearance is independent of Robotics and scoped to the signed-in account.
 
 // Personal appearance is account-local, independent of shared tracker wallpaper.
-const DW_WALLS={
- default:['Original','#181923','#f6f6f9'],
- graphite:['Graphite','#17191e','#eef0f3'],
- midnight:['Midnight','#101a2a','#eaf0fa','#24334c','#d4e1f6'],
- violet:['Lavender dusk','#1b182a','#f2eef9','#382b50','#e3d9f6'],
- ocean:['Ocean','#101e28','#e9f4f5','#21434e','#cfe9ed'],
- forest:['Evergreen','#14221f','#edf4ef','#304b3d','#d4e9dc'],
- slate:['Slate','#202630','#e8edf3'],
- glow:['Aurora','#181923','#f5f3fa','#35304b','#e4daf4','#1d3b3d','#d6ebe5']
-};
-function dwWallPalette(key,mode){
- const x=DW_WALLS[key]||DW_WALLS.default,i=mode==='light'?2:1;
- return [x[i],x[i+2]?'radial-gradient(ellipse at 90% 0%,'+x[i+2]+' 0%,transparent 70%)'+(x[i+4]?',radial-gradient(ellipse at 0% 100%,'+x[i+4]+' 0%,transparent 65%)':''):'none'];
+const DW_WALLS=Object.create(null);
+const DW_WALL_GROUPS=[['nature','Nature'],['patterns','Patterns'],['gradients','Gradients'],['solid','Solid colors']];
+function dwWallAdd(id,label,group,dark,light,artDark='none',artLight=artDark,size='cover'){DW_WALLS[id]={label,group,dark,light,artDark,artLight,size};}
+dwWallAdd('default','Original','solid','#181923','#f6f6f9');
+for(const [id,label,dark,light] of [
+ ['graphite','Graphite','#17191e','#eef0f3'],['slate','Slate','#202630','#e8edf3'],['navy','Deep navy','#101a2b','#e9eef8'],['charcoal','Charcoal','#202126','#e9eaee'],['plum','Plum','#221b2e','#f1eaf5'],['sage','Sage','#192723','#e6efe8'],['steel','Steel blue','#1a2736','#e7eff6'],['sand','Warm stone','#282420','#f3eee7'],['ink','Ink','#111218','#f8f8fa']
+])dwWallAdd(id,label,'solid',dark,light);
+function dwGlow(id,label,dark,light,glowDark,glowLight){dwWallAdd(id,label,'gradients',dark,light,'radial-gradient(ellipse at 85% 5%,'+glowDark+' 0%,transparent 72%)','radial-gradient(ellipse at 85% 5%,'+glowLight+' 0%,transparent 72%)');}
+dwGlow('midnight','Midnight','#101a2a','#eaf0fa','#344968','#b9cef2');
+dwGlow('violet','Lavender dusk','#1b182a','#f2eef9','#594174','#cfc0ef');
+dwGlow('ocean','Ocean glow','#101e28','#e9f4f5','#30636f','#abdce3');
+dwGlow('forest','Evergreen','#14221f','#edf4ef','#486c53','#b5dec4');
+dwWallAdd('glow','Aurora','gradients','#181923','#f5f3fa','radial-gradient(ellipse at 90% 0%,#51416e,transparent 58%),radial-gradient(ellipse at 0% 100%,#24615d,transparent 62%)','radial-gradient(ellipse at 90% 0%,#cfbaf0,transparent 58%),radial-gradient(ellipse at 0% 100%,#b1ded4,transparent 62%)');
+dwGlow('rose','Rose haze','#2b1d2b','#f8eef3','#69405b','#ecc8d9');
+dwGlow('sunset','Sunset blur','#282031','#fff0e8','#8a5553','#f2bfab');
+dwGlow('ice','Glacier','#142233','#edf6fb','#43678a','#b6dcea');
+dwWallAdd('mesh','Violet mesh','gradients','#19172d','#f2effa','radial-gradient(ellipse at 0% 5%,#493366,transparent 65%),radial-gradient(ellipse at 90% 90%,#303d76,transparent 65%)','radial-gradient(ellipse at 0% 5%,#d0b9f1,transparent 65%),radial-gradient(ellipse at 90% 90%,#bdc9f2,transparent 65%)');
+dwGlow('teal','Teal glow','#12282c','#e8f6f4','#237e80','#a3e3dc');
+function dwPattern(id,label,dark,light,template,size='cover'){dwWallAdd(id,label,'patterns',dark,light,template.replaceAll('LINE','rgba(185,203,237,.16)').replaceAll('SOFT','rgba(185,203,237,.07)'),template.replaceAll('LINE','rgba(67,86,125,.15)').replaceAll('SOFT','rgba(67,86,125,.07)'),size);}
+dwPattern('grid','Subtle grid','#171e2c','#edf1f7','linear-gradient(LINE 1px,transparent 1px),linear-gradient(90deg,LINE 1px,transparent 1px)','32px 32px');
+dwPattern('blueprint','Blueprint','#11273b','#e2edf9','linear-gradient(LINE 1px,transparent 1px),linear-gradient(90deg,LINE 1px,transparent 1px),linear-gradient(SOFT 1px,transparent 1px),linear-gradient(90deg,SOFT 1px,transparent 1px)','80px 80px,80px 80px,16px 16px,16px 16px');
+dwPattern('dots','Dot matrix','#1b2030','#eef0f8','radial-gradient(circle,LINE 1.2px,transparent 1.5px)','22px 22px');
+dwPattern('diagonal','Diagonal lines','#1b2231','#edf0f6','repeating-linear-gradient(135deg,LINE 0 1px,transparent 1px 14px)');
+dwPattern('linen','Linen','#202635','#f2f0ed','repeating-linear-gradient(0deg,SOFT 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,LINE 0 1px,transparent 1px 5px)');
+dwPattern('topographic','Topographic','#172230','#edf3f7','repeating-radial-gradient(ellipse at 12% 80%,transparent 0 22px,LINE 23px 24px,transparent 25px 43px)');
+dwPattern('waves','Waves','#182635','#eaf2f6','repeating-radial-gradient(ellipse at 100% 125%,SOFT 0 18px,transparent 19px 35px,LINE 36px 37px,transparent 38px 55px)');
+dwPattern('arcs','Geometric arcs','#182236','#edf0f9','repeating-radial-gradient(circle at 0% 100%,transparent 0 34px,LINE 35px 36px,transparent 37px 60px)');
+dwPattern('crosshatch','Crosshatch','#20232d','#f1f1f5','repeating-linear-gradient(45deg,SOFT 0 1px,transparent 1px 18px),repeating-linear-gradient(-45deg,LINE 0 1px,transparent 1px 18px)');
+dwPattern('paper','Paper grain','#22232c','#f4f1eb','radial-gradient(circle,LINE .5px,transparent 1px),radial-gradient(circle,SOFT .5px,transparent 1px)','9px 11px,13px 7px');
+dwPattern('rings','Orbit','#1a2031','#eceff8','repeating-radial-gradient(circle at 82% 15%,transparent 0 35px,LINE 36px 37px,transparent 38px 66px)');
+dwPattern('brushed','Brushed texture','#222832','#eef0f3','repeating-linear-gradient(178deg,SOFT 0 1px,transparent 1px 5px)');
+for(const [id,label,photo] of [
+ ['nature-mist','Forest mist','1448375240586-882707db888b'],
+ ['nature-ocean','Ocean breeze','1518837695005-2083093ee35b'],
+ ['nature-mountain','Mountain haze','1464822759023-fed622ff2c3b'],
+ ['nature-sunset','Sunset field','1500530855697-b586d89ba3ee'],
+ ['nature-lake','Lake reflection','1470770841072-f978cf4d019e'],
+ ['nature-canopy','Forest canopy','1441974231531-c6227db76b6e'],
+ ['nature-coast','Tropical coast','1507525428034-b723cf961d3e'],
+ ['nature-dunes','Desert dunes','1509316785289-025f5b846b35'],
+ ['nature-aurora','Northern lights','1531366936337-7c912a4589a7'],
+ ['nature-trail','Forest trail','1473448912268-2022ce9509d8'],
+ ['nature-snow','Snowfall','1517299321609-52687d1bc55a'],
+ ['nature-stars','Starry night','1519681393784-d120267933ba']
+]){
+ dwWallAdd(id,label,'nature','#182431','#e7edf3');DW_WALLS[id].photo=photo;
+}
+function dwWallPhoto(photo,small){return 'https://images.unsplash.com/photo-'+photo+'?auto=format&fit=crop&w='+(small?480:1600)+'&q='+(small?65:78)}
+function dwWallPalette(key,mode,dim=65,preview=false){
+ const x=DW_WALLS[key]||DW_WALLS.default,light=mode==='light',base=light?x.light:x.dark;
+ let art=light?x.artLight:x.artDark,size=x.size;
+ if(x.photo){const alpha=Math.max(light?.62:.52,Math.min(.9,Number(dim)/100||.65));const shade=light?'246,246,249':'24,25,35';art=(preview?'':'linear-gradient(rgba('+shade+','+alpha+'),rgba('+shade+','+alpha+')),')+'url("'+dwWallPhoto(x.photo,preview)+'")';size='cover';}
+ return [base,art,size];
 }
 function dwWallKey(user){return 'doweo-personal-background:'+user.id}
 function dwReadWall(user){try{const key=user?.id&&localStorage.getItem(dwWallKey(user));return Object.prototype.hasOwnProperty.call(DW_WALLS,key)?key:'default'}catch(_){return 'default'}}
+function dwReadWallDim(user){try{const raw=user?.id?localStorage.getItem(dwWallKey(user)+':dim'):null;return raw===null?65:Math.min(90,Math.max(55,Number(raw)||65))}catch(_){return 65}}
 function dwApplyWall(user,mode){
- const body=document.body,key=dwReadWall(user),[color,art]=dwWallPalette(key,mode);
- if(key==='default'||!user?.id||roboticsChatRoute){delete body.dataset.dwWallpaper;body.style.removeProperty('--dw-wall-base');body.style.removeProperty('--dw-wall-art')}
- else{body.style.setProperty('--dw-wall-base',color);body.style.setProperty('--dw-wall-art',art);body.dataset.dwWallpaper=key}
- dwRenderWallPicker(user,mode,key);
+ const body=document.body,key=dwReadWall(user),dim=dwReadWallDim(user),[color,art,size]=dwWallPalette(key,mode,dim);
+ if(key==='default'||!user?.id||roboticsChatRoute){delete body.dataset.dwWallpaper;for(const name of ['--dw-wall-base','--dw-wall-art','--dw-wall-size'])body.style.removeProperty(name)}
+ else{body.style.setProperty('--dw-wall-base',color);body.style.setProperty('--dw-wall-art',art);body.style.setProperty('--dw-wall-size',size);body.dataset.dwWallpaper=key}
+ dwRenderWallPicker(user,mode,key,dim);
 }
-function dwRenderWallPicker(user,mode,key){
+function dwRenderWallPicker(user,mode,key,dim){
  const container=document.getElementById('dw-workspace-background-options');if(!container)return;
  const root=container.shadowRoot||container.attachShadow({mode:'open'});
- if(!root.querySelector('.wall-grid')){
-  root.innerHTML='<style>:host{display:block;color:var(--mc-ink);font:13px/1.4 Inter,system-ui,sans-serif}*{box-sizing:border-box}.wall-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:15px 0}.wall-option{min-width:0;border:1px solid var(--mc-line);background:var(--mc-panel);color:var(--mc-ink);font:inherit;text-align:left;padding:6px;border-radius:9px;cursor:pointer}.wall-option[aria-pressed=true]{border-color:var(--mc-link);box-shadow:0 0 0 1px var(--mc-link)}.wall-preview{height:63px;display:block;border-radius:5px;border:1px solid #8883;overflow:hidden;position:relative}.wall-preview:before{content:"";position:absolute;left:8%;top:15%;width:25%;height:70%;border-radius:3px;background:var(--mc-nav)}.wall-preview:after{content:"";position:absolute;left:43%;top:28%;width:48%;height:45%;border-radius:3px;background:var(--mc-panel);border:1px solid var(--mc-line)}.wall-name{display:flex;justify-content:space-between;align-items:center;padding:5px 2px 1px;gap:3px;font-weight:600}.wall-check{color:var(--mc-link);visibility:hidden}.wall-option[aria-pressed=true] .wall-check{visibility:visible}.wall-reset{border:1px solid var(--mc-line);background:var(--mc-raised);color:var(--mc-ink);font:inherit;border-radius:7px;padding:8px 12px;cursor:pointer}.wall-option:focus-visible,.wall-reset:focus-visible{outline:2px solid var(--mc-link);outline-offset:2px}.wall-note{color:var(--mc-muted);margin:10px 0 0;font-size:12px}@media(min-width:1200px){.wall-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}</style><div class="wall-grid" role="group" aria-label="Workspace backgrounds"></div><button class="wall-reset" type="button">Reset to original</button><p class="wall-note" role="status" aria-live="polite">Saved on this device for your account.</p>';
-  const grid=root.querySelector('.wall-grid');
-  for(const [id,entry] of Object.entries(DW_WALLS)){
-   const b=document.createElement('button');b.type='button';b.className='wall-option';b.dataset.preset=id;b.setAttribute('aria-pressed','false');
-   const preview=document.createElement('span');preview.className='wall-preview';preview.setAttribute('aria-hidden','true');
-   const label=document.createElement('span');label.className='wall-name';label.textContent=entry[0];const tick=document.createElement('span');tick.className='wall-check';tick.textContent='✓';tick.setAttribute('aria-hidden','true');label.append(tick);b.append(preview,label);grid.append(b);
+ if(!root.querySelector('.wall-gallery')){
+  root.innerHTML='<style>:host{display:block;color:var(--mc-ink);font:14px/1.4 Inter,system-ui,sans-serif}*{box-sizing:border-box}button,input{font:inherit}button{cursor:pointer;color:inherit}button:disabled{cursor:default;opacity:.65}.wall-current{display:grid;grid-template-columns:minmax(130px,1.3fr) minmax(120px,1fr) auto;align-items:center;gap:18px;padding:12px;border:1px solid var(--mc-line);border-radius:12px;background:var(--mc-bg);margin:18px 0 14px}.wall-mini{height:118px;position:relative;overflow:hidden;border-radius:8px;border:1px solid var(--mc-line);background-position:center}.wall-mini:before{content:"";position:absolute;inset:0 auto 0 0;width:24%;background:var(--mc-nav);border-right:1px solid var(--mc-line)}.wall-mini:after{content:"";position:absolute;left:32%;top:23%;width:58%;height:51%;border-radius:6px;background:var(--mc-panel);border:1px solid var(--mc-line);box-shadow:0 26px 0 -10px var(--mc-raised)}.wall-current strong{display:block;font-size:15px}.wall-selected{color:var(--mc-muted);margin:4px 0 0}.wall-reset{border:1px solid var(--mc-line);background:var(--mc-raised);border-radius:8px;padding:8px 12px;white-space:nowrap}.wall-dim{display:flex;align-items:center;gap:12px;padding:12px 2px;color:var(--mc-muted);font-size:13px}.wall-dim input{flex:1;min-width:50px;accent-color:var(--mc-accent)}.wall-dim output{min-width:36px;text-align:right;color:var(--mc-ink)}.wall-tabs{display:flex;gap:5px;overflow:auto;padding:4px;border:1px solid var(--mc-line);border-radius:10px;margin:12px 0 22px;max-width:max-content}.wall-tabs button{border:0;background:transparent;border-radius:6px;white-space:nowrap;padding:9px 13px;color:var(--mc-muted);font-weight:600}.wall-tabs button[aria-pressed=true]{background:var(--mc-accent);color:var(--mc-on)}.wall-section{margin:0 0 24px}.wall-section h4{margin:0 0 12px;font-size:17px;font-weight:700}.wall-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px 12px}.wall-option{min-width:0;border:0;background:transparent;color:var(--mc-ink);padding:0;text-align:left}.wall-preview{height:auto;aspect-ratio:16/10;display:block;border-radius:9px;border:1px solid var(--mc-line);overflow:hidden;position:relative;background-position:center}.wall-preview img{display:block;width:100%;height:100%;object-fit:cover}.wall-option[aria-pressed=true] .wall-preview{border-color:var(--mc-link);box-shadow:0 0 0 2px var(--mc-link)}.wall-name{display:block;font-size:13px;font-weight:550;padding:7px 2px 0}.wall-check{position:absolute;right:7px;top:7px;width:23px;height:23px;display:grid;place-items:center;border-radius:50%;background:var(--mc-link);color:var(--mc-bg);font-weight:800;visibility:hidden}.wall-option[aria-pressed=true] .wall-check{visibility:visible}.wall-note{color:var(--mc-muted);font-size:12px;margin:0}.wall-tabs button:focus-visible,.wall-option:focus-visible,.wall-reset:focus-visible{outline:2px solid var(--mc-link);outline-offset:3px}[hidden]{display:none!important}@media(max-width:650px){.wall-current{grid-template-columns:1fr auto;gap:10px}.wall-mini{grid-column:1/-1;height:125px}.wall-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wall-tabs{max-width:100%}.wall-tabs button{padding:8px 10px}.wall-dim{gap:7px}}@media(min-width:1100px){.wall-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}</style><div class="wall-current"><div class="wall-mini" aria-hidden="true"></div><div><strong>Current background</strong><p class="wall-selected"></p></div><button type="button" class="wall-reset">↺ Reset</button></div><label class="wall-dim">Photo dimming <input type="range" min="55" max="90" step="5" aria-label="Photo dimming"><output></output></label><div class="wall-tabs" role="group" aria-label="Background categories"></div><div class="wall-gallery"></div><p class="wall-note" role="status" aria-live="polite">Saved on this device for your account. Nature photos provided by Unsplash.</p>';
+  const tabs=root.querySelector('.wall-tabs'),gallery=root.querySelector('.wall-gallery');
+  for(const [id,label] of [['all','All'],...DW_WALL_GROUPS]){const b=document.createElement('button');b.type='button';b.dataset.category=id;b.textContent=label;b.setAttribute('aria-pressed',String(id==='all'));tabs.append(b)}
+  for(const [group,label] of DW_WALL_GROUPS){
+   const section=document.createElement('section');section.className='wall-section';section.dataset.group=group;const h=document.createElement('h4');h.textContent=label;const grid=document.createElement('div');grid.className='wall-grid';section.append(h,grid);
+   for(const [id,entry] of Object.entries(DW_WALLS)){if(entry.group!==group)continue;
+    const b=document.createElement('button');b.type='button';b.className='wall-option';b.dataset.preset=id;b.setAttribute('aria-pressed','false');const swatch=document.createElement('span');swatch.className='wall-preview';swatch.setAttribute('aria-hidden','true');
+    if(entry.photo){const img=document.createElement('img');img.alt='';img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';img.src=dwWallPhoto(entry.photo,true);img.onerror=()=>img.remove();swatch.append(img)}
+    const tick=document.createElement('span');tick.className='wall-check';tick.textContent='✓';swatch.append(tick);const name=document.createElement('span');name.className='wall-name';name.textContent=entry.label;b.append(swatch,name);grid.append(b);
+   }gallery.append(section);
   }
-  function save(id){if(!currentUser?.id)return;try{localStorage.setItem(dwWallKey(currentUser),id);dwApplyWall(currentUser,document.body.dataset.personalTheme||'dark');root.querySelector('.wall-note').textContent='Background saved on this device.'}catch(_){root.querySelector('.wall-note').textContent='Unable to save background on this device.'}}
-  grid.addEventListener('click',e=>{const b=e.target.closest('button[data-preset]');if(b)save(b.dataset.preset)});
+  function save(id){if(!currentUser?.id)return;try{localStorage.setItem(dwWallKey(currentUser),id);if(id==='default')localStorage.removeItem(dwWallKey(currentUser)+':dim');dwApplyWall(currentUser,document.body.dataset.personalTheme||'dark');root.querySelector('.wall-note').textContent='Background saved on this device. Nature photos provided by Unsplash.'}catch(_){root.querySelector('.wall-note').textContent='Unable to save background on this device.'}}
+  tabs.addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(!b)return;for(const t of tabs.children)t.setAttribute('aria-pressed',String(t===b));for(const s of gallery.children)s.hidden=b.dataset.category!=='all'&&s.dataset.group!==b.dataset.category});
+  gallery.addEventListener('click',e=>{const b=e.target.closest('[data-preset]');if(b)save(b.dataset.preset)});
   root.querySelector('.wall-reset').addEventListener('click',()=>save('default'));
+  const slider=root.querySelector('input[type=range]');slider.addEventListener('input',()=>{if(!currentUser?.id)return;try{localStorage.setItem(dwWallKey(currentUser)+':dim',slider.value);dwApplyWall(currentUser,document.body.dataset.personalTheme||'dark')}catch(_){root.querySelector('.wall-note').textContent='Unable to save dimming on this device.'}});
  }
- for(const b of root.querySelectorAll('[data-preset]')){const [color,art]=dwWallPalette(b.dataset.preset,mode);b.setAttribute('aria-pressed',String(key===b.dataset.preset));b.disabled=!user?.id;const preview=b.querySelector('.wall-preview');preview.style.backgroundColor=color;preview.style.backgroundImage=art}
- root.querySelector('.wall-reset').disabled=!user?.id;
+ function paint(el,palette){el.style.backgroundColor=palette[0];el.style.backgroundImage=palette[1];el.style.backgroundSize=palette[2]}
+ for(const b of root.querySelectorAll('[data-preset]')){const entry=DW_WALLS[b.dataset.preset];b.setAttribute('aria-pressed',String(key===b.dataset.preset));b.disabled=!user?.id;const p=dwWallPalette(b.dataset.preset,mode,dim,true);if(entry.photo)p[1]='none';paint(b.querySelector('.wall-preview'),p)}
+ paint(root.querySelector('.wall-mini'),dwWallPalette(key,mode,dim));root.querySelector('.wall-selected').textContent=DW_WALLS[key].label;root.querySelector('.wall-reset').disabled=!user?.id||key==='default';const range=root.querySelector('input[type=range]');range.value=dim;range.disabled=!user?.id||DW_WALLS[key].group!=='nature';root.querySelector('output').textContent=dim+'%';root.querySelector('.wall-dim').hidden=DW_WALLS[key].group!=='nature';
 }
 
 function applyPersonalTheme(user){
