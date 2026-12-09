@@ -1,6 +1,51 @@
 <!DOCTYPE html>
 <html lang="en" class="sq-auth-loading">
 <head>
+<style id="dw-mercury-type-v2">
+/* Tester typography hierarchy. Keep accessible text scaling and existing layout. */
+@layer dwMercuryTypography {
+html body:not(.dw-robotics) :is(#tracker-dashboard,#friends-page,#about-page,#trackers-page,#sq-bills-page,#sq-nextgen,#sqev-view,#dw-polls-page,#analytics-page,#settings-page,#notifications-page,#dw-chats,#sq-details-overlay,.modal,.sq-action-modal-inner,.sq-practical-modal) :is(h1,h2,h3,h4){font-weight:650!important;letter-spacing:-.025em!important;line-height:1.25!important;}
+html body:not(.dw-robotics) :is(#tracker-dashboard,#friends-page,#trackers-page,#sq-bills-page,#sq-nextgen,#sqev-view,#dw-polls-page,#analytics-page,#settings-page,#notifications-page,#dw-chats) :is(th,label,.settings-heading,.dw-ref-stat-label,.dw-ref-tracker-copy strong,.dw-expense-heading,.dw-ref-balance-pill){font-weight:600!important;}
+html body:not(.dw-robotics) :is(#tracker-dashboard,#friends-page,#trackers-page,#sq-bills-page,#sq-nextgen,#sqev-view,#dw-polls-page,#analytics-page,#settings-page,#notifications-page,#dw-chats,.modal,.sq-action-modal-inner,.sq-practical-modal) :is(.btn-primary,.primary-button,.primary-btn,.btn-secondary,button.primary,#dw-ref-settle-action,#dw-bills-add-desktop,#dw-expense-pay){font-weight:650!important;}
+html body:not(.dw-robotics) #dw-ref-home :is(.dw-ref-text-link,.dw-ref-trackers-all,.dw-ref-card-heading button,.dw-ref-card-heading a){font-weight:600!important;}
+html body:not(.dw-robotics) #dw-ref-home .dw-ref-greeting-copy h1{font-weight:700!important;letter-spacing:-.04em!important;line-height:1.15!important;}
+html body:not(.dw-robotics) #dw-ref-home .dw-ref-greeting-date{font-weight:500!important;line-height:1.4!important;}
+html body:not(.dw-robotics) #dw-ref-home .dw-ref-stat-amount{font-weight:700!important;line-height:1.15!important;font-variant-numeric:tabular-nums!important;letter-spacing:-.035em!important;}
+html body:not(.dw-robotics) #dw-ref-home .dw-ref-stat-detail{font-weight:450!important;line-height:1.4!important;}
+html body:not(.dw-robotics) #dw-ref-home :is(.dw-ref-card-heading h2,.dw-ref-settle-heading h2,#dw-ref-trackers-title,#dw-ref-chart-title,#dw-ref-activity-title){font-weight:650!important;line-height:1.25!important;}
+html body:not(.dw-robotics) #dw-ref-home :is(.dw-ref-chart-empty,.dw-ref-empty,.dw-ref-activity-empty){font-weight:500!important;}
+html body:not(.dw-robotics) #dw-ref-home .dw-ref-balance-pill{font-weight:650!important;}
+html body:not(.dw-robotics) #dw-all-topbar :is(button,[data-dw-all-tab]),html body:not(.dw-robotics) #tracker-dashboard>.sq-workspace-tabs button[data-sq-tab]{font-weight:550!important;}
+html body:not(.dw-robotics) #dw-all-topbar button[aria-current=page],html body:not(.dw-robotics) #tracker-dashboard>.sq-workspace-tabs button[data-sq-tab][aria-selected=true]{font-weight:650!important;}
+html body:not(.dw-robotics)>aside.sidebar .squareup-nav :is(button.sq-nav-link,summary,.dw-nav-social-trigger,#dw-beta-launch,.sq-nav-label,.dw-nav-group-name,.dw-social-label){font-weight:550!important;}
+html body:not(.dw-robotics)>aside.sidebar .squareup-nav :is(.active,[aria-current=page]),html body:not(.dw-robotics)>aside.sidebar .squareup-nav :is(.active,[aria-current=page]) .sq-nav-label,html body:not(.dw-robotics)>aside.sidebar .dw-rail-add>summary,html body:not(.dw-robotics)>aside.sidebar .dw-personal-context strong,html body:not(.dw-robotics)>aside.sidebar .dw-personal-account strong{font-weight:650!important;}
+html body:not(.dw-robotics) #dw-mobile-home-layered :is(#dw-mh-amount,.dw-mh-personal-stat strong){font-weight:700!important;font-variant-numeric:tabular-nums!important;letter-spacing:-.035em!important;}
+html body:not(.dw-robotics) #dw-mobile-home-layered :is(h1,h2,h3,.dw-mh-tracker-copy strong){font-weight:650!important;}
+@media(min-width:901px){
+html:not(.dw-a11y-large) body:not(.dw-a11y-large):not(.dw-robotics) :is(#tracker-dashboard,#friends-page,#about-page,#trackers-page,#sq-bills-page,#sq-nextgen,#sqev-view,#dw-polls-page,#analytics-page,#settings-page,#notifications-page,#dw-chats,#sq-details-overlay) h1{font-size:clamp(26px,2.25vw,32px)!important;}
+html:not(.dw-a11y-large) body:not(.dw-a11y-large):not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-greeting-copy h1{font-size:clamp(28px,2.5vw,34px)!important;}
+html:not(.dw-a11y-large) body:not(.dw-a11y-large):not(.dw-robotics) #dw-ref-home .dw-ref-greeting-date{font-size:15px!important;}
+html:not(.dw-a11y-large) body:not(.dw-a11y-large):not(.dw-robotics) #tracker-dashboard #dw-ref-home #dw-ref-stat-net .dw-ref-stat-amount{font-size:clamp(28px,3vw,39px)!important;overflow-wrap:anywhere!important;}
+html:not(.dw-a11y-large) body:not(.dw-a11y-large):not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-stat-amount{font-size:clamp(22px,2.15vw,30px)!important;overflow-wrap:anywhere!important;}
+html:not(.dw-a11y-large) body:not(.dw-a11y-large):not(.dw-robotics) #dw-ref-home .dw-ref-stat-label{font-size:14px!important;}
+html:not(.dw-a11y-large) body:not(.dw-a11y-large):not(.dw-robotics) #dw-ref-home .dw-ref-stat-detail{font-size:11px!important;}
+html:not(.dw-a11y-large) body:not(.dw-a11y-large):not(.dw-robotics) #tracker-dashboard #dw-ref-home :is(.dw-ref-card-heading h2,.dw-ref-settle-heading h2,#dw-ref-trackers-title,#dw-ref-chart-title,#dw-ref-activity-title){font-size:19px!important;}
+html:not(.dw-a11y-large) body:not(.dw-a11y-large):not(.dw-robotics) #dw-ref-home :is(.dw-ref-text-link,.dw-ref-trackers-all,.dw-ref-card-heading button,.dw-ref-card-heading a){font-size:13px!important;}
+html:not(.dw-a11y-large) body:not(.dw-a11y-large):not(.dw-robotics) #dw-ref-home :is(.dw-ref-balance-line,.dw-ref-chart-empty){font-size:14px!important;line-height:1.45!important;}
+html:not(.dw-a11y-large) body:not(.dw-a11y-large):not(.dw-robotics) #dw-ref-home .dw-ref-balance-pill{font-size:13px!important;}
+html:not(.dw-a11y-large) body:not(.dw-a11y-large):not(.dw-robotics) #dw-all-topbar :is([data-dw-all-tab],#dw-all-top-tabs button),html:not(.dw-a11y-large) body:not(.dw-a11y-large):not(.dw-robotics) #tracker-dashboard>.sq-workspace-tabs button[data-sq-tab]{font-size:14px!important;}
+html:not(.dw-a11y-large) body:not(.dw-a11y-large):not(.dw-robotics)>aside.sidebar .squareup-nav :is(.sq-nav-label,.dw-nav-group-name,.dw-social-label){font-size:14px!important;}
+html:not(.dw-a11y-large) body:not(.dw-a11y-large):not(.dw-robotics) :is(#dw-expense-workspace,#sq-bills-page,#sq-nextgen,#analytics-page) :is(th,td){font-size:13px!important;}
+}
+@media(max-width:900px){
+html:not(.dw-a11y-large) body:not(.dw-a11y-large):not(.dw-robotics) #dw-mobile-home-layered h1{font-size:clamp(23px,6vw,29px)!important;line-height:1.2!important;}
+html:not(.dw-a11y-large) body:not(.dw-a11y-large):not(.dw-robotics) #dw-mobile-home-layered #dw-mh-amount{font-size:clamp(32px,9vw,42px)!important;}
+html:not(.dw-a11y-large) body:not(.dw-a11y-large):not(.dw-robotics) #dw-mobile-home-layered .dw-mh-personal-stat strong{font-size:clamp(17px,4.5vw,22px)!important;}
+html:not(.dw-a11y-large) body:not(.dw-a11y-large):not(.dw-robotics) #dw-mobile-home-layered .dw-mh-section-head h3{font-size:19px!important;}
+html body:not(.dw-robotics) .sq-mobile-nav button{font-weight:550!important;}
+}
+}
+</style>
 <style id="dw-mercury-tester-v1">
 /* Mercury-inspired Personal tester; first layer takes precedence over historical important rules. */
 @layer dwMercuryTester {
