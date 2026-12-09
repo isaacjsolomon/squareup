@@ -1,6 +1,104 @@
 <!DOCTYPE html>
 <html lang="en" class="sq-auth-loading">
 <head>
+<style id="dw-mercury-mobile-auth-v4">
+/* Tester: fix intrinsic sizing and replace legacy onboarding skin, without replacing auth handlers. */
+@layer dwMercuryMobileAuth {
+html body:not(.dw-robotics) #auth-modal.open{background:#14151f!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;color-scheme:dark!important}
+html body:not(.dw-robotics) #auth-modal .sq-auth-layout{display:block!important;width:100%!important;max-width:none!important;min-height:100dvh!important;height:auto!important;background:#14151f!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;padding:0!important}
+html body:not(.dw-robotics) #auth-modal .sq-auth-hero{display:none!important}
+html body:not(.dw-robotics) #auth-modal .sq-auth-right{box-sizing:border-box!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:stretch!important;width:min(100%,460px)!important;max-width:460px!important;min-height:100dvh!important;height:auto!important;margin:0 auto!important;padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom))!important;gap:20px!important;background:transparent!important;overflow:visible!important}
+html body:not(.dw-robotics) #auth-modal .sq-auth-brand{display:flex!important;align-items:center!important;justify-content:center!important;gap:10px!important;color:#f2f2f8!important;text-shadow:none!important;margin:0 0 8px!important;filter:none!important}
+html body:not(.dw-robotics) #auth-modal .sq-auth-brand img{width:40px!important;height:40px!important;border-radius:10px!important;filter:none!important}
+html body:not(.dw-robotics) #auth-modal .sq-auth-brand strong{font-size:25px!important;font-weight:750!important;color:#f2f2f8!important}
+html body:not(.dw-robotics) #auth-modal .sq-auth-form-panel{box-sizing:border-box!important;display:flex!important;flex-direction:column!important;gap:13px!important;width:100%!important;max-width:none!important;margin:0!important;padding:24px!important;background:#1c1e2a!important;background-image:none!important;backdrop-filter:none!important;border:1px solid #333645!important;border-radius:16px!important;box-shadow:none!important;color:#f2f2f8!important}
+html body:not(.dw-robotics) #auth-modal #auth-title{font-size:clamp(25px,6.8vw,32px)!important;line-height:1.12!important;font-weight:750!important;letter-spacing:-.04em!important;text-align:start!important;margin:0!important;color:#f2f2f8!important;-webkit-text-fill-color:currentColor!important}
+html body:not(.dw-robotics) #auth-modal #sq-auth-subtitle{font-size:14px!important;line-height:1.5!important;font-weight:450!important;text-align:start!important;margin:0 0 5px!important;color:#b8bacb!important;-webkit-text-fill-color:currentColor!important}
+html body:not(.dw-robotics) #auth-modal #auth-tabs:not([hidden]){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;width:100%!important;gap:4px!important;padding:4px!important;background:#14151f!important;border:1px solid #333645!important;border-radius:10px!important;box-shadow:none!important;margin:0!important}
+html body:not(.dw-robotics) #auth-modal #auth-tabs button{min-height:42px!important;padding:7px 5px!important;border:0!important;border-radius:7px!important;font-size:13px!important;font-weight:600!important;background:transparent!important;color:#b8bacb!important;-webkit-text-fill-color:currentColor!important;box-shadow:none!important}
+html body:not(.dw-robotics) #auth-modal #auth-tabs button.active{background:#303247!important;color:#f2f2f8!important}
+html body:not(.dw-robotics) #auth-modal #ocean-email{display:none!important}
+html body:not(.dw-robotics) #auth-modal #dw-google-signin:not([hidden]){display:flex!important;justify-content:center!important;align-items:center!important;gap:10px!important;min-height:48px!important;width:100%!important;padding:10px!important;border:1px solid #434656!important;border-radius:9px!important;background:#262837!important;color:#f2f2f8!important;-webkit-text-fill-color:currentColor!important;font-size:14px!important;font-weight:600!important;box-shadow:none!important}
+html body:not(.dw-robotics) #auth-modal .sq-auth-divider{display:flex!important;align-items:center!important;gap:10px!important;color:#b8bacb!important;font-size:12px!important;margin:0!important}
+html body:not(.dw-robotics) #auth-modal .sq-auth-divider:before,html body:not(.dw-robotics) #auth-modal .sq-auth-divider:after{content:""!important;flex:1!important;height:1px!important;background:#333645!important}
+html body:not(.dw-robotics) #auth-modal:has(#dw-google-signin[hidden]) .sq-auth-divider{display:none!important}
+html body:not(.dw-robotics) #auth-modal #auth-form{display:flex!important;flex-direction:column!important;gap:10px!important;width:100%!important;margin:0!important;padding:0!important}
+html body:not(.dw-robotics) #auth-modal .sq-auth-field:not([hidden]){display:flex!important;align-items:center!important;gap:9px!important;width:100%!important;min-width:0!important;min-height:50px!important;box-sizing:border-box!important;margin:0!important;padding:0 12px!important;border:1px solid #414454!important;border-radius:9px!important;background:#151620!important;color:#b8bacb!important;box-shadow:none!important}
+html body:not(.dw-robotics) #auth-modal .sq-auth-field:focus-within{border-color:#9292ff!important;box-shadow:0 0 0 2px #7777f02e!important}
+html body:not(.dw-robotics) #auth-modal .sq-auth-field>span{display:flex!important;align-items:center!important;justify-content:center!important;width:20px!important;flex:0 0 20px!important;color:#b8bacb!important}
+html body:not(.dw-robotics) #auth-modal .sq-auth-field>span svg{width:19px!important;height:19px!important}
+html body:not(.dw-robotics) #auth-modal .sq-auth-field input:not([hidden]),html body:not(.dw-robotics) #auth-modal #sq-auth-invite-input{min-width:0!important;width:100%!important;flex:1!important;height:48px!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:#f2f2f8!important;-webkit-text-fill-color:#f2f2f8!important;font-size:16px!important;font-weight:450!important;box-shadow:none!important;outline:0!important;caret-color:#aaaaff!important;color-scheme:dark!important}
+html body:not(.dw-robotics) #auth-modal .sq-auth-field input::placeholder{color:#9fa1b3!important;-webkit-text-fill-color:#9fa1b3!important}
+html body:not(.dw-robotics) #auth-modal .sq-auth-field input:-webkit-autofill{ -webkit-box-shadow:0 0 0 1000px #151620 inset!important;-webkit-text-fill-color:#f2f2f8!important;caret-color:#f2f2f8!important}
+html body:not(.dw-robotics) #auth-modal #sq-auth-eye{display:grid!important;place-items:center!important;flex:0 0 36px!important;width:36px!important;height:42px!important;border:0!important;padding:0!important;background:transparent!important;color:#b8bacb!important;box-shadow:none!important}
+html body:not(.dw-robotics) #auth-modal #sq-auth-eye svg{width:20px!important;height:20px!important}
+html body:not(.dw-robotics) #auth-modal .sq-auth-forgot-row{display:flex!important;justify-content:flex-end!important;margin:0!important}
+html body:not(.dw-robotics) #auth-modal :is(#auth-forgot,#dw-mc-auth-back,#sq-auth-swap){background:transparent!important;border:0!important;box-shadow:none!important;color:#aaaaff!important;-webkit-text-fill-color:currentColor!important;font-size:13px!important;font-weight:600!important;padding:5px 0!important}
+html body:not(.dw-robotics) #auth-modal #auth-submit{display:block!important;min-height:49px!important;width:100%!important;background:#7777f0!important;color:#10111b!important;-webkit-text-fill-color:currentColor!important;border:0!important;border-radius:9px!important;font-size:15px!important;font-weight:750!important;margin:0!important;box-shadow:none!important}
+html body:not(.dw-robotics) #auth-modal #sq-auth-invite{min-height:44px!important;width:100%!important;background:transparent!important;border:1px solid #434656!important;border-radius:9px!important;color:#f2f2f8!important;-webkit-text-fill-color:currentColor!important;font-weight:600!important;font-size:13px!important;margin:0!important;box-shadow:none!important}
+html body:not(.dw-robotics) #auth-modal #sq-auth-invite-form:not([hidden]){display:block!important;padding:12px!important;border:1px solid #333645!important;border-radius:9px!important;color:#f2f2f8!important}
+html body:not(.dw-robotics) #auth-modal #sq-auth-invite-input{padding:0 8px!important;border:1px solid #434656!important;border-radius:7px!important}
+html body:not(.dw-robotics) #auth-modal #auth-msg:empty{display:none!important}
+html body:not(.dw-robotics) #auth-modal #auth-msg{margin:0!important;font-size:13px!important;line-height:1.4!important}
+html body:not(.dw-robotics) #auth-modal #auth-msg.error{color:#f49ca7!important}
+html body:not(.dw-robotics) #auth-modal #sq-auth-swap-copy{display:none!important}
+html body:not(.dw-robotics) #auth-modal :is(.sq-auth-legal-footer,#sq-auth-legal-note){color:#a4a6b8!important;font-size:11px!important;line-height:1.5!important;text-align:center!important;margin:0!important}
+html body:not(.dw-robotics) #auth-modal :is(.sq-auth-legal-footer,#sq-auth-legal-note) button{color:#aaaaff!important;-webkit-text-fill-color:currentColor!important}
+html body:not(.dw-robotics) #auth-modal [hidden]{display:none!important}
+html body:not(.dw-robotics) #auth-modal :is(button,input):focus-visible{outline:2px solid #aaaaff!important;outline-offset:3px!important}
+@media(max-width:900px){
+html body:not(.dw-robotics) #auth-modal .sq-auth-right{justify-content:flex-start!important;padding:max(22px,env(safe-area-inset-top)) 18px max(20px,env(safe-area-inset-bottom))!important;gap:18px!important}
+html body:not(.dw-robotics) #auth-modal .sq-auth-form-panel{padding:20px!important;gap:12px!important}
+html body:not(.dw-robotics) #auth-modal .sq-auth-brand{margin:8px 0!important}
+html body:not(.dw-robotics) #tracker-dashboard.dw-mobile-layered-home.sq-tab-overview #dw-mobile-home-layered{box-sizing:border-box!important;width:100%!important;max-width:none!important;min-width:0!important;align-items:stretch!important;gap:14px!important;padding:8px 0 28px!important;margin:0!important}
+html body:not(.dw-robotics) #tracker-dashboard.dw-mobile-layered-home.sq-tab-overview #dw-mobile-home-layered>.dw-mh-intro{display:grid!important;box-sizing:border-box!important;grid-template-columns:40px minmax(0,1fr) max-content!important;grid-template-rows:auto!important;width:100%!important;max-width:none!important;min-width:0!important;align-self:stretch!important;align-items:center!important;justify-content:stretch!important;gap:8px!important;min-height:64px!important;padding:0!important;margin:0 0 4px!important;border:0!important;background:transparent!important;overflow:visible!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mh-intro>.dw-mh-time-icon{display:grid!important;place-items:center!important;grid-column:1!important;grid-row:1!important;position:static!important;width:40px!important;height:40px!important;min-width:40px!important;max-width:40px!important;border-radius:10px!important;background:var(--mc-raised)!important;color:var(--mc-link)!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mh-intro>.dw-mh-time-icon svg{display:block!important;width:23px!important;height:23px!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mh-intro>.dw-mc-greeting-copy{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;grid-column:2!important;grid-row:1!important;min-width:0!important;width:100%!important;max-width:none!important;gap:4px!important;margin:0!important;padding:0!important;position:static!important;text-align:start!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered #dw-mh-greeting{display:block!important;max-width:none!important;width:100%!important;min-width:0!important;font-size:clamp(19px,5.5vw,27px)!important;line-height:1.18!important;font-weight:750!important;letter-spacing:-.035em!important;white-space:normal!important;word-break:normal!important;overflow-wrap:normal!important;margin:0!important;padding:0!important;color:var(--mc-ink)!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered #dw-mh-date{display:block!important;width:100%!important;max-width:none!important;min-width:0!important;font-size:11px!important;line-height:1.4!important;white-space:normal!important;word-break:normal!important;overflow-wrap:normal!important;color:var(--mc-muted)!important;margin:0!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mc-status-wrap{grid-column:3!important;grid-row:1!important;display:flex!important;flex-direction:column!important;align-items:flex-end!important;justify-content:center!important;gap:4px!important;max-width:94px!important;min-width:0!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered #dw-mh-status{position:static!important;display:inline-flex!important;align-items:center!important;gap:5px!important;white-space:nowrap!important;width:auto!important;font-size:10px!important;padding:5px 8px!important;color:var(--mc-positive)!important;background:transparent!important;border:1px solid var(--mc-positive)!important;border-radius:999px!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered #dw-mh-status[data-state=negative]{color:var(--mc-negative)!important;border-color:var(--mc-negative)!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered #dw-mh-status[data-state=unknown]{color:var(--mc-muted)!important;border-color:var(--mc-line)!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered #dw-mh-status:before{background:currentColor!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered #dw-mc-status-note{font-size:10px!important;line-height:1.25!important;text-align:end!important;color:var(--mc-muted)!important}
+html body:not(.dw-robotics) #tracker-dashboard.dw-mobile-layered-home.sq-tab-overview:not(.dw-template-original)>.sq-workspace-tabs{display:none!important}
+html body:not(.dw-robotics) .sq-mobile-top{background:var(--mc-nav)!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+html body:not(.dw-robotics) .sq-mobile-top .sq-brand{display:flex!important;align-items:center!important;gap:9px!important;min-width:0!important;font-size:21px!important;font-weight:750!important;color:var(--mc-ink)!important}
+html body:not(.dw-robotics) .sq-mobile-top .sq-brand img{width:34px!important;height:34px!important;flex:none!important}
+html body:not(.dw-robotics) .sq-mobile-top .dw-mc-brand-copy{display:flex!important;flex-direction:column!important;gap:1px!important;line-height:1.1!important}
+html body:not(.dw-robotics) .sq-mobile-top .dw-mc-brand-copy small{font-size:12px!important;font-weight:450!important;color:var(--mc-muted)!important}
+html body:not(.dw-robotics) .sq-mobile-top #dw-mc-mobile-account{display:grid!important;place-items:center!important;min-width:34px!important;width:34px!important;height:34px!important;border-radius:50%!important;border:0!important;background:var(--mc-raised)!important;color:var(--mc-ink)!important;font-size:12px!important;font-weight:700!important;padding:0!important}
+html body:not(.dw-robotics) .sq-mobile-top #dw-mc-mobile-account img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important}
+html body:not(.dw-robotics) .sq-mobile-top :is(#sq-mobile-about,#sq-mobile-chat-top,#sq-mobile-header-menu){display:none!important}
+html body:not(.dw-robotics) .sq-mobile-top .sq-mobile-header-actions{display:flex!important;align-items:center!important;gap:8px!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mh-hero{position:relative!important;min-height:0!important;padding:15px!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mc-mobile-chart{margin-top:9px!important;padding-top:0!important;border:0!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mc-chart-head{font-size:10px!important;min-height:32px!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mc-chart-toggle{position:absolute!important;right:14px!important;top:14px!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mc-chart-toggle button{display:grid!important;place-items:center!important;width:34px!important;height:32px!important;padding:0!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mc-chart-toggle svg{width:18px!important;height:18px!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mh-hero-title{padding-right:76px!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mc-mobile-plot svg{height:100px!important;margin:4px 0 0!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mc-mobile-plot p{display:grid!important;place-items:center!important;min-height:68px!important;text-align:center!important;background:var(--mc-bg)!important;border:1px dashed var(--mc-line)!important;border-radius:8px!important;padding:10px!important;margin:4px 0 0!important;color:var(--mc-muted)!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mh-personal-stat{border-radius:0!important;box-shadow:none!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mh-personal-summary{padding:5px 0!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mh-tracker-section .dw-mh-section-head h3,html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mh-activity-head h3{font-size:20px!important;font-weight:750!important;color:var(--mc-ink)!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mh-empty{padding:12px 0!important;font-size:13px!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mh-empty strong{display:block!important;color:var(--mc-ink)!important;font-size:15px!important;margin-bottom:4px!important}
+html body:not(.dw-robotics) .sq-mobile-nav .sq-add .sq-m-icon svg,html body:not(.dw-robotics) .sq-mobile-nav .sq-add .sq-m-icon svg *{color:white!important;stroke:white!important}
+html body:not(.dw-robotics) .sq-mobile-nav #dw-mc-finance-nav{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important}
+html body:not(.dw-robotics) .sq-mobile-nav :is(#dw-chat-nav,#sqev-mobile-nav,button[data-target=nav-profile]){display:none!important}
+html body:not(.dw-robotics) .sq-mobile-nav{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+}
+@media(max-width:350px){
+html body:not(.dw-robotics) #tracker-dashboard.dw-mobile-layered-home.sq-tab-overview #dw-mobile-home-layered>.dw-mh-intro{grid-template-columns:34px minmax(0,1fr)!important;gap:7px!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mc-status-wrap{grid-column:2!important;grid-row:2!important;align-items:flex-start!important;max-width:none!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered #dw-mc-status-note{display:none!important}
+}
+}
+</style>
 <style id="dw-mercury-approved-v3">
 /* Approved desktop + mobile mockups; first cascade layer, no new finance write paths. */
 @layer dwMercuryApproved {
@@ -2574,7 +2672,7 @@ html body #dw-household-create-dialog .dw-household-nav .dw-trip-create-feedback
 
 
 <!-- DEDICATED DOWEO AUTHENTICATION EXPERIENCE -->
-<div class="modal-bg ocean-welcome" id="auth-modal">
+<div class="modal-bg" id="auth-modal">
  <div class="sq-auth-layout" role="dialog" aria-modal="true" aria-labelledby="auth-title">
   <section class="sq-auth-hero" aria-label="Discover DoWeo">
    <div class="sq-auth-aura sq-auth-aura-top" aria-hidden="true"></div>
@@ -2615,6 +2713,7 @@ html body #dw-household-create-dialog .dw-household-nav .dw-trip-create-feedback
 <div class="dw-guest-invite-actions"><button id="dw-guest-invite-signup" type="button">Create account</button><button id="dw-guest-invite-login" type="button">Sign in</button></div>
 </section>
 <div class="join-banner" id="auth-join" hidden>You've been invited to a shared tracker. Sign in or create an account to join.</div>
+    <button type="button" id="dw-mc-auth-back" hidden>← Back to sign in</button>
     <div class="toggle" id="auth-tabs" role="group" aria-label="Account access">
      <button type="button" id="tab-login" class="active">Sign in</button>
      <button type="button" id="tab-signup">Create account</button>
@@ -3540,6 +3639,7 @@ function setAuthMode(m) {
   $("sq-auth-swap").textContent = m === "signup" ? "Sign in" : "Create one";
   $("auth-submit").textContent = (m === "login" || m === "signup") ? "Continue with email →" : submits[m];
   $("auth-tabs").hidden = m === "forgot" || m === "reset";
+  $("dw-mc-auth-back").hidden = m !== "forgot";
   $("auth-submit").hidden = false;
   $("tab-login").setAttribute("aria-pressed",String(m==="login"));
   $("tab-signup").setAttribute("aria-pressed",String(m==="signup"));
@@ -3573,8 +3673,8 @@ function openAuth(m) {
   setAuthMode(m);
   $("auth-modal").classList.add("open");
   if (m === "login") {
-    $("auth-modal").classList.add("ocean-welcome");
-    $("ocean-email").focus();
+    $("auth-title").setAttribute("tabindex","-1");
+    $("auth-title").focus({preventScroll:true});
     return;
   }
   (m === "reset" ? $("auth-password") : m === "signup" ? $("auth-name") : $("auth-email")).focus();
@@ -3664,6 +3764,7 @@ $("ocean-email").onclick = function () {
   $("auth-email").focus();
 };
 $("tab-login").onclick = function () { setAuthMode("login"); };
+$("dw-mc-auth-back").onclick = function () { setAuthMode("login"); };
 $("tab-signup").onclick = function () { setAuthMode("signup"); };
 $("auth-forgot").onclick = function () { setAuthMode("forgot"); };
 // Logged-in users change their password by confirming a link sent to their email
@@ -13271,6 +13372,18 @@ const h=Math.ceil(sidebar.getBoundingClientRect().height);if(h>0)workspace.style
 
 <!-- Mobile Home trial: isolated module; remove these two blocks to restore the prior mobile overview. -->
 
+<script id="dw-mc-mobile-shell-v4">
+(function(){
+'use strict';
+const header=document.querySelector('.wrap>.sq-mobile-top'),nav=document.querySelector('.sq-mobile-nav');if(!header||!nav)return;
+const brand=header.querySelector('.sq-brand');if(brand&&!brand.querySelector('.dw-mc-brand-copy')){for(const n of [...brand.childNodes])if(n.nodeType===3)n.remove();const copy=document.createElement('span');copy.className='dw-mc-brand-copy';const title=document.createElement('strong');title.textContent='DoWeo';const subtitle=document.createElement('small');subtitle.textContent='Personal';copy.append(title,subtitle);brand.append(copy);}
+const account=document.createElement('button');account.id='dw-mc-mobile-account';account.type='button';account.setAttribute('aria-label','Open account settings');account.textContent='ME';account.onclick=()=>document.getElementById('nav-profile')?.click();header.querySelector('.sq-mobile-header-actions')?.append(account);
+const finance=document.createElement('button');finance.id='dw-mc-finance-nav';finance.type='button';finance.setAttribute('aria-label','Open Finance');finance.innerHTML='<span class="sq-m-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M5 19v-6m7 6V5m7 14v-9"/></svg></span>Finance';finance.onclick=()=>document.getElementById('nav-cashflow')?.click();nav.querySelector('#sq-mobile-more')?.before(finance);
+let queued=false;function sync(){queued=false;const body=document.body,source=document.querySelector('#me-avatar img,#settings-avatar img');if(source?.getAttribute('src')){let img=account.querySelector('img');if(!img){img=document.createElement('img');img.alt='';account.replaceChildren(img);}if(img.getAttribute('src')!==source.getAttribute('src'))img.setAttribute('src',source.getAttribute('src'));}else{const name=document.getElementById('dw-as-name')?.textContent?.trim()||'';const label=name&&name!=='Your profile'?name.split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase():'ME';if(account.textContent!==label||account.querySelector('img'))account.textContent=label;}const active=body.classList.contains('sq-finance-open')||body.classList.contains('analytics-view');finance.classList.toggle('active',active);if(active)nav.querySelector('[data-target=nav-home]')?.classList.remove('active');}
+function schedule(){if(!queued){queued=true;requestAnimationFrame(sync);}}
+new MutationObserver(schedule).observe(document.body,{attributes:true,attributeFilter:['class'],childList:true,subtree:true});schedule();
+})();
+</script>
 <script id="dw-mercury-approved-runtime">
 (function(){
 'use strict';
@@ -13333,14 +13446,14 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  const home=document.createElement('section');home.id='dw-mobile-home-layered';home.setAttribute('aria-label','Mobile tracker overview');home.innerHTML=`
 <header class="dw-mh-intro">
   <span class="dw-mh-time-icon" id="dw-mh-time-icon" aria-hidden="true"></span>
-  <div><span class="dw-mh-kicker">Tracker overview</span><h2 id="dw-mh-greeting">Welcome back</h2><span id="dw-mh-date"></span></div>
-  <span id="dw-mh-status" data-state="unknown">Balance</span>
+  <div class="dw-mc-greeting-copy"><span class="dw-mh-kicker" hidden>Tracker overview</span><h2 id="dw-mh-greeting">Welcome back</h2><span id="dw-mh-date"></span></div>
+  <div class="dw-mc-status-wrap"><span id="dw-mh-status" data-state="unknown">Balance</span><small id="dw-mc-status-note"></small></div>
 </header>
 <section class="dw-mh-finance-panel" aria-label="Financial overview">
 <section class="dw-mh-hero" aria-label="Your balance">
   <div class="dw-mh-hero-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M16 13h5M7 6V4h11"/></svg><span id="dw-mh-balance-label">Net balance</span></div>
   <strong id="dw-mh-amount">—</strong><span id="dw-mh-caption">Your tracker balance</span><button type="button" class="dw-mh-balance-icon" data-mh-action="sq-clean-settle" aria-label="View and settle balance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
-<div class="dw-mc-mobile-chart"><div class="dw-mc-chart-head"><span>Personal cash flow · 6 months</span><span class="dw-mc-chart-toggle" role="group" aria-label="Chart display"><button type="button" data-chart-mode="line" aria-pressed="true">Line</button><button type="button" data-chart-mode="bar" aria-pressed="false">Bars</button></span></div><div class="dw-mc-mobile-plot" aria-live="polite"><p>Loading cash flow…</p></div></div>
+<div class="dw-mc-mobile-chart"><div class="dw-mc-chart-head"><span>Personal cash flow · 6 months</span><span class="dw-mc-chart-toggle" role="group" aria-label="Chart display"><button type="button" data-chart-mode="line" aria-label="Line chart" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 19V5m0 14h18M6 15l5-5 4 3 5-7"/></svg></button><button type="button" data-chart-mode="bar" aria-label="Bar chart" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 19v-6m7 6V5m7 14v-9"/></svg></button></span></div><div class="dw-mc-mobile-plot" aria-live="polite"><p>Loading cash flow…</p></div></div>
 </section>
 <div class="dw-mh-actions" role="group" aria-label="Payment actions">
   <button type="button" data-mh-action="quick-pay-now"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-8-7 18-3-7-8-3zm8 3L21 3"/></svg><span>Pay now</span></button>
@@ -13400,7 +13513,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  async function refreshPersonal(){
   const owner=window.dwSearchAccess?.snapshot?.()?.userId||'';
   if(owner!==personalOwner){personalOwner=owner;personalAt=0;personalSeq++;personalPending=false;mcRows=null;mcFailure=false;paintMercuryChart();byIdLocal('dw-mh-income').textContent='—';byIdLocal('dw-mh-spending').textContent='—';}
-  if(!owner||!home.isConnected||!media.matches||personalPending||Date.now()-personalAt<30000||typeof window.squareUpApi!=='function')return;
+  if(!home.isConnected||!media.matches)return;if(!owner||typeof window.squareUpApi!=='function'){mcRows=null;mcFailure=true;paintMercuryChart();return;}if(personalPending||Date.now()-personalAt<30000)return;
   const seq=++personalSeq;personalPending=true;personalAt=Date.now();
   try{
    const rows=await window.squareUpApi('finance/transactions');
@@ -13418,20 +13531,20 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   if(time.dataset.phase!==phase){time.dataset.phase=phase;time.innerHTML=icon(night?'<path d="M20 15a8 8 0 0 1-11-11 8 8 0 1 0 11 11Z"/>':'<path d="M3 18h18M6 14a6 6 0 0 1 12 0M12 3v3M4 7l2 2m12 0 2-2M2 13h2m16 0h2"/>');}
   const raw=(by('sq-clean-net')?.textContent||'').trim(),value=Number(raw.replace(/[^\d.,−-]/g,'').replace(/,/g,'').replace('−','-'));
   const state=!/\d/.test(raw)||!Number.isFinite(value)?'unknown':value<-.005?'negative':value>.005?'positive':'zero';
-  const status=byIdLocal('dw-mh-status');status.dataset.state=state;status.textContent=({positive:'On track',zero:'Settled',negative:'You owe',unknown:'Balance'})[state];
+  const status=byIdLocal('dw-mh-status');status.dataset.state=state;status.textContent=({positive:'On track',zero:'All settled',negative:'You owe',unknown:'Balance'})[state];byIdLocal('dw-mc-status-note').textContent=state==='zero'?'No outstanding balance':state==='negative'?'Balance to settle':'';
   byIdLocal('dw-mh-balance-label').textContent=state==='positive'?'Net owed to you':state==='negative'?'Net you owe':'Net balance';
  }
  function paintUpcoming(){const tracker=window.sqLastOpenedTrackerDetail;const list=bills.filter(b=>b.active!==false&&b.due).sort((a,b)=>String(a.due).localeCompare(String(b.due)));const bill=list[0];by('dw-mh-upcoming-name').textContent=bill?bill.name:'Nothing scheduled';const when=by('dw-mh-upcoming-date');if(when)when.textContent=bill?new Date(bill.due+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}):'No bills due';by('dw-mh-upcoming-amount').textContent=bill?money(bill.amount,tracker?.currency):'';}
  function render(){queued=false;const enabled=media.matches&&d.classList.contains('sq-tab-overview')&&!d.classList.contains('dw-template-original');if(d.classList.contains('dw-mobile-layered-home')!==enabled)d.classList.toggle('dw-mobile-layered-home',enabled);if(!enabled){home.remove();shade.hidden=true;return;}shade.hidden=false;if(home.parentElement!==d)d.querySelector('.sq-workspace-tabs').after(home);
-  const tracker=window.sqLastOpenedTrackerDetail;paintGreeting();refreshPersonal();paintTrackers();by('dw-mh-greeting').textContent=by('sq-return-greeting')?.textContent||'Welcome back';by('dw-mh-amount').textContent=(by('sq-clean-net')?.textContent||'—').trim();by('dw-mh-caption').textContent=(by('sq-clean-explanation')?.textContent||'Your tracker balance').split(' · ')[0];
+  const tracker=window.sqLastOpenedTrackerDetail;paintGreeting();refreshPersonal();paintTrackers();const hr=new Date().getHours();by('dw-mh-greeting').textContent=hr>=5&&hr<12?'Good morning!':hr>=12&&hr<18?'Good afternoon!':hr>=18&&hr<22?'Good evening!':'Welcome back!';by('dw-mh-amount').textContent=(by('sq-clean-net')?.textContent||'—').trim();by('dw-mh-caption').textContent=(by('sq-clean-explanation')?.textContent||'Your tracker balance').split(' · ')[0];
   [['dw-mh-owed','sq-stat-owed'],['dw-mh-owe','sq-stat-owe']].forEach(([dest,src])=>{by(dest).textContent=(by(src)?.textContent||'—').trim();});
   const members=Array.isArray(tracker?.members)?tracker.members:[];const people=by('dw-mh-people');people.replaceChildren();members.slice(0,3).forEach(m=>{const span=document.createElement('span');span.textContent=String(m.name||m.displayName||'M').trim().charAt(0).toUpperCase();people.append(span);});by('dw-mh-members-count').textContent=members.length+' '+(members.length===1?'person':'people');
   const entries=(tracker?.entries||[]).slice().reverse().sort((a,b)=>new Date(b.date||b.createdAt||0)-new Date(a.date||a.createdAt||0)).slice(0,3),list=by('dw-mh-activity-list');list.replaceChildren();
-  entries.forEach(e=>{const row=document.createElement('button');row.type='button';row.className='dw-mh-entry';const title=String(e.note||(e.type==='payment'?'Payment':'Expense')).replace(/^\[Category:\s*[^\]]+\]\s*/,'').replace(/^Split bill:\s*/i,'');const glyph=document.createElement('span');glyph.className='dw-mh-entry-icon';glyph.innerHTML=icon(e.type==='payment'?'<path d="M3 7h17m-4-4 4 4-4 4M21 17H4m4-4-4 4 4 4"/>':/uber|taxi|transport|train/i.test(title)?'<path d="m5 7 2-4h10l2 4M3 8h18v10H3V8Zm2 10v3m14-3v3M6 12h2m8 0h2"/>':'<path d="M5 3v7m-3-7v7c0 3 6 3 6 0V3M5 13v8M18 3c-4 4-4 9 0 9V3Zm0 9v9"/>');const copy=document.createElement('span');copy.className='dw-mh-entry-copy';const strong=document.createElement('strong');strong.textContent=title;const small=document.createElement('small');small.textContent=(e.from||'')+' → '+(e.to||'');copy.append(strong,small);const amount=document.createElement('strong');amount.className='dw-mh-entry-value';amount.textContent=money(e.amount,tracker.currency);const arrow=document.createElement('span');arrow.className='dw-mh-entry-chevron';arrow.textContent='›';row.append(glyph,copy,amount,arrow);row.onclick=()=>window.squareUpOpenExpenseDetails?.(e.id);list.append(row);});if(!entries.length){const empty=document.createElement('p');empty.className='dw-mh-empty';empty.textContent='No activity yet.';list.append(empty);}
+  entries.forEach(e=>{const row=document.createElement('button');row.type='button';row.className='dw-mh-entry';const title=String(e.note||(e.type==='payment'?'Payment':'Expense')).replace(/^\[Category:\s*[^\]]+\]\s*/,'').replace(/^Split bill:\s*/i,'');const glyph=document.createElement('span');glyph.className='dw-mh-entry-icon';glyph.innerHTML=icon(e.type==='payment'?'<path d="M3 7h17m-4-4 4 4-4 4M21 17H4m4-4-4 4 4 4"/>':/uber|taxi|transport|train/i.test(title)?'<path d="m5 7 2-4h10l2 4M3 8h18v10H3V8Zm2 10v3m14-3v3M6 12h2m8 0h2"/>':'<path d="M5 3v7m-3-7v7c0 3 6 3 6 0V3M5 13v8M18 3c-4 4-4 9 0 9V3Zm0 9v9"/>');const copy=document.createElement('span');copy.className='dw-mh-entry-copy';const strong=document.createElement('strong');strong.textContent=title;const small=document.createElement('small');small.textContent=(e.from||'')+' → '+(e.to||'');copy.append(strong,small);const amount=document.createElement('strong');amount.className='dw-mh-entry-value';amount.textContent=money(e.amount,tracker.currency);const arrow=document.createElement('span');arrow.className='dw-mh-entry-chevron';arrow.textContent='›';row.append(glyph,copy,amount,arrow);row.onclick=()=>window.squareUpOpenExpenseDetails?.(e.id);list.append(row);});if(!entries.length){const empty=document.createElement('p');empty.className='dw-mh-empty';const heading=document.createElement('strong');heading.textContent='No activity yet';const hint=document.createElement('span');hint.textContent='Add an expense, payment, or income to get started.';empty.append(heading,hint);list.append(empty);}
   if(tracker?.id&&tracker.id!=='local'&&billTracker!==tracker.id&&typeof window.squareUpApi==='function'){billTracker=tracker.id;bills=[];const seq=++billSeq;by('dw-mh-upcoming-name').textContent='Loading…';by('dw-mh-upcoming-amount').textContent='';window.squareUpApi('trackers/'+encodeURIComponent(tracker.id)+'/bills').then(data=>{if(seq!==billSeq)return;bills=Array.isArray(data)?data:[];if(home.isConnected)paintUpcoming();}).catch(()=>{if(seq===billSeq&&home.isConnected){by('dw-mh-upcoming-name').textContent='View bills';by('dw-mh-upcoming-amount').textContent='';}});}else paintUpcoming();
  }
  function queue(){if(!queued){queued=true;requestAnimationFrame(render);}}
- media.addEventListener('change',queue);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&media.matches){personalAt=0;queue();}});window.addEventListener('pageshow',()=>{personalAt=0;queue();});window.addEventListener('squareup:tracker-detail',()=>{billTracker=null;queue();});window.addEventListener('sq-trackers-updated',()=>{tileSignature='';queue();});const picker=by('tracker-select');if(picker)new MutationObserver(queue).observe(picker,{childList:true,subtree:true});new MutationObserver(queue).observe(d,{attributes:true,attributeFilter:['class']});for(const id of ['sq-clean-net','sq-clean-explanation','sq-return-greeting','sq-stat-owed','sq-stat-owe']){const el=by(id);if(el)new MutationObserver(queue).observe(el,{childList:true,subtree:true,characterData:true});}queue();
+ media.addEventListener('change',queue);document.addEventListener('doweo:finance-saved',()=>{personalAt=0;queue();});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&media.matches){personalAt=0;queue();}});window.addEventListener('pageshow',()=>{personalAt=0;queue();});window.addEventListener('squareup:tracker-detail',()=>{billTracker=null;queue();});window.addEventListener('sq-trackers-updated',()=>{tileSignature='';queue();});const picker=by('tracker-select');if(picker)new MutationObserver(queue).observe(picker,{childList:true,subtree:true});new MutationObserver(queue).observe(d,{attributes:true,attributeFilter:['class']});for(const id of ['sq-clean-net','sq-clean-explanation','sq-return-greeting','sq-stat-owed','sq-stat-owe']){const el=by(id);if(el)new MutationObserver(queue).observe(el,{childList:true,subtree:true,characterData:true});}queue();
 })();</script>
 
 
