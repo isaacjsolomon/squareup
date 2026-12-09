@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="en" class="sq-auth-loading">
 <head>
+<style id="dw-workspace-wallpaper-style">
+@layer dwWorkspaceWallpaper {
+html body[data-dw-wallpaper]:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading),html body[data-dw-wallpaper]:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) :is(#dw-desktop-overview-shade,#dw-mobile-spotify-shade,#dw-bills-backdrop-shade,#friends-page,#about-page,#trackers-page,#sq-bills-page,#sq-nextgen,#sqev-view,#dw-polls-page,#analytics-page,#settings-page,#notifications-page,#dw-chats){background-color:var(--dw-wall-base)!important;background-image:var(--dw-wall-art)!important;background-size:cover!important;background-position:center!important;}
+html body[data-dw-wallpaper]:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) :is(#dw-desktop-overview-shade,#dw-mobile-spotify-shade,#dw-bills-backdrop-shade){opacity:1!important;}
+html body[data-dw-wallpaper]:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) .wrap{background-color:transparent!important;background-image:none!important;}
+}
+</style>
 <style id="dw-mercury-mobile-pages-v5">
 @layer dwMercuryMobilePages {
 @media(max-width:900px){
@@ -2563,7 +2570,7 @@ html body #dw-household-create-dialog .dw-household-nav .dw-trip-create-feedback
           <button class="settings-action dw-as-edit-pay" type="button" id="dw-as-edit-pay">Manage payment handles</button>
         </div>
         <div class="settings-panel dw-as-fold" id="settings-experience-panel" data-user-content><h3 data-dw-mode-text="experience">DoWeo Experience</h3><p class="settings-muted" data-dw-mode-text="modeHint">Your choice is saved to your account. You can switch anytime.</p><label class="settings-field"><span data-dw-mode-text="experience">DoWeo Experience</span><select id="settings-experience"><option value="personal" data-dw-mode-text="personal">DoWeo Personal</option><option value="robotics" data-dw-mode-text="robotics">DoWeo Robotics</option><option value="both" data-dw-mode-text="both">Both</option></select></label><button type="button" class="settings-action primary" id="settings-experience-save" data-dw-mode-text="saveMode">Save and switch</button><p class="settings-muted" id="settings-experience-status" role="status"></p></div>
-        <div class="settings-panel" id="settings-personal-theme"><h3>Theme</h3><p class="settings-muted">Choose the appearance of your Personal workspace. Saved on this device for your account.</p><div class="dw-personal-theme-options" role="group" aria-label="Theme"><button type="button" class="settings-action" data-personal-theme="light" aria-pressed="false"><span aria-hidden="true">☀</span> Light theme</button><button type="button" class="settings-action" data-personal-theme="dark" aria-pressed="true"><span aria-hidden="true">☾</span> Dark theme</button></div></div><div class="settings-panel dw-as-language" id="settings-language-panel"><h3 data-dw-language-title>Language</h3><div class="dw-language-preference" data-dw-language-scope><label data-dw-language-title for="settings-language-preference">Language</label><select id="settings-language-preference" data-dw-language-select><option value="auto">Automatic (browser language)</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="he">עברית</option><option value="zh-Hans">简体中文</option><option value="pt">Português</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="ja">日本語</option><option value="ar">العربية</option><option value="ko">한국어</option><option value="hi">हिन्दी</option></select><p data-dw-language-hint>Choose a language. More translations are coming soon.</p></div></div>
+        <div class="settings-panel" id="settings-personal-theme"><h3>Theme</h3><p class="settings-muted">Choose the appearance of your Personal workspace. Saved on this device for your account.</p><div class="dw-personal-theme-options" role="group" aria-label="Theme"><button type="button" class="settings-action" data-personal-theme="light" aria-pressed="false"><span aria-hidden="true">☀</span> Light theme</button><button type="button" class="settings-action" data-personal-theme="dark" aria-pressed="true"><span aria-hidden="true">☾</span> Dark theme</button></div></div><div class="settings-panel" id="dw-workspace-background-panel"><h3>Workspace background</h3><p class="settings-muted">Personalize DoWeo without changing the shared tracker wallpaper.</p><div id="dw-workspace-background-options"></div></div><div class="settings-panel dw-as-language" id="settings-language-panel"><h3 data-dw-language-title>Language</h3><div class="dw-language-preference" data-dw-language-scope><label data-dw-language-title for="settings-language-preference">Language</label><select id="settings-language-preference" data-dw-language-select><option value="auto">Automatic (browser language)</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="he">עברית</option><option value="zh-Hans">简体中文</option><option value="pt">Português</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="ja">日本語</option><option value="ar">العربية</option><option value="ko">한국어</option><option value="hi">हिन्दी</option></select><p data-dw-language-hint>Choose a language. More translations are coming soon.</p></div></div>
         <details class="settings-panel dw-as-desktop-only dw-as-fold"><summary><div class="dw-as-section-title"><span class="dw-as-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 21 7v5c0 5-4 8-9 10-5-2-9-5-9-10V7z"/></svg></span><div><h3>Privacy</h3><p class="settings-muted">Review how your information is used and shared.</p></div></div><span class="dw-as-chevron" aria-hidden="true"></span></summary><div class="dw-as-fold-content"><p class="settings-muted">Your payment handles are shared with members of your shared trackers. Manage notification preferences or review DoWeo’s privacy policy.</p><a class="settings-action" href="/privacy/">Privacy policy</a><button class="settings-action" type="button" id="dw-as-notifications">Notification preferences</button></div></details>
         <details class="settings-panel dw-as-desktop-only dw-as-fold dw-as-danger"><summary><div class="dw-as-section-title"><span class="dw-as-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16m-13 0 1 14h8l1-14M9 7V3h6v4m-5 4v6m4-6v6"/></svg></span><div><h3>Danger Zone</h3><p class="settings-muted">Manage permanent account deletion.</p></div></div><span class="dw-as-chevron" aria-hidden="true"></span></summary><div class="dw-as-fold-content"><p class="settings-muted">Deleting your account also deletes trackers you own for their members. This cannot be undone.</p><button class="settings-action" type="button" id="dw-as-delete-link">Review account deletion</button></div></details>
       </div>
@@ -3781,6 +3788,49 @@ function closeAuth() {
 
 
 // Personal appearance is independent of Robotics and scoped to the signed-in account.
+
+// Personal appearance is account-local, independent of shared tracker wallpaper.
+const DW_WALLS={
+ default:['Original','#181923','#f6f6f9'],
+ graphite:['Graphite','#17191e','#eef0f3'],
+ midnight:['Midnight','#101a2a','#eaf0fa','#24334c','#d4e1f6'],
+ violet:['Lavender dusk','#1b182a','#f2eef9','#382b50','#e3d9f6'],
+ ocean:['Ocean','#101e28','#e9f4f5','#21434e','#cfe9ed'],
+ forest:['Evergreen','#14221f','#edf4ef','#304b3d','#d4e9dc'],
+ slate:['Slate','#202630','#e8edf3'],
+ glow:['Aurora','#181923','#f5f3fa','#35304b','#e4daf4','#1d3b3d','#d6ebe5']
+};
+function dwWallPalette(key,mode){
+ const x=DW_WALLS[key]||DW_WALLS.default,i=mode==='light'?2:1;
+ return [x[i],x[i+2]?'radial-gradient(ellipse at 90% 0%,'+x[i+2]+' 0%,transparent 70%)'+(x[i+4]?',radial-gradient(ellipse at 0% 100%,'+x[i+4]+' 0%,transparent 65%)':''):'none'];
+}
+function dwWallKey(user){return 'doweo-personal-background:'+user.id}
+function dwReadWall(user){try{const key=user?.id&&localStorage.getItem(dwWallKey(user));return Object.prototype.hasOwnProperty.call(DW_WALLS,key)?key:'default'}catch(_){return 'default'}}
+function dwApplyWall(user,mode){
+ const body=document.body,key=dwReadWall(user),[color,art]=dwWallPalette(key,mode);
+ if(key==='default'||!user?.id||roboticsChatRoute){delete body.dataset.dwWallpaper;body.style.removeProperty('--dw-wall-base');body.style.removeProperty('--dw-wall-art')}
+ else{body.style.setProperty('--dw-wall-base',color);body.style.setProperty('--dw-wall-art',art);body.dataset.dwWallpaper=key}
+ dwRenderWallPicker(user,mode,key);
+}
+function dwRenderWallPicker(user,mode,key){
+ const container=document.getElementById('dw-workspace-background-options');if(!container)return;
+ const root=container.shadowRoot||container.attachShadow({mode:'open'});
+ if(!root.querySelector('.wall-grid')){
+  root.innerHTML='<style>:host{display:block;color:var(--mc-ink);font:13px/1.4 Inter,system-ui,sans-serif}*{box-sizing:border-box}.wall-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:15px 0}.wall-option{min-width:0;border:1px solid var(--mc-line);background:var(--mc-panel);color:var(--mc-ink);font:inherit;text-align:left;padding:6px;border-radius:9px;cursor:pointer}.wall-option[aria-pressed=true]{border-color:var(--mc-link);box-shadow:0 0 0 1px var(--mc-link)}.wall-preview{height:63px;display:block;border-radius:5px;border:1px solid #8883;overflow:hidden;position:relative}.wall-preview:before{content:"";position:absolute;left:8%;top:15%;width:25%;height:70%;border-radius:3px;background:var(--mc-nav)}.wall-preview:after{content:"";position:absolute;left:43%;top:28%;width:48%;height:45%;border-radius:3px;background:var(--mc-panel);border:1px solid var(--mc-line)}.wall-name{display:flex;justify-content:space-between;align-items:center;padding:5px 2px 1px;gap:3px;font-weight:600}.wall-check{color:var(--mc-link);visibility:hidden}.wall-option[aria-pressed=true] .wall-check{visibility:visible}.wall-reset{border:1px solid var(--mc-line);background:var(--mc-raised);color:var(--mc-ink);font:inherit;border-radius:7px;padding:8px 12px;cursor:pointer}.wall-option:focus-visible,.wall-reset:focus-visible{outline:2px solid var(--mc-link);outline-offset:2px}.wall-note{color:var(--mc-muted);margin:10px 0 0;font-size:12px}@media(min-width:1200px){.wall-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}</style><div class="wall-grid" role="group" aria-label="Workspace backgrounds"></div><button class="wall-reset" type="button">Reset to original</button><p class="wall-note" role="status" aria-live="polite">Saved on this device for your account.</p>';
+  const grid=root.querySelector('.wall-grid');
+  for(const [id,entry] of Object.entries(DW_WALLS)){
+   const b=document.createElement('button');b.type='button';b.className='wall-option';b.dataset.preset=id;b.setAttribute('aria-pressed','false');
+   const preview=document.createElement('span');preview.className='wall-preview';preview.setAttribute('aria-hidden','true');
+   const label=document.createElement('span');label.className='wall-name';label.textContent=entry[0];const tick=document.createElement('span');tick.className='wall-check';tick.textContent='✓';tick.setAttribute('aria-hidden','true');label.append(tick);b.append(preview,label);grid.append(b);
+  }
+  function save(id){if(!currentUser?.id)return;try{localStorage.setItem(dwWallKey(currentUser),id);dwApplyWall(currentUser,document.body.dataset.personalTheme||'dark');root.querySelector('.wall-note').textContent='Background saved on this device.'}catch(_){root.querySelector('.wall-note').textContent='Unable to save background on this device.'}}
+  grid.addEventListener('click',e=>{const b=e.target.closest('button[data-preset]');if(b)save(b.dataset.preset)});
+  root.querySelector('.wall-reset').addEventListener('click',()=>save('default'));
+ }
+ for(const b of root.querySelectorAll('[data-preset]')){const [color,art]=dwWallPalette(b.dataset.preset,mode);b.setAttribute('aria-pressed',String(key===b.dataset.preset));b.disabled=!user?.id;const preview=b.querySelector('.wall-preview');preview.style.backgroundColor=color;preview.style.backgroundImage=art}
+ root.querySelector('.wall-reset').disabled=!user?.id;
+}
+
 function applyPersonalTheme(user){
  const id=user?.id;let mode='dark';
  if(id)try{mode=localStorage.getItem('doweo-personal-theme:'+id)==='light'?'light':'dark'}catch(_){}
@@ -3794,6 +3844,7 @@ function applyPersonalTheme(user){
  document.body.dataset.personalTheme=light?'light':'dark';
 
  document.querySelectorAll('[data-personal-theme]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.personalTheme===mode)));
+ dwApplyWall(user,mode);
 }
 document.getElementById('settings-personal-theme').addEventListener('click',event=>{
  const button=event.target.closest('[data-personal-theme]');if(!button||!currentUser?.id)return;
