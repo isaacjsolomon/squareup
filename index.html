@@ -1,6 +1,24 @@
 <!DOCTYPE html>
 <html lang="en" class="sq-auth-loading">
-<head><style id="dw-selected-overview-v1">
+<head><style id="dw-fullscreen-loader-v2">
+@layer dwFullScreenLoader {
+html body #sq-startup-overlay:not([hidden]){position:fixed!important;inset:0!important;width:100%!important;height:100%!important;display:grid!important;place-items:center!important;overflow:hidden!important;isolation:isolate!important;z-index:2147483647!important;background:radial-gradient(ellipse at 85% 90%,#123d46,#0a1b29 65%)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+html body #sq-startup-overlay[hidden]{display:none!important;}
+html body #sq-startup-overlay .sq-startup-content{position:relative!important;z-index:1!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:12px!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;}
+html body #sq-startup-overlay .doweo-loading-logo{width:100px!important;height:100px!important;animation:dwLoaderEnter .22s ease-out both!important;filter:none!important;}
+html body #sq-startup-overlay .doweo-logo-trace{animation:none!important;stroke-dashoffset:0!important;opacity:1!important;}
+html body #sq-startup-overlay .dw-load-wordmark{font:650 42px/1.1 Inter,system-ui,sans-serif!important;letter-spacing:-.045em;color:#f3f8fc!important;}
+html body #sq-startup-overlay .dw-load-message{font:400 15px/1.4 Inter,system-ui,sans-serif!important;color:#abc6d7!important;}
+html body #sq-startup-overlay .dw-load-progress{width:min(260px,70vw);height:5px;background:#294653;border-radius:8px;overflow:hidden;margin-top:15px;}
+html body #sq-startup-overlay .dw-load-progress i{display:block;width:40%;height:100%;background:#60f1ad;border-radius:8px;animation:dwLoaderProgress 1.15s ease-in-out infinite;}
+html body #sq-startup-overlay .dw-load-waves{position:absolute;inset:auto -8% -8% -8%;height:55%;pointer-events:none;z-index:0;overflow:hidden;}
+html body #sq-startup-overlay .dw-load-waves svg{width:100%;height:100%;animation:dwLoaderWave 5s ease-in-out infinite alternate;will-change:transform;}
+@keyframes dwLoaderWave{from{transform:translate3d(-2%,2%,0) scale(1.05)}to{transform:translate3d(2%,-3%,0) scale(1.08)}}
+@keyframes dwLoaderProgress{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+@keyframes dwLoaderEnter{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){html body #sq-startup-overlay :is(.doweo-loading-logo,.dw-load-progress i,.dw-load-waves svg){animation:none!important;}}
+}
+</style><style id="dw-selected-overview-v1">
 @layer dwSelectedOverview {
 @media(min-width:901px){
 html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home{--selected-panel:linear-gradient(145deg,#1b303c,#11232e);--selected-edge:#3b535f;--selected-bg:#10212d;--selected-ink:#f3f8fc;--selected-muted:#abc6d7;--selected-accent:#83f2c8;--selected-icon:#234c4c;--selected-button:#72edb4;--selected-button-text:#10212d;}
@@ -1679,8 +1697,8 @@ html body #dw-household-create-dialog .dw-household-nav .dw-trip-create-feedback
  <path class="doweo-logo-trace doweo-logo-right" pathLength="1" d="M535 500 L669 688" stroke="url(#doweo-loader-cyan)" stroke-width="176"/>
  <path class="doweo-logo-trace doweo-logo-front" pathLength="1" d="M380 688 L535 500" stroke="url(#doweo-loader-front)" stroke-width="176"/>
  <path class="doweo-logo-trace doweo-logo-d" pathLength="1" d="M128 240 H616 C741 240 830 335 830 450 C830 549 758 652 669 700" stroke="#F3F8FC" stroke-width="130"/>
-</g></svg></div>
-</div>
+</g></svg><strong class="dw-load-wordmark">DoWeo</strong><span class="dw-load-message">Loading your workspace…</span><div class="dw-load-progress" aria-hidden="true"><i></i></div></div>
+<div class="dw-load-waves" aria-hidden="true"><svg viewBox="0 0 1440 430" preserveAspectRatio="none"><path fill="#12374a" d="M0 170Q210 130 480 285T950 230T1440 65V430H0Z"/><path fill="#185653" opacity=".72" d="M0 380Q260 420 580 270T1040 100T1440 15V430H0Z"/><path fill="#0b2839" d="M0 410Q350 260 670 365T1440 140V430H0Z"/></svg></div></div>
 <script id="dw-startup-logo-controller">
 /* Never hold a ready app hostage to an animation. Only show subsequent
    full-screen loaders when the request takes longer than a brief threshold. */
@@ -1694,7 +1712,7 @@ html body #dw-household-create-dialog .dw-household-nav .dw-trip-create-feedback
     if(showTimer!==null){clearTimeout(showTimer);showTimer=null;}
     if(!loading){screen.hidden=true;firstLaunch=false;return;}
     if(firstLaunch||!screen.hidden){screen.hidden=false;return;}
-    showTimer=setTimeout(function(){if(ticket===sequence)screen.hidden=false;showTimer=null;},180);
+    showTimer=setTimeout(function(){if(ticket===sequence)screen.hidden=false;showTimer=null;},250);
   };
 })();
 </script>
