@@ -17241,6 +17241,23 @@ html body.analytics-view #analytics-page#analytics-page [hidden]{display:none!im
 <link rel="stylesheet" href="/robotics/editorial-chat.css?v=2-inter">
 <script defer src="/doweo-interactions.js?v=20261208-editorial-v5"></script>
 
+<script id="dw-personal-viewport-measure">
+(function(){
+ const mq=matchMedia('(min-width:901px)');
+ const rail=document.querySelector('aside.sidebar');
+ if(!rail)return;
+ function measure(){
+  if(!mq.matches){document.body.style.removeProperty('--dw-editorial-content-left');return;}
+  const r=rail.getBoundingClientRect();
+  const right=Math.max(0,Math.min(innerWidth,Math.round(r.right)));
+  if(right>0)document.body.style.setProperty('--dw-editorial-content-left',right+'px');
+ }
+ new ResizeObserver(measure).observe(rail);
+ window.addEventListener('resize',measure);
+ mq.addEventListener('change',measure);
+ measure();
+})();
+</script>
 </body>
 </html>
 
