@@ -1,3 +1,39 @@
+/* Unified Personal theme: the navigation remains navy in both modes. */
+@layer dwPersonalThemeUnified {
+html body.dw-personal-light:not(.dw-robotics){
+ --personal-bg:#F1F4F5;--personal-panel:#FFFFFF;--personal-raised:#E7EEF0;--personal-line:#D2DEE2;--personal-ink:#142A38;--personal-muted:#526976;--personal-accent:#147451;--personal-on-accent:#FFFFFF;
+ --p-panel:var(--personal-panel);--p-soft:var(--personal-raised);--p-line:var(--personal-line);--p-ink:var(--personal-ink);--p-muted:var(--personal-muted);--p-accent:var(--personal-accent);--p-page:var(--personal-bg);
+ --dw-page-bg:var(--personal-bg);--dw-page-panel:var(--personal-panel);--dw-page-line:var(--personal-line);--dw-page-ink:var(--personal-ink);--dw-page-muted:var(--personal-muted);
+ color-scheme:light;
+}
+html body:not(.dw-personal-light):not(.dw-robotics){color-scheme:dark;}
+html body:not(.dw-robotics) :is(#dw-all-topbar,aside.sidebar,.sq-mobile-nav){color-scheme:dark;}
+html body.dw-personal-light:not(.dw-robotics):not(.sq-auth-guest):not(.sq-auth-loading) :is(#tracker-dashboard,#dw-ref-home,#friends-page,#about-page,#trackers-page,#sq-bills-page,#sq-nextgen,#sqev-view,#dw-polls-page,#analytics-page,#settings-page,#notifications-page,#dw-chats){
+ color:var(--personal-ink)!important;--text:var(--personal-ink);--muted:var(--personal-muted);--text-muted:var(--personal-muted);--surface-1:var(--personal-panel);--surface-3:var(--personal-raised);--border:var(--personal-line);--accent:var(--personal-accent);color-scheme:light!important;
+}
+html body.dw-personal-light:not(.dw-robotics) :is(#tracker-dashboard,#friends-page,#about-page,#trackers-page,#sq-bills-page,#sq-nextgen,#sqev-view,#dw-polls-page,#analytics-page,#settings-page,#notifications-page,#dw-chats) :is(h1,h2,h3,h4,.settings-heading,.dw-as-name,.dw-ref-stat-amount,.dw-ref-greeting-copy,.dw-ref-stat-label,.dw-feed-heading){
+ color:var(--personal-ink)!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important;
+}
+html body.dw-personal-light:not(.dw-robotics) :is(#tracker-dashboard,#friends-page,#about-page,#trackers-page,#sq-bills-page,#sq-nextgen,#sqev-view,#dw-polls-page,#analytics-page,#settings-page,#notifications-page,#dw-chats) :is(.card,.settings-panel,.dw-ref-paper,.dw-ref-stat,.sq-ng-card,.sqev-card,.sqev-feed,.dw-poll-card,.dw-polls-card,.dw-polls-stat,.tracker-tile,.sq-feature-head,.sq-analytics-card){
+ background:var(--personal-panel)!important;background-image:none!important;border-color:var(--personal-line)!important;color:var(--personal-ink)!important;box-shadow:none!important;
+}
+html body.dw-personal-light:not(.dw-robotics) :is(#tracker-dashboard,#friends-page,#about-page,#trackers-page,#sq-bills-page,#sq-nextgen,#sqev-view,#dw-polls-page,#analytics-page,#settings-page,#notifications-page,#dw-chats) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),textarea,select){
+ background:var(--personal-panel)!important;border-color:var(--personal-line)!important;color:var(--personal-ink)!important;-webkit-text-fill-color:currentColor!important;color-scheme:light!important;
+}
+html body.dw-personal-light:not(.dw-robotics) :is(#tracker-dashboard,#friends-page,#about-page,#trackers-page,#sq-bills-page,#sq-nextgen,#sqev-view,#dw-polls-page,#analytics-page,#settings-page,#notifications-page,#dw-chats) :is(input,textarea)::placeholder{color:var(--personal-muted)!important;-webkit-text-fill-color:currentColor!important;opacity:1!important;}
+html body.dw-personal-light:not(.dw-robotics) :is(#dw-ref-home,#dw-expense-workspace,#sq-bills-page,#dw-polls-page,#settings-page) :is(.dw-ref-stat-detail,.dw-ref-greeting-date,.settings-muted,.dw-expense-table-date,.dw-bills-stat-label,.dw-bills-stat small,.dw-as-subtitle){color:var(--personal-muted)!important;-webkit-text-fill-color:currentColor!important;}
+html body.dw-personal-light:not(.dw-robotics) #dw-expense-workspace #history{background:var(--personal-panel)!important;border-color:var(--personal-line)!important;}
+html body.dw-personal-light:not(.dw-robotics) #dw-ref-home .dw-ref-stats{background:var(--personal-panel)!important;border-color:var(--personal-line)!important;}
+html body.dw-personal-light:not(.dw-robotics) #dw-ref-home .dw-ref-stats .dw-ref-stat{background:transparent!important;}
+html body.dw-personal-light:not(.dw-robotics) :is(#dw-ref-home,#dw-expense-workspace,#sq-bills-page,#dw-polls-page,#settings-page) :is(.dw-ref-time-icon,.dw-ref-stat-icon,.dw-ref-settle-icon,.dw-expense-icon,.dw-bills-stat-icon,.dw-as-icon){background:var(--personal-raised)!important;color:var(--personal-accent)!important;}
+html body.dw-personal-light:not(.dw-robotics) #settings-page :is(.settings-action[data-personal-theme][aria-pressed=true],.settings-tab[aria-selected=true]){background:var(--personal-accent)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:var(--personal-accent)!important;}
+html body.dw-personal-light:not(.dw-robotics) :is(#dw-all-topbar,#dw-all-top-tabs) button{color:#ABC6D7!important;-webkit-text-fill-color:currentColor!important;}
+html body.dw-personal-light:not(.dw-robotics) :is(#dw-all-topbar,#dw-all-top-tabs) button[aria-current=page]{color:#60F1AD!important;}
+html body.dw-personal-light:not(.dw-robotics) #backdrop{background-color:var(--personal-bg)!important;}
+html body.dw-personal-light:not(.dw-robotics) #backdrop>:is(#dw-desktop-overview-shade,#dw-bills-backdrop-shade){background:var(--personal-bg)!important;}
+html body.dw-personal-light:not(.dw-robotics) :is(#dw-chats,#dw-chats #dw-chat-thread){background:var(--personal-bg)!important;color:var(--personal-ink)!important;}
+}
+
 /* Shared Personal tokens. Keep the dark navigation in both themes. */
 @layer dwPersonalTokens {
 html body:not(.dw-robotics) {
@@ -675,7 +711,7 @@ html body #settings-page #settings-profile-save{background:#60F1AD!important;col
 html body #settings-page #settings-photo{min-height:42px!important;padding:10px 14px!important}
 html body.dw-personal-light #settings-page :is(input,select,textarea){color-scheme:light!important}
 html body:not(.dw-personal-light) #settings-page :is(input,select,textarea){color-scheme:dark!important}
-html body.dw-personal-light #dw-expense-workspace #history{background:#fcfaf6!important;border-color:#d5d9d1!important}
+html body.dw-personal-light #dw-expense-workspace #history{background:#FFFFFF!important;border-color:#D2DEE2!important}
 html body.dw-personal-light #dw-expense-sidebar #nets .net .text,
 html body.dw-personal-light #dw-expense-sidebar #nets .net .text *{color:#122a39!important;-webkit-text-fill-color:#122a39!important}
 html body.dw-personal-light :is(#dw-all-topbar,#dw-all-top-tabs) button{color:#F3F8FC!important;-webkit-text-fill-color:currentColor!important}

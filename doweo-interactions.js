@@ -96,7 +96,7 @@ const style=document.createElement('style');
 style.textContent=`
 @layer dwPersonalWorkspaceDec8 {
 html body:not(.dw-robotics){--dw-page-bg:#0A1B2E;--dw-page-panel:#102B40;--dw-page-line:#355E72;--dw-page-ink:#F3F8FC;--dw-page-muted:#ABC6D7}
-html.dw-personal-light body:not(.dw-robotics){--dw-page-bg:#f5f2eb;--dw-page-panel:#fcfaf6;--dw-page-line:#d5d9d1;--dw-page-ink:#122a39;--dw-page-muted:#51636b}
+html.dw-personal-light body:not(.dw-robotics){--dw-page-bg:#F1F4F5;--dw-page-panel:#FFFFFF;--dw-page-line:#D2DEE2;--dw-page-ink:#122a39;--dw-page-muted:#526976}
 @media(min-width:901px){
 html body:not(.dw-robotics)>aside.sidebar{background:#0B2130!important;background-image:none!important;border-inline-end:1px solid #29495D!important;box-shadow:none!important;padding:17px 12px!important}
 html body:not(.dw-robotics):not(.side-collapsed)>aside.sidebar .sidebar-top-row{min-height:38px!important;margin:0 0 12px!important;padding:0 9px!important}
@@ -150,7 +150,7 @@ if(document.body.classList.contains('dw-robotics'))return;
 const style=document.createElement('style');
 style.textContent=`
 @layer dwGlobalBackTheme {
-html body.dw-personal-light,html.dw-personal-light body {--p-panel:#fcfaf6;--p-soft:#efeee8;--p-line:#d5d9d1;--p-ink:#122a39;--p-muted:#51636b;--p-accent:#17694e;--p-page:#f5f2eb}
+html body.dw-personal-light,html.dw-personal-light body {--p-panel:#FFFFFF;--p-soft:#E7EEF0;--p-line:#D2DEE2;--p-ink:#122a39;--p-muted:#526976;--p-accent:#17694e;--p-page:#F1F4F5}
 html body:not(.dw-personal-light):not(.dw-robotics){--p-panel:#102B40;--p-soft:#173750;--p-line:#355E72;--p-ink:#F3F8FC;--p-muted:#ABC6D7;--p-accent:#60F1AD;--p-page:#0A1B2E}
 html body:not(.dw-robotics) :is(#dw-ref-home,#settings-page,#analytics-page,#sqev-view,#sq-bills-page,#sq-nextgen,#trackers-page,#friends-page,#sq-details-overlay) :is(.settings-panel,.sq-analytics-panel,.sqev-feed,.sq-ng-card,.sq-bills-card,.sq-details-card,.dw-ref-paper,.dw-ref-settle,.dw-ref-stat,.cf-card,.friend-card){background:var(--p-panel)!important;background-image:none!important;color:var(--p-ink)!important;border:1px solid var(--p-line)!important;border-radius:10px!important;box-shadow:none!important}
 html body:not(.dw-robotics) :is(#settings-page,#analytics-page,#sqev-view,#sq-bills-page,#sq-nextgen,#trackers-page,#friends-page,#sq-details-overlay) :is(h1,h2,h3,h4){color:var(--p-ink)!important;-webkit-text-fill-color:currentColor!important;letter-spacing:-.025em!important}
