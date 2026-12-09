@@ -1,6 +1,111 @@
 <!DOCTYPE html>
 <html lang="en" class="sq-auth-loading">
 <head>
+<style id="dw-mercury-approved-v3">
+/* Approved desktop + mobile mockups; first cascade layer, no new finance write paths. */
+@layer dwMercuryApproved {
+html body:not(.dw-robotics){--mc-bg:#151620;--mc-nav:#12131d;--mc-panel:#1c1e2a;--mc-raised:#262837;--mc-line:#333645;--mc-ink:#f2f2f8;--mc-muted:#b8bacb;--mc-accent:#7777f0;--mc-link:#aaaaff;--mc-on:#fff;--mc-positive:#78e4b6;--mc-negative:#f49ca7;--mc-hover:#272938}
+html.dw-personal-light body:not(.dw-robotics),html body:is(.dw-personal-light,[data-personal-theme=light]):not(.dw-robotics){--mc-bg:#f6f6f9;--mc-nav:#fdfdff;--mc-panel:#fff;--mc-raised:#ededf3;--mc-line:#dedee7;--mc-ink:#232431;--mc-muted:#626474;--mc-accent:#5155d5;--mc-link:#474bc6;--mc-on:#fff;--mc-positive:#207b54;--mc-negative:#a73960;--mc-hover:#eeeef5}
+html body:not(.dw-robotics) :is(.dw-ref-positive,.dw-ref-chart-net .dw-ref-positive){color:var(--mc-positive)!important}
+html body:not(.dw-robotics) :is(.dw-ref-negative,.dw-ref-chart-net .dw-ref-negative){color:var(--mc-negative)!important}
+html body:not(.dw-robotics) :is(.dw-ref-text-link,.dw-ref-trackers-all,.dw-mh-see-all,#dw-mh-all-trackers,#dw-mh-all-bills){color:var(--mc-link)!important;-webkit-text-fill-color:currentColor!important}
+html body:not(.dw-robotics) #dw-ref-home .dw-ref-chart-legend .dw-ref-legend-income{background:var(--mc-positive)!important}
+html body:not(.dw-robotics) #dw-ref-home .dw-ref-chart-legend .dw-ref-legend-expense{background:var(--mc-link)!important}
+html body:not(.dw-robotics) .dw-mc-line-plot{position:absolute!important;inset:0 0 17px 44px!important;width:calc(100% - 44px)!important;height:calc(100% - 17px)!important;overflow:visible!important;pointer-events:none!important}
+html body:not(.dw-robotics) #dw-ref-home .dw-ref-month-chart.dw-mc-has-lines .dw-ref-chart-tracks{opacity:0!important}
+html body:not(.dw-robotics) #dw-ref-home .dw-ref-month-chart.dw-mc-has-lines .dw-ref-chart-months{z-index:2!important}
+html body:not(.dw-robotics) #dw-ref-home .dw-ref-chart-empty{background:transparent!important;border:0!important;color:var(--mc-muted)!important;padding:12px 0!important;box-shadow:none!important}
+html body:not(.dw-robotics) #dw-ref-home .dw-ref-chart-empty strong{color:var(--mc-ink)!important}
+@media(min-width:901px){
+html body:not(.dw-robotics):not(.side-collapsed){--ui-rail:248px!important;--dw-workspace-left:248px!important;--personal-gutter:clamp(20px,2.5vw,40px)!important}
+html body:not(.dw-robotics):not(.sq-auth-guest):not(.sq-auth-loading)>aside.sidebar{background:var(--mc-nav)!important;border-right:1px solid var(--mc-line)!important}
+html body:not(.dw-robotics) #dw-all-topbar#dw-all-topbar{border-bottom:1px solid var(--mc-line)!important;background:var(--mc-nav)!important}
+html body:not(.dw-robotics) #dw-all-topbar #dw-all-top-tabs button[aria-current=page]{box-shadow:inset 0 -2px var(--mc-link)!important;color:var(--mc-link)!important}
+html body:not(.dw-robotics) #tracker-dashboard.sq-tab-overview #dw-ref-home:not([data-tracker-overview=trip]):not([data-tracker-overview=household]){width:100%!important;max-width:1280px!important;gap:20px!important;margin-inline:auto!important}
+html body:not(.dw-robotics) #tracker-dashboard.sq-tab-overview #dw-ref-home>.dw-ref-intro{margin:0!important;padding:0!important;min-height:0!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-greeting{min-height:62px!important;margin:0!important;padding:0!important;gap:16px!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-time-icon{width:54px!important;height:54px!important;flex:0 0 54px!important;border-radius:12px!important;background:var(--mc-raised)!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home>:is(.dw-ref-stats,.dw-ref-chart){height:208px!important;min-height:208px!important;max-height:208px!important;padding:18px 22px!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-stats{grid-template-columns:1fr 1fr!important;grid-template-rows:repeat(2,minmax(0,1fr))!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home #dw-ref-stat-net{grid-column:1!important;grid-row:1/3!important;border:0!important;border-right:1px solid var(--mc-line)!important;padding:10px 14px 10px 2px!important;align-content:center!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home #dw-ref-stat-income{grid-column:2!important;grid-row:1!important;border:0!important;border-bottom:1px solid var(--mc-line)!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home #dw-ref-stat-spend{grid-column:2!important;grid-row:2!important;border:0!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home :is(#dw-ref-stat-income,#dw-ref-stat-spend){padding:6px 0 6px 20px!important;min-width:0!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home #dw-ref-trackers{margin:0!important;padding:0!important;min-width:0!important}
+html body:not(.dw-robotics) #dw-ref-home #dw-ref-trackers .dw-ref-trackers-head{margin:0 0 10px!important;padding:0!important}
+html body:not(.dw-robotics) #dw-ref-home #dw-ref-trackers .dw-ref-trackers-rail{gap:14px!important;scrollbar-color:var(--mc-line) transparent!important;padding:2px 0 5px!important}
+html body:not(.dw-robotics) #dw-ref-home #dw-ref-trackers button.dw-ref-tracker-tile{position:relative!important;display:flex!important;align-items:flex-start!important;justify-content:flex-start!important;gap:10px!important;flex:0 0 max(150px,calc((100% - 56px)/5))!important;width:auto!important;min-width:0!important;max-width:none!important;height:102px!important;min-height:102px!important;max-height:102px!important;padding:12px!important;background:var(--mc-panel)!important;border:1px solid var(--mc-line)!important;border-radius:12px!important;box-shadow:none!important;color:var(--mc-ink)!important;text-align:start!important}
+html body:not(.dw-robotics) #dw-ref-home #dw-ref-trackers button.dw-ref-tracker-tile:after{display:none!important}
+html body:not(.dw-robotics) #dw-ref-home #dw-ref-trackers .dw-ref-tracker-art{display:none!important}
+html body:not(.dw-robotics) #dw-ref-home #dw-ref-trackers .dw-mc-tracker-icon{display:grid!important;place-items:center!important;width:35px!important;height:35px!important;flex:0 0 35px!important;border-radius:10px!important;background:var(--mc-raised)!important;color:var(--mc-link)!important}
+html body:not(.dw-robotics) #dw-ref-home #dw-ref-trackers .dw-mc-tracker-icon svg{width:19px!important;height:19px!important}
+html body:not(.dw-robotics) #dw-ref-home #dw-ref-trackers .dw-ref-tracker-copy{position:static!important;min-width:0!important;flex:1!important;display:grid!important;gap:4px!important;padding:0!important}
+html body:not(.dw-robotics) #dw-ref-home #dw-ref-trackers .dw-ref-tracker-copy strong{font-size:14px!important;color:var(--mc-ink)!important;text-shadow:none!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+html body:not(.dw-robotics) #dw-ref-home #dw-ref-trackers .dw-ref-tracker-copy small{font-size:12px!important;color:var(--mc-muted)!important;text-shadow:none!important;white-space:normal!important}
+html body:not(.dw-robotics) #dw-ref-home #dw-ref-trackers .dw-mc-tracker-balance{font-size:14px!important;font-weight:650!important;font-variant-numeric:tabular-nums!important}
+html body:not(.dw-robotics) #dw-ref-home #dw-ref-trackers button.dw-ref-trackers-empty{border-style:dashed!important;justify-content:center!important;align-items:center!important;color:var(--mc-muted)!important}
+html body:not(.dw-robotics) #dw-ref-home #dw-ref-trackers button.dw-ref-tracker-tile[aria-current=true]{border-color:var(--mc-link)!important}
+html body:not(.dw-robotics) #dw-ref-home .dw-ref-lower{gap:20px!important;margin:0!important}
+html body:not(.dw-robotics) #dw-ref-home .dw-ref-lower>.dw-ref-paper{padding:20px 22px!important}
+}
+@media(max-width:900px){
+html body:not(.dw-robotics) #dw-mobile-spotify-shade{background:var(--mc-bg)!important;opacity:1!important}
+html body:not(.dw-robotics) #tracker-dashboard.dw-mobile-layered-home.sq-tab-overview #dw-mobile-home-layered{display:flex!important;flex-direction:column!important;gap:14px!important;padding:12px 0 24px!important;margin:0!important;color:var(--mc-ink)!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mh-intro{display:grid!important;grid-template-columns:40px minmax(0,1fr) auto!important;align-items:center!important;gap:9px!important;margin:0!important;padding:5px 0!important;background:transparent!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mh-time-icon{width:40px!important;height:40px!important;border-radius:10px!important;background:var(--mc-raised)!important;color:var(--mc-link)!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered #dw-mh-greeting{font-size:clamp(20px,5.3vw,28px)!important;font-weight:700!important;line-height:1.2!important;margin:0!important;color:var(--mc-ink)!important;text-shadow:none!important;overflow-wrap:anywhere!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered #dw-mh-date{font-size:12px!important;font-weight:500!important;color:var(--mc-muted)!important;text-shadow:none!important;line-height:1.3!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered #dw-mh-status{grid-column:3!important;grid-row:1!important;justify-self:end!important;font-size:11px!important;white-space:nowrap!important;border-radius:999px!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mh-finance-panel{display:flex!important;flex-direction:column!important;gap:12px!important;background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important;margin:0!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mh-finance-panel:before,html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mh-hero:before,html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mh-hero:after{display:none!important;content:none!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mh-actions{order:-1!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;margin:0!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mh-actions button{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:4px!important;min-height:44px!important;height:auto!important;padding:7px 4px!important;border:0!important;border-radius:999px!important;background:var(--mc-raised)!important;color:var(--mc-ink)!important;box-shadow:none!important;font-size:11px!important;font-weight:600!important;white-space:normal!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mh-actions button:first-child{background:var(--mc-accent)!important;color:var(--mc-on)!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mh-actions button svg{width:16px!important;height:16px!important;flex:0 0 16px!important;background:transparent!important;border:0!important;color:inherit!important;padding:0!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mh-actions button span{color:inherit!important;-webkit-text-fill-color:currentColor!important;font-size:inherit!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mh-hero{display:block!important;min-height:0!important;padding:16px!important;background:var(--mc-panel)!important;border:1px solid var(--mc-line)!important;border-radius:12px!important;box-shadow:none!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mh-hero-title{display:flex!important;gap:5px!important;font-size:14px!important;font-weight:600!important;color:var(--mc-muted)!important;margin:0 0 7px!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mh-hero-title svg{display:none!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered #dw-mh-amount{font-size:clamp(32px,9vw,42px)!important;color:var(--mc-ink)!important;font-weight:700!important;line-height:1.15!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered #dw-mh-caption{font-size:13px!important;color:var(--mc-muted)!important;background:transparent!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mh-balance-icon{display:none!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mc-mobile-chart{margin-top:16px!important;border-top:1px solid var(--mc-line)!important;padding-top:10px!important;color:var(--mc-muted)!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mc-chart-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:6px!important;font-size:11px!important;font-weight:600!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mc-chart-toggle{display:flex!important;border:1px solid var(--mc-line)!important;border-radius:7px!important;overflow:hidden!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mc-chart-toggle button{padding:6px 9px!important;min-height:32px!important;background:transparent!important;border:0!important;color:var(--mc-muted)!important;font-size:11px!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mc-chart-toggle button[aria-pressed=true]{background:var(--mc-raised)!important;color:var(--mc-link)!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mc-mobile-plot svg{width:100%!important;height:88px!important;display:block!important;margin-top:8px!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mc-mobile-labels{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;text-align:center!important;font-size:10px!important;margin-top:6px!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mc-mobile-plot p{font-size:12px!important;line-height:1.4!important;margin:9px 0 0!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mh-personal-summary{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0!important;padding:6px 0!important;background:var(--mc-panel)!important;border:1px solid var(--mc-line)!important;border-radius:12px!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mh-personal-stat{display:block!important;padding:10px 14px!important;min-width:0!important;background:transparent!important;border:0!important;text-align:start!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mh-personal-stat+.dw-mh-personal-stat{border-left:1px solid var(--mc-line)!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mh-personal-icon{display:none!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mh-personal-stat small{display:block!important;font-size:12px!important;font-weight:600!important;color:var(--mc-muted)!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mh-personal-stat strong{display:block!important;font-size:clamp(19px,5vw,24px)!important;line-height:1.25!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mh-tracker-section{order:0!important;background:transparent!important;border:0!important;padding:0!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mh-section-head{margin:0 0 8px!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mh-trackers{display:flex!important;gap:8px!important;overflow-x:auto!important;padding:2px 0!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mh-tracker-tile{flex:0 0 max(105px,calc((100% - 16px)/3))!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;align-items:flex-start!important;gap:5px!important;height:116px!important;min-height:116px!important;max-height:116px!important;padding:9px!important;background:var(--mc-panel)!important;border:1px solid var(--mc-line)!important;border-radius:12px!important;box-shadow:none!important;overflow:hidden!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mh-tracker-tile:after{display:none!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mh-tracker-art{position:static!important;width:50px!important;height:44px!important;flex:0 0 44px!important;border-radius:7px!important;background-size:cover!important;background-position:center!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mh-tracker-copy{position:static!important;display:grid!important;gap:3px!important;padding:0!important;min-width:0!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mh-tracker-copy strong{font-size:13px!important;color:var(--mc-ink)!important;text-shadow:none!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mh-tracker-copy small{font-size:11px!important;color:var(--mc-muted)!important;text-shadow:none!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mh-tracker-empty{justify-content:center!important;align-items:center!important;text-align:center!important;border-style:dashed!important;color:var(--mc-muted)!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mh-activity{order:1!important;padding:14px!important;background:var(--mc-panel)!important;border:1px solid var(--mc-line)!important;border-radius:12px!important;box-shadow:none!important;color:var(--mc-ink)!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mh-activity-head h3:before{display:none!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered :is(.dw-mh-activity-head h3,.dw-mh-entry strong,.dw-mh-smart-copy strong){color:var(--mc-ink)!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered :is(.dw-mh-entry-copy small,.dw-mh-empty,.dw-mh-smart-copy small){color:var(--mc-muted)!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered .dw-mh-entry{background:transparent!important;border-color:var(--mc-line)!important;color:var(--mc-ink)!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered :is(.dw-mh-entry-icon,.dw-mh-smart-icon,.dw-mh-small-icon){background:var(--mc-raised)!important;color:var(--mc-link)!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered :is(.dw-mh-smart,.dw-mh-upcoming-section,.dw-mh-member-section){order:2!important}
+html body:not(.dw-robotics) #dw-mobile-home-layered :is(.dw-mh-smart,.dw-mh-small){background:var(--mc-panel)!important;border-color:var(--mc-line)!important;color:var(--mc-ink)!important;border-radius:12px!important}
+html body:not(.dw-robotics) .sq-mobile-nav{background:var(--mc-nav)!important;border-color:var(--mc-line)!important}
+html body:not(.dw-robotics) .sq-mobile-nav .sq-add .sq-m-icon{background:var(--mc-accent)!important;color:var(--mc-on)!important;border:0!important;box-shadow:none!important;border-radius:50%!important}
+}
+}
+</style>
 <style id="dw-mercury-type-v2">
 /* Tester typography hierarchy. Keep accessible text scaling and existing layout. */
 @layer dwMercuryTypography {
@@ -13166,6 +13271,62 @@ const h=Math.ceil(sidebar.getBoundingClientRect().height);if(h>0)workspace.style
 
 <!-- Mobile Home trial: isolated module; remove these two blocks to restore the prior mobile overview. -->
 
+<script id="dw-mercury-approved-runtime">
+(function(){
+'use strict';
+const NS='http://www.w3.org/2000/svg',make=(tag,attrs={})=>{const el=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));return el;};
+const pathFor=points=>points.map((p,i)=>(i?'L':'M')+p[0].toFixed(2)+' '+p[1].toFixed(2)).join(' ');
+function lines(series,scale,{width=300,height=100,min=0,baseline=height}={}){
+ const svg=make('svg',{viewBox:'0 0 '+width+' '+height,preserveAspectRatio:'none','aria-hidden':'true'});const defs=make('defs');svg.append(defs);
+ series.forEach((s,i)=>{const points=s.values.map((n,j)=>[width*(j+.5)/s.values.length,height-(n-min)/(scale-min||1)*height]);const d=pathFor(points),id='dw-mc-grad-'+s.id;
+ const gradient=make('linearGradient',{id,x1:'0',y1:'0',x2:'0',y2:'1'});gradient.append(make('stop',{offset:'0','stop-color':s.color,'stop-opacity':'.21'}),make('stop',{offset:'1','stop-color':s.color,'stop-opacity':'.02'}));defs.append(gradient);
+ svg.append(make('path',{d:d+' L '+points.at(-1)[0]+' '+baseline+' L '+points[0][0]+' '+baseline+' Z',fill:'url(#'+id+')'}),make('path',{d,fill:'none',stroke:s.color,'stroke-width':'2','stroke-linejoin':'round','stroke-linecap':'round','vector-effect':'non-scaling-stroke'}));});
+ return svg;
+}
+window.dwMercuryApproved={mobileChart(home,rows,mode,failed){
+ const plot=home.querySelector('.dw-mc-mobile-plot');if(!plot)return;plot.replaceChildren();
+ function message(value){const p=document.createElement('p');p.textContent=value;plot.append(p);}
+ if(!Array.isArray(rows)){message(failed?'Cash flow unavailable. Try again from Cash Flow.':'Loading cash flow…');return;}
+ const now=new Date(),months=Array.from({length:6},(_,i)=>{const d=new Date(now.getFullYear(),now.getMonth()-5+i,1);return{key:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),label:d.toLocaleDateString(undefined,{month:'short'}),income:0,expense:0,count:0};});
+ for(const r of rows){if(!r||!['income','expense'].includes(r.kind)||!Number.isFinite(Number(r.amount))||Number(r.amount)<0)continue;const m=months.find(x=>x.key===String(r.occurred_on||'').slice(0,7));if(m){m[r.kind]+=Number(r.amount);m.count++;}}
+ if(!months.some(m=>m.count)){message('No personal cash flow recorded in the last six months.');return;}
+ const net=months.map(m=>m.income-m.expense),max=Math.max(0,...net),min=Math.min(0,...net),span=max-min||1,base=100-(0-min)/span*100;
+ let svg;
+ if(mode==='bar'){svg=make('svg',{viewBox:'0 0 300 100',preserveAspectRatio:'none','aria-hidden':'true'});net.forEach((v,i)=>{const y=100-(v-min)/span*100;svg.append(make('rect',{x:50*i+13,y:Math.min(y,base),width:24,height:Math.abs(y-base),rx:2,fill:v<0?'var(--mc-negative)':'var(--mc-link)'}));});}
+ else svg=lines([{id:'mobile',values:net,color:'var(--mc-link)'}],max||((min===0)?1:0),{min,baseline:base});
+ svg.insertBefore(make('line',{x1:0,x2:300,y1:base,y2:base,stroke:'var(--mc-line)','stroke-width':'.75'}),svg.firstChild);plot.append(svg);
+ const labels=document.createElement('div');labels.className='dw-mc-mobile-labels';months.forEach((m,i)=>{const label=document.createElement('span');label.textContent=m.label;label.title=new Intl.NumberFormat(undefined,{style:'currency',currency:'USD'}).format(net[i]);labels.append(label);});plot.append(labels);
+ plot.setAttribute('role','img');plot.setAttribute('aria-label','Monthly personal income minus spending: '+months.map((m,i)=>m.label+' '+new Intl.NumberFormat(undefined,{style:'currency',currency:'USD'}).format(net[i])).join(', '));
+}};
+function desktopChart(){const plot=document.querySelector('#dw-ref-home .dw-ref-month-chart');if(!plot||plot.classList.contains('dw-mc-has-lines'))return;const groups=[...plot.querySelectorAll('.dw-ref-chart-month')];if(groups.length!==6)return;const series=['income','expense'].map((kind,i)=>({id:'desktop-'+kind,values:groups.map(g=>parseFloat(g.querySelector('.dw-ref-bar-'+kind)?.style.height)||0),color:i?'var(--mc-link)':'var(--mc-positive)'}));const svg=lines(series,100);svg.classList.add('dw-mc-line-plot');plot.append(svg);plot.classList.add('dw-mc-has-lines');plot.setAttribute('aria-label',groups.flatMap(g=>[...g.querySelectorAll('.dw-ref-chart-bar')].map(b=>b.title)).join('; '));}
+function balance(){const el=document.querySelector('#dw-ref-trackers [aria-current=true] .dw-mc-tracker-balance');const raw=document.getElementById('sq-clean-net')?.textContent?.trim();if(el&&raw&&/\d/.test(raw)){if(el.textContent!==raw)el.textContent=raw;const color=/[-−]/.test(raw)?'var(--mc-negative)':'var(--mc-positive)';if(el.style.color!==color)el.style.color=color;}}
+let railRef=null;
+function rail(){const host=document.getElementById('dw-clean-personal-rail'),root=host?.shadowRoot;if(!root||root===railRef)return;railRef=root;const style=document.createElement('style');style.textContent=`
+:host{background:var(--mc-nav)!important;color:var(--mc-ink)!important}
+.rail{gap:4px!important;padding:12px 10px!important;overflow-y:auto!important}
+.brand{font-size:20px!important;font-weight:750!important;height:44px!important}
+.context{background:var(--mc-panel)!important;border-color:var(--mc-line)!important;border-radius:8px!important;min-height:52px!important}
+.context svg{color:var(--mc-link)!important}.copy small,.caption{color:var(--mc-muted)!important}
+.add{background:var(--mc-accent)!important;color:var(--mc-on)!important;font-weight:650!important;border-radius:8px!important;height:36px!important}
+.row{font-size:14px!important;font-weight:550!important;color:var(--mc-ink)!important;height:36px!important}
+.row:hover,.row.active{background:var(--mc-raised)!important;color:var(--mc-ink)!important}
+.row.active{box-shadow:inset 3px 0 var(--mc-link);font-weight:650!important}
+.utility,.account{border-color:var(--mc-line)!important}.switch{color:var(--mc-link)!important;border-color:var(--mc-link)!important}
+@media(max-height:760px){.row{height:30px!important}.brand{height:32px!important}.context{min-height:43px!important}.rail{gap:2px!important}.add{height:31px!important}}
+`;root.append(style);
+ const container=root.querySelector('.rail'),find=id=>root.querySelector('[data-destination="'+id+'"]');
+ if(container&&find('nav-home')){
+ const defs=[['Expenses','expense','<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>'],['Bills','bills','<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16"/>'],['Cash Flow','nav-cashflow','<path d="M3 3v18h18M6 16l5-5 3 2 5-7"/>'],['Analytics','nav-analytics','<path d="M3 3v18h18M7 16v-5m5 5V7m5 9V5"/>']];
+ const created={};defs.forEach(([label,id,p])=>{const b=document.createElement('button');b.type='button';b.className='row';b.dataset.mcDestination=id;b.title=label;b.setAttribute('aria-label',label);b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg><span class="label">'+label+'</span>';b.onclick=()=>{if(id==='expense'||id==='bills'){document.getElementById('nav-home')?.click();document.querySelector('#tracker-dashboard .sq-workspace-tabs [data-sq-tab="'+(id==='expense'?'expenses':'bills')+'"]')?.click();}else document.getElementById(id)?.click();};created[id]=b;});
+ find('nav-home').after(created.expense,created.bills);const trackers=find('nav-trackers');if(trackers)trackers.after(created['nav-cashflow'],created['nav-analytics']);const chat=find('nav-chat');if(chat)created['nav-analytics'].after(chat);
+ }
+}
+function active(){const root=railRef;if(!root)return;const dash=document.getElementById('tracker-dashboard');const body=document.body;const standalone=body?.matches('.sq-bills-open,.sq-finance-open,.analytics-view,.settings-view,.trackers-view,.dw-chats-open,.friends-view,.dw-polls-open,.sqev-page-open');const tab=!standalone&&dash?.querySelector('.sq-workspace-tabs button[aria-selected=true]')?.dataset.sqTab;for(const b of root.querySelectorAll('[data-mc-destination]')){const id=b.dataset.mcDestination;const on=id==='expense'?tab==='expenses':id==='bills'?tab==='bills'||body.classList.contains('sq-bills-open'):!!document.getElementById(id)?.classList.contains('active');b.classList.toggle('active',on);}if(tab==='expenses'||tab==='bills')root.querySelector('[data-destination="nav-home"]')?.classList.remove('active');}
+let queued=false;function update(){queued=false;if(document.body?.classList.contains('dw-robotics'))return;rail();active();desktopChart();balance();}function schedule(){if(!queued){queued=true;requestAnimationFrame(update);}}
+function init(){if(!document.body)return;new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class']});window.addEventListener('pageshow',schedule);document.addEventListener('doweo:uiupdated',schedule);schedule();}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+</script>
 <script id="dw-mobile-home-layered-script">(function(){
  const d=document.getElementById('tracker-dashboard'),source=document.getElementById('sq-return-summary');if(!d||!source)return;const media=matchMedia('(max-width:900px)');let queued=false,billTracker=null,bills=[],billSeq=0;
  const shade=document.createElement('div');shade.id='dw-mobile-spotify-shade';shade.setAttribute('aria-hidden','true');document.getElementById('backdrop')?.append(shade);
@@ -13179,11 +13340,13 @@ const h=Math.ceil(sidebar.getBoundingClientRect().height);if(h>0)workspace.style
 <section class="dw-mh-hero" aria-label="Your balance">
   <div class="dw-mh-hero-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M16 13h5M7 6V4h11"/></svg><span id="dw-mh-balance-label">Net balance</span></div>
   <strong id="dw-mh-amount">—</strong><span id="dw-mh-caption">Your tracker balance</span><button type="button" class="dw-mh-balance-icon" data-mh-action="sq-clean-settle" aria-label="View and settle balance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
+<div class="dw-mc-mobile-chart"><div class="dw-mc-chart-head"><span>Personal cash flow · 6 months</span><span class="dw-mc-chart-toggle" role="group" aria-label="Chart display"><button type="button" data-chart-mode="line" aria-pressed="true">Line</button><button type="button" data-chart-mode="bar" aria-pressed="false">Bars</button></span></div><div class="dw-mc-mobile-plot" aria-live="polite"><p>Loading cash flow…</p></div></div>
 </section>
 <div class="dw-mh-actions" role="group" aria-label="Payment actions">
-  <button type="button" data-mh-action="sq-clean-settle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 8 4-4 4 4M8 4v12M20 16l-4 4-4-4m4 4V8"/></svg><span class="dw-mh-settle-label">Settle up</span></button>
-  <button type="button" data-mh-action="quick-pay-now"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20m-5 5h2"/></svg><span class="dw-mh-action-text">Pay now</span></button>
-  <button type="button" data-mh-action="quick-payment"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v18l-5-3-5 3V3zM10 9h4m-4 4h4"/></svg><span class="dw-mh-action-text">Log payment</span></button>
+  <button type="button" data-mh-action="quick-pay-now"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-8-7 18-3-7-8-3zm8 3L21 3"/></svg><span>Pay now</span></button>
+  <button type="button" data-mh-action="quick-payment"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 7h17m-4-4 4 4-4 4M21 17H4m4-4-4 4 4 4"/></svg><span>Log pay</span></button>
+  <button type="button" data-mh-action="quick-expense"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add</span></button>
+  <button type="button" data-mh-action="quick-split"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 19 19 5"/><circle cx="6.5" cy="6.5" r="3"/><circle cx="17.5" cy="17.5" r="3"/></svg><span>Split bill</span></button>
 </div>
 <div class="dw-mh-personal-summary" aria-label="All-time private personal finance totals">
   <button type="button" class="dw-mh-personal-stat" style="background:transparent;border:0;text-align:start;cursor:pointer;font:inherit"><span class="dw-mh-personal-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></span><span><small>Total income</small><strong id="dw-mh-income">—</strong></span></button>
@@ -13225,15 +13388,18 @@ const h=Math.ceil(sidebar.getBoundingClientRect().height);if(h>0)workspace.style
   const signature=JSON.stringify([data?.userId,active?.id,active?.backdrop,items.map(t=>[t.id,t.name,t.memberCount,t.backdrop])]);
   if(signature===tileSignature&&rail.childElementCount)return;tileSignature=signature;previousTrackerRailScroll=rail.scrollLeft;rail.replaceChildren();
   if(!items.length){const empty=document.createElement('button');empty.type='button';empty.className='dw-mh-tracker-tile dw-mh-tracker-empty';empty.textContent='＋ Create a tracker';empty.onclick=()=>by('tb-new')?.click();rail.append(empty);return;}
+  const create=document.createElement('button');create.type='button';create.className='dw-mh-tracker-tile dw-mh-tracker-empty';create.textContent='＋ Create tracker';create.onclick=()=>by('tb-new')?.click();rail.append(create);
   const ordered=items.slice().sort((a,b)=>Number(String(b.id)===String(active?.id))-Number(String(a.id)===String(active?.id)));
   ordered.forEach(t=>{const tile=document.createElement('button');tile.type='button';tile.className='dw-mh-tracker-tile';const selected=String(t.id)===String(active?.id);tile.dataset.trackerId=String(t.id);tile.setAttribute('aria-label','Open tracker '+t.name);if(selected)tile.setAttribute('aria-current','true');const art=document.createElement('span');art.className='dw-mh-tracker-art';art.setAttribute('aria-hidden','true');const copy=document.createElement('span');copy.className='dw-mh-tracker-copy';const name=document.createElement('strong');name.textContent=t.name||'Tracker';const meta=document.createElement('small');const count=selected&&Array.isArray(active?.members)?active.members.length:t.memberCount;meta.textContent=(Number.isFinite(Number(count))&&count!=null?Number(count)+' '+(Number(count)===1?'member':'members'):'Shared tracker')+(selected?' · Current':'');copy.append(name,meta);tile.append(art,copy);rail.append(tile);Promise.resolve(window.dwMobileTrackerBanner?.(String(t.id),art)).catch(()=>{});tile.onclick=async()=>{if(tile.disabled)return;tile.disabled=true;try{await window.sqOpenTrackerForWeo(String(t.id));if(String(window.sqLastOpenedTrackerDetail?.id)===String(t.id)){by('nav-home')?.click();tab('overview');}}catch(e){tile.title='Could not open tracker. Try again.';}finally{tile.disabled=false;}};});rail.scrollLeft=previousTrackerRailScroll;
  }
 
  const icon=path=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
- let personalOwner='',personalAt=0,personalSeq=0,personalPending=false;
+ let personalOwner='',personalAt=0,personalSeq=0,personalPending=false,mcRows=null,mcMode='line',mcFailure=false;
+ function paintMercuryChart(){window.dwMercuryApproved?.mobileChart(home,mcRows,mcMode,mcFailure);}
+ home.querySelectorAll('[data-chart-mode]').forEach(b=>b.addEventListener('click',()=>{mcMode=b.dataset.chartMode;home.querySelectorAll('[data-chart-mode]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));paintMercuryChart();}));
  async function refreshPersonal(){
   const owner=window.dwSearchAccess?.snapshot?.()?.userId||'';
-  if(owner!==personalOwner){personalOwner=owner;personalAt=0;personalSeq++;personalPending=false;byIdLocal('dw-mh-income').textContent='—';byIdLocal('dw-mh-spending').textContent='—';}
+  if(owner!==personalOwner){personalOwner=owner;personalAt=0;personalSeq++;personalPending=false;mcRows=null;mcFailure=false;paintMercuryChart();byIdLocal('dw-mh-income').textContent='—';byIdLocal('dw-mh-spending').textContent='—';}
   if(!owner||!home.isConnected||!media.matches||personalPending||Date.now()-personalAt<30000||typeof window.squareUpApi!=='function')return;
   const seq=++personalSeq;personalPending=true;personalAt=Date.now();
   try{
@@ -13241,8 +13407,8 @@ const h=Math.ceil(sidebar.getBoundingClientRect().height);if(h>0)workspace.style
    if(seq!==personalSeq||owner!==window.dwSearchAccess?.snapshot?.()?.userId)return;
    if(!Array.isArray(rows))throw Error('Invalid finance response');
    const totals={income:0,expense:0};for(const row of rows){if(row&&['income','expense'].includes(row.kind)&&Number.isFinite(Number(row.amount))&&Number(row.amount)>=0)totals[row.kind]+=Number(row.amount);}
-   byIdLocal('dw-mh-income').textContent=money(totals.income,'USD');byIdLocal('dw-mh-spending').textContent=money(totals.expense,'USD');
-  }catch(_){if(seq===personalSeq){byIdLocal('dw-mh-income').textContent='—';byIdLocal('dw-mh-spending').textContent='—';}}
+   byIdLocal('dw-mh-income').textContent=money(totals.income,'USD');byIdLocal('dw-mh-spending').textContent=money(totals.expense,'USD');mcRows=rows;mcFailure=false;paintMercuryChart();
+  }catch(_){if(seq===personalSeq){byIdLocal('dw-mh-income').textContent='—';byIdLocal('dw-mh-spending').textContent='—';mcRows=null;mcFailure=true;paintMercuryChart();}}
   finally{if(seq===personalSeq)personalPending=false;}
  }
  function paintGreeting(){
@@ -13328,7 +13494,8 @@ const h=Math.ceil(sidebar.getBoundingClientRect().height);if(h>0)workspace.style
    const meta=document.createElement('small');const count=selected&&Array.isArray(active?.members)?active.members.length:t.memberCount;
    const label=Number.isFinite(Number(count))&&count!=null?Number(count)+' '+(Number(count)===1?'member':'members'):'Shared tracker';
    meta.textContent=label+(selected?' · Current':kind(t)?' · '+kind(t):'');
-   copy.append(name,meta);tile.append(art,copy);rail.append(tile);
+   copy.append(name,meta);const mark=document.createElement('span');mark.className='dw-mc-tracker-icon';mark.setAttribute('aria-hidden','true');mark.innerHTML=kind(t)==='Trip'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m3 11 18-8-7 18-3-7-8-3zm8 3L21 3"/></svg>':kind(t)==='Household'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/></svg>';tile.append(art,mark,copy);rail.append(tile);
+   if(selected){const balance=document.createElement('span');balance.className='dw-mc-tracker-balance';copy.append(balance);}
    Promise.resolve(window.dwOverviewTrackerArtwork?.(id,art)).catch(()=>{});
    tile.onclick=async()=>{
     if(opening)return;
