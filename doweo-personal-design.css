@@ -29,6 +29,42 @@ html.dw-personal-light body:not(.dw-robotics),html body.dw-personal-light:not(.d
 
 /* Shared secondary workspace: Friends, About and Trackers. */
 /* Desktop viewport ownership: these routes are body-level siblings, not wrap children. */
+
+@layer dwPersonalSpacesPolls {
+@media(min-width:901px){
+html body:not(.dw-robotics).sq-finance-open #sq-nextgen:is([data-section="trip"],[data-section="home"]) .sq-ng-shell{padding:0!important;margin:0!important;width:100%!important;max-width:none!important;background:transparent!important;border:0!important;box-shadow:none!important;}
+html body:not(.dw-robotics).sq-finance-open #sq-nextgen:is([data-section="trip"],[data-section="home"]) .sq-ng-shell>.dw-section-tabs,
+html body:not(.dw-robotics).trackers-view:not(.sq-bills-open) #trackers-page>.dw-section-tabs{display:flex!important;justify-content:flex-start!important;align-items:center!important;gap:20px!important;background:transparent!important;border:0!important;border-bottom:1px solid var(--personal-line)!important;border-radius:0!important;padding:0 0 8px!important;margin:0 0 20px!important;box-shadow:none!important;}
+html body:not(.dw-robotics) :is(#sq-nextgen,#trackers-page) .dw-section-tabs[aria-label="Tracker sections"]>button{flex:0 0 auto!important;width:auto!important;min-width:0!important;padding:9px 4px!important;background:transparent!important;border:0!important;border-radius:0!important;font-size:13px!important;font-weight:500!important;}
+html body:not(.dw-robotics).sq-finance-open #sq-nextgen:is([data-section="trip"],[data-section="home"]) .sq-ng-header{display:none!important;}
+html body:not(.dw-robotics) #sq-nextgen:is([data-section="trip"],[data-section="home"]) :is(.sq-ng-workspace-card,.sq-ng-workspace-empty,.sq-ng-error){background:var(--personal-panel)!important;color:var(--personal-ink)!important;border:1px solid var(--personal-line)!important;border-radius:10px!important;box-shadow:none!important;}
+html body:not(.dw-robotics) #sq-nextgen:is([data-section="trip"],[data-section="home"]) #sq-ng-content button{border-radius:7px;}
+html body:not(.dw-robotics).dw-polls-open #backdrop,html body:not(.dw-robotics).dw-polls-open #backdrop>*{background:var(--personal-bg)!important;}
+html body:not(.dw-robotics).dw-polls-open #dw-polls-page>.dw-polls-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:14px!important;flex-wrap:wrap!important;min-height:0!important;margin:0 0 22px!important;}
+html body:not(.dw-robotics).dw-polls-open #dw-polls-page .dw-polls-heading h2{font-size:27px!important;font-weight:650!important;color:var(--personal-ink)!important;}
+html body:not(.dw-robotics).dw-polls-open #dw-polls-page .dw-polls-heading p{font-size:13px!important;color:var(--personal-muted)!important;}
+html body:not(.dw-robotics).dw-polls-open #dw-polls-tracker-picker{height:38px!important;min-width:180px!important;background:var(--personal-panel)!important;border:1px solid var(--personal-line)!important;border-radius:7px!important;box-shadow:none!important;}
+html body:not(.dw-robotics).dw-polls-open #dw-polls-tracker-select{font-size:12px!important;color:var(--personal-ink)!important;}
+html body:not(.dw-robotics).dw-polls-open #dw-poll-new{min-height:36px!important;padding:8px 14px!important;border:0!important;border-radius:7px!important;background:var(--personal-accent)!important;color:var(--personal-on-accent)!important;font-size:13px!important;box-shadow:none!important;}
+html body:not(.dw-robotics).dw-polls-open #dw-poll-workspace .dw-poll-dashboard-stats{gap:0!important;border:1px solid var(--personal-line)!important;border-radius:10px!important;background:var(--personal-panel)!important;overflow:hidden!important;}
+html body:not(.dw-robotics).dw-polls-open #dw-poll-workspace .dw-poll-dashboard-stat{min-height:95px!important;padding:16px!important;gap:12px!important;background:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:var(--personal-ink)!important;}
+html body:not(.dw-robotics).dw-polls-open #dw-poll-workspace .dw-poll-dashboard-stat+.dw-poll-dashboard-stat{border-left:1px solid var(--personal-line)!important;}
+html body:not(.dw-robotics).dw-polls-open #dw-poll-workspace .dw-poll-dashboard-stat strong{font-size:27px!important;font-weight:600!important;color:var(--personal-ink)!important;-webkit-text-fill-color:currentColor!important;}
+html body:not(.dw-robotics).dw-polls-open #dw-poll-workspace .dw-poll-dashboard-stat>div>span{font-size:12px!important;font-weight:500!important;color:var(--personal-muted)!important;-webkit-text-fill-color:currentColor!important;}
+html body:not(.dw-robotics).dw-polls-open #dw-poll-workspace .dw-poll-stat-icon{width:32px!important;height:32px!important;flex-basis:32px!important;border-radius:7px!important;background:var(--personal-raised)!important;color:var(--personal-accent)!important;}
+html body:not(.dw-robotics).dw-polls-open #dw-poll-workspace .dw-poll-stat-icon svg{width:18px!important;height:18px!important;}
+html body:not(.dw-robotics).dw-polls-open #dw-poll-workspace :is(.dw-poll-dashboard-surface,.dw-poll-card){background:var(--personal-panel)!important;background-image:none!important;border:1px solid var(--personal-line)!important;border-radius:10px!important;padding:18px!important;box-shadow:none!important;color:var(--personal-ink)!important;}
+html body:not(.dw-robotics).dw-polls-open #dw-poll-workspace .dw-poll-dashboard-surface h3{font-size:17px!important;font-weight:600!important;color:var(--personal-ink)!important;}
+html body:not(.dw-robotics).dw-polls-open #dw-poll-workspace .dw-poll-empty{padding:24px 12px!important;min-height:0!important;background:transparent!important;}
+html body:not(.dw-robotics).dw-polls-open #dw-poll-workspace .dw-poll-empty :is(h2,h3,strong){font-size:16px!important;color:var(--personal-ink)!important;}
+html body:not(.dw-robotics).dw-polls-open #dw-poll-workspace .dw-poll-empty p{font-size:13px!important;color:var(--personal-muted)!important;}
+html body:not(.dw-robotics).dw-polls-open #dw-poll-workspace .dw-poll-filters{background:transparent!important;border:0!important;padding:0!important;gap:8px!important;}
+html body:not(.dw-robotics).dw-polls-open #dw-poll-workspace .dw-poll-filters button{min-height:32px!important;padding:7px 12px!important;border:1px solid var(--personal-line)!important;border-radius:6px!important;background:var(--personal-panel)!important;color:var(--personal-muted)!important;}
+html body:not(.dw-robotics).dw-polls-open #dw-poll-workspace .dw-poll-filters button[aria-pressed=true]{color:var(--personal-accent)!important;background:var(--personal-raised)!important;}
+html body:not(.dw-robotics).dw-polls-open #dw-poll-workspace .dw-poll-quick-panel [data-poll-dashboard-action]{min-height:40px!important;padding:8px 10px!important;background:transparent!important;border:1px solid var(--personal-line)!important;border-radius:7px!important;color:var(--personal-ink)!important;font-weight:500!important;font-size:12px!important;}
+}
+}
+
 @layer dwPersonalViewport {
 @media(min-width:901px){
  html body:not(.dw-robotics):not(.sq-auth-guest):not(.sq-auth-loading):not(.sq-bills-open):not(.sq-finance-open):is(.friends-view,.about-view,.trackers-view,.sqev-page-open){

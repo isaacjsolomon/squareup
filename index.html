@@ -17244,15 +17244,17 @@ html body.analytics-view #analytics-page#analytics-page [hidden]{display:none!im
 <script id="dw-personal-viewport-measure">
 (function(){
  const mq=matchMedia('(min-width:901px)'), body=document.body;
- const routes=[['friends-view','friends-page'],['about-view','about-page'],['trackers-view','trackers-page'],['sqev-page-open','sqev-view']];
+ const routes=[['dw-polls-open','dw-polls-page'],['friends-view','friends-page'],['about-view','about-page'],['trackers-view','trackers-page'],['sqev-page-open','sqev-view']];
  const saved=new Map();
  let queued=false;
  function restore(el){const prior=saved.get(el);if(!prior)return;for(const [k,v,p] of prior){if(v)el.style.setProperty(k,v,p);else el.style.removeProperty(k);}saved.delete(el);}
  function apply(){
   queued=false;
   const rail=document.querySelector('aside.sidebar'),bar=document.getElementById('dw-all-topbar');
-  const enabled=mq.matches&&rail&&!body.matches('.dw-robotics,.sq-auth-guest,.sq-auth-loading,.sq-bills-open,.sq-finance-open,.dw-chats-open,.dw-polls-open,.dw-standalone-active');
-  const route=enabled?routes.find(([cl])=>body.classList.contains(cl)):null;
+  const enabled=mq.matches&&rail&&!body.matches('.dw-robotics,.sq-auth-guest,.sq-auth-loading,.sq-bills-open,.dw-chats-open,.dw-standalone-active');
+  const hub=document.getElementById('sq-nextgen');
+  const space=body.classList.contains('sq-finance-open')&&['trip','home'].includes(hub?.dataset.section)&&!hub.hidden;
+  const route=enabled?(space?['sq-finance-open','sq-nextgen']:body.classList.contains('sq-finance-open')?null:routes.find(([cl])=>body.classList.contains(cl))):null;
   const el=route&&document.getElementById(route[1]);
   for(const node of saved.keys())if(node!==el)restore(node);
   if(!el)return;
