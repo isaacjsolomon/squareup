@@ -1,3 +1,31 @@
+/* Personal visual polish: geometry only; both palettes remain authoritative. */
+@layer dwPersonalSleek {
+@media(min-width:901px){
+html body:not(.dw-robotics) #dw-ref-home .dw-ref-intro{margin-bottom:28px!important;}
+html body:not(.dw-robotics) #dw-ref-home .dw-ref-greeting{min-height:48px!important;}
+html body:not(.dw-robotics) #dw-ref-home .dw-ref-greeting h1{font-size:25px!important;font-weight:620!important;letter-spacing:-.045em!important;}
+html body:not(.dw-robotics) #dw-ref-home .dw-personal-finance-heading h2{font-size:14px!important;font-weight:600!important;}
+html body:not(.dw-robotics) #dw-ref-home .dw-ref-stats{border-radius:9px!important;}
+html body:not(.dw-robotics) #dw-ref-home .dw-ref-stat{padding:18px 20px!important;min-height:108px!important;}
+html body:not(.dw-robotics) #dw-ref-home .dw-ref-stat-amount{font-size:32px!important;font-weight:600!important;letter-spacing:-.045em!important;font-variant-numeric:tabular-nums;}
+html body:not(.dw-robotics) #dw-ref-home .dw-ref-stat-label{font-size:12px!important;letter-spacing:.005em!important;}
+html body:not(.dw-robotics) #dw-ref-home .dw-ref-stat-icon{width:26px!important;height:26px!important;border-radius:6px!important;}
+html body:not(.dw-robotics) #dw-ref-home #dw-ref-trackers{margin:26px 0!important;}
+html body:not(.dw-robotics) #dw-ref-home .dw-ref-paper{padding:20px!important;border-radius:9px!important;}
+html body:not(.dw-robotics) #dw-ref-home .dw-ref-lower{gap:16px!important;align-items:start!important;}
+html body:not(.dw-robotics) #dw-ref-home :is(.dw-ref-card-heading h2,.dw-ref-settle-heading h2){font-size:15px!important;font-weight:600!important;letter-spacing:-.02em!important;}
+html body:not(.dw-robotics) :is(#dw-expense-workspace,#sq-bills-page,#friends-page,#trackers-page,#sqev-view,#dw-polls-page,#settings-page,#analytics-page) :is(.dw-expenses-heading h2,.sq-bills-title h2,.sq-feature-head h2,.trackers-header h2,.sqev-toolbar h2,.settings-heading){font-size:26px!important;font-weight:620!important;letter-spacing:-.035em!important;}
+html body:not(.dw-robotics) :is(#dw-expense-workspace,#sq-bills-page,#friends-page,#trackers-page,#sqev-view,#dw-polls-page,#settings-page,#analytics-page) :is(.card,.settings-panel,.sqev-feed,.sq-analytics-panel,.dw-bills-upcoming,.sq-premium-calendar,.tracker-tile){border-radius:9px!important;box-shadow:none!important;}
+html body:not(.dw-robotics) :is(#dw-expense-workspace,#sq-bills-page,#friends-page,#trackers-page,#sqev-view,#dw-polls-page,#settings-page,#analytics-page) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),select,textarea){border-radius:7px!important;font-size:13px!important;}
+html body:not(.dw-robotics) #dw-all-top-tabs button{font-weight:500!important;letter-spacing:.005em!important;}
+html body:not(.dw-robotics) :is(#dw-expense-workspace,#sq-bills-page,#dw-ref-home) :is(.dw-expenses-heading>button,#dw-bills-add-desktop,#dw-expense-pay){min-height:36px!important;border-radius:7px!important;font-size:13px!important;font-weight:600!important;}
+}
+@media(prefers-reduced-motion:no-preference){
+html body:not(.dw-robotics) :is(#dw-ref-home,#dw-expense-workspace,#sq-bills-page,#trackers-page,#friends-page,#sqev-view,#dw-polls-page,#settings-page,#analytics-page) :is(button,a,input,select){transition:background-color 140ms ease,border-color 140ms ease,box-shadow 140ms ease;}
+}
+html body:not(.dw-robotics) :is(#dw-ref-home,#dw-expense-workspace,#sq-bills-page,#trackers-page,#friends-page,#sqev-view,#dw-polls-page,#settings-page,#analytics-page) :is(button,a,input,select,textarea):focus-visible{outline:2px solid var(--personal-accent)!important;outline-offset:2px!important;}
+}
+
 /* Unified Personal theme: the navigation remains navy in both modes. */
 @layer dwPersonalThemeUnified {
 html body.dw-personal-light:not(.dw-robotics){
