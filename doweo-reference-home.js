@@ -256,7 +256,8 @@
    if(el)el.click();
   }
  });
- settleCard.append(settleHead,smartSlot,settleCTA);
+ const settleVisual=document.createElement('div');settleVisual.className='dw-selected-settle-visual';settleVisual.setAttribute('aria-hidden','true');settleVisual.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3"/></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3"/></svg><span>→</span><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>';
+ settleCard.append(settleHead,smartSlot,settleVisual,settleCTA);
  lower.append(activityCard,settleCard);
  root.append(intro,statGrid,chart,lower);
  toolbar.after(root);

@@ -37,9 +37,12 @@ jobs:
           h=h.replace('</head>','<meta name="doweo-release" content="'+os.environ['GITHUB_SHA']+'"></head>',1)
           h=re.sub(r'doweo-interactions[.]js[?]v=[^" ]+', 'doweo-interactions.js?v='+os.environ['GITHUB_SHA'], h)
           h=re.sub(r'beta-feedback[.]js[?]v=[^" ]+', 'beta-feedback.js?v='+os.environ['GITHUB_SHA'], h)
+          h=re.sub(r'doweo-reference-home[.]js[?]v=[^" ]+', 'doweo-reference-home.js?v='+os.environ['GITHUB_SHA'], h)
+          assert 'dw-selected-overview-v1' in h
           p.write_text(h)
           PY
           node --check .pages-output/doweo-interactions.js
+          node --check .pages-output/doweo-reference-home.js
           node scripts/verify-pages-assets.mjs .pages-output
       - name: Check shared design stylesheet
         run: |
