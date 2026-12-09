@@ -1,6 +1,27 @@
 <!DOCTYPE html>
 <html lang="en" class="sq-auth-loading">
-<head><style id="dw-fullscreen-loader-v2">
+<head><style id="dw-tester-route-spacing-v1">
+@layer dwTesterRouteSpacing {
+html body:not(.dw-robotics) #tracker-dashboard:not(.sq-tab-overview) :is(#dw-ref-home,#dw-mobile-home-layered){display:none!important;}
+html body:not(.dw-robotics) #tracker-dashboard.sq-tab-members #sq-tracker-profiles-card{display:block!important;width:100%!important;max-width:none!important;padding:0!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important;}
+html body:not(.dw-robotics) #tracker-dashboard:not(.sq-tab-members) #sq-tracker-profiles-card{display:none!important;}
+html body:not(.dw-robotics) #tracker-dashboard footer:has(#clear){display:none!important;}
+@media(min-width:901px){
+html body:not(.dw-robotics) #dw-expense-workspace #sq-activity-card{box-sizing:border-box!important;padding:22px!important;border:1px solid var(--ui-line,#294151)!important;border-radius:14px!important;background:var(--ui-card,#112435)!important;min-width:0!important;}
+html body:not(.dw-robotics) #dw-expense-workspace #sq-activity-card .dw-expenses-heading{padding:0!important;margin:0 0 22px!important;}
+html body:not(.dw-robotics) #dw-expense-workspace #sq-activity-card #history{margin:0!important;width:100%!important;box-sizing:border-box!important;}
+html body:not(.dw-robotics) #dw-expense-workspace #sq-expense-count{margin:12px 0 0!important;padding:0!important;}
+html body:not(.dw-robotics) #tracker-dashboard.sq-tab-members .sq-members-heading{margin:0 0 20px!important;}
+html body:not(.dw-robotics) #tracker-dashboard.sq-tab-members #sq-tracker-profiles{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:28px!important;align-items:stretch!important;}
+html body:not(.dw-robotics) #tracker-dashboard.sq-tab-members #sq-tracker-profiles .sq-member-profile{display:flex!important;align-items:flex-start!important;gap:18px!important;min-height:192px!important;padding:24px!important;box-sizing:border-box!important;border:1px solid var(--ui-line,#294151)!important;border-radius:12px!important;background:var(--ui-card,#112435)!important;box-shadow:none!important;}
+html body:not(.dw-robotics) #tracker-dashboard.sq-tab-members .sq-member-profile .avatar{width:54px!important;height:54px!important;flex:0 0 54px!important;}
+html body:not(.dw-robotics) #tracker-dashboard.sq-tab-members .sq-member-profile-info{min-width:0!important;flex:1!important;}
+html body:not(.dw-robotics) #tracker-dashboard.sq-tab-members .sq-member-detail{display:grid!important;grid-template-columns:80px minmax(0,1fr)!important;gap:10px!important;overflow-wrap:anywhere!important;}
+}
+@media(min-width:901px) and (max-width:1100px){html body:not(.dw-robotics) #tracker-dashboard.sq-tab-members #sq-tracker-profiles{grid-template-columns:1fr!important;gap:16px!important;}}
+@media(max-width:900px){html body:not(.dw-robotics) #dw-expense-workspace #sq-activity-card{padding:14px!important;box-sizing:border-box!important;}}
+}
+</style><style id="dw-fullscreen-loader-v2">
 @layer dwFullScreenLoader {
 html body #sq-startup-overlay:not([hidden]){position:fixed!important;inset:0!important;width:100%!important;height:100%!important;display:grid!important;place-items:center!important;overflow:hidden!important;isolation:isolate!important;z-index:2147483647!important;background:radial-gradient(ellipse at 85% 90%,#123d46,#0a1b29 65%)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
 html body #sq-startup-overlay[hidden]{display:none!important;}

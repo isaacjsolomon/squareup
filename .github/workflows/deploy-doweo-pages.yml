@@ -123,9 +123,10 @@ jobs:
               sleep 5
             done
             if [ "$verified" != 1 ]; then echo "::error::Release marker not served by $url"; failures=1; continue; fi
-            for asset in doweo-personal-design.css doweo-editorial-cleanup.css doweo-interactions.js doweo-reference-home.js styles.css robotics/index.html robotics/app.js robotics/app.css robotics/dark-theme.css; do
+            for asset in doweo-personal-design.css doweo-editorial-cleanup.css doweo-interactions.js doweo-reference-home.js styles.css robotics/app.js robotics/app.css robotics/dark-theme.css; do
               if ! curl -fsSL --max-time 20 "$url/$asset?v=$GITHUB_SHA" -o /tmp/prod.asset || ! cmp -s /tmp/prod.asset ".pages-output/$asset"; then echo "::error::Asset mismatch: $url/$asset"; failures=1; fi
             done
+            if ! curl -fsSL --max-time 20 "$url/robotics/?v=$GITHUB_SHA" -o /tmp/robotics.html || ! cmp -s /tmp/robotics.html .pages-output/robotics/index.html; then echo "::error::Robotics HTML mismatch at $url"; failures=1; fi
             status=$(curl -sS --max-time 20 -o /tmp/prod-api.json -w '%{http_code}' "$url/api/trackers")
             if [ "$status" != 401 ]; then echo "::error::Unexpected API status $status at $url"; failures=1; fi
             echo "Checked release marker, design assets and unauthenticated API: $url" >> "$GITHUB_STEP_SUMMARY"
