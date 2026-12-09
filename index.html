@@ -5876,35 +5876,56 @@ window.squareUpRenderTrackerProfiles = function () {
   var box = document.getElementById('sq-tracker-profiles');
   if (!box) return;
   var members = current && Array.isArray(current.members) ? current.members : [];
+  if (box.querySelector('dw-desktop-members')) { document.querySelector('#sq-tracker-profiles-card .sq-members-heading')?.style.removeProperty('display'); }
   if (matchMedia('(max-width:760px)').matches) {renderMobileTrackerMembers(box,members);return;}
   window.dwRestoreMembersSurface?.();
-  var heading=document.querySelector('#sq-tracker-profiles-card .sq-members-heading');if(heading){heading.innerHTML='<div><h2>Tracker members</h2></div>';heading.classList.remove('dw-members-heading');}
-  box.classList.remove('dw-members-glass');
-  if (!members.length) {
-    box.innerHTML = '<p class="sq-members-empty">No tracker members to display yet.</p>';
-    return;
-  }
-  box.innerHTML = members.map(function (m, i) {
-    var name = m.name || m.displayName || m.email || 'Member';
-    var payments = m.payments || {};
-    var username = String(m.username || '').replace(/^@/, '');
-    var venmo = String(payments.venmo || m.venmo || '').replace(/^@/, '');
-    var cashapp = String(payments.cashapp || m.cashapp || '').replace(/^\$/, '');
-    var details = [
-      ['Email', m.email || 'Not provided'],
-      ['Username', username ? '@' + username : 'Not added'],
-      ['Venmo', venmo ? '@' + venmo : 'Not added'],
-      ['Cash App', cashapp ? '$' + cashapp : 'Not added']
-    ].map(function (item) {
-      return '<span class="sq-member-detail"><span class="sq-member-detail-label">' +
-        esc(item[0]) + '</span><span>' + esc(item[1]) + '</span></span>';
-    }).join('');
-    return '<div class="sq-member-profile">' + avatarHtml(name, i, m) +
-      '<div class="sq-member-profile-info"><strong>' + esc(name) + '</strong>' +
-      (m.isYou ? '<span class="sq-member-you">You</span>' : '') + details + '</div></div>';
-  }).join('');
-  hydrateAvatars(box);
+  renderDesktopTrackerMembers(box,members);
 };
+
+function renderDesktopTrackerMembers(box,members){
+ const card=document.getElementById('sq-tracker-profiles-card'), heading=card.querySelector('.sq-members-heading');
+ const previous=box.querySelector('dw-desktop-members')?.shadowRoot?.querySelector('input')?.value||'';
+ heading.style.setProperty('display','none','important');
+ card.style.setProperty('background','transparent','important');
+ card.style.setProperty('background-image','none','important');
+ card.style.setProperty('border','0','important');
+ card.style.setProperty('box-shadow','none','important');
+ box.classList.remove('dw-members-glass');
+ box.style.setProperty('display','block','important');
+ const host=document.createElement('dw-desktop-members');box.replaceChildren(host);const root=host.attachShadow({mode:'open'});
+ root.innerHTML='<style>'+
+ ':host{display:block;width:100%;min-width:0;color:var(--mc-ink,#eeedf5);font:14px/1.4 Inter,system-ui,sans-serif}*{box-sizing:border-box}button,input,select{font:inherit}button,select{cursor:pointer}button:disabled,select:disabled{cursor:default;opacity:.8}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--mc-link,#a8aaff);outline-offset:2px}'+
+ '.head{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 38px}.head h2{font-size:32px;line-height:1.15;letter-spacing:-.035em;font-weight:750;margin:0 0 6px}.head p{margin:0;color:var(--mc-muted,#b1b0c0);font-size:15px}.controls{display:flex;align-items:center;gap:16px}.search{display:flex;align-items:center;gap:9px;padding:0 13px;border:1px solid var(--mc-line,#353642);border-radius:8px;min-height:42px;width:min(270px,26vw);background:var(--mc-panel,#20212d);color:var(--mc-muted,#b1b0c0)}.search svg{width:18px;height:18px;flex:none}.search input{width:100%;min-width:0;border:0;background:transparent;color:var(--mc-ink,#eeedf5);outline:none;padding:10px 0}.search input::placeholder{color:var(--mc-muted,#b1b0c0)}.invite{border:0;background:#82e0ce;color:#10232a;font-weight:700;border-radius:8px;min-height:42px;padding:0 19px;white-space:nowrap}'+
+ '.table{border:1px solid var(--mc-line,#353642);border-radius:12px;background:var(--mc-bg,#181923);overflow:hidden}.row{display:grid;grid-template-columns:minmax(170px,1.05fr) minmax(170px,1fr) minmax(110px,.55fr) 36px;align-items:center;gap:16px;padding:16px 20px;min-height:76px;border-top:1px solid var(--mc-line,#353642)}.labels{min-height:50px;padding-block:13px;border:0;background:var(--mc-panel,#20212d);color:var(--mc-muted,#b1b0c0);font-weight:650}.identity{display:flex;align-items:center;gap:16px;min-width:0}.avatar{width:49px;height:49px;flex:0 0 49px;border-radius:50%;display:grid;place-items:center;color:white;font-size:20px;font-weight:700;background-position:center!important;background-size:cover!important}.avatar.has-photo{color:transparent}.name{border:0;background:transparent;color:inherit;text-align:left;padding:0;font-weight:700;overflow-wrap:anywhere}.name:hover{text-decoration:underline}.email{overflow-wrap:anywhere;color:var(--mc-ink,#eeedf5)}.role{width:112px;max-width:100%;border:1px solid var(--mc-line,#353642);border-radius:8px;padding:7px 9px;background:var(--mc-panel,#20212d);color:var(--mc-ink,#eeedf5)}.more{border:0;background:transparent;color:inherit;border-radius:7px;padding:8px;font-weight:700;font-size:19px;line-height:1}.more:hover{background:var(--mc-raised,#292a36)}.empty{margin:0;padding:22px;color:var(--mc-muted,#b1b0c0)}[hidden]{display:none!important}'+
+ 'dialog{border:1px solid var(--mc-line,#353642);background:var(--mc-panel,#20212d);color:var(--mc-ink,#eeedf5);border-radius:14px;width:min(420px,90vw);padding:23px;box-shadow:0 18px 50px #0005}dialog::backdrop{background:#0007}dialog h3{font-size:21px;margin:0 0 14px}dialog p{overflow-wrap:anywhere;margin:8px 0;color:var(--mc-muted,#b1b0c0)}.actions{display:grid;gap:8px;margin-top:18px}.actions button{padding:10px 12px;text-align:left;border:1px solid var(--mc-line,#353642);border-radius:7px;color:inherit;background:var(--mc-raised,#292a36)}.actions .danger{color:var(--mc-negative,#f1a6b9)}.status{color:var(--mc-negative,#f1a6b9);margin:12px 0 0}'+
+ '@media(max-width:1100px){.head{gap:12px;margin-bottom:22px}.controls{gap:9px}.row{gap:10px;padding-inline:13px;grid-template-columns:minmax(130px,1fr) minmax(120px,1fr) 95px 32px}.identity{gap:10px}.avatar{width:38px;height:38px;flex-basis:38px}}@media(max-width:900px){.head{align-items:flex-start;flex-direction:column}.controls{width:100%}.search{flex:1;width:auto}.row{grid-template-columns:minmax(0,1fr) 105px 32px}.labels span:nth-child(2){display:none}.email{grid-column:1;grid-row:2;padding-left:48px}.row:not(.labels) .role{grid-column:2;grid-row:1}.more{grid-column:3;grid-row:1}}'+
+ '</style><div class="head"><div><h2>Members</h2><p></p></div><div class="controls"><label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input type="search" placeholder="Search members…" aria-label="Search members"></label></div></div><div class="table" role="table" aria-label="Tracker members"><div class="row labels" role="row"><span role="columnheader">Member</span><span role="columnheader">Email</span><span role="columnheader">Role</span><span role="columnheader" aria-label="Actions"></span></div><div class="rows" role="rowgroup"></div><p class="empty" hidden>No members match your search.</p></div><p class="status" role="status" hidden></p>';
+ const make=(tag,cls,txt)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(txt!=null)el.textContent=txt;return el};
+ const status=root.querySelector('.status'),search=root.querySelector('input'),rows=root.querySelector('.rows'),empty=root.querySelector('.empty');
+ const trackerId=current?.id,canEdit=current?.role==='owner';
+ root.querySelector('.head p').textContent=members.length+' '+(members.length===1?'member':'members')+' in this tracker';
+ const btn=(txt,fn,cls)=>{const b=make('button',cls,txt);b.type='button';b.onclick=fn;return b};
+ if(trackerId&&current.role!=='viewer')root.querySelector('.controls').append(btn('+ Add member',()=>openShare(),'invite'));
+ function error(err){status.hidden=false;status.textContent=err?.message||'Unable to update member.'}
+ function profile(m){
+  const d=make('dialog');const name=m.name||m.displayName||m.email||'Member';d.setAttribute('aria-label','Member details');d.append(make('h3','',name));
+  const p=m.payments||{};for(const [k,v] of [['Email',m.email],['Username',m.username],['Venmo',p.venmo||m.venmo],['Cash App',p.cashapp||m.cashapp]])d.append(make('p','',k+': '+(v||'Not added')));
+  const actions=make('div','actions');const close=()=>d.close();if(m.isYou){actions.append(btn('Edit profile',()=>{close();openSettingsPage()}))}else{actions.append(btn('Message',()=>{close();window.dwOpenMemberMessage?.(String(m.id))}));if(current?.role!=='viewer')actions.append(btn('Pay member',()=>{close();window.squareUpPayNow?.(String(m.id))}));if(canEdit&&m.role!=='owner')actions.append(btn('Remove member',async()=>{if(!confirm('Remove '+name+' from this tracker?'))return;close();try{const detail=await api('trackers/'+encodeURIComponent(trackerId)+'/members/'+encodeURIComponent(m.id),'DELETE');if(current?.id===trackerId)await applyDetail(detail)}catch(err){error(err)}},'danger'))}actions.append(btn('Close',close));d.append(actions);root.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();
+ }
+ for(const [i,m] of members.entries()){
+  const name=m.name||m.displayName||m.email||'Member',role=m.role==='owner'?'owner':m.role==='viewer'?'viewer':'editor';
+  const row=make('div','row');row.setAttribute('role','row');row.dataset.search=[name,m.email,m.username].filter(Boolean).join(' ').toLowerCase();
+  const identity=make('div','identity');identity.setAttribute('role','cell');const avatar=make('span');avatar.innerHTML=avatarHtml(name,i,m);identity.append(avatar.firstElementChild,btn(name+(m.isYou?' (you)':''),()=>profile(m),'name'));
+  const email=make('span','email',m.email||'Not provided');email.setAttribute('role','cell');
+  const cell=make('div');cell.setAttribute('role','cell');const select=make('select','role');select.setAttribute('aria-label','Role for '+name);
+  for(const [value,label] of role==='owner'?[['owner','Owner']]:[['editor','Member'],['viewer','Viewer']]){const opt=make('option','',label);opt.value=value;select.append(opt)}select.value=role;select.disabled=!canEdit||role==='owner'||m.isYou||!m.id;
+  select.onchange=async()=>{const newRole=select.value;if(!confirm('Change '+name+' to '+(newRole==='viewer'?'Viewer':'Member')+'? This applies the default permissions for that role.')){select.value=role;return}select.disabled=true;status.hidden=true;try{const detail=await api('trackers/'+encodeURIComponent(trackerId)+'/members/'+encodeURIComponent(m.id)+'/role','PATCH',{role:newRole});if(current?.id===trackerId)await applyDetail(detail)}catch(err){select.value=role;select.disabled=false;error(err)}};
+  cell.append(select);const moreCell=make('div');moreCell.setAttribute('role','cell');const more=btn('⋯',()=>profile(m),'more');more.setAttribute('aria-label','More options for '+name);moreCell.append(more);row.append(identity,email,cell,moreCell);rows.append(row);
+ }
+ function filter(){const q=search.value.trim().toLowerCase();let count=0;for(const row of rows.children){row.hidden=!row.dataset.search.includes(q);if(!row.hidden)count++}empty.hidden=count!==0;empty.textContent=members.length?'No members match your search.':'No tracker members to display yet.'}
+ search.value=previous;search.addEventListener('input',filter);filter();hydrateAvatars(root);
+}
+
 
 
 function renderMobileTrackerMembers(box,members){
@@ -13536,6 +13557,21 @@ function rail(){const host=document.getElementById('dw-clean-personal-rail'),roo
 @media(max-height:760px){.row{height:30px!important}.brand{height:32px!important}.context{min-height:43px!important}.rail{gap:2px!important}.add{height:31px!important}}
 `;root.append(style);
  const container=root.querySelector('.rail'),find=id=>root.querySelector('[data-destination="'+id+'"]');
+ const addButton=root.querySelector('button.add');
+ if(addButton){
+  const menu=document.createElement('div');menu.className='dw-mc-rail-add-menu';menu.hidden=true;menu.setAttribute('role','group');menu.setAttribute('aria-label','Create new');
+  const menuStyle=document.createElement('style');menuStyle.textContent='.dw-mc-rail-add-menu{display:grid;gap:2px;flex:none;padding:5px;border:1px solid var(--mc-line);border-radius:8px;background:var(--mc-panel);box-shadow:0 6px 16px #0002}.dw-mc-rail-add-menu[hidden]{display:none!important}.dw-mc-rail-add-menu button{display:block;width:100%;min-height:32px;padding:7px 9px;border-radius:5px;color:var(--mc-ink);font-size:13px;white-space:nowrap}.dw-mc-rail-add-menu button:hover,.dw-mc-rail-add-menu button:focus-visible{background:var(--mc-raised)}';
+  root.append(menuStyle);addButton.after(menu);addButton.setAttribute('aria-expanded','false');menu.id='dw-visible-rail-add-menu';addButton.setAttribute('aria-controls',menu.id);
+  function closeAdd(){menu.hidden=true;addButton.setAttribute('aria-expanded','false')}
+  for(const [label,id] of [['Add expense','quick-expense'],['Pay now','quick-pay-now'],['Log payment','quick-payment'],['Split bill','quick-split'],['Scan receipt','quick-receipt'],['Create tracker','tb-new']]){
+   const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{closeAdd();if(id!=='tb-new'&&!window.sqLastOpenedTrackerDetail?.id){alert('Open a tracker first.');return}const target=document.getElementById(id);if(target)target.click();else alert('This action is currently unavailable.');};menu.append(b);
+  }
+  addButton.onclick=()=>{if(menu.hidden){menu.hidden=false;addButton.setAttribute('aria-expanded','true')}else closeAdd()};
+  document.addEventListener('pointerdown',e=>{const path=e.composedPath();if(!path.includes(addButton)&&!path.includes(menu))closeAdd()},true);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){closeAdd();addButton.focus()}});
+  window.addEventListener('resize',closeAdd);
+ }
+
  if(container&&find('nav-home')){
  const defs=[['Expenses','expense','<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>'],['Bills','bills','<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16"/>'],['Cash Flow','nav-cashflow','<path d="M3 3v18h18M6 16l5-5 3 2 5-7"/>'],['Analytics','nav-analytics','<path d="M3 3v18h18M7 16v-5m5 5V7m5 9V5"/>']];
  const created={};defs.forEach(([label,id,p])=>{const b=document.createElement('button');b.type='button';b.className='row';b.dataset.mcDestination=id;b.title=label;b.setAttribute('aria-label',label);b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg><span class="label">'+label+'</span>';b.onclick=()=>{if(id==='expense'||id==='bills'){document.getElementById('nav-home')?.click();document.querySelector('#tracker-dashboard .sq-workspace-tabs [data-sq-tab="'+(id==='expense'?'expenses':'bills')+'"]')?.click();}else document.getElementById(id)?.click();};created[id]=b;});
