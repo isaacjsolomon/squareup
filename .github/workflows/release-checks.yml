@@ -15,3 +15,6 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - name: Validate Personal and Robotics entry points
         run: node scripts/release-check.mjs
+
+      - name: Verify team profile ownership and social links
+        run: node --test scripts/directory-auth.test.mjs
