@@ -429,7 +429,7 @@ new MutationObserver(schedule).observe(document.body,{attributes:true,attributeF
 if(document.getElementById('dw-global-back'))return;
 const style=document.createElement('style');
 style.id='dw-global-back-style';
-style.textContent="\nhtml body #dw-global-back{--dw-back-bg:#102b40;--dw-back-ink:#f3f8fc;--dw-back-line:#355e72;position:fixed!important;right:var(--dw-back-right,16px)!important;bottom:var(--dw-back-bottom,16px)!important;left:auto!important;top:auto!important;z-index:100!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;width:40px!important;min-width:40px!important;max-width:40px!important;height:40px!important;min-height:40px!important;max-height:40px!important;margin:0!important;padding:0!important;border:1px solid var(--dw-back-line)!important;border-radius:50%!important;background:var(--dw-back-bg)!important;background-image:none!important;color:var(--dw-back-ink)!important;-webkit-text-fill-color:var(--dw-back-ink)!important;box-shadow:0 2px 8px #0002!important;cursor:pointer!important;touch-action:manipulation;direction:ltr;transition:background-color .15s ease,border-color .15s ease!important}\nhtml.dw-personal-light body:not(.dw-robotics) #dw-global-back,html body.dw-robotics:not(.r-theme-dark) #dw-global-back{--dw-back-bg:#fff;--dw-back-ink:#173750;--dw-back-line:#c8d8e2}\nhtml body #dw-global-back[hidden]{display:none!important}\nhtml body #dw-global-back svg{width:19px!important;height:19px!important;flex:none;color:inherit!important;pointer-events:none!important}\nhtml body #dw-global-back:not(:disabled):hover{--dw-back-bg:#204158;--dw-back-ink:#fff;--dw-back-line:#60f1ad}\nhtml body #dw-global-back:focus-visible{outline:2px solid #60f1ad!important;outline-offset:3px!important}\n@media(max-width:900px){html body #dw-global-back{width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;min-height:44px!important;max-height:44px!important}}\n@media(prefers-reduced-motion:reduce){html body #dw-global-back{transition:none!important}}\n";
+style.textContent="\nhtml body #dw-global-back{--dw-back-bg:#102b40;--dw-back-ink:#f3f8fc;--dw-back-line:#355e72;position:fixed!important;right:max(var(--dw-back-right,16px),env(safe-area-inset-right,0px))!important;bottom:max(var(--dw-back-bottom,16px),env(safe-area-inset-bottom,0px))!important;left:auto!important;top:auto!important;z-index:2147483300!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;width:40px!important;min-width:40px!important;max-width:40px!important;height:40px!important;min-height:40px!important;max-height:40px!important;margin:0!important;padding:0!important;border:1px solid var(--dw-back-line)!important;border-radius:50%!important;background:var(--dw-back-bg)!important;background-image:none!important;color:var(--dw-back-ink)!important;-webkit-text-fill-color:var(--dw-back-ink)!important;box-shadow:0 2px 8px #0002!important;cursor:pointer!important;touch-action:manipulation;direction:ltr;transition:background-color .15s ease,border-color .15s ease!important}\nhtml.dw-personal-light body:not(.dw-robotics) #dw-global-back,html body.dw-robotics:not(.r-theme-dark) #dw-global-back{--dw-back-bg:#fff;--dw-back-ink:#173750;--dw-back-line:#c8d8e2}\nhtml body #dw-global-back[hidden]{display:none!important}\nhtml body #dw-global-back svg{width:19px!important;height:19px!important;flex:none;color:inherit!important;pointer-events:none!important}\nhtml body #dw-global-back:not(:disabled):hover{--dw-back-bg:#204158;--dw-back-ink:#fff;--dw-back-line:#60f1ad}\nhtml body #dw-global-back:focus-visible{outline:2px solid #60f1ad!important;outline-offset:3px!important}\n@media(max-width:900px){html body #dw-global-back{width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;min-height:44px!important;max-height:44px!important}}\n@media(prefers-reduced-motion:reduce){html body #dw-global-back{transition:none!important}}\n";
 document.head.append(style);
 const button=document.createElement('button');
 button.id='dw-global-back';button.type='button';button.hidden=true;
@@ -439,7 +439,7 @@ svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setA
 const arrow=document.createElementNS(svg.namespaceURI,'path');arrow.setAttribute('d','M19 12H5m7-7-7 7 7 7');svg.append(arrow);
 button.title='Back';button.append(svg);document.body.append(button);
 const robotics=()=>document.body.classList.contains('dw-robotics');
-const visible=node=>!!node&&!node.hidden&&node.getClientRects().length>0&&getComputedStyle(node).visibility!=='hidden'&&getComputedStyle(node).display!=='none';
+const visible=node=>{if(!node||node.hidden||!node.getClientRects().length||node.closest('[hidden],[aria-hidden=true], [inert]'))return false;const cs=getComputedStyle(node);return cs.visibility!=='hidden'&&cs.display!=='none'&&cs.opacity!=='0'};
 const find=selector=>[...document.querySelectorAll(selector)].find(visible);
 function localBack(){
  if(robotics())return find('#r-app [data-dw-profile-editor-back]');
@@ -469,13 +469,13 @@ function authenticated(){
  return !document.body.matches('.sq-auth-guest,.sq-auth-loading')&&!!document.getElementById('tracker-dashboard');
 }
 function blocked(){
- if(find('dialog[open],.modal-bg.open,.sq-balanced-overlay:not([hidden]),[role=dialog][aria-modal=true]:not([aria-hidden=true]):not(#sq-details-overlay)'))return true;
+ if(find('dialog[open],.modal-bg.open,.sq-balanced-overlay:not([hidden]),[role=dialog][aria-modal=true]:not([aria-hidden=true]):not(#sq-details-overlay),#dw-calendar-fullscreen:not([hidden]),#sq-ng-txn-overlay:not([hidden])'))return true;
  const overlay=document.getElementById('sq-details-overlay');
  return !!(overlay?.classList.contains('open')&&!document.body.classList.contains('dw-standalone-active')&&visible(overlay));
 }
 // Never place the control over another feature. Test the actual viewport, including
 // fixed mobile navigation, inputs, action menus, media, and visible text.
-const protectedSelector='button,a[href],input,textarea,select,summary,label,[role=button],[role=tab],[role=menuitem],[role=slider],[role=checkbox],[contenteditable=true],[tabindex]:not([tabindex="-1"]),iframe,canvas,video,img,svg,[role=img],.sq-mobile-nav,.r-mobile-nav';
+const protectedSelector='button,a[href],input,textarea,select,summary,label,[role=button],[role=tab],[role=menuitem],[role=slider],[role=checkbox],[contenteditable=true],iframe,canvas,video,img:not([aria-hidden=true]),svg:not([aria-hidden=true]),[role=img]:not([aria-hidden=true]),.sq-mobile-nav,.r-mobile-nav';
 const overlaps=(a,b,gap=6)=>a.left<b.right+gap&&a.right>b.left-gap&&a.top<b.bottom+gap&&a.bottom>b.top-gap;
 function safePosition(){
  const w=document.documentElement.clientWidth,h=document.documentElement.clientHeight;
@@ -486,13 +486,12 @@ function safePosition(){
  let bottom=mobile?12:16,right=mobile?12:16;
  const dock=find('.sq-mobile-nav,.r-mobile-nav');
  if(dock){const r=dock.getBoundingClientRect();if(r.bottom>h-120&&r.top<h)bottom=Math.max(bottom,h-r.top+10)}
- // env() is resolved through a temporary style-independent viewport margin on
- // notched devices; the visible dock geometry already includes its safe area.
+ // The visible dock geometry already includes its safe area.
  const rects=[];
  for(const node of document.querySelectorAll(protectedSelector)){
-  if(node===button||button.contains(node)||!visible(node))continue;
+  if(node===button||button.contains(node))continue;
   const r=node.getBoundingClientRect();
-  if(r.width&&r.height&&r.right>w-180&&r.bottom>h-bottom-180&&r.top<h)rects.push(r);
+  if(r.width&&r.height&&r.right>w-180&&r.bottom>h-bottom-180&&r.top<h&&visible(node))rects.push(r);
  }
  function textOrFeatureAt(rect){
   // Inspect the painted content below the floating control, not its own DOM.
