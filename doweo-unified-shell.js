@@ -50,9 +50,13 @@
     button.title=label;
     if(key==='account')button.innerHTML='<span class="dw-all-avatar-text">ME</span>';
     else button.innerHTML=svg(icons[key])+(key==='notifications'?'<span class="dw-all-notification-dot" hidden></span>':'');
+    if(key==='search'){const label=document.createElement('span');label.className='dw-visible-search-label';label.textContent='Search anything…';button.append(label);const hint=document.createElement('kbd');hint.textContent=/Mac|iPhone|iPad/.test(navigator.platform)?'⌘ K':'Ctrl K';hint.className='dw-visible-search-hint';button.append(hint);}
     tools.append(button);
   }
   bar.append(tabs,tools);
+  const searchStyle=document.createElement('style');
+  searchStyle.textContent='@media(min-width:901px){html body:not(.dw-robotics) #dw-all-topbar #dw-all-top-tools button.dw-all-tool[data-dw-all-tool="search"]{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:9px!important;width:clamp(160px,19vw,260px)!important;flex-basis:auto!important;height:34px!important;padding:0 10px!important;border:1px solid var(--mc-line,#363746)!important;background:var(--mc-panel,#20212d)!important;color:var(--mc-muted,#b8bacb)!important;border-radius:8px!important;font:500 13px Inter,system-ui,sans-serif!important;text-align:left!important} #dw-all-top-tools .dw-visible-search-label{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #dw-all-top-tools .dw-visible-search-hint{font:500 11px Inter,system-ui,sans-serif;white-space:nowrap;opacity:.8} #dw-all-top-tools [data-dw-all-tool="search"] svg{flex:none}}';
+  document.head.append(searchStyle);
   // Outside the dashboard, which is display:none on other routes.
   // Keep the shared fixed header outside transformed/positioned page containers.
   // This anchors the tabs to the viewport on every desktop route.
@@ -74,6 +78,7 @@
   tools.addEventListener('click',event=>{
     const button=event.target.closest('[data-dw-all-tool]');if(!button)return;
     const key=button.dataset.dwAllTool;
+    if(key==='search'&&typeof window.dwOpenGlobalSearch==='function'){window.dwOpenGlobalSearch();return;}
     const homeButton=document.querySelector('#dw-ref-toolbar [data-ref-tool="'+key+'"]');
     if(homeButton){homeButton.click();return;}
     if(key==='search')document.querySelector('.sq-search-launch')?.click();

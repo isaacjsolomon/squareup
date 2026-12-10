@@ -303,7 +303,22 @@ if(enabled&&!host){
  row('Trackers','layers','nav-trackers',()=>click('nav-trackers'));
  row('Personal Finance','wallet','dw-personal-finance',()=>click('dw-personal-finance'));
  row('Social','users','social',()=>sidebar.querySelector('.dw-nav-social-trigger')?.click());
- row('More','more','more',()=>sidebar.querySelector('summary[aria-controls="dw-more-flyout"]')?.click());
+ const moreButton=row('More','more','more',()=>{
+  const trigger=sidebar.querySelector('summary[aria-controls="dw-more-flyout"]');
+  const panel=document.getElementById('dw-more-flyout');
+  if(!trigger||!panel)return;
+  panel.style.removeProperty('translate');
+  trigger.click();
+  requestAnimationFrame(()=>{
+   if(!panel.getClientRects().length)return;
+   const a=moreButton.getBoundingClientRect(),p=panel.getBoundingClientRect();
+   if(!p.width||!p.height)return;
+   const x=Math.max(8,Math.min(a.right+12,innerWidth-p.width-8));
+   const y=Math.max(8,Math.min(a.top+(a.height-p.height)/2,innerHeight-p.height-8));
+   panel.style.setProperty('translate',(x-p.left)+'px '+(y-p.top)+'px','important');
+  });
+ });
+ window.addEventListener('resize',()=>document.getElementById('dw-more-flyout')?.style.removeProperty('translate'));
  const space=document.createElement('div');space.className='space';rail.append(space);
  const utility=document.createElement('div');utility.className='utility';rail.append(utility);
  utility.append(row('Settings','settings','nav-profile',()=>click('nav-profile')));
