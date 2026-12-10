@@ -71,3 +71,18 @@ test('public profile permissions require both current owner membership and match
   result=await request('publish-profile');assert.equal(result.status,200);assert.equal(writes,1);
  }finally{globalThis.fetch=previous}
 });
+
+
+test('team social handles normalize to platform-specific HTTPS profile links',async()=>{
+ const {normalizeTeamSocial}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+ assert.equal(normalizeTeamSocial('instagram','aimrobotics_'),'https://www.instagram.com/aimrobotics_/');
+ assert.equal(normalizeTeamSocial('instagram','@aimrobotics_'),'https://www.instagram.com/aimrobotics_/');
+ assert.equal(normalizeTeamSocial('tiktok','@team28432'),'https://www.tiktok.com/@team28432');
+ assert.equal(normalizeTeamSocial('youtube','team28432'),'https://www.youtube.com/@team28432');
+ assert.equal(normalizeTeamSocial('github','team28432'),'https://github.com/team28432');
+ assert.equal(normalizeTeamSocial('website','example.org'),'https://example.org/');
+ assert.equal(normalizeTeamSocial('youtube','https://www.youtube.com/channel/UC123'),'https://www.youtube.com/channel/UC123');
+ assert.equal(normalizeTeamSocial('instagram',''),'');
+ assert.throws(()=>normalizeTeamSocial('instagram','https://example.org/team'));
+ assert.throws(()=>normalizeTeamSocial('instagram','javascript:alert(1)'));
+});
