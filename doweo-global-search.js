@@ -102,12 +102,20 @@
  overlay.addEventListener('click',event=>{if(event.target===overlay)close();});
  document.addEventListener('keydown',event=>{
    if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'){
+     if(!activeOwner()||document.querySelector('dialog[open]'))return;
      event.preventDefault();
      overlay.classList.contains('open')?close():open();
    }else if(event.key==='Escape'&&overlay.classList.contains('open'))close();
  });
  overlay.addEventListener('keydown',event=>{
-   if(event.key!=='Tab'||!overlay.classList.contains('open'))return;
+   if(!overlay.classList.contains('open'))return;
+   const rows=[...results.querySelectorAll('button:not([disabled])')];
+   if((event.key==='ArrowDown'||event.key==='ArrowUp')&&rows.length){
+     event.preventDefault();const at=rows.indexOf(document.activeElement),direction=event.key==='ArrowDown'?1:-1;
+     rows[at<0?(direction===1?0:rows.length-1):(at+direction+rows.length)%rows.length].focus();return;
+   }
+   if(event.key==='Enter'&&document.activeElement===input&&rows.length){event.preventDefault();rows[0].click();return;}
+   if(event.key!=='Tab')return;
    const focusable=[input,document.getElementById('sq-search-close'),...filterBar.querySelectorAll('button:not([disabled])'),...results.querySelectorAll('button:not([disabled])')].filter(Boolean);
    const first=focusable[0],last=focusable[focusable.length-1];
    if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
@@ -165,7 +173,13 @@
      ['Settings','Account, profile and preferences',()=>document.getElementById('nav-profile')?.click()],
      ['About','About DoWeo',()=>document.getElementById('nav-about')?.click()],
      ['Add Expense','Record a shared expense',()=>document.getElementById('quick-expense')?.click()],
-     ['Pay Now','Record a payment or settle up',()=>document.getElementById('quick-pay')?.click()],
+     ['Pay Now','Record a payment or settle up',()=>document.getElementById('quick-pay-now')?.click()],
+     ['Log Payment','Record a shared payment',()=>document.getElementById('quick-payment')?.click()],
+     ['Scan Receipt','Scan and split a receipt',()=>document.getElementById('quick-receipt')?.click()],
+     ['Create Tracker','Create a new tracker',()=>document.getElementById('tb-new')?.click()],
+     ['Customize Homepage','Choose and arrange overview widgets',()=>window.dwWorkspaceLab?.customize()],
+     ['Accent Color','Change workspace highlights',()=>window.dwWorkspaceLab?.appearance()],
+     ['Favorites','Open pinned pages',()=>window.dwWorkspaceLab?.favorites()],
      ['Split a Bill','Split a receipt with friends',()=>document.getElementById('quick-split')?.click()]
    ];
    return entries.map(([title,sub,action])=>({icon:'↗',title,sub,action}));
@@ -189,7 +203,8 @@
    results.replaceChildren();
    const q=currentQuery(),ctx=snapshot(),cache=ensureIndex();
    if(!q){
-     addMessage('Search friend profiles, trackers, shared members, expenses, polls, notifications, bills, messages, and more.');
+     addMessage('Search your workspace or run a command. Use ↑ ↓ and Enter to navigate.');
+     appendGroup('Quick actions',featureRows().filter(x=>['Add Expense','Pay Now','Log Payment','Split a Bill','Create Tracker','Customize Homepage','Favorites'].includes(x.title)));
      return;
    }
    const all=collectedTrackers(ctx,cache);
