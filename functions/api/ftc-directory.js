@@ -153,12 +153,19 @@ async function handleRequest({request,env}){
    const key='public-ftc-profile-v1:'+number;
    const savedRows=mode==='awards'?[]:await db(env,'ftc_directory_cache',{cache_key:'eq.'+key,select:'payload',limit:'1'});
    const saved=savedRows[0]?.payload;
+   // The existing unique FTC team workspace is the DoWeo claim. Directory lookup
+   // alone never creates a claim. Require current ownership AND membership.
+   const claims=mode==='awards'?[]:await db(env,'trackers',{name:'like.FTC #'+number+' · *',select:'id,owner_id,name',limit:'2'});
+   const claim=claims.length===1&&String(claims[0].name).startsWith('FTC #'+number+' · ')?claims[0]:null;
+   const membership=claim&&String(claim.owner_id).toLowerCase()===String(user.id).toLowerCase()
+     ?(await db(env,'tracker_members',{tracker_id:'eq.'+claim.id,user_id:'eq.'+user.id,select:'role',limit:'2'})).find(row=>row.role==='owner'):null;
+   const canEdit=Boolean(claim&&membership);
    if(mode==='publish-profile'){
     if(request.method!=='POST')return json({error:'Method not allowed.'},405);
     const value=await request.json();
     if(!value||typeof value!=='object'||!/^[0-9a-f-]{36}$/i.test(String(value.trackerId)))return json({error:'Invalid team workspace.'},400);
-    const tracker=(await db(env,'trackers',{id:'eq.'+value.trackerId,select:'id,owner_id,name',limit:'1'}))[0];
-    if(!tracker||String(tracker.owner_id)!==String(user.id)||!String(tracker.name).startsWith('FTC #'+number+' · '))return json({error:'Only the owner of this FTC team workspace can publish its profile.'},403);
+    if(!canEdit||String(claim.id)!==String(value.trackerId))return json({error:'Only a current owner and member of the claimed DoWeo team may edit its profile.'},403);
+    const tracker=claim;
     if(saved?.trackerId&&saved.trackerId!==tracker.id){
       const existing=(await db(env,'trackers',{id:'eq.'+saved.trackerId,select:'id,name',limit:'1'}))[0];
       if(existing&&String(existing.name).startsWith('FTC #'+number+' · '))return json({error:'A different workspace already manages this public profile.'},409);
@@ -186,17 +193,14 @@ async function handleRequest({request,env}){
      let website='';try{const v=new URL(a.website);if(v.protocol==='https:'&&!v.username&&!v.password)website=v.href}catch{}
      return {number:Number(number),name:clean(a.nameShort||a.nameFull||'Team '+number,160),city:clean(a.city,80),state:clean(a.stateProv||a.stateprov,80),country:countryName(a.country),region:clean(a.homeRegion,80),website};
     });
-    let publicProfile=null,editable=null;
-    if(saved?.trackerId){
-     const tracker=(await db(env,'trackers',{id:'eq.'+saved.trackerId,select:'id,owner_id,name',limit:'1'}))[0];
-     if(tracker&&String(tracker.name).startsWith('FTC #'+number+' · ')){
+    let publicProfile=null,editable=canEdit?{}:null;
+    if(claim&&saved?.trackerId===claim.id){
       const {published,bio,interests,projects,collaboration,links,logo,banner,projectItems}=saved;
       const fields={published,bio,interests,projects,collaboration,links,logo,banner,projectItems};
       if(published)publicProfile=fields;
-      if(String(tracker.owner_id)===String(user.id))editable=fields;
-     }
+      if(canEdit)editable=fields;
     }
-    return json({season,team:data,profile:publicProfile,editable});
+    return json({season,team:data,profile:publicProfile,editable,canEdit,...(canEdit?{editableTrackerId:claim.id}:{})});
    }
    const selected=Number(u.searchParams.get('season')||season);
    if(!Number.isInteger(selected)||selected<2019||selected>season)return json({error:'Invalid season.'},400);
