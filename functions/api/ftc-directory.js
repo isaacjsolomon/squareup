@@ -134,7 +134,7 @@ async function handleRequest({request,env}){
    if(!limit('operator'))return json({error:'Please slow down.'},429);
    try{const season=await currentSeason(env),page=Number(u.searchParams.get('page')||1);if(!Number.isInteger(page)||page<1||page>5000)return json({error:'Invalid page.'},400);const data=await first(env,'/'+season+'/teams',{page});const rows=teamRows(data,season);await store(env,rows);await db(env,'ftc_directory_cache',{on_conflict:'cache_key'},[{cache_key:season+':geo-team-page:'+page,payload:teamGeography(data),updated_at:new Date().toISOString()}]);return json({season,page,pageTotal:data.pageTotal,imported:rows.length})}catch(err){return json({error:err.message},502)}
  }
- if(request.method!=='GET')return json({error:'Method not allowed'},405);
+ if(request.method!=='GET'&&!(request.method==='POST'&&mode==='publish-profile'))return json({error:'Method not allowed'},405);
  if(!bearer.startsWith('Bearer '))return json({error:'Sign in first.'},401);
  let auth;
  try{auth=await fetch(BASE+'/auth/v1/user',{headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY,Authorization:bearer}})}catch{return json({error:'Could not reach DoWeo authentication. Please try again.'},502)}
@@ -146,6 +146,73 @@ async function handleRequest({request,env}){
  if(!limit(user.id))return json({error:'Please slow down.'},429);
  try{
   const season=await currentSeason(env);
+
+  if(mode==='profile'||mode==='publish-profile'||mode==='awards'){
+   const number=u.searchParams.get('number')||'';
+   if(!validNum(number))return json({error:'Invalid team number.'},400);
+   const key='public-ftc-profile-v1:'+number;
+   const savedRows=mode==='awards'?[]:await db(env,'ftc_directory_cache',{cache_key:'eq.'+key,select:'payload',limit:'1'});
+   const saved=savedRows[0]?.payload;
+   if(mode==='publish-profile'){
+    if(request.method!=='POST')return json({error:'Method not allowed.'},405);
+    const value=await request.json();
+    if(!value||typeof value!=='object'||!/^[0-9a-f-]{36}$/i.test(String(value.trackerId)))return json({error:'Invalid team workspace.'},400);
+    const tracker=(await db(env,'trackers',{id:'eq.'+value.trackerId,select:'id,owner_id,name',limit:'1'}))[0];
+    if(!tracker||String(tracker.owner_id)!==String(user.id)||!String(tracker.name).startsWith('FTC #'+number+' · '))return json({error:'Only the owner of this FTC team workspace can publish its profile.'},403);
+    if(saved?.trackerId&&saved.trackerId!==tracker.id){
+      const existing=(await db(env,'trackers',{id:'eq.'+saved.trackerId,select:'id,name',limit:'1'}))[0];
+      if(existing&&String(existing.name).startsWith('FTC #'+number+' · '))return json({error:'A different workspace already manages this public profile.'},409);
+    }
+    const links={};
+    for(const [platform,hosts] of Object.entries({instagram:['instagram.com','www.instagram.com'],tiktok:['tiktok.com','www.tiktok.com'],youtube:['youtube.com','www.youtube.com','youtu.be'],github:['github.com'],website:[]})){
+      const v=clean(value.links?.[platform],500);if(!v)continue;
+      let url;try{url=new URL(v)}catch{return json({error:'Enter a complete HTTPS URL for '+platform+'.'},400)}
+      if(url.protocol!=='https:'||url.username||url.password||!url.hostname.includes('.')||(hosts.length&&!hosts.includes(url.hostname)))return json({error:'Invalid official '+platform+' URL.'},400);
+      links[platform]=url.href;
+    }
+    const publicData={published:value.published===true,bio:clean(value.bio,500),interests:clean(value.interests,240),projects:clean(value.projects,1000),collaboration:value.collaboration===true,links};
+    await db(env,'ftc_directory_cache',{on_conflict:'cache_key'},[{cache_key:key,payload:{trackerId:tracker.id,...publicData},updated_at:new Date().toISOString()}]);
+    return json({saved:true});
+   }
+   if(mode==='profile'){
+    const data=await cache(env,season+':public-team-v1:'+number,86400000,async()=>{
+     const x=await first(env,'/'+season+'/teams',{teamNumber:number});
+     const a=(x.teams||[]).find(t=>String(t.teamNumber)===number);
+     if(!a)throw Error('No official team found for this season.');
+     let website='';try{const v=new URL(a.website);if(v.protocol==='https:'&&!v.username&&!v.password)website=v.href}catch{}
+     return {number:Number(number),name:clean(a.nameShort||a.nameFull||'Team '+number,160),city:clean(a.city,80),state:clean(a.stateProv||a.stateprov,80),country:countryName(a.country),region:clean(a.homeRegion,80),website};
+    });
+    let publicProfile=null,editable=null;
+    if(saved?.trackerId){
+     const tracker=(await db(env,'trackers',{id:'eq.'+saved.trackerId,select:'id,owner_id,name',limit:'1'}))[0];
+     if(tracker&&String(tracker.name).startsWith('FTC #'+number+' · ')){
+      const {published,bio,interests,projects,collaboration,links}=saved;
+      const fields={published,bio,interests,projects,collaboration,links};
+      if(published)publicProfile=fields;
+      if(String(tracker.owner_id)===String(user.id))editable=fields;
+     }
+    }
+    return json({season,team:data,profile:publicProfile,editable});
+   }
+   const selected=Number(u.searchParams.get('season')||season);
+   if(!Number.isInteger(selected)||selected<2019||selected>season)return json({error:'Invalid season.'},400);
+   const payload=await cache(env,selected+':public-awards-v1:'+number,86400000,async()=>{
+    const events=await seasonEvents(env,selected,number);
+    const past=events.filter(ev=>eventPeriod(ev,new Date().toISOString().slice(0,10))==='past'||ev.start?.slice(0,10)<=new Date().toISOString().slice(0,10));
+    const awards=[];
+    for(let i=0;i<past.length;i+=4){
+     const batch=await Promise.all(past.slice(i,i+4).map(async ev=>{
+      const result=await first(env,'/'+selected+'/awards/'+encodeURIComponent(ev.code)+'/'+number);
+      if(!Array.isArray(result.awards)&&result.awards!==null)throw Error('FIRST returned an incomplete awards response.');
+      return (result.awards||[]).filter(a=>String(a.teamNumber)===number&&!a.person).map(a=>({name:clean(a.name||a.awardName||'Award',160),event:ev.name,code:ev.code,date:ev.start}));
+     }));
+     awards.push(...batch.flat());
+    }
+    return {awards,events:events.length,syncedAt:new Date().toISOString()};
+   });
+   return json({season:selected,...payload});
+  }
+
   if(mode==='search'){
    const q=clean(u.searchParams.get('q'),80).replace(/^#/,'').replace(/[^\p{L}\p{N} .'-]/gu,'').trim();
    if(q.length<2)return json({season,teams:[]});
