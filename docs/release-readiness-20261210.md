@@ -5,13 +5,13 @@ Keep production on the current main branch until automated checks and authentica
 
 ## Verified audit findings
 - Production Supabase is reported ACTIVE_HEALTHY. Every returned public and storage table has RLS enabled. This does not prove the policies enforce ownership.
-- Metadata queries report zero policies for ftc_directory_teams, ftc_directory_cache, doweo_robotics_records, doweo_robotics_operations and doweo_robotics_join_requests. Inspect actual RPC/edge-function access paths and test two separate identities before changing grants/policies. Do not add broad authenticated or anonymous write permissions.
+- Metadata queries report zero policies for ftc_directory_teams, ftc_directory_cache, doweo_robotics_records, doweo_robotics_operations and doweo_robotics_join_requests. The Directory API explicitly accesses its cache and team tables through a server-only service role; zero client policies can be intentional in this design. Confirm the other Robotics API routes are equally guarded and test two separate identities before changing grants/policies. Do not add broad authenticated or anonymous write permissions.
 - Supabase advisor: sq_friend_notify_trigger() is a SECURITY DEFINER trigger callable by anon and authenticated. It is attached to sq_friendships. Review revoking direct execute without changing its trigger behavior; verify grants and test a friendship notification in isolated staging.
 - Six other authenticated SECURITY DEFINER RPCs require review for authorization; do not indiscriminately revoke them.
 - Leaked-password protection is disabled. Check plan eligibility and enable if supported; test sign-up/reset.
 - Seven RLS performance warnings and one duplicate-index warning were reported. Review changes against actual query plans and dependencies in staging first.
 - Main entry points have title, body and viewport markup. Personal HTML is approximately 1.93 MB before transfer compression; measure actual load timing before restructuring.
-- Static release checks now cover both entry points and local script/link references plus JavaScript syntax. This is not an authenticated browser test.
+- Static release checks cover both entry points, local script/link references and JavaScript syntax. The first CI run succeeded. Ten mocked Directory API tests cover profile ownership, membership, ambiguous claims, unpublished profiles and safe social links. Mocked tests do not replace authenticated browser tests.
 
 ## Acceptance matrix (all must pass before release)
 | Area | Checks |
