@@ -1,0 +1,17 @@
+name: DoWeo release checks
+on:
+  pull_request:
+  push:
+    branches:
+      - 'release/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  static-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Validate Personal and Robotics entry points
+        run: node scripts/release-check.mjs
