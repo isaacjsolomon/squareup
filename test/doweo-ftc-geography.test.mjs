@@ -38,3 +38,36 @@ test('season catalog includes upcoming, completed and date-TBD events without du
  assert.deepEqual(seasonEventCounts(all,'2026-12-04'),{all:3,upcoming:1,past:1,undated:1});
  assert.equal(eventPeriod({start:'2027-03-14',end:''},'2026-12-04'),'upcoming');
 });
+
+
+test('public profile permissions require both current owner membership and matching claimed workspace',async()=>{
+ const {onRequest}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+ const owner='11111111-1111-4111-8111-111111111111',stranger='22222222-2222-4222-8222-222222222222',id='33333333-3333-4333-8333-333333333333';
+ const claim={id,owner_id:owner,name:'FTC #28432 · Launch Robotics · 2026–27'};
+ let user=owner,member=true,claimed=true,writes=0;
+ const previous=globalThis.fetch;
+ globalThis.fetch=async(url,options={})=>{
+  const u=new URL(url),p=u.pathname,k=u.searchParams.get('cache_key');
+  if(p.endsWith('/auth/v1/user'))return Response.json({id:user});
+  if(p.endsWith('/ftc_directory_cache')){
+   if(options.method==='POST'){writes++;return new Response(null,{status:201})}
+   if(k==='eq.current-season')return Response.json([{payload:2026,updated_at:new Date().toISOString()}]);
+   if(k==='eq.2026:public-team-v1:28432')return Response.json([{payload:{number:28432,name:'Launch Robotics'},updated_at:new Date().toISOString()}]);
+   return Response.json([]);
+  }
+  if(p.endsWith('/trackers'))return Response.json(claimed?[claim]:[]);
+  if(p.endsWith('/tracker_members'))return Response.json(member&&user===owner?[{role:'owner'}]:[]);
+  throw Error('Unexpected fetch '+u.href);
+ };
+ const env={SUPABASE_SERVICE_ROLE_KEY:'test',FTC_DIRECTORY_ENABLED:'true'};
+ const request=(mode,trackerId=id)=>onRequest({env,request:new Request('https://doweo.app/api/ftc-directory?mode='+mode+'&number=28432',{method:mode==='publish-profile'?'POST':'GET',headers:{Authorization:'Bearer test','Content-Type':'application/json'},...(mode==='publish-profile'?{body:JSON.stringify({trackerId,published:true,bio:'Team profile'})}:{})})});
+ try{
+  let result=await request('profile');assert.equal(result.status,200);assert.equal((await result.json()).canEdit,true);
+  user=stranger;result=await request('publish-profile');assert.equal(result.status,403);assert.equal(writes,0);
+  result=await request('profile');assert.equal((await result.json()).canEdit,false);
+  user=owner;member=false;result=await request('publish-profile');assert.equal(result.status,403);
+  member=true;claimed=false;result=await request('publish-profile');assert.equal(result.status,403);
+  claimed=true;result=await request('publish-profile',stranger);assert.equal(result.status,403);
+  result=await request('publish-profile');assert.equal(result.status,200);assert.equal(writes,1);
+ }finally{globalThis.fetch=previous}
+});
