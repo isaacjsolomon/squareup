@@ -170,7 +170,11 @@ async function handleRequest({request,env}){
       if(url.protocol!=='https:'||url.username||url.password||!url.hostname.includes('.')||(hosts.length&&!hosts.includes(url.hostname)))return json({error:'Invalid official '+platform+' URL.'},400);
       links[platform]=url.href;
     }
-    const publicData={published:value.published===true,bio:clean(value.bio,500),interests:clean(value.interests,240),projects:clean(value.projects,1000),collaboration:value.collaboration===true,links};
+    // Accept only bounded raster image data, never SVG, external image URLs or HTML.
+    const imageData=(raw,max)=>{if(raw==null||raw==='')return '';if(typeof raw!=='string'||raw.length>max||!/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(raw))throw Error('Choose a supported, smaller team image.');return raw};
+    const logo=imageData(value.logo,140000),banner=imageData(value.banner,420000);
+    const projectItems=Array.isArray(value.projectItems)?value.projectItems.slice(0,12).map(p=>({title:clean(p?.title,100),description:clean(p?.description,300)})).filter(p=>p.title):undefined;
+    const publicData={published:value.published===true,bio:clean(value.bio,500),interests:clean(value.interests,240),projects:clean(value.projects,1000),collaboration:value.collaboration===true,links,logo,banner,...(projectItems?{projectItems}:{})};
     await db(env,'ftc_directory_cache',{on_conflict:'cache_key'},[{cache_key:key,payload:{trackerId:tracker.id,...publicData},updated_at:new Date().toISOString()}]);
     return json({saved:true});
    }
@@ -186,8 +190,8 @@ async function handleRequest({request,env}){
     if(saved?.trackerId){
      const tracker=(await db(env,'trackers',{id:'eq.'+saved.trackerId,select:'id,owner_id,name',limit:'1'}))[0];
      if(tracker&&String(tracker.name).startsWith('FTC #'+number+' · ')){
-      const {published,bio,interests,projects,collaboration,links}=saved;
-      const fields={published,bio,interests,projects,collaboration,links};
+      const {published,bio,interests,projects,collaboration,links,logo,banner,projectItems}=saved;
+      const fields={published,bio,interests,projects,collaboration,links,logo,banner,projectItems};
       if(published)publicProfile=fields;
       if(String(tracker.owner_id)===String(user.id))editable=fields;
      }
