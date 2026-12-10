@@ -39,7 +39,7 @@ function mount(){
  const user=owner();if(user!==lastUser){if(host){host.remove();host=null}lastUser=user;lastLayout='';lastAccent=''}
  applyAccent();applyLayout();if(!user)return;
  if(robot()){const side=d.querySelector('#r-app .r-side-bottom');if(side&&!side.querySelector('.dw-lab-robot-favorites')){const n=btn('☆ Favorites',favorites);n.className='r-button dw-lab-robot-favorites';side.prepend(n)}const main=d.querySelector('#r-app main[data-page=settings]');if(main&&!main.querySelector('.dw-lab-appearance')){const n=btn('Accent color',appearance);n.className='r-button dw-lab-appearance';main.prepend(n)}const more=d.querySelector('#r-app main[data-page=more]');if(more&&!more.querySelector('.dw-lab-favorites-mobile')){const n=btn('☆ Favorites',favorites);n.className='r-button dw-lab-favorites-mobile';more.prepend(n)}return}
- const rail=$('dw-clean-personal-rail')?.shadowRoot;if(rail&&!rail.querySelector('.dw-lab-favorites')){const n=btn('☆ Favorites',favorites);n.className='row dw-lab-favorites';n.setAttribute('aria-label','Favorites');n.title='Favorites';rail.querySelector('.utility')?.prepend(n)}
+ // Personal sidebar Favorites shortcut retired; existing saved pins are not deleted.
  const theme=$('settings-personal-theme');if(theme&&!theme.querySelector('.dw-lab-appearance')){const n=btn('Accent color',appearance);n.className='settings-action dw-lab-appearance';theme.append(n);const f=btn('Manage favorites',favorites);f.className='settings-action';theme.append(f)}
  const intro=$('dw-ref-home')?.querySelector('.dw-ref-intro');if(intro&&!intro.querySelector('.dw-lab-personal-customize')){const n=btn('Customize',customize);n.className='dw-lab-personal-customize';(intro.querySelector('.dw-ref-balance-status')||intro).append(n)}
 }

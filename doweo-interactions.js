@@ -374,3 +374,50 @@ new MutationObserver(schedule).observe(document.body,{attributes:true,attributeF
  const sync=()=>{const bar=document.getElementById('dw-all-topbar');if(bar&&document.body.classList.contains('notifications-view')){const rect=bar.getBoundingClientRect();if(rect.height>0)document.body.style.setProperty('--dw-notifications-header-height',Math.ceil(rect.bottom)+'px')}};
  new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});window.addEventListener('resize',sync);sync();
 })();
+
+/* UI_RELEASE: dw-notifications-viewport-20261210-v3
+   Measure the actual desktop chrome. Do not depend on historical workspace gutters. */
+(function(){
+ const body=document.body,desktop=matchMedia('(min-width:901px)');
+ const page=document.getElementById('notifications-page');
+ if(!page)return;
+ const original=new Map();
+ function set(node,name,value){
+  if(!node)return;
+  if(!original.has(node))original.set(node,new Map());
+  const props=original.get(node);
+  if(!props.has(name))props.set(name,[node.style.getPropertyValue(name),node.style.getPropertyPriority(name),value]);
+  else props.get(name)[2]=value;
+  if(node.style.getPropertyValue(name)!==value||node.style.getPropertyPriority(name)!=='important')node.style.setProperty(name,value,'important');
+ }
+ function restore(){
+  for(const [node,props] of original)for(const [name,[value,priority,last]] of props){
+   if(node.style.getPropertyValue(name)!==last||node.style.getPropertyPriority(name)!=='important')continue;
+   if(value)node.style.setProperty(name,value,priority);else node.style.removeProperty(name);
+  }
+  original.clear();
+ }
+ let queued=false;
+ function sync(){
+  queued=false;
+  const rail=document.getElementById('dw-clean-personal-rail')?.shadowRoot;
+  if(rail&&!rail.getElementById('dw-personal-no-favorites')){
+   const s=document.createElement('style');s.id='dw-personal-no-favorites';s.textContent='.dw-lab-favorites{display:none!important}';rail.append(s);
+  }
+  if(!desktop.matches||!body.classList.contains('notifications-view')||body.matches('.dw-robotics,.sq-auth-guest,.sq-auth-loading')){restore();return}
+  const sidebar=document.querySelector('body > aside.sidebar'),bar=document.getElementById('dw-all-topbar');
+  if(!sidebar||!bar)return;
+  const sb=sidebar.getBoundingClientRect(),tb=bar.getBoundingClientRect();
+  const left=Math.max(0,Math.min(innerWidth-1,Math.round(sb.right))),top=Math.max(0,Math.min(innerHeight-1,Math.round(tb.bottom)));
+  const wrap=page.closest('.wrap');
+  for(const [name,value] of Object.entries({'transform':'none','filter':'none','perspective':'none','contain':'none','overflow':'visible','padding':'0px','margin-left':left+'px','margin-right':'0px','width':'calc(100% - '+left+'px)','max-width':'none','min-height':'100dvh'}))set(wrap,name,value);
+  const wallpaper=body.hasAttribute('data-dw-wallpaper');
+  for(const [name,value] of Object.entries({
+   'position':'fixed','top':top+'px','left':left+'px','right':'0px','bottom':'0px','width':'auto','height':'auto','max-width':'none','max-height':'none','min-width':'0px','min-height':'0px','margin':'0px','padding':'28px clamp(24px, 3.2vw, 52px) 48px','box-sizing':'border-box','transform':'none','border':'0px','border-radius':'0px','box-shadow':'none','overflow-x':'hidden','overflow-y':'auto','background-color':wallpaper?'var(--dw-wall-base, var(--mc-bg))':'var(--mc-bg)','background-image':wallpaper?'var(--dw-wall-art, none)':'none','background-size':'var(--dw-wall-size, cover)','background-position':'center','background-repeat':'no-repeat','z-index':'20'
+  }))set(page,name,value);
+ }
+ function schedule(){if(!queued){queued=true;requestAnimationFrame(sync)}}
+ new MutationObserver(schedule).observe(body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','data-dw-wallpaper']});
+ if(typeof ResizeObserver==='function'){const ro=new ResizeObserver(schedule);for(const n of [document.querySelector('body > aside.sidebar'),document.getElementById('dw-all-topbar')])if(n)ro.observe(n)}
+ window.addEventListener('resize',schedule);window.addEventListener('hashchange',schedule);schedule();
+})();
