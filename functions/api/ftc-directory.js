@@ -3,6 +3,23 @@ const BASE='https://pajrdqarszbnrlstoyly.supabase.co';
 const API='https://ftc-api.firstinspires.org/v2.0';
 const json=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 const clean=(v,n=120)=>String(v??'').trim().slice(0,n);
+export function normalizeTeamSocial(platform,raw){
+ const v=String(raw??'').trim();if(!v||v==='https://')return '';
+ if(v.length>500)throw Error('Social link is too long.');
+ const hosts={instagram:['instagram.com','www.instagram.com'],tiktok:['tiktok.com','www.tiktok.com'],youtube:['youtube.com','www.youtube.com','youtu.be'],github:['github.com'],website:[]};
+ if(!Object.hasOwn(hosts,platform))throw Error('Unsupported platform.');
+ const handle=v.replace(/^@/,'');
+ if(platform!=='website'&&/^[\p{L}\p{N}_.-]{1,100}$/u.test(handle)&&!handle.includes('..')&&!handle.startsWith('.')&&!handle.endsWith('.')&&!handle.startsWith('-')&&!handle.endsWith('-')){
+  if(platform==='instagram')return 'https://www.instagram.com/'+encodeURIComponent(handle)+'/';
+  if(platform==='tiktok')return 'https://www.tiktok.com/@'+encodeURIComponent(handle);
+  if(platform==='youtube')return 'https://www.youtube.com/@'+encodeURIComponent(handle);
+  if(platform==='github')return 'https://github.com/'+encodeURIComponent(handle);
+ }
+ let url;try{url=new URL(/^https?:\/\//i.test(v)?v:'https://'+v)}catch{throw Error('Enter a valid '+platform+' username or HTTPS link.')}
+ if(url.protocol!=='https:'||url.username||url.password||url.port||!url.hostname.includes('.')||(hosts[platform].length&&!hosts[platform].includes(url.hostname)))throw Error('Enter a valid official '+platform+' username or HTTPS link.');
+ if(platform!=='website'&&url.pathname==='/')throw Error('Enter the team’s '+platform+' profile username or link.');
+ return url.href;
+}
 const validNum=v=>/^[1-9][0-9]{0,4}$/.test(String(v));
 const validEvent=v=>/^[a-z0-9]{3,40}$/i.test(v);
 const quota=new Map();
@@ -171,11 +188,9 @@ async function handleRequest({request,env}){
       if(existing&&String(existing.name).startsWith('FTC #'+number+' · '))return json({error:'A different workspace already manages this public profile.'},409);
     }
     const links={};
-    for(const [platform,hosts] of Object.entries({instagram:['instagram.com','www.instagram.com'],tiktok:['tiktok.com','www.tiktok.com'],youtube:['youtube.com','www.youtube.com','youtu.be'],github:['github.com'],website:[]})){
-      const v=clean(value.links?.[platform],500);if(!v)continue;
-      let url;try{url=new URL(v)}catch{return json({error:'Enter a complete HTTPS URL for '+platform+'.'},400)}
-      if(url.protocol!=='https:'||url.username||url.password||!url.hostname.includes('.')||(hosts.length&&!hosts.includes(url.hostname)))return json({error:'Invalid official '+platform+' URL.'},400);
-      links[platform]=url.href;
+    for(const platform of ['instagram','tiktok','youtube','github','website']){
+      try{const link=normalizeTeamSocial(platform,value.links?.[platform]);if(link)links[platform]=link}
+      catch(err){return json({error:err.message},400)}
     }
     // Accept only bounded raster image data, never SVG, external image URLs or HTML.
     const imageData=(raw,max)=>{if(raw==null||raw==='')return '';if(typeof raw!=='string'||raw.length>max||!/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(raw))throw Error('Choose a supported, smaller team image.');return raw};
