@@ -17944,7 +17944,7 @@ html body.analytics-view #analytics-page#analytics-page [hidden]{display:none!im
   }
   return {page,sub,id,scroll:window.scrollY||0,hubScroll:hub?.scrollTop||0};
  }
- const same=(a,b)=>!!a&&!!b&&a.page===b.page&&(a.page==='settings'||a.sub===b.sub)&&a.id===b.id;
+ const same=(a,b)=>!!a&&!!b&&a.page===b.page&&a.sub===b.sub&&a.id===b.id;
  function push(route){
   if(!route||same(stack.at(-1),route))return;
   stack.push(route);if(stack.length>60)stack.shift();
@@ -18103,7 +18103,7 @@ html body.analytics-view #analytics-page#analytics-page [hidden]{display:none!im
 })();
 </script>
 <link rel="stylesheet" href="/robotics/editorial-chat.css?v=2-inter">
-<script defer src="/doweo-interactions.js?v=20261209-sidebar-add-v2"></script>
+<script defer src="/doweo-interactions.js?v=20261210-sitewide-back-v1"></script>
 
 <script id="dw-personal-viewport-measure">
 (function(){
