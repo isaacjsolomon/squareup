@@ -2389,3 +2389,15 @@ html body.dw-robotics.r-theme-dark dialog.r-sponsor-compact .r-actions .r-sponso
 html body.dw-robotics dialog.r-sponsor-compact > .r-message:not(:empty){padding:0 24px 16px;margin:0;}
 html body.dw-robotics dialog.r-sponsor-compact [hidden]{display:none!important;}
 @media(max-width:560px){html body.dw-robotics dialog.r-dialog.r-sponsor-compact{padding:0!important;max-width:calc(100vw - 18px)!important;}html body.dw-robotics .r-sponsor-compact-header{padding:16px!important;gap:10px;}html body.dw-robotics .r-sponsor-compact-header h2{font-size:21px!important;}html body.dw-robotics dialog.r-sponsor-compact>.r-form{padding:16px!important;gap:12px!important;grid-template-columns:minmax(0,1fr)!important;}html body.dw-robotics .r-sponsor-compact-summary{gap:9px;padding:10px;flex-wrap:wrap;}html body.dw-robotics .r-sponsor-compact-summary .r-sponsor-logo{width:84px!important;flex-basis:84px!important;height:42px!important;}html body.dw-robotics .r-sponsor-compact-identity{padding-left:9px;}html body.dw-robotics dialog.r-sponsor-compact .r-actions .r-sponsor-delete{margin-left:0;} }
+
+/* Event list and month calendar, scoped to Robotics. */
+.r-events-view-controls{display:flex;gap:12px;align-items:center;justify-content:space-between;margin:14px 0}
+.r-events-view-controls input{min-width:0;flex:1;max-width:440px}
+.r-event-month-nav{display:flex;align-items:center;gap:10px;margin:14px 0}
+.r-event-month-nav strong{flex:1;font-size:18px}
+.r-event-month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;border:1px solid var(--r-line,#555568);border-radius:10px;overflow:hidden}
+.r-event-month-grid .r-event-weekday{text-align:center;padding:10px 0}
+.r-event-month-grid .r-event-day,.r-event-month-grid .r-event-day-blank{min-height:70px;min-width:0;padding:9px;display:flex;flex-direction:column;align-items:flex-start;gap:5px;border:1px solid color-mix(in srgb,currentColor 12%,transparent);border-radius:0;background:transparent;color:inherit;text-align:left}
+.r-event-month-grid .r-event-day{cursor:pointer}.r-event-month-grid .r-event-day[aria-pressed=true]{background:color-mix(in srgb,#7777f0 24%,transparent);outline:2px solid #7777f0;outline-offset:-2px}
+.r-event-month-grid .r-event-today{font-weight:800}.r-event-day small{font-size:11px;overflow-wrap:anywhere}.r-event-month-results{display:grid;gap:8px;margin-top:16px}
+@media(max-width:760px){.r-events-view-controls{flex-wrap:wrap}.r-events-view-controls input{max-width:none;flex-basis:100%}.r-event-month-grid .r-event-day,.r-event-month-grid .r-event-day-blank{min-height:48px;padding:4px}.r-event-day small{font-size:9px}}
