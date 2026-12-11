@@ -117,7 +117,7 @@ jobs:
           node --test test/doweo-robotics-operations.test.mjs test/doweo-robotics-graphic-ai.test.mjs test/doweo-ftc-geography.test.mjs
           node --test test/polls-api.test.mjs test/recent-expense-api.test.mjs test/tracker-loading-performance.test.mjs
           node --test test/doweo-universal-search-quality.test.mjs
-          node --test test/doweo-account-layout-translation.test.mjs test/settings-language-location.test.mjs
+          node --test test/doweo-account-layout-translation.test.mjs test/settings-language-location.test.mjs test/doweo-approved-mobile-overview.test.mjs
           node scripts/verify-backdrop-presets.mjs .pages-output
           grep -Fq 'dw-overview-grid-alignment' .pages-output/index.html
           grep -Fq 'dw-fullscreen-loader-v2' .pages-output/index.html
