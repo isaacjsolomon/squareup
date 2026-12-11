@@ -392,6 +392,14 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await page.locator('.r-roster-toolbar-menu').getByRole('button',{name:'Manage roles',exact:true}).waitFor();
    await page.getByLabel('More member actions',{exact:true}).click();
    await memberRow.getByLabel('Member options · Test',{exact:true}).click();
+   await memberRow.getByRole('button',{name:'My departments',exact:true}).waitFor();
+   await memberRow.getByRole('button',{name:'My assigned tasks',exact:true}).waitFor();
+   await memberRow.getByRole('button',{name:'My permissions',exact:true}).waitFor();
+   assert.equal(await memberRow.getByRole('button',{name:'Leave team',exact:true}).count(),0);
+   await memberRow.getByRole('button',{name:'My permissions',exact:true}).click();
+   await page.locator('dialog').getByRole('heading',{name:'My permissions',exact:true}).waitFor();
+   await page.locator('dialog').getByRole('button',{name:'Close',exact:true}).click();
+   await memberRow.getByLabel('Member options · Test',{exact:true}).click();
    await memberRow.getByRole('button',{name:'View profile',exact:true}).click();
    await page.locator('dialog').getByRole('button',{name:'Close',exact:true}).click();
    await page.getByLabel('Search members',{exact:true}).fill('not-a-member');

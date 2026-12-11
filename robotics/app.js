@@ -1312,6 +1312,88 @@ async function showReceipt(r){const data=await api(endpoint('robotics/'+r.id+'/r
 function memberAvatar(m){const face=e('span',Array.from(m.name||m.displayName||'?')[0].toUpperCase(),'r-avatar r-person-avatar');if(m.photo&&m.id){const user=session?.user?.id;void (async()=>{try{const {data}=await sb.auth.getSession();if(!data.session)return;const res=await fetch('/api/profile/photo/'+encodeURIComponent(m.id)+'?v='+encodeURIComponent(m.photo),{headers:{Authorization:'Bearer '+data.session.access_token},cache:'no-store'});if(!res.ok||user!==session?.user?.id)return;const url=URL.createObjectURL(await res.blob()),img=e('img');img.alt='';img.onload=()=>URL.revokeObjectURL(url);img.onerror=()=>URL.revokeObjectURL(url);img.src=url;face.replaceChildren(img)}catch(_){}})()}return face}
 function openSharedChat(memberId){const url=new URL('/',location.origin);url.searchParams.set('roboticsChat','1');url.searchParams.set('roboticsTheme',roboticsTheme());if(team)url.searchParams.set('team',team.id);if(memberId)url.searchParams.set('member',memberId);location.assign(url.href)}
 function memberDetails(m){const {d,f}=modal(m.name);f.append(memberAvatar(m),row('Role',roleName(m)),row('Username',m.username?'@'+m.username:'—'),row('Email',m.email||'—'),row('Joined',m.joinedAt||m.joined_at?new Intl.DateTimeFormat(loc(),{dateStyle:'medium'}).format(new Date(m.joinedAt||m.joined_at)):'—'));if(m.id!==session.user.id)f.append(b('Message',()=>openSharedChat(m.id),true));else f.append(b('Edit profile',()=>{d.close();go('settings')}));f.append(b('Close',()=>d.close()))}
+
+function rosterActionIcon(key){
+ const paths={profile:'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21v-2a8 8 0 0 1 16 0v2',edit:'M4 17l-1 4 4-1L20 7l-3-3L4 17zm11-11 3 3',departments:'M3 7l9-5 9 5-9 5-9-5zm0 5 9 5 9-5M3 17l9 5 9-5',permissions:'M12 2l8 4v6c0 5-8 10-8 10s-8-5-8-10V6l8-4zm-4 10 3 3 5-6',activity:'M12 8v5l3 2M4 4v5h5M4 9a9 9 0 1 1-1 6',leave:'M9 4H4v16h5M9 12h12m-4-4 4 4-4 4',remove:'M3 20v-2a6 6 0 0 1 12 0v2M9 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8m8 3h5'};
+ if(!paths[key])return icon(key);
+ const n=icon('more');n.firstChild.setAttribute('d',paths[key]);return n;
+}
+function rosterMemberContext(m){
+ const id=team.id,who=session.user.id;
+ return {id,who,valid:()=>session?.user?.id===who&&team?.id===id&&(team.members||[]).some(x=>x.id===m.id)};
+}
+function rosterDepartmentsDialog(m,editable=false){
+ const ctx=rosterMemberContext(m);editable=editable&&manage();const {d,f}=modal(editable?'Manage departments':'My departments');d.classList.add('r-polished-dialog','r-member-action-dialog');
+ f.append(e('p',m.name,'r-wide r-note'));const choices=e('div',undefined,'r-wide r-member-action-list'),checks=new Map();
+ for(const dep of departments()){
+  const selected=(dep.funding_meta?.member_ids||dep.member_ids||[]).includes(m.id);
+  if(editable){const label=e('label',undefined,'r-member-action-item'),check=input('member-department-choice','checkbox',{checked:selected,value:dep.id});label.append(departmentSymbol(departmentIconKey(dep)),e('span',dep.title),check);choices.append(label);checks.set(dep.id,{check,selected});}
+  else if(selected){const item=e('div',undefined,'r-member-action-item');item.append(departmentSymbol(departmentIconKey(dep)),e('span',dep.title));choices.append(item)}
+ }
+ if(!choices.children.length)choices.append(e('p',t(editable?'No departments yet.':'No departments assigned.'),'r-note'));
+ f.append(choices);
+ if(!editable||!checks.size){f.append(b('Close',()=>d.close()));return}
+ formActions(f,d,async()=>{
+  if(!ctx.valid()||!manage())throw Error('Team or permissions changed.');
+  const latest=await api('trackers/'+encodeURIComponent(ctx.id)+'/robotics');if(!ctx.valid()||!manage())throw Error('Team or permissions changed.');
+  if(!Array.isArray(latest))throw Error('Could not load current departments.');
+  for(const [id,{check,selected}] of checks){
+   if(check.checked===selected)continue;
+   if(!ctx.valid()||!manage())throw Error('Team or permissions changed.');
+   const dep=latest.find(x=>x.id===id&&x.kind==='department');if(!dep)throw Error('A department changed. Close and reopen this menu.');
+   const ids=new Set(dep.funding_meta?.member_ids||dep.member_ids||[]);
+   if(check.checked)ids.add(m.id);else ids.delete(m.id);
+   await api('trackers/'+encodeURIComponent(ctx.id)+'/robotics/'+encodeURIComponent(id),'PATCH',{member_ids:[...ids]});
+  }
+  await refresh();
+ });
+}
+function rosterPermissionsDialog(m){
+ const ctx=rosterMemberContext(m);if(m.id!==ctx.who)return;
+ const {d,f}=modal('My permissions');d.classList.add('r-polished-dialog','r-member-action-dialog');f.append(e('p',roleName(m),'r-wide r-note'));const list=e('div',undefined,'r-wide r-member-action-list');
+ for(const [key,label] of roboticsRoleKeys){const item=e('div',undefined,'r-member-action-item'),flag=allowed(key);item.append(rosterActionIcon('permissions'),e('span',t(label)),e('small',t(flag?'Allowed':'Not allowed'),flag?'r-green':'r-note'));list.append(item)}
+ f.append(list,b('Close',()=>d.close()));
+}
+function rosterRoleDialog(m){
+ if(team?.role!=='owner'||m.role==='owner'||m.id===session?.user?.id)return;
+ const ctx=rosterMemberContext(m),{d,f}=modal('Change role');d.classList.add('r-polished-dialog','r-member-action-dialog');f.append(e('p',m.name,'r-wide r-note'));
+ const picker=field(f,'Role',select('member-new-role',roleOptions()),true);
+ if(m.robotics_role&&!roleTemplates().some(r=>r.name===m.robotics_role))picker.add(new Option(m.robotics_role+' (saved assignment)','custom:'+m.robotics_role));
+ picker.value=m.robotics_role?'custom:'+m.robotics_role:roleValue(m);
+ formActions(f,d,async()=>{if(!ctx.valid()||team.role!=='owner'||team.members.find(x=>x.id===m.id)?.role==='owner')throw Error('Team or permissions changed.');await assignRosterRole(m,picker.value)});
+}
+async function rosterTasksDialog(m,mode){
+ const ctx=rosterMemberContext(m);if(mode==='assign'&&!operationWrite('task'))return;
+ const {d,f,status}=modal(mode==='assign'?'Assign task':mode==='activity'?'View team activity':'My assigned tasks');d.classList.add('r-polished-dialog','r-member-action-dialog');
+ const list=e('div',undefined,'r-wide r-member-action-list');f.append(e('p',m.name,'r-wide r-note'),list,b('Close',()=>d.close()));list.append(e('p',t('Loading tasks…'),'r-note'));
+ try{
+  const [data,extra]=await Promise.all([api(operationPath('task',ctx.id)),mode==='assign'?api(operationPath('task_column',ctx.id)):Promise.resolve([])]);
+  if(!d.open||!ctx.valid())return;if(!Array.isArray(data))throw Error('Could not load tasks.');
+  if(mode==='assign'){
+   if(!operationWrite('task'))throw Error('You no longer have permission to assign tasks.');
+   const columns=[...operationConfigs.task.statuses,...(Array.isArray(extra)?extra:[]).map(x=>[x.id,x.title])];d.close();operationForm('task',null,data,()=>refresh(),{assignee:m.id,columns});return;
+  }
+  list.replaceChildren();const rows=data.filter(r=>r.data?.assignee===m.id&&(mode!=='activity'||r.data?.status==='done'));
+  if(mode==='activity')list.append(e('p',t('Completed tasks assigned to this member.'),'r-note'));
+  for(const r of rows){const item=e('div',undefined,'r-member-action-item'),copy=e('div');copy.append(e('strong',r.title),e('small',[r.data?.status==='done'?t('Completed'):t('Open'),r.data?.department,r.data?.due?'Due '+r.data.due:''].filter(Boolean).join(' · ')));item.append(rosterActionIcon(mode==='activity'?'activity':'tasks'),copy);list.append(item)}
+  if(!rows.length)list.append(e('p',t(mode==='activity'?'No completed assigned tasks.':'No assigned tasks.'),'r-note'));
+  if(rows.length)f.insertBefore(b('Open Tasks',()=>{d.close();go('tasks')}),f.lastChild);
+ }catch(err){if(d.open&&ctx.valid()){list.replaceChildren();status.textContent=err.message}}
+}
+function rosterLeaveDialog(m){
+ const ctx=rosterMemberContext(m);if(m.id!==ctx.who||team.role==='owner')return;
+ const {d,f}=modal('Leave team');d.classList.add('r-polished-dialog','r-member-action-dialog');
+ f.append(e('p',t('You will lose access to this team and will need a new invitation to rejoin.'),'r-wide r-note'));
+ formActions(f,d,async()=>{
+  if(!ctx.valid()||team.role==='owner')throw Error('The owner cannot leave a team.');
+  await api('trackers/'+encodeURIComponent(ctx.id)+'?leave=1','DELETE');
+  if(session?.user?.id!==ctx.who)return;
+  if(team?.id===ctx.id){++seq;team=null;permissions=null;records=[];chatRows=[];try{localStorage.removeItem(teamKey());if(localStorage.getItem(defaultTeamKey())===ctx.id)localStorage.removeItem(defaultTeamKey())}catch(_){}}
+  teams=teams.filter(x=>x.id!==ctx.id);go('teams',true);
+ });
+ const submit=f.querySelector('[type=submit]');submit.textContent=t('Leave team');submit.classList.add('r-danger');
+}
+
 /* UI_RELEASE: robotics-roster-v2 */
 function rosterIcon(key){const paths={owner:'M3 7l4 4 5-7 5 7 4-4-2 12H5zM5 16h14',editor:'M4 17l-1 4 4-1L20 7l-3-3L4 17zm11-11 3 3',viewer:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zm10-3a3 3 0 1 0 0 6 3 3 0 0 0 0-6',link:'M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2m2 6a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2',search:'M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14m5 12 5 5'};if(!paths[key])return icon(key);const s=icon('more');s.firstChild.setAttribute('d',paths[key]);return s}
 
@@ -1335,7 +1417,22 @@ function renderMembers(main){
  const role=e('div',undefined,'r-roster-role-cell');role.append(rosterIcon(m.role));role.dataset.role=m.role;if(team.role==='owner'&&m.role!=='owner'){const picker=select('role',roleOptions());if(m.robotics_role&&!roleTemplates().some(r=>r.name===m.robotics_role))picker.add(new Option(m.robotics_role+' (saved assignment)','custom:'+m.robotics_role));picker.value=m.robotics_role?'custom:'+m.robotics_role:roleValue(m);picker.setAttribute('aria-label',t('Role')+' · '+m.name);picker.onchange=()=>task(()=>assignRosterRole(m,picker.value));role.append(picker)}else role.append(e('span',roleName(m)));
 
  const actions=e('div',undefined,'r-roster-row-actions');if(m.id!==owner){const message=b('Message',()=>openSharedChat(m.id));message.replaceChildren(icon('chat'));message.setAttribute('aria-label',t('Message')+' · '+m.name);message.title=t('Message');actions.append(message)}
- const menu=e('details',undefined,'r-roster-menu'),toggle=e('summary','⋯');toggle.setAttribute('aria-label',t('Member options')+' · '+m.name);const choices=e('div',undefined,'r-roster-menu-panel'),action=(label,fn)=>b(label,()=>{menu.open=false;fn()});choices.append(action('View profile',()=>memberDetails(m)));if(m.id===owner)choices.append(action('Edit profile',()=>go('settings')));if(m.id!==owner)choices.append(action('Message',()=>openSharedChat(m.id)));if(allowed('manage_members')&&m.role!=='owner'&&m.id!==owner)choices.append(action('Remove',()=>task(async()=>{if(!confirm(t('Remove')+' '+m.name+'?'))return;await api(endpoint('members/'+encodeURIComponent(m.id)),'DELETE');await refresh()})));menu.append(toggle,choices);menu.ontoggle=()=>{if(menu.open)for(const other of list.querySelectorAll('.r-roster-menu[open]'))if(other!==menu)other.open=false};actions.append(menu);
+ const menu=e('details',undefined,'r-roster-menu r-member-row-menu'),toggle=e('summary','⋯');toggle.setAttribute('aria-label',t('Member options')+' · '+m.name);
+ const choices=e('div',undefined,'r-roster-menu-panel'),action=(label,key,fn,danger=false)=>{const button=b(label,()=>{menu.open=false;fn()});button.replaceChildren(rosterActionIcon(key),e('span',t(label)));if(danger)button.classList.add('r-member-menu-danger');return button};
+ const own=m.id===owner;
+ choices.append(action('View profile','profile',()=>memberDetails(m)));
+ if(own){
+  choices.append(action('Edit profile','edit',()=>go('settings')),action('My departments','departments',()=>rosterDepartmentsDialog(m)),action('My assigned tasks','tasks',()=>rosterTasksDialog(m,'tasks')),action('My permissions','permissions',()=>rosterPermissionsDialog(m)));
+  if(team.role!=='owner'){choices.append(e('hr'),action('Leave team','leave',()=>rosterLeaveDialog(m),true));}
+ }else{
+  choices.append(action('Send message','chat',()=>openSharedChat(m.id)));
+  if(ownerAccess&&m.role!=='owner')choices.append(action('Change role','permissions',()=>rosterRoleDialog(m)));
+  if(manage())choices.append(action('Manage departments','departments',()=>rosterDepartmentsDialog(m,true)));
+  if(operationWrite('task'))choices.append(action('Assign task','tasks',()=>rosterTasksDialog(m,'assign')));
+  if(ownerAccess||manage())choices.append(action('View team activity','activity',()=>rosterTasksDialog(m,'activity')));
+  if(allowed('manage_members')&&m.role!=='owner'){choices.append(e('hr'),action('Remove member','remove',()=>task(async()=>{if(!confirm(t('Remove')+' '+m.name+'?'))return;await api(endpoint('members/'+encodeURIComponent(m.id)),'DELETE');await refresh()}),true));}
+ }
+ menu.append(toggle,choices);menu.ontoggle=()=>{if(menu.open)for(const other of list.querySelectorAll('.r-roster-menu[open]'))if(other!==menu)other.open=false};menu.addEventListener('keydown',ev=>{if(ev.key==='Escape'){menu.open=false;toggle.focus()}});actions.append(menu);
  const assigned=e('div',undefined,'r-roster-departments');const names=memberDepartments(m);for(const name of names){const chip=e('span',undefined,'r-tag');chip.append(departmentSymbol(departmentIconKey(departments().find(r=>r.title===name))),e('span',name));assigned.append(chip)}if(!names.length)assigned.append(e('small',t('Unassigned')));const joinedValue=m.joinedAt||m.joined_at,joined=e('span',joinedValue&&Number.isFinite(Date.parse(joinedValue))?new Intl.DateTimeFormat(loc(),{dateStyle:'medium'}).format(new Date(joinedValue)):'—','r-roster-joined');for(const cell of [identity,role,assigned,joined,actions]){cell.setAttribute('role','cell');line.append(cell)}list.append(line)}};
  query.oninput=draw;filter.onchange=draw;depFilter.onchange=draw;draw();
  const tabBar=e('div',undefined,'r-members-tabs'),workspace=e('div',undefined,'r-members-workspace');tabBar.setAttribute('role','tablist');tabBar.setAttribute('aria-label',t('Member views'));const tabButtons=new Map();

@@ -4340,6 +4340,7 @@ if (body.name !== undefined) {
       }
 
       if (method === 'DELETE') {
+        if (owner && new URL(request.url).searchParams.get('leave')==='1') return fail('The team owner cannot leave without transferring ownership.',403);
         if (owner) {
           if(/^(FTC|FRC|FLL) #[0-9]{1,7} · .+ · [0-9]{4}–[0-9]{2}$/.test(trackerOwnerRecord?.name||'')){
             const shared=await db('doweo_robotics_records',{select:'id,funding_team_ids',filters:{kind:'eq.funding',funding_team_ids:'cs.{'+id+'}'}});
