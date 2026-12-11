@@ -1471,9 +1471,9 @@ function settingsFold(title,desc,key,content,danger=false){
 function selectSettingsTab(key){settingsTab=key;render()}
 function settingsTabs(main){
  const tabs=e('nav',undefined,'r-settings-tabs r-as-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label',t('Settings'));
- const choices=[['profile','Profile'],['payments','Payments'],['notifications','Notifications'],['account','Account']];
+ const choices=[['profile','Profile'],['payments','Payments'],['notifications','Notifications'],['customization','Customization'],['account','Account']];
  for(const [key,label] of choices){const n=b(label,()=>selectSettingsTab(key));n.setAttribute('role','tab');n.setAttribute('aria-selected',String(settingsTab===key));n.setAttribute('aria-pressed',String(settingsTab===key));n.id='r-settings-tab-'+key;n.setAttribute('aria-controls','r-settings-content');n.tabIndex=settingsTab===key?0:-1;tabs.append(n)}
- tabs.onkeydown=ev=>{const keys=['ArrowLeft','ArrowRight','Home','End'];if(!keys.includes(ev.key))return;ev.preventDefault();const index=choices.findIndex(x=>x[0]===settingsTab),next=ev.key==='Home'?0:ev.key==='End'?3:(index+(ev.key==='ArrowRight'?1:3))%4;selectSettingsTab(choices[next][0]);document.getElementById('r-settings-tab-'+choices[next][0])?.focus()};main.append(tabs)
+ tabs.onkeydown=ev=>{const keys=['ArrowLeft','ArrowRight','Home','End'];if(!keys.includes(ev.key))return;ev.preventDefault();const index=choices.findIndex(x=>x[0]===settingsTab),next=ev.key==='Home'?0:ev.key==='End'?choices.length-1:(index+(ev.key==='ArrowRight'?1:choices.length-1))%choices.length;selectSettingsTab(choices[next][0]);document.getElementById('r-settings-tab-'+choices[next][0])?.focus()};main.append(tabs)
 }
 function paymentSummary(p){
  const c=settingsSection('Payment Handles','Add the ways your shared tracker members can pay you outside DoWeo.','budgets'),list=e('div',undefined,'r-as-payment-list');
@@ -1540,8 +1540,16 @@ function languageCard(){
 function roboticsAppearance(){
  const current=roboticsBg(),section=e('div',undefined,'r-bg-setting'),preview=e('div',undefined,'r-bg-current-preview'),copy=e('div');preview.style.backgroundImage=current?.preview||current?.css||'linear-gradient(135deg,#0A1B2E,#173750)';copy.append(e('strong',t(current?.label||'Default')),e('small',t('Choose a background for your Robotics workspace.')));section.append(preview,copy,b('Change background',openBackgroundPicker));const wrap=e('div',undefined,'r-appearance-controls');wrap.append(e('h3',t('Background')),section,backgroundCredits(current),themeSetting());return wrap
 }
-function settingsPreferences(){
- const c=languageCard();if(!matchMedia('(max-width:760px)').matches)c.append(roboticsAppearance());return c
+function settingsPreferences(){return languageCard()}
+function settingsCustomization(){
+ const grid=e('div',undefined,'r-as-two r-customization-grid');
+ const theme=settingsSection('Appearance','Choose a light or dark workspace.','settings');theme.append(themeSetting());
+ const accent=settingsSection('Accent color','Personalize buttons, selected items, and highlights.','settings'),slot=e('div',undefined,'r-customization-accent');slot.dataset.dwAccentSlot='';accent.append(slot);
+ const background=settingsSection('Background','Choose your workspace wallpaper.','events');background.classList.add('r-customization-background');
+ const current=roboticsBg(),preview=e('div',undefined,'r-customization-preview');preview.style.backgroundImage=current?.preview||current?.css||'linear-gradient(135deg,#0A1B2E,#173750)';
+ const actions=e('div',undefined,'r-customization-background-actions'),copy=e('div');copy.append(e('strong',t(current?.label||'Default')),e('small',t('Current background')));
+ const reset=b('Restore default',()=>{try{localStorage.setItem(roboticsBgKey(),'');paintBackground();render()}catch(err){msg(err.message,true)}});
+ actions.append(copy,b('Change background',openBackgroundPicker,true),reset);background.append(preview,actions,backgroundCredits(current));grid.append(theme,accent,background);return grid
 }
 function settingsNotifications(){
  const c=settingsSection('Notification preferences','Preferences sync across devices.','approvals'),list=e('div',undefined,'r-as-notifications'),status=e('p',t('loading'),'r-as-muted');status.setAttribute('role','status');c.append(list,status);
@@ -1563,7 +1571,7 @@ function settingsPrivacy(){
  c.append(b('Notification preferences',()=>selectSettingsTab('notifications')));return settingsFold('Privacy','Review how your information is used and shared.','settings',c)
 }
 function renderSettings(main){
- const title=e('div',undefined,'r-as-heading');title.append(e('h1',t('Account Settings')),e('p',t('Manage your profile, payments, privacy, and account preferences.')));main.append(title);if(matchMedia('(max-width:760px)').matches){const appearance=card('Appearance');appearance.classList.add('r-mobile-appearance');appearance.append(roboticsAppearance());main.append(appearance)}settingsTabs(main);
+ const title=e('div',undefined,'r-as-heading');title.append(e('h1',t('Account Settings')),e('p',t('Manage your profile, payments, privacy, and account preferences.')));main.append(title);settingsTabs(main);
  const panel=e('div',undefined,'r-as-content');panel.id='r-settings-content';panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby','r-settings-tab-'+settingsTab);main.append(panel);
  const p=profile||{};
  if(settingsTab==='profile'){
@@ -1582,6 +1590,7 @@ function renderSettings(main){
  }else if(settingsTab==='payments'){
   const grid=e('div',undefined,'r-as-two');grid.append(settingsPaymentForm(p),paymentSummary(p));panel.append(grid)
  }else if(settingsTab==='notifications'){panel.append(settingsNotifications())}
+ else if(settingsTab==='customization'){panel.append(settingsCustomization())}
  else {panel.append(settingsAccount(),languageCard(),settingsPrivacy())}
 }
 
