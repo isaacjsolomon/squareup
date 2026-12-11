@@ -21,3 +21,8 @@ jobs:
 
       - name: Verify authenticated API failure handling
         run: node --test scripts/api-auth.test.mjs
+
+      - name: Test development deployment isolation
+        run: node --test scripts/prepare-development.test.mjs
+      - name: Prepare development tree with a nonfunctional test key
+        run: DOWEO_DEV_PUBLISHABLE_KEY=sb_publishable_ci_test_only node scripts/prepare-development.mjs "$RUNNER_TEMP/doweo-development-check"
