@@ -20,10 +20,13 @@ test('overview dock uses five destinations and a single circular add control',()
  assert.match(style,/#dw-global-back\{display:none!important\}/);
  assert.match(html,/<nav aria-label="Mobile navigation"[^>]*>[\s\S]*?Overview<\/button>/);
 });
-test('daily rows show receivable as well as payable and mobile script parses',()=>{
+test('My trackers replaces Today directly between quick actions and the monthly chart',()=>{
  assert.ok(mobile);
  assert.doesNotThrow(()=>new Function(mobile));
- assert.match(mobile,/Math\.abs\(amount\)>\.005/);
- assert.match(mobile,/Review money owed to you/);
+ assert.doesNotMatch(mobile,/dw-approved-today|paintApprovedToday/);
+ assert.equal((mobile.match(/<section class="dw-mh-tracker-section"/g)||[]).length,1);
+ assert.ok(mobile.indexOf('<div class="dw-mh-actions"')<mobile.indexOf('<section class="dw-mh-tracker-section"'));
+ assert.ok(mobile.indexOf('<section class="dw-mh-tracker-section"')<mobile.indexOf('<section class="dw-approved-month"'));
+ assert.match(style,/\.dw-mh-finance-panel>\.dw-mh-tracker-section\{order:2!important/);
  assert.match(mobile,/squareUpApi\('finance\/transactions'\)/);
 });
