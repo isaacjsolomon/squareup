@@ -1,6 +1,97 @@
 <!DOCTYPE html>
 <html lang="en" class="sq-auth-loading">
 <head>
+<style id="dw-chat-professional-20261211">
+@layer dwChatProfessional {
+#dw-chats {
+ --cp-bg:var(--mc-bg,#0d1926);--cp-side:var(--mc-nav,#101e2c);--cp-panel:var(--mc-panel,#142333);--cp-raised:var(--mc-raised,#203347);--cp-line:var(--mc-line,#293b4c);--cp-ink:var(--mc-ink,#f3f8fc);--cp-muted:var(--mc-muted,#a9b9c9);--cp-accent:var(--mc-accent,#6265e9);--cp-on:var(--mc-on,#fff);--cp-selected:var(--mc-hover,#243a4d);
+}
+html.dw-robotics-chat-route #dw-chats {
+ --cp-bg:#0c1825;--cp-side:#101e2d;--cp-panel:#142434;--cp-raised:#203548;--cp-line:#293d4e;--cp-ink:#f3f8fc;--cp-muted:#aabac8;--cp-accent:#60e6af;--cp-on:#0b2630;--cp-selected:#1c3b3e;
+}
+html.dw-robotics-chat-route.dw-robotics-editorial-chat #dw-chats {
+ --cp-bg:#f5f2eb;--cp-side:#fcfaf6;--cp-panel:#fffdf9;--cp-raised:#eaece7;--cp-line:#d5d9d1;--cp-ink:#122a39;--cp-muted:#51636b;--cp-accent:#5de7ac;--cp-on:#122a39;--cp-selected:#e0f4e8;
+}
+html body.dw-chats-open #dw-chats {background:var(--cp-bg)!important;color:var(--cp-ink)!important;font-family:Inter,system-ui,sans-serif!important}
+#dw-chats :is(h2,h3,#dw-chat-name,.dw-detail-top,.dw-detail-row,.chat-sender){color:var(--cp-ink)!important;-webkit-text-fill-color:currentColor!important}
+#dw-chats :is(small,.chat-time,.dashboard-subheading){color:var(--cp-muted)!important;-webkit-text-fill-color:currentColor!important}
+#dw-chats :is(#dw-chat-query,#tracker-chat-input,#dw-dm-input,.dw-dm-search){color:var(--cp-ink)!important;-webkit-text-fill-color:currentColor!important;box-shadow:none!important}
+#dw-chats :is(input,textarea)::placeholder{color:var(--cp-muted)!important;opacity:1!important}
+#dw-chats :is(#dw-chat-compose,#tracker-chat-form button[type=submit],#dw-dm-form button[type=submit]){background:var(--cp-accent)!important;color:var(--cp-on)!important;-webkit-text-fill-color:currentColor!important;border:0!important;border-radius:8px!important;box-shadow:none!important;font-weight:650!important}
+#dw-chats :is(button,input,textarea):focus-visible{outline:2px solid var(--cp-accent)!important;outline-offset:2px!important}
+#dw-chats :is(#dw-chat-list,#dw-chat-thread,#dw-chat-details-v4){border-color:var(--cp-line)!important}
+#dw-chats #dw-chat-list{background:var(--cp-side)!important}
+#dw-chats #dw-chat-thread>header{background:var(--cp-bg)!important;border-color:var(--cp-line)!important}
+#dw-chats .dw-chat-search{background:var(--cp-bg)!important;border:1px solid var(--cp-line)!important;border-radius:8px!important;box-shadow:none!important}
+#dw-chats #dw-chat-query{background:transparent!important;border:0!important;outline-offset:0!important}
+#dw-chats .dw-chat-filters button{background:transparent!important;border:0!important;border-radius:6px!important;color:var(--cp-muted)!important;-webkit-text-fill-color:currentColor!important}
+#dw-chats .dw-chat-filters button[aria-pressed=true]{background:var(--cp-selected)!important;color:var(--cp-ink)!important}
+#dw-chats #dw-chat-rows :is(button:not(.dw-chat-more),.dw-chat-swipe-card){box-shadow:none!important;border-radius:7px!important}
+#dw-chats #dw-chat-rows :is(button:not(.dw-chat-more),.dw-chat-swipe-card)[aria-current=true]{background:var(--cp-selected)!important;border-color:transparent!important}
+#dw-chats #dw-chat-rows :is(b,span){color:var(--cp-ink)!important;-webkit-text-fill-color:currentColor!important}
+#dw-chats :is(#tracker-chat-form,#dw-dm-form){background:var(--cp-panel)!important;border:1px solid var(--cp-line)!important;border-radius:10px!important;box-shadow:none!important;gap:8px!important}
+#dw-chats :is(#tracker-chat-input,#dw-dm-input){background:var(--cp-panel)!important;border:1px solid transparent!important;border-radius:6px!important;min-width:0!important}
+@media(min-width:901px){
+ html body.dw-chats-open section#dw-chats:not([hidden]){display:grid!important;grid-template:56px minmax(0,1fr)/clamp(248px,23vw,320px) minmax(0,1fr)!important;gap:0!important;inset:0!important;width:100vw!important;height:100dvh!important;border:0!important;border-radius:0!important;overflow:hidden!important;padding:0!important;box-shadow:none!important}
+ html body.dw-chats-open section#dw-chats.dw-chat-details-open:not([hidden]){grid-template-columns:clamp(248px,22vw,306px) minmax(0,1fr) clamp(235px,23vw,326px)!important}
+ #dw-chats .dw-chat-brand{grid-area:1/1!important;display:flex!important;align-items:center!important;gap:9px!important;background:var(--cp-side)!important;border-right:1px solid var(--cp-line)!important;border-bottom:1px solid var(--cp-line)!important;padding:8px 14px!important}
+ #dw-chats .dw-chat-brand img{display:block!important;width:25px!important;height:25px!important;object-fit:contain;border-radius:5px!important}
+ #dw-chats .dw-chat-brand>b{display:block!important;font-size:14px!important;white-space:nowrap!important;color:var(--cp-ink)!important}
+ #dw-chats .dw-chat-brand>b span{color:var(--cp-accent)!important}
+ #dw-chats #dw-chat-home{display:inline-flex!important;align-items:center!important;justify-content:center!important;border:0!important;background:transparent!important;color:var(--cp-muted)!important;width:30px!important;height:30px!important;flex:0 0 30px!important;border-radius:6px!important;padding:0!important;font-size:18px!important}
+ #dw-chats #dw-chat-home::after{content:none!important}
+ #dw-chats #dw-chat-list{grid-area:2/1!important;gap:12px!important;padding:15px 12px!important;border-right:1px solid var(--cp-line)!important}
+ #dw-chats #dw-chat-list header{min-height:35px!important;padding:0 3px!important}
+ #dw-chats #dw-chat-list h2{display:block!important;font-size:20px!important;font-weight:650!important;letter-spacing:-.02em!important}
+ #dw-chats #dw-chat-compose{height:34px!important;width:34px!important;padding:0!important;display:grid!important;place-items:center!important}
+ #dw-chats #dw-chat-list.choosing #dw-chat-compose{display:none!important}
+ #dw-chats .dw-chat-filters{gap:4px!important}
+ #dw-chats .dw-chat-filters button{padding:7px 3px!important;font-size:12px!important}
+ #dw-chats #dw-chat-rows{min-width:0!important;gap:2px 0!important}
+ #dw-chats #dw-chat-rows>button:not(.dw-chat-more){padding:10px 8px!important;margin:0!important;background:transparent!important;border:1px solid transparent!important;grid-template-columns:36px minmax(0,1fr) auto!important;gap:9px!important}
+ #dw-chats #dw-chat-rows>button:not(.dw-chat-more):hover{background:var(--cp-raised)!important}
+ #dw-chats #dw-chat-rows>button:not(.dw-chat-more)[aria-current=true]{background:var(--cp-selected)!important;border-color:var(--cp-line)!important}
+ #dw-chats #dw-chat-rows>button i{width:36px!important;height:36px!important;background-color:var(--cp-raised)!important;border-radius:9px!important;color:var(--cp-ink)!important}
+ #dw-chats #dw-chat-rows b{font-size:13px!important;font-weight:600!important}
+ #dw-chats #dw-chat-rows small{font-size:12px!important;line-height:1.4!important}
+ #dw-chats #dw-chat-rows h3{font-size:12px!important;font-weight:600!important;margin:12px 5px 6px!important}
+ #dw-chats #dw-chat-rows .dw-chat-more{background:transparent!important;color:var(--cp-muted)!important;border:0!important;padding:7px 0!important}
+ #dw-chats :is(#dw-chat-thread,.dw-chat-empty){grid-area:1/2/3/3!important;min-width:0!important;min-height:0!important}
+ #dw-chats #dw-chat-thread{background:var(--dw-chat-wall,var(--cp-bg))!important;overflow:hidden!important}
+ #dw-chats #dw-chat-thread>header{height:64px!important;min-height:64px!important;padding:10px 18px!important;gap:10px!important;box-sizing:border-box!important;justify-content:flex-start!important;flex:0 0 auto!important}
+ #dw-chats #dw-chat-thread>header>div{flex:1 1 auto!important;min-width:0!important;text-align:left!important}
+ #dw-chats #dw-chat-name{display:block!important;font-size:16px!important;line-height:1.35!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+ #dw-chats .dw-chat-head-face{width:38px!important;height:38px!important;flex:0 0 38px!important;border-radius:9px!important;background-color:var(--cp-raised)!important;color:var(--cp-ink)!important}
+ #dw-chats #dw-chat-thread>header :is(#dw-chat-find,.dw-thread-pin,.dw-chat-info-toggle){margin:0!important;flex:0 0 auto!important;background:transparent!important;border:1px solid var(--cp-line)!important;border-radius:7px!important;color:var(--cp-muted)!important;min-height:34px!important;padding:6px 10px!important}
+ #dw-chats #dw-chat-host,#dw-chats #dw-dm-panel,#dw-chats #chat-card,#dw-chats #chat-card>.tracker-collapsible-body{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;min-height:0!important;border-radius:0!important}
+ #dw-chats :is(#tracker-chat-messages,#dw-dm-messages){background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:22px clamp(16px,2.1vw,32px)!important;min-height:0!important;flex:1 1 0!important;overflow-y:auto!important}
+ #dw-chats #tracker-chat-messages>.dashboard-subheading:only-child{margin:auto!important;align-self:center!important;text-align:center!important;font-size:14px!important;padding:20px!important;color:var(--cp-muted)!important}
+ #dw-chats :is(#tracker-chat-form,#dw-dm-form){margin:10px 18px 20px!important;padding:7px!important;min-height:50px!important;flex:0 0 auto!important;width:auto!important}
+ #dw-chats :is(#tracker-chat-input,#dw-dm-input){padding:10px!important;font-size:14px!important;min-height:38px!important}
+ #dw-chats :is(#tracker-chat-form,#dw-dm-form) button[type=submit]{padding:9px 16px!important;min-height:36px!important}
+ #dw-chats .chat-line{max-width:100%!important;margin:0 0 17px!important;gap:3px!important}
+ #dw-chats .chat-bubble{border-radius:8px!important;padding:9px 12px!important;line-height:1.5!important;font-size:14px!important;box-shadow:none!important}
+ #dw-chats .chat-line.theirs .chat-bubble,#dw-chats #dw-dm-messages p.theirs{background:var(--cp-panel)!important;color:var(--cp-ink)!important;-webkit-text-fill-color:currentColor!important;border:1px solid var(--cp-line)!important}
+ #dw-chats .chat-line.mine .chat-bubble,#dw-chats #dw-dm-messages p.mine{background:var(--dw-chat-bubble,#60F1AD)!important;color:#0a1b2e!important;-webkit-text-fill-color:currentColor!important}
+ #dw-chats #dw-chat-details-v4:not([hidden]){grid-area:1/3/3/4!important;background:var(--cp-side)!important;color:var(--cp-ink)!important;border-left:1px solid var(--cp-line)!important;padding:16px!important;gap:16px!important;min-width:0!important;box-shadow:none!important}
+ #dw-chats .dw-detail-top{min-height:32px!important;padding-bottom:10px!important;border-bottom:1px solid var(--cp-line)!important;font-size:14px!important}
+ #dw-chats .dw-detail-top button{border:0!important;border-radius:6px!important;background:transparent!important;color:var(--cp-muted)!important}
+ #dw-chats .dw-detail-hero{padding:10px 0!important;gap:8px!important}
+ #dw-chats .dw-detail-hero i{width:64px!important;height:64px!important;border-radius:14px!important;background-color:var(--cp-raised)!important}
+ #dw-chats .dw-detail-hero h2{font-size:17px!important;line-height:1.35!important;font-weight:650!important;letter-spacing:-.01em!important}
+ #dw-chats .dw-detail-quick{gap:6px!important;padding-bottom:16px!important;border-color:var(--cp-line)!important}
+ #dw-chats .dw-detail-quick button{background:var(--cp-panel)!important;border:1px solid var(--cp-line)!important;border-radius:7px!important;color:var(--cp-ink)!important;padding:9px 3px!important;font-size:12px!important}
+ #dw-chats .dw-detail-content{gap:0!important}
+ #dw-chats .dw-detail-row{border:0!important;border-bottom:1px solid var(--cp-line)!important;border-radius:0!important;background:transparent!important;padding:14px 5px!important;font-size:13px!important}
+ #dw-chats .dw-detail-row:hover{background:var(--cp-raised)!important}
+}
+@media(max-width:900px){
+ #dw-chats #dw-chat-thread>header{border-bottom:1px solid var(--cp-line)!important}
+ #dw-chats :is(#tracker-chat-form,#dw-dm-form){border-radius:9px!important}
+ #dw-chats #dw-chat-rows :is(b,small){line-height:1.35!important}
+}
+}
+</style>
 <style id="dw-header-tools-cleanup-v1">
 @layer dwHeaderToolsCleanup {
 @media(min-width:901px){
@@ -3756,6 +3847,7 @@ function openRobotics(){
  location.replace(url.href);
 }
 const roboticsChatRoute=new URLSearchParams(location.search).get('roboticsChat')==='1';
+if(roboticsChatRoute)document.documentElement.classList.add('dw-robotics-chat-route');
 if(roboticsChatRoute)document.documentElement.classList.add('dw-robotics-editorial-chat');
 const roboticsChatDark=roboticsChatRoute&&new URLSearchParams(location.search).get('roboticsTheme')==='dark';
 if(roboticsChatDark)document.documentElement.classList.remove('dw-robotics-editorial-chat');
@@ -7319,7 +7411,7 @@ function initMobileChatInbox(){
  const details=document.createElement('aside');details.id='dw-chat-details-v4';details.hidden=true;details.setAttribute('aria-label','Conversation details');pane.append(details);
  const infoButton=document.createElement('button');infoButton.type='button';infoButton.className='dw-chat-v4-only dw-chat-info-toggle';infoButton.textContent='ⓘ';infoButton.title='Conversation details';infoButton.setAttribute('aria-label','Conversation details');threadHead.append(infoButton);
  const dmSearch=document.createElement('input');dmSearch.type='search';dmSearch.className='dw-chat-v4-only dw-dm-search';dmSearch.placeholder='Search messages';dmSearch.hidden=true;dmPanel.prepend(dmSearch);
- let detailsOpen=true;
+ let detailsOpen=matchMedia('(min-width:1200px)').matches;
  const wallThemes=roboticsChatRoute&&!roboticsChatDark?{navy:'#f5f2eb',ocean:'linear-gradient(145deg,#f5f2eb,#dcebf0)',forest:'linear-gradient(145deg,#f5f2eb,#e1eee2)',dusk:'linear-gradient(145deg,#f5f2eb,#e9e4f0)'}:{navy:'#0A1B2E',ocean:'linear-gradient(145deg,#0A1B2E,#204158)',forest:'linear-gradient(145deg,#0A1B2E,#194638)',dusk:'linear-gradient(145deg,#102B40,#3b305b)'};
  function roboticsConversationLogo(x){const logo=x?.teamLogo;return roboticsChatRoute&&!x?.direct&&typeof logo==='string'&&/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(logo)?logo:null}
  function applyRoboticsConversationLogo(el,x){const logo=roboticsConversationLogo(x);if(!logo)return false;setAvatarPhoto(el,logo);el.textContent='';el.classList.add('dw-team-chat-logo');return true}
