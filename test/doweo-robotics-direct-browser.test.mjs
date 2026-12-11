@@ -172,6 +172,7 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    assert.equal(await page.locator('.r-dues-progress-summary').evaluate(el=>getComputedStyle(el).display),'flex');
    assert.ok(duesGeometry.overflow<=3,'Dues page should not overflow horizontally');
    assert.equal(await page.locator('.r-finance-tabs').getByRole('button',{name:'Reports',exact:true}).count(),1);
+   assert.equal(await page.locator('.r-finance-tabs.r-shared-segmented-tabs > button').count(),6);
    await page.locator('.r-dues-table').getByRole('button',{name:'Log payment',exact:true}).click();
    await page.locator('dialog input[name=dues-amount]').fill('200');
    await page.locator('dialog').getByRole('button',{name:'Save',exact:true}).click();
@@ -292,6 +293,8 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await page.locator('dialog').getByRole('button',{name:'Save',exact:true}).click();
    await page.locator('.r-home-activity').filter({hasText:'Season grant'}).click();
    await page.getByRole('heading',{name:'Sponsorships',exact:true}).waitFor();
+   assert.equal(await page.locator('.r-fund-tabs').getByRole('button',{name:'Relationships',exact:true}).count(),0);
+   assert.equal(await page.locator('.r-fund-tabs.r-shared-segmented-tabs > button').count(),4);
    await page.getByRole('button',{name:'Directory',exact:true}).click();
    await page.locator('.r-sponsor-record').filter({hasText:'Season grant'}).getByRole('button',{name:'Mark received'}).click();
    await page.locator('.r-sponsor-record').filter({hasText:'Season grant'}).locator('[data-state="received"]').waitFor();
