@@ -359,13 +359,22 @@ export async function onRequest({ request, env, params, waitUntil }) {
   if (!bearer.startsWith('Bearer '))
     return fail('Please log in first.', 401);
 
-  const userRes = await fetch(URL_BASE + '/auth/v1/user', {
-    headers: { apikey: key, Authorization: bearer }
-  });
+  let userRes;
+  try {
+    userRes = await fetch(URL_BASE + '/auth/v1/user', {
+      headers: { apikey: key, Authorization: bearer }
+    });
+  } catch {
+    return fail('Authentication is temporarily unavailable. Please try again.', 503);
+  }
 
+  if (userRes.status >= 500)
+    return fail('Authentication is temporarily unavailable. Please try again.', 503);
   if (!userRes.ok) return fail('Session expired. Please log in.', 401);
 
-  const user = await userRes.json();
+  const user = await userRes.json().catch(() => null);
+  if (!user || typeof user.id !== 'string' || !uuid.test(user.id))
+    return fail('Session expired. Please log in.', 401);
   const me = {
     id: user.id,
     email: user.email || '',
