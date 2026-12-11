@@ -7397,6 +7397,7 @@ async function loadTrackerChat(prefetched){var box=document.getElementById('trac
 function initMobileChatInbox(){
  const pane=document.getElementById('dw-chats'),nav=document.getElementById('dw-chat-nav'),card=document.getElementById('chat-card');
  if(!pane||!nav||!card)return;
+ if(roboticsChatRoute){const brand=pane.querySelector('.dw-chat-brand');const logo=brand?.querySelector('img');if(logo)logo.src='/robotics/brand.svg?v=2';const word=brand?.querySelector('b span');if(word)word.textContent='Robotics';}
  const list=document.getElementById('dw-chat-list'),thread=document.getElementById('dw-chat-thread'),host=document.getElementById('dw-chat-host'),rows=document.getElementById('dw-chat-rows'),query=document.getElementById('dw-chat-query');
  const media=matchMedia('(max-width:900px)'),marker=document.createComment('tracker chat');
  card.before(marker);
@@ -7417,7 +7418,7 @@ function initMobileChatInbox(){
  function applyRoboticsConversationLogo(el,x){const logo=roboticsConversationLogo(x);if(!logo)return false;setAvatarPhoto(el,logo);el.textContent='';el.classList.add('dw-team-chat-logo');return true}
  const colorThemes={mint:'#60F1AD',blue:'#8BC5F0',lavender:'#C2B5F5',rose:'#F4A5BF'};
  function faceFor(el,x){el.textContent=x.name.trim().slice(0,2).toUpperCase();setAvatarPhoto(el,null);el.classList.remove('dw-team-chat-logo');if(applyRoboticsConversationLogo(el,x))return;if(prefs(x).icon){setAvatarPhoto(el,prefs(x).icon);el.textContent=''}else if(x.photo){avatarUrl(x.id,x.photo).then(url=>{if(url&&activeConversation&&pinKey(activeConversation)===pinKey(x)){setAvatarPhoto(el,url);el.textContent=''}}).catch(()=>{})}else if(!x.direct){el.innerHTML=groupIcon}}
- function applyDesktopPrefs(x){if(!desktop()&&!roboticsChatRoute)return;const p=prefs(x);thread.style.setProperty('--dw-chat-wall',wallThemes[p.wall]||wallThemes.navy);thread.style.setProperty('--dw-chat-bubble',colorThemes[p.bubble]||colorThemes.mint);faceFor(headFace,x)}
+ function applyDesktopPrefs(x){if(!desktop()&&!roboticsChatRoute)return;const p=prefs(x);thread.style.setProperty('--dw-chat-wall',p.wall&&p.wall!=='navy'&&wallThemes[p.wall]?wallThemes[p.wall]:'var(--cp-bg)');thread.style.setProperty('--dw-chat-bubble',colorThemes[p.bubble]||colorThemes.mint);faceFor(headFace,x)}
  function detailButton(label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;return b}
  function activeDetail(){return activeConversation&&!activeConversation.direct&&current?.id===activeConversation.id?current:null}
  function renderDetails(x){if(!desktop()||!x)return;
