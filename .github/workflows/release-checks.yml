@@ -47,3 +47,17 @@ jobs:
           name: doweo-isolated-development
           path: ${{ runner.temp }}/doweo-stage-artifact/
           retention-days: 7
+
+  browser-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Install existing pinned browser test dependency
+        run: |
+          npm install --no-save --package-lock=false playwright@1.65.0
+          npx playwright install --with-deps chromium
+      - name: Test onboarding, events, global search and mobile finance in browsers
+        run: node --test --test-concurrency=1 test/doweo-first-run.test.mjs test/doweo-events-form-browser.test.mjs test/doweo-global-search-browser.test.mjs test/finance-addons-mobile.test.mjs
+      - name: Test Robotics in desktop and mobile browsers with mocked accounts
+        run: node --test test/doweo-robotics-direct-browser.test.mjs
