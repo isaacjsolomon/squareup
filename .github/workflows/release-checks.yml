@@ -26,3 +26,24 @@ jobs:
         run: node --test scripts/prepare-development.test.mjs
       - name: Prepare development tree with a nonfunctional test key
         run: DOWEO_DEV_PUBLISHABLE_KEY=sb_publishable_ci_test_only node scripts/prepare-development.mjs "$RUNNER_TEMP/doweo-development-check"
+
+      - name: Run existing finance, polls, robotics and search regression tests
+        run: |
+          node --test test/doweo-robotics-operations.test.mjs test/doweo-robotics-graphic-ai.test.mjs test/doweo-ftc-geography.test.mjs
+          node --test test/polls-api.test.mjs test/recent-expense-api.test.mjs test/tracker-loading-performance.test.mjs test/doweo-universal-search-quality.test.mjs
+      - name: Assemble isolated development artifact (real public development key)
+        run: |
+          set -euo pipefail
+          unset DOWEO_DEV_PUBLISHABLE_KEY
+          mkdir -p "$RUNNER_TEMP/doweo-stage-artifact"
+          node scripts/prepare-development.mjs "$RUNNER_TEMP/doweo-stage-artifact/site"
+          mv "$RUNNER_TEMP/doweo-stage-artifact/site/functions" "$RUNNER_TEMP/doweo-stage-artifact/functions"
+          node scripts/verify-pages-assets.mjs "$RUNNER_TEMP/doweo-stage-artifact/site"
+          test -f "$RUNNER_TEMP/doweo-stage-artifact/functions/_middleware.js"
+          test ! -e "$RUNNER_TEMP/doweo-stage-artifact/site/functions"
+      - name: Upload staging-only artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: doweo-isolated-development
+          path: ${{ runner.temp }}/doweo-stage-artifact/
+          retention-days: 7
