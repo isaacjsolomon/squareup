@@ -470,7 +470,15 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    await page.reload({waitUntil:'domcontentloaded'});
    await page.getByRole('heading',{name:'Account Settings',exact:true}).waitFor();
    await page.locator('.r-as-identity h2').filter({hasText:'Test Profile'}).waitFor();
-   assert.equal(await page.locator('.r-as-tabs [role=tab]').count(),4);
+   assert.deepEqual(await page.locator('.r-as-tabs [role=tab]').allTextContents(),['Profile','Payments','Notifications','Customization','Account']);
+   if(viewport.width>760){
+     const geometry=await page.locator('.r-as-tabs').evaluate(el=>{const outer=el.getBoundingClientRect();return [...el.querySelectorAll('[role=tab]')].map(n=>{const r=n.getBoundingClientRect();return {left:r.left-outer.left,right:outer.right-r.right,width:r.width,display:getComputedStyle(n).display}})});
+     assert.ok(geometry.every(r=>r.left>=-1&&r.right>=-1&&r.width>0&&r.display!=='none'),'All five settings tabs fit within the desktop tab bar');
+   }
+   await page.getByRole('tab',{name:'Payments',exact:true}).click();
+   await page.getByRole('heading',{name:'Payment Accounts',exact:true}).waitFor();
+   await page.getByRole('tab',{name:'Profile',exact:true}).click();
+   await page.locator('.r-profile-personal-v2').waitFor();
    if(viewport.width<760){
     const appearance=page.locator('.r-mobile-appearance');
     await appearance.getByRole('button',{name:/Dark theme/}).click();
