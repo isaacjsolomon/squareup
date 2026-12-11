@@ -1,7 +1,7 @@
 # DoWeo release readiness — December 10, 2026
 
 ## Release rule
-Keep production on the current main branch until automated checks and authenticated browser acceptance tests pass on a separate preview. A code commit is not proof of a successful Cloudflare deployment. Record both the preview and production commit IDs, test URLs and results. The development Supabase project was reported INACTIVE; do not run destructive or cross-account tests on production data.
+Keep production on the current main branch until automated checks and authenticated browser acceptance tests pass on a separate preview. A code commit is not proof of a successful Cloudflare deployment. Record both the preview and production commit IDs, test URLs and results. The development Supabase project is now active, initialized with a schema-only copy. Do not run destructive or cross-account tests on production data.
 
 ## Verified audit findings
 - Production Supabase is reported ACTIVE_HEALTHY. Every returned public and storage table has RLS enabled. This does not prove the policies enforce ownership.
@@ -32,3 +32,10 @@ Keep production on the current main branch until automated checks and authentica
 5. Privacy-preserving aggregate metrics, changelog, search visibility, beta pilot and feedback review.
 
 No production write or release is authorized by this document. Do not consider any checklist item passed until a corresponding test result exists.
+
+## Development environment status
+- Restored DoWeo Development and initialized 56 public tables, 14 functions, 8 policies and 5 private buckets from production schema metadata, without copying user records or storage objects. All 56 tables have RLS. Verified no auth users or test friendship records remain.
+- Applied scoped friend notification trigger permission hardening in development, tested request and accept as two synthetic authenticated identities in a rolled-back transaction, then applied the same patch in production. Verified anon/authenticated direct EXECUTE revoked, service_role retained, trigger enabled; anonymous-execute advisor warning cleared.
+- `scripts/prepare-development.mjs` prepares a separate deployment tree with development Supabase references and a noindex header. It rejects the production browser key, secret keys, and residual known production project references. CI uses a nonfunctional test key only.
+- The tester deployment is NOT yet connected. Obtain the development project's publishable key from its dashboard, use it as DOWEO_DEV_PUBLISHABLE_KEY when generating the separate deployment tree, and set SUPABASE_SERVICE_ROLE_KEY exclusively to the development project's server-side secret in the existing tester Cloudflare environment. Never put the server key in the repository or browser bundle. Disable production email, push, scheduled jobs, AI and other external credentials in the tester unless deliberately configured for testing. Configure development auth redirect URLs for the actual tester hostname. Keep Cloudflare production settings unchanged. Verify the generated environment marker, inspect actual browser network requests, and complete authenticated acceptance tests before enabling broader testing.
+- Scope: this schema copy does not replicate auth settings, scheduled jobs, external integration secrets, migration history, or production data. The existing six authenticated SECURITY DEFINER warnings and leaked-password setting still need review.
