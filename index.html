@@ -91,6 +91,71 @@ html body.dw-chats-open #dw-chats {background:var(--cp-bg)!important;color:var(-
  #dw-chats #dw-chat-rows :is(b,small){line-height:1.35!important}
 }
 }
+
+@layer dwChatProfessional {
+/* 20261211: desktop workspace navigation and conversation geometry. */
+#dw-chats .dw-chat-site-nav{display:none}
+#dw-chats #tracker-chat-messages{gap:8px!important;justify-content:flex-start!important;align-content:start!important}
+#dw-chats #tracker-chat-messages>.chat-line{flex:0 0 auto!important;min-height:0!important;margin:0 0 6px!important;gap:3px!important}
+#dw-chats .chat-time{opacity:1!important;color:var(--cp-muted)!important;font-size:11px!important}
+#dw-chats .chat-line .chat-reply-preview{background:var(--cp-raised)!important;color:var(--cp-ink)!important;-webkit-text-fill-color:currentColor!important;border-left:3px solid var(--cp-accent)!important;border-radius:5px!important;padding:7px 9px!important;margin-bottom:7px!important;overflow-wrap:anywhere}
+#dw-chats .chat-line.mine .chat-reply-preview{background:rgba(10,27,46,.12)!important;color:#0a1b2e!important;border-left-color:rgba(10,27,46,.55)!important}
+#dw-chats .chat-bubble:has(>.sq-chat-linked-card){padding:4px!important;background:transparent!important;border:0!important}
+#dw-chats .chat-bubble .sq-chat-linked-card{display:flex!important;align-items:center!important;gap:9px!important;background:var(--cp-panel)!important;color:var(--cp-ink)!important;border:1px solid var(--cp-line)!important;border-radius:8px!important;padding:13px!important;max-width:100%!important;white-space:normal!important;text-align:left!important}
+#dw-chats .sq-chat-linked-card :is(strong,small,span){color:var(--cp-ink)!important;-webkit-text-fill-color:currentColor!important}
+#dw-chats .sq-chat-linked-card small{color:var(--cp-muted)!important}
+#dw-chats #tracker-chat-messages .chat-reactions:has(button){display:flex!important;gap:4px!important;margin:2px 0!important}
+@media(min-width:901px){
+ html body.dw-chats-open section#dw-chats:not([hidden]){--cp-nav-w:clamp(176px,13vw,220px);--cp-list-w:clamp(225px,19vw,280px);--cp-detail-w:clamp(235px,20vw,290px);grid-template:56px minmax(0,1fr)/var(--cp-nav-w) var(--cp-list-w) minmax(0,1fr)!important;position:fixed!important;inset:0!important}
+ html body.dw-chats-open section#dw-chats.dw-chat-details-open:not([hidden]){grid-template-columns:var(--cp-nav-w) var(--cp-list-w) minmax(0,1fr) var(--cp-detail-w)!important}
+ html body.dw-chats-open section#dw-chats.dw-chat-nav-collapsed:not([hidden]){--cp-nav-w:58px}
+ #dw-chats .dw-chat-site-nav{grid-area:1/1/3/2!important;display:flex!important;flex-direction:column;min-width:0;min-height:0;overflow:hidden;background:var(--cp-side)!important;border-right:1px solid var(--cp-line);padding:10px 8px;gap:10px}
+ #dw-chats .dw-cp-nav-head{display:flex;align-items:center;gap:7px;min-height:42px;padding:0 4px}
+ #dw-chats .dw-cp-nav-head img{width:28px;height:28px;object-fit:contain;border-radius:6px;flex:none}
+ #dw-chats .dw-cp-nav-head strong{font-size:12px;line-height:1.2;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #dw-chats .dw-cp-nav-head button{flex:none;width:28px;height:30px;display:grid;place-items:center;padding:0!important;background:transparent!important;border:0!important;color:var(--cp-muted)!important;border-radius:6px!important}
+ #dw-chats .dw-cp-nav-links{display:flex;flex-direction:column;gap:3px;overflow:auto;min-height:0;flex:1}
+ #dw-chats .dw-cp-nav-caption{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--cp-muted);padding:10px 8px 4px}
+ #dw-chats .dw-cp-nav-link{display:flex!important;align-items:center;gap:9px;width:100%;min-height:38px;padding:8px!important;border:0!important;background:transparent!important;color:var(--cp-muted)!important;-webkit-text-fill-color:currentColor!important;box-shadow:none!important;border-radius:6px!important;text-decoration:none;font:500 12px Inter,system-ui,sans-serif;text-align:left;box-sizing:border-box}
+ #dw-chats .dw-cp-nav-link:hover{background:var(--cp-raised)!important;color:var(--cp-ink)!important}
+ #dw-chats .dw-cp-nav-link[aria-current=page]{background:var(--cp-selected)!important;color:var(--cp-ink)!important;font-weight:650}
+ #dw-chats .dw-cp-nav-link svg{width:19px!important;height:19px!important;flex:none;stroke:currentColor}
+ #dw-chats .dw-cp-nav-link span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #dw-chats .dw-cp-nav-foot{border-top:1px solid var(--cp-line);padding-top:8px}
+ #dw-chats.dw-chat-nav-collapsed .dw-cp-nav-head :is(strong,img),#dw-chats.dw-chat-nav-collapsed .dw-cp-nav-caption,#dw-chats.dw-chat-nav-collapsed .dw-cp-nav-link span{display:none!important}
+ #dw-chats.dw-chat-nav-collapsed .dw-cp-nav-head{justify-content:center;padding:0}
+ #dw-chats.dw-chat-nav-collapsed .dw-cp-nav-link{justify-content:center}
+ #dw-chats .dw-chat-brand{grid-area:1/2!important;min-width:0;padding:8px 12px!important}
+ #dw-chats .dw-chat-brand img,#dw-chats .dw-chat-brand>b{display:none!important}
+ #dw-chats .dw-chat-brand::after{content:'Messages';font-size:14px;font-weight:650;color:var(--cp-ink)}
+ #dw-chats #dw-chat-home{display:inline-flex!important}
+ #dw-chats #dw-chat-list{grid-area:2/2!important;padding:12px 9px!important;gap:9px!important}
+ #dw-chats :is(#dw-chat-thread,.dw-chat-empty){grid-area:1/3/3/4!important}
+ #dw-chats #dw-chat-details-v4:not([hidden]){grid-area:1/4/3/5!important;padding:14px!important;gap:12px!important}
+ #dw-chats #dw-chat-thread>header{padding:9px 12px!important;gap:7px!important}
+ #dw-chats #dw-chat-thread>header :is(#dw-chat-find,.dw-thread-pin,.dw-chat-info-toggle){padding:6px 8px!important}
+ #dw-chats :is(#tracker-chat-messages,#dw-dm-messages){padding:16px 18px!important;gap:8px!important;scroll-padding:16px;min-height:0!important;overscroll-behavior:contain}
+ #dw-chats #tracker-chat-messages .chat-bubble{max-width:min(88%,580px)!important}
+ #dw-chats #dw-chat-rows>button:not(.dw-chat-more){grid-template-columns:32px minmax(0,1fr) auto!important;gap:7px!important;padding:8px 6px!important;min-width:0!important}
+ #dw-chats #dw-chat-rows>button i{width:32px!important;height:32px!important}
+ #dw-chats #dw-chat-list:not(.choosing) #dw-chat-rows{grid-template-columns:minmax(0,1fr) 27px!important}
+ #dw-chats #dw-chat-rows .dw-chat-more{min-width:0!important;width:27px!important}
+ #dw-chats .dw-chat-filters button{font-size:11px!important;padding:7px 1px!important}
+ #dw-chats .dw-chat-search{padding:2px 7px!important;min-width:0}
+ #dw-chats #dw-chat-query{font-size:12px!important;min-width:0}
+ #dw-chats :is(#tracker-chat-form,#dw-dm-form){margin:8px 12px 16px!important}
+ #dw-chats #sq-chat-plus-button{width:36px!important;height:36px!important;border-radius:7px!important;font-size:22px!important;background:var(--cp-raised)!important;border:1px solid var(--cp-line)!important;color:var(--cp-ink)!important}
+ #dw-chats .dw-detail-hero{padding:5px 0!important}
+}
+@media(min-width:901px) and (max-width:1150px){
+ html body.dw-chats-open section#dw-chats:not([hidden]),html body.dw-chats-open section#dw-chats.dw-chat-details-open:not([hidden]){--cp-nav-w:58px;--cp-list-w:225px;grid-template-columns:var(--cp-nav-w) var(--cp-list-w) minmax(0,1fr)!important}
+ #dw-chats .dw-cp-nav-head :is(strong,img),#dw-chats .dw-cp-nav-caption,#dw-chats .dw-cp-nav-link span{display:none!important}
+ #dw-chats .dw-cp-nav-head button{display:none!important}
+ #dw-chats .dw-cp-nav-link{justify-content:center}
+ #dw-chats #dw-chat-details-v4:not([hidden]){position:absolute!important;inset:0 0 0 auto!important;width:min(290px,70vw)!important;z-index:12!important;box-shadow:-12px 0 28px #0004!important}
+}
+
+}
 </style>
 <style id="dw-header-tools-cleanup-v1">
 @layer dwHeaderToolsCleanup {
@@ -7404,6 +7469,28 @@ function initMobileChatInbox(){
  let items=[],filterIndex=0,unreadOnly=false,version=0,threadId=null,busy=false;
 
  const dmPanel=document.getElementById('dw-dm-panel'), dmBox=document.getElementById('dw-dm-messages'), dmInput=document.getElementById('dw-dm-input'),dmForm=document.getElementById('dw-dm-form'),dmStatus=document.getElementById('dw-dm-status');
+
+ const siteNav=document.createElement('aside');siteNav.className='dw-chat-site-nav';siteNav.setAttribute('aria-label','Site navigation');
+ const siteHead=document.createElement('div');siteHead.className='dw-cp-nav-head';
+ const siteLogo=document.createElement('img');siteLogo.src=roboticsChatRoute?'/robotics/brand.svg?v=2':'/icons/icon-192.png';siteLogo.alt='';
+ const siteTitle=document.createElement('strong');siteTitle.textContent=roboticsChatRoute?'DoWeo Robotics':'DoWeo';
+ const navToggle=document.createElement('button');navToggle.type='button';siteHead.append(siteLogo,siteTitle,navToggle);siteNav.append(siteHead);
+ function navIcon(path){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.7');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',path);svg.append(p);return svg}
+ function setNavCollapsed(value){pane.classList.toggle('dw-chat-nav-collapsed',value);navToggle.setAttribute('aria-expanded',String(!value));navToggle.title=value?'Expand site navigation':'Collapse site navigation';navToggle.setAttribute('aria-label',navToggle.title);navToggle.replaceChildren(navIcon(value?'M4 4h16v16H4zM9 4v16m3-12 4 4-4 4':'M4 4h16v16H4zM9 4v16m7-12-4 4 4 4'))}
+ let navCollapsed=false;try{navCollapsed=localStorage.getItem('dw-chat-navigation-collapsed')==='1'}catch{}setNavCollapsed(navCollapsed);
+ navToggle.onclick=()=>{const value=!pane.classList.contains('dw-chat-nav-collapsed');setNavCollapsed(value);try{localStorage.setItem('dw-chat-navigation-collapsed',value?'1':'0')}catch{}};
+ const navLinks=document.createElement('nav');navLinks.className='dw-cp-nav-links';navLinks.setAttribute('aria-label','Workspace');siteNav.append(navLinks);
+ const foot=document.createElement('div');foot.className='dw-cp-nav-foot';siteNav.append(foot);
+ const icons={home:'M3 10l9-7 9 7v10H3zM9 20v-7h6v7',finance:'M3 6h18v13H3zM3 10h18m-6 5h3',sponsors:'M12 20 4 12a5 5 0 0 1 8-6 5 5 0 0 1 8 6z',tasks:'M4 5h16v15H4zM7 10l2 2 4-4m-6 9h10',team:'M8 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8m-6 8v-2a6 6 0 0 1 12 0v2m3-15a4 4 0 0 1 0 7m0 3a5 5 0 0 1 5 5',directory:'M4 5h16v14H4zM7 9h10M7 13h10M7 17h6',events:'M4 6h16v15H4zM8 3v6m8-6v6M4 11h16',chat:'M4 4h16v13H9l-5 4zM8 9h8m-8 4h5',bell:'M5 17h14l-2-3V9a5 5 0 0 0-10 0v5zM10 21h4',settings:'M12 3v4m0 10v4M3 12h4m10 0h4M5.6 5.6l3 3m6.8 6.8 3 3m0-12.8-3 3m-6.8 6.8-3 3M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8',chart:'M4 4v16h16M8 16v-5m5 5V7m5 9v-3'};
+ function siteItem(parent,label,key,route,target){const isChat=key==='chat',item=document.createElement(roboticsChatRoute&&!isChat?'a':'button');item.className='dw-cp-nav-link';item.title=label;item.setAttribute('aria-label',label);const labelEl=document.createElement('span');labelEl.textContent=label;item.append(navIcon(icons[key]),labelEl);
+  if(isChat){item.type='button';item.setAttribute('aria-current','page');item.onclick=()=>{query.focus()}}
+  else if(roboticsChatRoute){const url=new URL('/robotics/',location.origin),id=new URLSearchParams(location.search).get('team');if(id)url.searchParams.set('team',id);url.hash=route;item.href=url.href}
+  else{item.type='button';item.onclick=()=>{dismiss();document.getElementById(target)?.click()}}
+  parent.append(item)}
+ const cap=document.createElement('div');cap.className='dw-cp-nav-caption';cap.textContent='Workspace';navLinks.append(cap);
+ const entries=roboticsChatRoute?[['Overview','home','overview'],['Finance & Budgeting','finance','budgets'],['Sponsorships','sponsors','sponsors'],['Tasks','tasks','tasks'],['Team','team','members'],['My teams','directory','teams'],['Events','events','events'],['Chat','chat','chat'],['Notifications','bell','notifications']]:[['Home','home','','nav-home'],['Trackers','directory','','nav-trackers'],['Finance','finance','','sq-finance-nav'],['Events','events','','sqev-nav'],['Cash Flow','chart','','nav-cashflow'],['Analytics','tasks','','nav-analytics'],['Chat','chat','','nav-chat']];
+ for(const args of entries)siteItem(navLinks,...args);
+ siteItem(foot,'Settings','settings','settings','nav-profile');pane.prepend(siteNav);
  const dock=nav.closest('.sq-mobile-nav');
  let choosing=false,people=[],dmTimer=0;
  const desktop=()=>!media.matches;
@@ -7412,7 +7499,7 @@ function initMobileChatInbox(){
  const details=document.createElement('aside');details.id='dw-chat-details-v4';details.hidden=true;details.setAttribute('aria-label','Conversation details');pane.append(details);
  const infoButton=document.createElement('button');infoButton.type='button';infoButton.className='dw-chat-v4-only dw-chat-info-toggle';infoButton.textContent='ⓘ';infoButton.title='Conversation details';infoButton.setAttribute('aria-label','Conversation details');threadHead.append(infoButton);
  const dmSearch=document.createElement('input');dmSearch.type='search';dmSearch.className='dw-chat-v4-only dw-dm-search';dmSearch.placeholder='Search messages';dmSearch.hidden=true;dmPanel.prepend(dmSearch);
- let detailsOpen=matchMedia('(min-width:1200px)').matches;
+ let detailsOpen=matchMedia('(min-width:1400px)').matches;
  const wallThemes=roboticsChatRoute&&!roboticsChatDark?{navy:'#f5f2eb',ocean:'linear-gradient(145deg,#f5f2eb,#dcebf0)',forest:'linear-gradient(145deg,#f5f2eb,#e1eee2)',dusk:'linear-gradient(145deg,#f5f2eb,#e9e4f0)'}:{navy:'#0A1B2E',ocean:'linear-gradient(145deg,#0A1B2E,#204158)',forest:'linear-gradient(145deg,#0A1B2E,#194638)',dusk:'linear-gradient(145deg,#102B40,#3b305b)'};
  function roboticsConversationLogo(x){const logo=x?.teamLogo;return roboticsChatRoute&&!x?.direct&&typeof logo==='string'&&/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(logo)?logo:null}
  function applyRoboticsConversationLogo(el,x){const logo=roboticsConversationLogo(x);if(!logo)return false;setAvatarPhoto(el,logo);el.textContent='';el.classList.add('dw-team-chat-logo');return true}
