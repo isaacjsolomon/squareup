@@ -4,20 +4,20 @@
 @layer rSharedFinanceSponsorTabs {
 html body.dw-robotics #r-app main.r-main.r-page>nav.r-shared-segmented-tabs{
  --seg-track:#e8edf4;--seg-edge:#d2dbe5;
- display:flex!important;align-items:center!important;justify-content:flex-start!important;flex-wrap:nowrap!important;align-self:flex-start!important;
- gap:4px!important;width:max-content!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;padding:4px!important;margin:0 0 18px!important;
- border:1px solid var(--seg-edge)!important;border-radius:999px!important;background:var(--seg-track)!important;background-image:none!important;box-shadow:none!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important;
+ display:flex!important;align-items:center!important;justify-content:flex-start!important;flex-wrap:nowrap!important;align-self:stretch!important;
+ gap:6px!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;padding:5px!important;margin:0 0 18px!important;
+ border:1px solid var(--seg-edge)!important;border-radius:16px!important;background:var(--seg-track)!important;background-image:none!important;box-shadow:none!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important;
 }
-html body.dw-robotics.r-theme-dark #r-app main.r-main.r-page>nav.r-shared-segmented-tabs{--seg-track:#102b40;--seg-edge:#355064}
+html body.dw-robotics.r-theme-dark #r-app main.r-main.r-page>nav.r-shared-segmented-tabs{--seg-track:#111e30;--seg-edge:#355064}
 html body.dw-robotics #r-app main.r-main.r-page>nav.r-shared-segmented-tabs::-webkit-scrollbar{display:none}
 html body.dw-robotics #r-app main.r-main.r-page>nav.r-shared-segmented-tabs>button.r-button{
- display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;flex:0 0 auto!important;min-width:100px!important;width:auto!important;height:38px!important;min-height:38px!important;margin:0!important;padding:8px 22px!important;
- border:1px solid transparent!important;border-radius:8px!important;background:var(--rp-panel,var(--r-panel))!important;background-image:none!important;color:var(--rp-ink,var(--r-text))!important;-webkit-text-fill-color:currentColor!important;font-size:13px!important;font-weight:650!important;line-height:1.25!important;white-space:nowrap!important;box-shadow:none!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;flex:1 0 0!important;min-width:max-content!important;width:auto!important;height:40px!important;min-height:40px!important;margin:0!important;padding:8px clamp(12px,1.3vw,22px)!important;
+ border:1px solid transparent!important;border-radius:11px!important;background:var(--rp-soft,var(--r-panel))!important;background-image:none!important;color:var(--rp-ink,var(--r-text))!important;-webkit-text-fill-color:currentColor!important;font-size:13px!important;font-weight:650!important;line-height:1.25!important;white-space:nowrap!important;box-shadow:none!important;
 }
-html body.dw-robotics #r-app main.r-main.r-page>nav.r-shared-segmented-tabs>button.r-button[aria-current=page]{border-color:var(--rp-link,#a8aaff)!important;color:var(--rp-link,#a8aaff)!important;-webkit-text-fill-color:currentColor!important;background:var(--rp-soft,var(--r-panel))!important}
+html body.dw-robotics #r-app main.r-main.r-page>nav.r-shared-segmented-tabs>button.r-button[aria-current=page]{border-color:var(--rp-link,#a8aaff)!important;color:var(--rp-link,#a8aaff)!important;-webkit-text-fill-color:currentColor!important;background:var(--rp-soft,var(--r-panel))!important;box-shadow:inset 0 0 0 1px var(--rp-link,#a8aaff)!important}
 html body.dw-robotics #r-app main.r-main.r-page>nav.r-shared-segmented-tabs>button.r-button:hover:not([aria-current=page]){background:var(--rp-hover,var(--r-soft))!important}
 html body.dw-robotics #r-app main.r-main.r-page>nav.r-shared-segmented-tabs>button.r-button:focus-visible{outline:2px solid var(--rp-link,#a8aaff)!important;outline-offset:-3px!important}
-@media(max-width:760px){html body.dw-robotics #r-app main.r-main.r-page>nav.r-shared-segmented-tabs{margin-bottom:12px!important}html body.dw-robotics #r-app main.r-main.r-page>nav.r-shared-segmented-tabs>button.r-button{min-width:70px!important;padding-inline:12px!important}}
+@media(max-width:760px){html body.dw-robotics #r-app main.r-main.r-page>nav.r-shared-segmented-tabs{margin-bottom:12px!important}html body.dw-robotics #r-app main.r-main.r-page>nav.r-shared-segmented-tabs>button.r-button{flex:1 0 auto!important;min-width:70px!important;padding-inline:12px!important;height:38px!important;min-height:38px!important}}
 }
 </style>
 
