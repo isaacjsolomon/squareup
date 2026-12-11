@@ -1,0 +1,79 @@
+/* Scoped public Robotics authentication. No workspace or Personal selectors. */
+html body.dw-robotics:has(#r-app>.ra26){margin:0!important;padding:0!important;background:#061b2b!important;color:#f3f8fc!important;overflow:auto!important}
+html body.dw-robotics #r-app:has(>.ra26){width:100%!important;max-width:none!important;margin:0!important;padding:0!important;background:transparent!important}
+html body.dw-robotics #r-app>.ra26{
+ --ra-ink:#f3f8fc;--ra-muted:#abc6d7;--ra-line:#355e72;--ra-mint:#60f1ad;--ra-field:#102d40;
+ position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;width:100%;box-sizing:border-box;padding:0 clamp(24px,5vw,80px);color:var(--ra-ink);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ background:radial-gradient(ellipse at 16% 80%,#164c61 0%,transparent 46%),linear-gradient(145deg,#0a2335,#041725 70%,#0b2a40);overflow:hidden
+}
+.ra26::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:url('/robotics/auth-waves.svg?v=1') center bottom/100% auto no-repeat}
+html body.dw-robotics #r-app .ra26 *,html body.dw-robotics #r-app .ra26 *::before{box-sizing:border-box}
+html body.dw-robotics #r-app .ra26 [hidden]{display:none!important}
+html body.dw-robotics #r-app .ra26 .ra26-head{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:76px;padding:14px 12px;border-bottom:1px solid #355e7299;width:100%;max-width:1440px;margin:0 auto}
+html body.dw-robotics #r-app .ra26 .r-brand{display:flex!important;align-items:center;gap:12px;color:var(--ra-ink)!important;-webkit-text-fill-color:var(--ra-ink)!important;font-size:clamp(19px,2vw,27px)!important;font-weight:750!important;letter-spacing:-.04em;text-decoration:none;min-width:0}
+.ra26 .r-brand img{width:38px!important;height:38px!important;object-fit:contain;flex:none}
+.ra26-nav{display:flex;align-items:center;gap:16px}
+.ra26-menu{display:none;position:relative}
+html body.dw-robotics #r-app .ra26 .ra26-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(40px,6vw,100px);width:100%;max-width:1320px;margin:auto;padding:clamp(32px,5vh,72px) 12px;flex:1}
+.ra26-copy{min-width:0;padding:8px 0}
+html body.dw-robotics #r-app .ra26 .ra26-eyebrow{font-size:14px;letter-spacing:.08em;font-weight:600;color:var(--ra-muted);margin-bottom:20px}
+html body.dw-robotics #r-app .ra26 h1{font-family:inherit!important;font-size:clamp(36px,4.25vw,66px)!important;line-height:1.09!important;letter-spacing:-.045em!important;font-weight:800!important;color:var(--ra-ink)!important;margin:0 0 20px!important}
+.ra26 h1 em{font-style:normal;color:var(--ra-mint)}
+html body.dw-robotics #r-app .ra26 .ra26-copy>p{font-size:clamp(16px,1.5vw,22px);line-height:1.6;color:var(--ra-muted)!important;margin:0 0 32px!important;max-width:570px}
+.ra26-features{display:grid;gap:20px}
+.ra26-feature{display:flex;gap:20px;align-items:center;min-width:0}
+.ra26-feature-icon{width:54px;height:54px;display:grid;place-items:center;flex:none;border-radius:12px;background:#12364a;color:var(--ra-mint)}
+.ra26-feature-icon svg{width:27px;height:27px;stroke:currentColor}
+.ra26-feature strong,.ra26-feature small{display:block}
+.ra26-feature strong{font-size:17px;font-weight:700;color:var(--ra-ink)}
+.ra26-feature small{font-size:14px;line-height:1.45;margin-top:5px;color:var(--ra-muted)}
+html body.dw-robotics #r-app .ra26 .ra26-card{width:100%;max-width:600px;min-width:0;margin:0 auto;padding:clamp(24px,3.2vw,48px);border:1px solid #355e72;border-radius:24px;background:linear-gradient(150deg,#102d40e8,#061a29f2);box-shadow:none;align-self:center}
+html body.dw-robotics #r-app .ra26 h2{font-family:inherit!important;font-size:clamp(27px,2.65vw,40px)!important;line-height:1.16!important;letter-spacing:-.045em!important;font-weight:750!important;color:var(--ra-ink)!important;margin:0 0 8px!important}
+html body.dw-robotics #r-app .ra26 .ra26-subtitle{color:var(--ra-muted)!important;font-size:16px;line-height:1.5;margin:0 0 26px!important}
+html body.dw-robotics #r-app .ra26 :is(.ra26-button,.ra26-menu-trigger,.ra26-back){display:flex!important;align-items:center;justify-content:center;gap:10px;min-height:46px;min-width:0;padding:11px 16px;margin:0;border:1px solid var(--ra-line)!important;border-radius:10px!important;background:#102d40!important;background-image:none!important;color:var(--ra-ink)!important;-webkit-text-fill-color:var(--ra-ink)!important;font:600 15px/1.3 Inter,system-ui,sans-serif!important;box-shadow:none!important;text-decoration:none!important;cursor:pointer;white-space:normal}
+html body.dw-robotics #r-app .ra26 .ra26-google{width:100%;min-height:52px;font-size:16px!important}
+.ra26-google-icon{display:inline-flex;flex:none}
+.ra26-divider{display:flex;align-items:center;gap:14px;color:var(--ra-muted);font-size:14px;margin:22px 0}
+.ra26-divider::before,.ra26-divider::after{content:"";height:1px;background:var(--ra-line);flex:1}
+.ra26-form,.ra26-fields{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;margin:0;padding:0;min-width:0}
+html body.dw-robotics #r-app .ra26 .ra26-fields>label{display:grid!important;gap:8px!important;margin:0!important;color:var(--ra-ink)!important;font-size:15px!important;font-weight:600!important;min-width:0}
+html body.dw-robotics #r-app .ra26 :is(input,select){display:block!important;width:100%;min-width:0;max-width:100%;height:50px!important;min-height:46px!important;margin:0!important;padding:12px 14px!important;border:1px solid var(--ra-line)!important;border-radius:10px!important;background:var(--ra-field)!important;background-image:none!important;color:var(--ra-ink)!important;-webkit-text-fill-color:var(--ra-ink)!important;box-shadow:none!important;font:400 16px/1.3 Inter,system-ui,sans-serif!important;color-scheme:dark}
+html body.dw-robotics #r-app .ra26 input::placeholder{color:#8faec1!important;-webkit-text-fill-color:#8faec1!important;opacity:1}
+.ra26-nav select{width:210px!important}
+.ra26-password{position:relative;min-width:0}
+html body.dw-robotics #r-app .ra26 .ra26-password input{padding-inline-end:52px!important}
+html body.dw-robotics #r-app .ra26 .ra26-eye{position:absolute;inset-inline-end:3px;top:3px;width:44px;height:44px;display:grid;place-items:center;border:0!important;border-radius:8px!important;background:transparent!important;color:var(--ra-ink)!important;-webkit-text-fill-color:var(--ra-ink)!important;padding:0!important;cursor:pointer;box-shadow:none!important}
+html body.dw-robotics #r-app .ra26 .ra26-primary{width:100%;min-height:54px;background:var(--ra-mint)!important;border-color:var(--ra-mint)!important;color:#071e2c!important;-webkit-text-fill-color:#071e2c!important;font-size:17px!important;font-weight:750!important;margin-top:4px}
+html body.dw-robotics #r-app .ra26 .ra26-link{display:inline-block!important;min-height:32px;padding:5px 0!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:var(--ra-mint)!important;-webkit-text-fill-color:var(--ra-mint)!important;font:650 15px/1.3 Inter,system-ui,sans-serif!important;text-decoration:underline;cursor:pointer}
+.ra26-forgot{justify-self:end;margin-top:-10px!important}
+.ra26-switch{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:20px;font-size:15px;color:var(--ra-ink)}
+html body.dw-robotics #r-app .ra26 .ra26-legal{font-size:13px;line-height:1.55;color:var(--ra-muted)!important;text-align:center;margin:22px 0 0!important}
+.ra26-legal a{color:var(--ra-ink)!important;text-decoration:underline}
+html body.dw-robotics #r-app .ra26 .ra26-status{margin:12px 0 0!important;padding:10px!important;border:1px solid var(--ra-line);border-radius:8px;color:var(--ra-mint)!important;line-height:1.5;min-height:0!important;overflow-wrap:anywhere}
+html body.dw-robotics #r-app .ra26 .ra26-status:empty{display:none!important}
+html body.dw-robotics #r-app .ra26 .ra26-status.r-error{color:#ffb4b4!important}
+html body.dw-robotics #r-app .ra26 .ra26-back{align-self:flex-end;width:44px;min-height:44px;height:44px;border-radius:50%!important;padding:0;font-size:24px!important;margin:0 0 max(16px,env(safe-area-inset-bottom))!important}
+html body.dw-robotics #r-app .ra26 :is(button,a,input,select,summary):focus-visible{outline:2px solid var(--ra-mint)!important;outline-offset:3px!important}
+.ra26 button:disabled{opacity:.6;cursor:wait}
+@media(max-width:760px){
+ html body.dw-robotics #r-app>.ra26{padding:env(safe-area-inset-top,0px) 16px 0;min-height:100dvh}
+ .ra26::before{background-size:auto 50%}
+ html body.dw-robotics #r-app .ra26 .ra26-head{min-height:68px;padding:10px 4px;gap:8px}
+ html body.dw-robotics #r-app .ra26 .r-brand{font-size:20px!important;gap:8px}
+ .ra26 .r-brand img{width:32px!important;height:32px!important}
+ .ra26-nav{display:none}
+ .ra26-menu{display:block}
+ html body.dw-robotics #r-app .ra26 .ra26-menu-trigger{width:44px;height:44px;min-height:44px;padding:0;font-size:22px!important;list-style:none}
+ .ra26-menu-trigger::-webkit-details-marker{display:none}
+ .ra26-menu-body{position:absolute;inset-inline-end:0;top:52px;z-index:3;display:grid;gap:8px;width:min(240px,80vw);padding:12px;border:1px solid var(--ra-line);border-radius:12px;background:#0c2638}
+ html body.dw-robotics #r-app .ra26 .ra26-main{display:flex;align-items:center;justify-content:center;flex:1;padding:32px 0;min-width:0}
+ .ra26-copy{display:none!important}
+ html body.dw-robotics #r-app .ra26 .ra26-card{padding:24px 20px;border-radius:20px;max-width:440px}
+ html body.dw-robotics #r-app .ra26 h2{font-size:clamp(25px,6.5vw,33px)!important}
+ html body.dw-robotics #r-app .ra26 .ra26-subtitle{font-size:15px;margin-bottom:22px!important}
+ .ra26-form,.ra26-fields{gap:18px}
+ .ra26-divider{margin:19px 0}
+ .ra26-switch{font-size:14px}
+ html body.dw-robotics #r-app .ra26 .ra26-legal{margin-top:18px!important}
+}
+@media(max-width:350px){html body.dw-robotics #r-app>.ra26{padding-inline:10px}html body.dw-robotics #r-app .ra26 .ra26-card{padding:20px 14px}html body.dw-robotics #r-app .ra26 .r-brand{font-size:17px!important}}
