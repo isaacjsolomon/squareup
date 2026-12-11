@@ -48,6 +48,7 @@ export function prepare({root,output,key}){
     for(const f of ['index.html','robotics/app.js','functions/api/[[path]].js']){
       if(!fs.readFileSync(path.join(output,f),'utf8').includes(DEV_REF))throw Error('Missing development project reference in '+f);
     }
+    fs.appendFileSync(path.join(output,'_headers'),'\n/*\n  X-Robots-Tag: noindex, nofollow\n');
     fs.writeFileSync(path.join(output,'doweo-build-environment.json'),JSON.stringify({environment:'development',supabaseProject:DEV_REF},null,2));
     return {files:files.length,changed};
   }catch(err){fs.rmSync(output,{recursive:true,force:true});throw err;}
