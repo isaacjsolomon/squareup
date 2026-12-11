@@ -1551,13 +1551,25 @@ function roboticsAppearance(){
 function settingsPreferences(){return languageCard()}
 function settingsCustomization(){
  const grid=e('div',undefined,'r-as-two r-customization-grid');
- const theme=settingsSection('Appearance','Choose a light or dark workspace.','settings');theme.append(themeSetting());
- const accent=settingsSection('Accent color','Personalize buttons, selected items, and highlights.','settings'),slot=e('div',undefined,'r-customization-accent');slot.dataset.dwAccentSlot='';accent.append(slot);
- const background=settingsSection('Background','Choose your workspace wallpaper.','events');background.classList.add('r-customization-background');
- const current=roboticsBg(),preview=e('div',undefined,'r-customization-preview');preview.style.backgroundImage=current?.preview||current?.css||'linear-gradient(135deg,#0A1B2E,#173750)';
- const actions=e('div',undefined,'r-customization-background-actions'),copy=e('div');copy.append(e('strong',t(current?.label||'Default')),e('small',t('Current background')));
- const reset=b('Restore default',()=>{try{localStorage.setItem(roboticsBgKey(),'');paintBackground();render()}catch(err){msg(err.message,true)}});
- actions.append(copy,b('Change background',openBackgroundPicker,true),reset);background.append(preview,actions,backgroundCredits(current));grid.append(theme,accent,background);return grid
+ const theme=settingsSection('Theme','Choose how DoWeo looks in your workspace.','settings');theme.classList.add('r-customization-theme');
+ const controls=themeSetting();for(const button of controls.querySelectorAll('button')){const label=button.lastChild;label.textContent=t(label.textContent.includes('Light')?'Light':'Dark');const check=e('span','✓','r-customization-check');check.setAttribute('aria-hidden','true');button.append(check)}theme.append(controls);
+ const accent=settingsSection('Accent color','Personalize buttons, highlights, and interactive elements.','settings'),slot=e('div',undefined,'r-customization-accent');accent.classList.add('r-customization-colors');slot.dataset.dwAccentSlot='';accent.append(slot);
+ const background=settingsSection('Background','Set a workspace background to give your space a distinct look and feel.','events');background.classList.add('r-customization-background');
+ const layout=e('div',undefined,'r-customization-background-layout'),info=e('div',undefined,'r-customization-background-info');info.append(background.firstChild);
+ const current=roboticsBg(),preview=e('div',undefined,'r-customization-preview'),image=current?.preview||current?.css||'linear-gradient(135deg,#0A1B2E,#173750)';preview.style.backgroundImage=image;preview.setAttribute('role','img');preview.setAttribute('aria-label',t(current?.label||'Default')+' '+t('background'));
+ const actions=e('div',undefined,'r-customization-background-actions');
+ function choose(id){try{localStorage.setItem(roboticsBgKey(),id);paintBackground();render()}catch(err){msg(err.message,true)}}
+ const change=b('Change background',openBackgroundPicker,true);change.prepend(icon('events'));const reset=b('Restore default',()=>choose(''));reset.prepend(icon('settings'));actions.append(change,reset);info.append(actions,backgroundCredits(current));
+ const sample=e('div',undefined,'r-customization-sample'),sampleHead=e('div',undefined,'r-customization-sample-heading');sampleHead.append(e('strong',t('Workspace preview')),e('small',t('See how your theme, accent, and background look together.')));sample.append(sampleHead);
+ const mini=e('div',undefined,'r-customization-mini');mini.style.backgroundImage=image;mini.setAttribute('aria-hidden','true');
+ const rail=e('div',undefined,'r-customization-mini-rail'),brandRow=e('div',undefined,'r-customization-mini-brand'),logo=e('img');logo.src='/robotics/brand.svg?v=2';logo.alt='';brandRow.append(logo,e('span','DoWeo'));rail.append(brandRow);
+ for(let i=0;i<5;i++)rail.append(e('i',undefined,i===2?'r-mini-selected':''));
+ const body=e('div',undefined,'r-customization-mini-body'),header=e('i',undefined,'r-mini-heading'),stats=e('div',undefined,'r-mini-stats'),cards=e('div',undefined,'r-mini-cards');for(let i=0;i<3;i++)stats.append(e('i'));for(let i=0;i<2;i++)cards.append(e('i'));body.append(header,stats,cards);mini.append(rail,body);sample.append(mini);
+ layout.append(info,preview,sample);background.append(layout);
+ const presets=e('div',undefined,'r-customization-presets');presets.setAttribute('role','group');presets.setAttribute('aria-label',t('Quick backgrounds'));
+ const catalog=roboticsBackgrounds(),currentId=roboticsBgId(),ids=[currentId,'midnightOcean','snowyPeaks','forestCanopy','auroraBorealis','desertDunesScenic','cottonCandySky'];
+ for(const id of [...new Set(ids)].slice(0,6)){const item=id?catalog.find(x=>x.id===id)||roboticsBg(id):{...defaultRoboticsBackdrop(),id:''};if(!item)continue;const tile=backgroundTile({...item,id},currentId,id=>choose(id));tile.title=t(item.label);tile.setAttribute('aria-label',t(item.label));tile.append(e('span','✓','r-customization-check'));presets.append(tile)}
+ background.append(presets);grid.append(theme,accent,background);return grid
 }
 function settingsNotifications(){
  const c=settingsSection('Notification preferences','Preferences sync across devices.','approvals'),list=e('div',undefined,'r-as-notifications'),status=e('p',t('loading'),'r-as-muted');status.setAttribute('role','status');c.append(list,status);
@@ -1579,7 +1591,7 @@ function settingsPrivacy(){
  c.append(b('Notification preferences',()=>selectSettingsTab('notifications')));return settingsFold('Privacy','Review how your information is used and shared.','privacy-lock',c)
 }
 function renderSettings(main){
- const title=e('div',undefined,'r-as-heading');title.append(e('h1',t('Account Settings')),e('p',t('Manage your profile, payments, privacy, and account preferences.')));main.append(title);settingsTabs(main);
+ const title=e('div',undefined,'r-as-heading');if(settingsTab==='customization'){main.classList.add('r-customization-page');const mark=e('span',undefined,'r-customization-heading-icon'),copy=e('div');mark.append(icon('settings'));copy.append(e('h1',t('Customize Workspace')),e('p',t('Make DoWeo Robotics feel like yours. Choose a theme, accent color, and background for your workspace.')));title.append(mark,copy)}else title.append(e('h1',t('Account Settings')),e('p',t('Manage your profile, payments, privacy, and account preferences.')));main.append(title);settingsTabs(main);
  const panel=e('div',undefined,'r-as-content');panel.id='r-settings-content';panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby','r-settings-tab-'+settingsTab);main.append(panel);
  const p=profile||{};
  if(settingsTab==='profile'){
