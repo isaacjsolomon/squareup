@@ -1606,13 +1606,13 @@ function renderSettings(main){
   const bio=field(form,'Bio',Object.assign(e('textarea'),{name:'bio',maxLength:180,value:p.bio||'',placeholder:t('A little about you (optional)')}),true),counter=e('small',bio.value.length+' / 180','r-as-counter');bio.parentElement.append(counter);bio.oninput=()=>counter.textContent=bio.value.length+' / 180';field(form,'Email',input('email','email',{readOnly:true,value:session.user.email||''}),true);
   const save=b('Save Changes',()=>{},true);save.classList.add('r-as-save');save.type='submit';save.setAttribute('form',form.id);save.disabled=!profile;const footer=e('div',undefined,'r-profile-save-v2');footer.append(e('small',t('Profile changes apply to your DoWeo account.')),save);form.append(footer);form.onsubmit=ev=>{ev.preventDefault();task(async()=>{const body={displayName:name.value,bio:bio.value};if(username.value.trim())body.username=username.value.trim();await api('profile','PATCH',body);await loadProfile();msg(t('Save'))})};
   if(profile)personal.append(form);else personal.append(e('p',t('loading')),b('refresh',loadProfile));
-  const teamCard=settingsTeamCard(),prefs=settingsPreferences(),mode=modeCard();mode.classList.add('r-as-mode','r-as-panel');const modeHeading=settingsSection('DoWeo Experience','Choose which versions of DoWeo you use.','settings').firstChild;mode.firstChild.replaceWith(modeHeading);mode.classList.add('r-as-full');
-  const primary=e('div',undefined,'r-profile-column-v2'),secondary=e('div',undefined,'r-profile-column-v2 r-profile-secondary-v2');const payment=paymentSummary(p);payment.classList.add('r-profile-payment-v2');teamCard.classList.add('r-profile-team-v2');prefs.classList.add('r-profile-language-v2');primary.append(personal,prefs,mode,settingsPrivacy());secondary.append(teamCard,payment);grid.append(primary,secondary);panel.append(grid)
+  const teamCard=settingsTeamCard();teamCard.classList.add('r-profile-team-v2');
+  const primary=e('div',undefined,'r-profile-column-v2'),secondary=e('div',undefined,'r-profile-column-v2 r-profile-secondary-v2');primary.append(personal);secondary.append(teamCard);grid.append(primary,secondary);panel.append(grid)
  }else if(settingsTab==='payments'){
   const grid=e('div',undefined,'r-as-two');grid.append(settingsPaymentForm(p),paymentSummary(p));panel.append(grid)
  }else if(settingsTab==='notifications'){panel.append(settingsNotifications())}
  else if(settingsTab==='customization'){panel.append(settingsCustomization())}
- else {panel.append(settingsAccount(),languageCard(),settingsPrivacy())}
+ else {const mode=modeCard();mode.classList.add('r-as-mode','r-as-panel');mode.firstChild.replaceWith(settingsSection('DoWeo Experience','Choose which versions of DoWeo you use.','settings').firstChild);panel.append(settingsAccount(),languageCard(),mode,settingsPrivacy())}
 }
 
 /* Shared team schedules: outreach categories are stored in a namespaced description prefix. */

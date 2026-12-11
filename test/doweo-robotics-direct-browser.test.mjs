@@ -474,11 +474,18 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    if(viewport.width>760){
      const geometry=await page.locator('.r-as-tabs').evaluate(el=>{const outer=el.getBoundingClientRect();return [...el.querySelectorAll('[role=tab]')].map(n=>{const r=n.getBoundingClientRect();return {left:r.left-outer.left,right:outer.right-r.right,width:r.width,display:getComputedStyle(n).display}})});
      assert.ok(geometry.every(r=>r.left>=-1&&r.right>=-1&&r.width>0&&r.display!=='none'),'All five settings tabs fit within the desktop tab bar');
+     assert.ok(Math.max(...geometry.map(r=>r.width))-Math.min(...geometry.map(r=>r.width))<=2,'Settings tabs have equal widths');
+     assert.ok(geometry[0].left<=8&&geometry.at(-1).right<=8&&geometry.slice(1).every((r,i)=>r.left-geometry[i].left-geometry[i].width<=8),'Settings tabs fill the bar with small gaps');
    }
    await page.getByRole('tab',{name:'Payments',exact:true}).click();
    await page.getByRole('heading',{name:'Payment Accounts',exact:true}).waitFor();
    await page.getByRole('tab',{name:'Profile',exact:true}).click();
    await page.locator('.r-profile-personal-v2').waitFor();
+   assert.equal(await page.locator('.r-profile-layout-v2 .r-as-panel').count(),2);
+   await page.locator('.r-profile-team-v2').waitFor();
+   await page.getByRole('tab',{name:'Account',exact:true}).click();
+   await page.getByRole('heading',{name:'DoWeo Experience',exact:true}).waitFor();
+   await page.getByRole('tab',{name:'Profile',exact:true}).click();
    if(viewport.width<760){
     const appearance=page.locator('.r-mobile-appearance');
     await appearance.getByRole('button',{name:/Dark theme/}).click();
