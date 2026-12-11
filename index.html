@@ -5,13 +5,9 @@
 (function(){
  const params=new URLSearchParams(location.search);
  if(params.get('roboticsChat')!=='1')return;
- if(params.get('roboticsEmbed')==='1'&&window.parent!==window){
-  try{if(window.parent.location.origin===location.origin&&window.parent.location.pathname.startsWith('/robotics/')){document.documentElement.classList.add('dw-robotics-chat-embedded');return}}catch{}
- }
- if(window.top===window&&matchMedia('(min-width:901px)').matches){
-  const url=new URL('/robotics/',location.origin);
-  for(const key of ['team','member'])if(params.has(key))url.searchParams.set(key,params.get(key));
-  url.hash='chat';location.replace(url.href);
+ // Legacy chat URLs remain usable without redirecting into an older client.
+ if(params.get('roboticsEmbed')==='1'&&window.self!==window.top){
+  document.documentElement.classList.add('dw-robotics-chat-embedded');
  }
 })();
 </script>
