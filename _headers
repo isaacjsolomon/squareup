@@ -1,9 +1,9 @@
 /
-  Cache-Control: no-cache, max-age=0, must-revalidate
+  Cache-Control: no-cache, max-age=0, must-revalidate, no-transform
 /index.html
-  Cache-Control: no-cache, max-age=0, must-revalidate
+  Cache-Control: no-cache, max-age=0, must-revalidate, no-transform
 /doweo-reference-home.css
-  Cache-Control: no-cache, max-age=0, must-revalidate
+  Cache-Control: no-cache, max-age=0, must-revalidate, no-transform
 /robotics
   Cache-Control: no-store, no-transform
 /robotics/
@@ -14,3 +14,10 @@
   Cache-Control: no-cache, max-age=0, must-revalidate, no-transform
 /robotics/*.css
   Cache-Control: no-cache, max-age=0, must-revalidate, no-transform
+
+/doweo-i18n.js
+  Cache-Control: no-cache, max-age=0, must-revalidate, no-transform
+/styles.css
+  Cache-Control: no-cache, max-age=0, must-revalidate, no-transform
+/release.json
+  Cache-Control: no-store, no-transform

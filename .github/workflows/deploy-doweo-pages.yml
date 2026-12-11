@@ -67,14 +67,18 @@ jobs:
           cp beta/index.html .pages-output/beta.html
           python3 - <<'PY'
           from pathlib import Path
-          import os,re
+          import os,re,json
           p=Path('.pages-output/index.html')
           h=p.read_text()
           assert 'dw-personal-rebuild-foundation' in h
           assert Path('.pages-output/doweo-personal-design.css').is_file()
           h=h.replace('doweo-personal-design.css?v=20261208-stage3-v1','doweo-personal-design.css?v='+os.environ['RELEASE_SHA'])
           h=re.sub(r'<meta name="doweo-release" content="[^"]+">','',h)
-          h=h.replace('</head>','<meta name="doweo-release" content="'+os.environ['RELEASE_SHA']+'"></head>',1)
+          release=os.environ['RELEASE_SHA']
+          h=h.replace('<head>','<head>\n<meta name="doweo-release" content="'+release+'">',1)
+          assert h.count('<meta name="doweo-release"') == 1
+          h=re.sub(r'((?:src|href)=["\']/?(?:styles[.]css|doweo-i18n[.]js|doweo-personal-design[.]css|doweo-workspace-lab[.]js))([?]v=[^"\']+)?(?=["\'])',lambda m:m[1]+'?v='+release,h)
+          Path('.pages-output/release.json').write_text(json.dumps({'release':release,'settings':'personal-settings-account-grid-20261211-v5'}))
           h=re.sub(r'doweo-interactions[.]js[?]v=[^" ]+', 'doweo-interactions.js?v='+os.environ['RELEASE_SHA'], h)
           h=re.sub(r'beta-feedback[.]js[?]v=[^" ]+', 'beta-feedback.js?v='+os.environ['RELEASE_SHA'], h)
           h=re.sub(r'doweo-reference-home[.]js[?]v=[^" ]+', 'doweo-reference-home.js?v='+os.environ['RELEASE_SHA'], h)
@@ -84,6 +88,7 @@ jobs:
           node --check .pages-output/doweo-interactions.js
           node --check .pages-output/doweo-reference-home.js
           node --check .pages-output/doweo-workspace-lab.js
+          node --check .pages-output/doweo-i18n.js
           node --check .pages-output/doweo-global-search.js
           node scripts/verify-pages-assets.mjs .pages-output
       - name: Check shared design stylesheet
@@ -112,6 +117,7 @@ jobs:
           node --test test/doweo-robotics-operations.test.mjs test/doweo-robotics-graphic-ai.test.mjs test/doweo-ftc-geography.test.mjs
           node --test test/polls-api.test.mjs test/recent-expense-api.test.mjs test/tracker-loading-performance.test.mjs
           node --test test/doweo-universal-search-quality.test.mjs
+          node --test test/doweo-account-layout-translation.test.mjs test/settings-language-location.test.mjs
           node scripts/verify-backdrop-presets.mjs .pages-output
           grep -Fq 'dw-overview-grid-alignment' .pages-output/index.html
           grep -Fq 'dw-fullscreen-loader-v2' .pages-output/index.html
@@ -139,7 +145,7 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy .pages-output --project-name=doweo --branch=main
+          command: pages deploy .pages-output --project-name=doweo --branch=main --commit-hash=${{ env.RELEASE_SHA }}
       - name: Deploy identical build to DoWeo tester
         if: steps.release.outputs.skip != 'true'
         id: tester
@@ -147,7 +153,7 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy .pages-output --project-name=doweo --branch=personal-ui-rebuild
+          command: pages deploy .pages-output --project-name=doweo --branch=personal-ui-rebuild --commit-hash=${{ env.RELEASE_SHA }}
       - name: Synchronize tester source after production deployment
         if: github.ref_name == 'main' && steps.release.outputs.skip != 'true'
         run: |
@@ -177,8 +183,18 @@ jobs:
               fi
               sleep 5
             done
-            if [ "$verified" != 1 ]; then echo "::error::Release marker not served by $url"; failures=1; continue; fi
-            for asset in doweo-personal-design.css doweo-editorial-cleanup.css doweo-interactions.js doweo-reference-home.js styles.css robotics/app.js robotics/app.css robotics/dark-theme.css; do
+            if [ "$verified" != 1 ]; then
+              echo "::error::Release marker not served by $url"
+              curl -sS --max-time 20 -D /tmp/release-headers "$url/release.json?v=$RELEASE_SHA" -o /tmp/release-body || true
+              grep -Ei '^(HTTP/|content-type:|cache-control:|cf-cache-status:|location:)' /tmp/release-headers || true
+              python3 -c 'from pathlib import Path; import re; s=Path("/tmp/prod.html").read_text(errors="replace") if Path("/tmp/prod.html").exists() else ""; print("Served release marker:",re.findall(r"<meta[^>]*doweo-release[^>]*>",s)[:3],"settings v5:", "personal-settings-account-grid-20261211-v5" in s, "bytes:",len(s))'
+              failures=1
+              continue
+            fi
+            curl -fsSL --max-time 20 "$url/release.json?v=$RELEASE_SHA" -o /tmp/release-body
+            cmp -s /tmp/release-body .pages-output/release.json || { echo "::error::Release manifest mismatch at $url"; failures=1; }
+            grep -Fq 'personal-settings-account-grid-20261211-v5' /tmp/prod.html || { echo "::error::Settings fix missing at $url"; failures=1; }
+            for asset in doweo-i18n.js doweo-personal-design.css doweo-editorial-cleanup.css doweo-interactions.js doweo-reference-home.js styles.css robotics/app.js robotics/app.css robotics/dark-theme.css; do
               if ! curl -fsSL --max-time 20 "$url/$asset?v=$RELEASE_SHA" -o /tmp/prod.asset || ! cmp -s /tmp/prod.asset ".pages-output/$asset"; then echo "::error::Asset mismatch: $url/$asset"; failures=1; fi
             done
             if ! curl -fsSL --max-time 20 "$url/robotics/?v=$RELEASE_SHA" -o /tmp/robotics.html || ! cmp -s /tmp/robotics.html .pages-output/robotics/index.html; then echo "::error::Robotics HTML mismatch at $url"; failures=1; fi

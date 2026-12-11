@@ -8051,24 +8051,9 @@ body.sq-bills-open #sq-bills-page > .sq-bills-workspace-tabs {
 
 /* Original style 216/276: dw-settings-account-language-layout — preserved cascade order. */
 
-#settings-content-account > .settings-tab-grid{
-  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:22px!important;align-items:start!important;
-}
-#settings-content-account > .settings-tab-grid > div:first-child{
-  grid-column:1!important;grid-row:1!important;
-}
-#settings-content-account > .settings-tab-grid > div:nth-child(2){
-  grid-column:1!important;grid-row:2!important;
-}
-#settings-content-account > .settings-tab-grid > div:nth-child(3){
-  grid-column:2!important;grid-row:1 / span 2!important;
-}
 #settings-language-panel .dw-language-preference{padding:0!important;border:0!important;background:transparent!important}
 #settings-language-panel .dw-language-preference select{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;text-overflow:ellipsis!important}
-@media(max-width:780px){
- #settings-content-account > .settings-tab-grid{grid-template-columns:minmax(0,1fr)!important}
- #settings-content-account > .settings-tab-grid > div{grid-column:1!important;grid-row:auto!important}
-}
+
 #settings-language-panel .dw-language-preference{margin:12px 0 0;}
 #settings-language-panel .dw-language-preference label{display:none;}
 
@@ -8260,20 +8245,7 @@ html.dw-a11y-targets body :is(input[type=checkbox],input[type=radio]){min-width:
 
 /* Original style 223/276: dw-account-unified-settings-css — preserved cascade order. */
 
-#settings-content-account .settings-tab-grid{align-items:start;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:24px!important}
-#settings-content-account .settings-tab-grid>.dw-account-combined{grid-column:1!important;min-width:0}
-#settings-content-account .settings-tab-grid>div:has(>#settings-accessibility-panel){grid-column:2!important;grid-row:1!important;min-width:0}
-@media(max-width:700px){#settings-content-account .settings-tab-grid{grid-template-columns:minmax(0,1fr)!important;gap:16px!important}#settings-content-account .settings-tab-grid>.dw-account-combined,#settings-content-account .settings-tab-grid>div:has(>#settings-accessibility-panel){grid-column:1!important;grid-row:auto!important}}
-
-#settings-content-account .dw-account-combined{display:flex;flex-direction:column;gap:0}
-#settings-content-account .dw-account-combined>.settings-panel{border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
-#settings-content-account .dw-account-combined>.settings-panel+.settings-panel{border-top:1px solid color-mix(in srgb, #ABC6D7 24%, transparent)!important;margin-top:22px!important;padding-top:22px!important}
-#settings-content-account .dw-account-combined #settings-language-panel{width:100%!important}
-#settings-content-account .dw-account-combined #delete-account-panel{width:100%!important}
-#settings-content-account .dw-account-combined .dw-language-preference{max-width:100%}
-#settings-content-account .dw-account-combined .settings-muted{overflow-wrap:anywhere}
-@media(max-width:700px){#settings-content-account .dw-account-combined>.settings-panel+.settings-panel{margin-top:18px!important;padding-top:18px!important}}
-
+/* Account columns are defined by the current settings markup. */
 
 /* Original style 224/276: dw-mobile-layout-shell — preserved cascade order. */
 
