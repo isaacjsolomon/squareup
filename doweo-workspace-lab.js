@@ -36,7 +36,20 @@ function mount(){
  applyAccent();applyLayout();if(!user)return;
  // Remove legacy navigation favorites without modifying saved preferences.
  for(const node of d.querySelectorAll('.dw-lab-robot-favorites,.dw-lab-favorites-mobile,.dw-lab-favorites'))node.remove();
- if(robot()){const main=d.querySelector('#r-app main[data-page=settings]');if(main&&!main.querySelector('.dw-lab-appearance')){const n=btn('Accent color',appearance);n.className='r-button dw-lab-appearance';main.prepend(n)}return}
+ if(robot()){
+  const main=d.querySelector('#r-app main[data-page=settings]');
+  if(main){
+   for(const n of main.querySelectorAll(':scope > .dw-lab-appearance'))n.remove();
+   const slot=main.querySelector('[data-dw-accent-slot]');
+   if(slot&&!slot.querySelector('.dw-lab-accent-grid')){
+    const grid=create('div','dw-lab-accent-grid'),status=create('small','dw-lab-accent-status');status.setAttribute('role','status');
+    const paint=()=>{for(const n of grid.children)n.setAttribute('aria-pressed',String(n.dataset.accent===read('accent','default')))};
+    for(const [id,[label,color]] of Object.entries(accents)){
+     const n=btn(label,()=>{if(!save('accent',id)){status.textContent='Could not save color.';return}applyAccent();paint();status.textContent='Accent saved on this device.'});n.className='r-button dw-lab-accent-option';n.dataset.accent=id;const sw=create('span','dw-lab-accent-swatch');sw.style.background=color||'#6265e9';n.prepend(sw);grid.append(n)
+    }slot.append(grid,status);paint();
+   }
+  }return
+ }
  const theme=$('settings-personal-theme');if(theme){for(const n of theme.querySelectorAll('button.settings-action'))if(n.textContent.trim()==='Manage favorites')n.remove();if(!theme.querySelector('.dw-lab-appearance')){const n=btn('Accent color',appearance);n.className='settings-action dw-lab-appearance';theme.append(n)}}
  const intro=$('dw-ref-home')?.querySelector('.dw-ref-intro');if(intro&&!intro.querySelector('.dw-lab-personal-customize')){const n=btn('Customize',customize);n.className='dw-lab-personal-customize';(intro.querySelector('.dw-ref-balance-status')||intro).append(n)}
 }
