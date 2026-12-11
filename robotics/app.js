@@ -1696,31 +1696,80 @@ function renderMore(main){
 }
 
 function paintBackground(){const dark=roboticsTheme()==='dark';document.body.classList.toggle('r-theme-dark',dark);const darkSheet=document.getElementById('r-dark-theme-stylesheet');if(darkSheet)darkSheet.media=dark?'all':'not all';document.querySelector('meta[name="theme-color"]')?.setAttribute('content',dark?'#181923':'#f6f6f9');document.body.classList.remove('r-bg-ocean','r-bg-forest','r-bg-night');const item=session?roboticsBg():null;document.body.classList.toggle('r-bg-custom',!!item);document.body.classList.toggle('r-bg-selected',!!item?.css&&item.id!==DEFAULT_ROBOTICS_BACKGROUND);if(item?.id===DEFAULT_ROBOTICS_BACKGROUND)document.body.style.setProperty('--r-workspace-bg',item.css);else if(item?.css)document.body.style.setProperty('--r-workspace-bg',(dark?'linear-gradient(180deg,rgba(10,27,46,.26),rgba(10,27,46,.48)), ':'linear-gradient(180deg,rgba(245,242,235,.36),rgba(245,242,235,.56)), ')+item.css);else document.body.style.removeProperty('--r-workspace-bg')}
-function renderDesktopAuth(){app.replaceChildren();const header=e('header',undefined,'r-header'),nav=e('nav',undefined,'r-nav');nav.append(lang(),b('main',()=>location.assign('/')));header.append(brand(),nav);const main=e('main',undefined,'r-main'),hero=e('section',undefined,'r-hero'),copy=e('div');copy.append(e('div','FTC · FRC · FLL','r-eyebrow'),e('h1',t('headline')),e('p',t('intro')));const c=e('section',undefined,'r-card r-auth'),f=e('form',undefined,'r-form');c.append(e('h2',t(authView==='signup'?'Create account':authView==='reset'?'Change password':'Sign in')));let name=null,mode=null;if(authView==='signup'){name=field(f,'Display name',input('name','text',{required:true,maxLength:60}));mode=experienceChoices(f,'robotics');}const email=field(f,'Email',input('email','email',{required:true,autocomplete:'email'}));let password=null;if(authView!=='reset')password=field(f,'Password',input('password','password',{required:true,minLength:6,autocomplete:authView==='signup'?'new-password':'current-password'}));const submit=b(authView==='signup'?'Create account':authView==='reset'?'Send':'Sign in',()=>{},true);submit.type='submit';f.append(submit);const status=e('p',notice,'r-message');status.id='r-status';status.setAttribute('role','status');f.onsubmit=async ev=>{ev.preventDefault();submit.disabled=true;const done=beginLoading();try{let response;if(authView==='signup'&&!mode.value)throw Error(t('selectExperience'));if(authView==='signup')response=await sb.auth.signUp({email:email.value,password:password.value,options:{data:{full_name:name.value,doweo_experience:mode.value},emailRedirectTo:location.origin+(mode.value==='personal'?'/?setup=1':'/robotics/')}});else if(authView==='reset')response=await sb.auth.resetPasswordForEmail(email.value,{redirectTo:location.origin+'/robotics/'});else response=await sb.auth.signInWithPassword({email:email.value,password:password.value});if(response.error)throw response.error;if(authView!=='login')msg('Check your email.')}catch(err){msg(err.message,true)}finally{submit.disabled=false;done()}};c.append(f,b('Continue with Google',()=>task(async()=>{const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/robotics/'}});if(error)throw error})),b(authView==='signup'?'Sign in':'Create account',()=>{authView=authView==='signup'?'login':'signup';renderAuth()}),b(authView==='reset'?'Sign in':'Change password',()=>{authView=authView==='reset'?'login':'reset';renderAuth()}),status);hero.append(copy,c);main.append(hero);app.append(header,main)}
-let mobileAuthMode='robotics',mobileAuthWelcome=true;
-function mobileModeChoices(form,initial){
- const group=e('fieldset',undefined,'r-mobile-mode-choices r-wide'),choices=[['personal','Personal','Manage expenses and personal trackers.','members'],['robotics','Robotics','Manage your team, budget, events and projects.','teams'],['both','Both','Use Personal and Robotics together.','overview']];group.append(e('legend',t('Choose your mode')));const inputs=[];
- for(const [key,label,description,ico] of choices){const row=e('label',undefined,'r-mobile-mode-option'),control=input('experience-mode','radio',{value:key,checked:initial===key}),symbol=e('span',undefined,'r-mobile-mode-icon'),copy=e('span',undefined,'r-mobile-mode-copy');symbol.append(icon(ico));copy.append(e('strong',t(label)),e('small',t(description)));row.append(control,symbol,copy,e('span','›','r-mobile-mode-arrow'));group.append(row);inputs.push(control)}
- form.append(group);return {get value(){return inputs.find(x=>x.checked)?.value||'robotics'}}
+/* Robotics authentication: one responsive view, separate from workspace styles. */
+function renderAuth(){
+ app.replaceChildren();
+ document.documentElement.dir=['he','ar'].includes(loc())?'rtl':'ltr';
+ const signup=authView==='signup',reset=authView==='reset';
+ const root=e('div',undefined,'ra26'),head=e('header',undefined,'ra26-head'),nav=e('nav',undefined,'ra26-nav'),menu=e('details',undefined,'ra26-menu'),menuTitle=e('summary','☰','ra26-menu-trigger');
+ menuTitle.setAttribute('aria-label',t('Menu'));
+ const desktopLanguage=lang(),mobileLanguage=lang();
+ const link=(label,href,cls)=>{const a=e('a',t(label),cls);a.href=href;return a};
+ const action=(label,fn,cls='ra26-button')=>{const a=e('button',t(label),cls);a.type='button';a.onclick=fn;return a};
+ nav.append(desktopLanguage,link('Open DoWeo','/','ra26-button'));
+ const menuBody=e('div',undefined,'ra26-menu-body');menuBody.append(mobileLanguage,link('Open DoWeo','/','ra26-button'));menu.append(menuTitle,menuBody);head.append(brand(),nav,menu);
+ const main=e('main',undefined,'ra26-main'),copy=e('section',undefined,'ra26-copy'),title=e('h1');
+ title.append(e('span',t('Team finance,')),document.createElement('br'),e('span',t('built for ')),e('em',t('robotics.')));
+ copy.append(e('div','FTC · FRC · FLL','ra26-eyebrow'),title,e('p',t('Manage season budgets, shared expenses, and team members with your existing DoWeo account.')));
+ const features=e('div',undefined,'ra26-features');
+ for(const [key,label,desc] of [['budgets','Track team finances','Budgets, expenses, and reimbursements'],['members','Work with your team','Manage members, roles, and access'],['reports','Stay organized all season','Tools built for FTC, FRC, and FLL teams']]){
+  const row=e('div',undefined,'ra26-feature'),symbol=e('span',undefined,'ra26-feature-icon'),words=e('div');symbol.append(icon(key));words.append(e('strong',t(label)),e('small',t(desc)));row.append(symbol,words);features.append(row);
+ }
+ copy.append(features);
+ const card=e('section',undefined,'ra26-card'),heading=e('h2',t(signup?'Create your account':reset?'Reset your password':'Sign in')),subtitle=e('p',t(signup?'Join DoWeo Robotics to manage your team.':reset?'Enter your email to receive a password reset link.':'Welcome back to DoWeo Robotics.'),'ra26-subtitle');
+ const status=e('p',notice,'ra26-status r-message');status.id='r-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+ const switchView=view=>{authView=view;notice='';renderAuth();window.scrollTo(0,0)};
+ const back=action('←',()=>switchView('login'),'ra26-back');back.setAttribute('aria-label',t('Back to sign in'));back.title=t('Back to sign in');back.hidden=!signup&&!reset;
+ card.append(heading,subtitle);
+ const google=action('Continue with Google',()=>task(async()=>{const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/robotics/'}});if(error)throw error}),'ra26-button ra26-google');
+ const g=e('span',undefined,'ra26-google-icon');g.setAttribute('aria-hidden','true');g.innerHTML='<svg viewBox="0 0 48 48" width="24" height="24" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.24 5.48-4.76 7.18l7.73 6C44.42 38.04 46.98 31.94 46.98 24.55z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.28-3.13.78-4.59l-7.98-6.19A24 24 0 0 0 0 24c0 3.87.93 7.53 2.56 10.78z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.15 1.45-4.92 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';google.prepend(g);
+ const divider=e('div',t('or'),'ra26-divider');if(!reset)card.append(google,divider);
+ const form=e('form',undefined,'ra26-form'),credentials=e('div',undefined,'ra26-fields');
+ const email=field(credentials,'Email',input('email','email',{required:true,autocomplete:'email',placeholder:t('Enter your email'),maxLength:254}));
+ let password=null;
+ if(!reset){
+  password=field(credentials,'Password',input('password','password',{required:true,minLength:signup?6:1,autocomplete:signup?'new-password':'current-password',placeholder:t(signup?'Create a password':'Enter your password')}));
+  const holder=e('div',undefined,'ra26-password'),show=action('',()=>{const reveal=password.type==='password';password.type=reveal?'text':'password';show.setAttribute('aria-pressed',String(reveal));show.setAttribute('aria-label',t(reveal?'Hide password':'Show password'))},'ra26-eye');
+  show.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';show.setAttribute('aria-label',t('Show password'));show.setAttribute('aria-pressed','false');password.before(holder);holder.append(password,show);
+ }
+ if(!signup&&!reset)credentials.append(action('Forgot password?',()=>switchView('reset'),'ra26-link ra26-forgot'));
+ form.append(credentials);
+ let details=null,name=null,mode=null,step=1,submitting=false;
+ const submit=action(signup?'Create account':reset?'Send reset link':'Sign in',()=>{},'ra26-button ra26-primary');submit.type='submit';
+ if(signup){
+  details=e('div',undefined,'ra26-fields ra26-details');details.hidden=true;
+  name=field(details,'Display name',input('name','text',{required:true,disabled:true,maxLength:60,autocomplete:'name',placeholder:t('Enter your full name')}));
+  const modeLabel=e('label',undefined,'ra26-mode-label');mode=select('experience',[['robotics','Robotics'],['personal','Personal'],['both','Both']]);mode.value='robotics';modeLabel.append(e('span',t('Choose your mode')),mode);details.append(modeLabel);
+  form.append(details);
+ }
+ const switchRow=e('div',undefined,'ra26-switch');switchRow.append(e('span',t(signup||reset?'Already have an account?':'New to DoWeo?')),action(signup||reset?'Sign in':'Create account',()=>switchView(signup||reset?'login':'signup'),'ra26-link'));
+ const legal=e('p',undefined,'ra26-legal');legal.append(document.createTextNode(t('By creating an account, you agree to DoWeo’s')+' '),link('Terms of Service','/terms/'),document.createTextNode(' '+t('and')+' '),link('Privacy Policy','/privacy/'),document.createTextNode('.'));
+ function setStep(next){
+  step=next;const more=step===2;credentials.hidden=more;details.hidden=!more;name.disabled=!more;google.hidden=more;divider.hidden=more;switchRow.hidden=more;
+  heading.textContent=t(more?'Finish setting up your account':'Create your account');subtitle.textContent=t(more?'Choose your display name and how you want to use DoWeo.':'Join DoWeo Robotics to manage your team.');
+  submit.textContent=t('Create account');back.onclick=more?()=>{msg('');setStep(1);email.focus()}:()=>switchView('login');
+  back.setAttribute('aria-label',t(more?'Back to account details':'Back to sign in'));back.title=back.getAttribute('aria-label');
+  if(more)name.focus();
+ }
+ form.append(submit);
+ form.onsubmit=async ev=>{
+  ev.preventDefault();if(submitting)return;
+  if(signup&&step===1){if(!form.reportValidity())return;msg('');setStep(2);return}
+  if(!form.reportValidity())return;
+  submitting=true;submit.disabled=true;google.disabled=true;back.disabled=true;
+  const done=beginLoading();
+  try{
+   let response;
+   if(signup){if(!name.value.trim())throw Error(t('Enter your display name.'));response=await sb.auth.signUp({email:email.value,password:password.value,options:{data:{full_name:name.value.trim(),doweo_experience:mode.value},emailRedirectTo:location.origin+(mode.value==='personal'?'/?setup=1':'/robotics/')}})}
+   else if(reset)response=await sb.auth.resetPasswordForEmail(email.value,{redirectTo:location.origin+'/robotics/'});
+   else response=await sb.auth.signInWithPassword({email:email.value,password:password.value});
+   if(response.error)throw response.error;
+   if(signup||reset){if(password)password.value='';if(!response.data?.session){authView='login';notice=t('Check your email.');renderAuth()}}
+  }catch(err){msg(err.message,true)}finally{submitting=false;submit.disabled=false;google.disabled=false;back.disabled=false;done()}
+ };
+ card.append(form,switchRow);if(signup)card.append(legal);card.append(status);
+ main.append(copy,card);root.append(head,main,back);app.append(root);
 }
-function renderAuth(){if(!matchMedia('(max-width:760px)').matches){renderDesktopAuth();return}renderMobileAuth()}
-function renderMobileAuth(){
- app.replaceChildren();const main=e('main',undefined,'r-mobile-auth'),head=e('header',undefined,'r-mobile-auth-head'),card=e('section',undefined,'r-mobile-auth-card'),status=e('p',notice,'r-message');status.id='r-status';status.setAttribute('role','status');
- const switchView=view=>{authView=view;mobileAuthWelcome=false;notice='';renderAuth();scrollTo(0,0)};
- if(!mobileAuthWelcome){const back=b('‹',()=>{mobileAuthWelcome=true;notice='';renderAuth()});back.className='r-button r-mobile-auth-back';back.setAttribute('aria-label','Back');head.append(back)}
- head.append(brand());main.append(head,card);
- if(mobileAuthWelcome){card.append(e('h1',t('Welcome to DoWeo Robotics')),e('p',t('Manage team budgets, sponsors and tasks.')));const art=e('div',undefined,'r-mobile-auth-wave');art.setAttribute('aria-hidden','true');card.append(art);const f=e('div',undefined,'r-mobile-auth-mode');const mode=mobileModeChoices(f,mobileAuthMode);card.append(f,b('Continue',()=>{mobileAuthMode=mode.value;switchView('signup')},true),b('Already have an account? Sign in',()=>{mobileAuthMode=mode.value;switchView('login')}),status);app.append(main);return}
- const signup=authView==='signup',reset=authView==='reset';card.append(e('h1',t(signup?'Create Account':reset?'Reset password':'Sign In')),e('p',t(signup?'Set up your DoWeo account to get started.':reset?'Enter your email to receive a password reset link.':'Welcome back! Sign in to your DoWeo account.')));
- const form=e('form',undefined,'r-form r-mobile-auth-form');let name=null,mode=null;if(signup){name=field(form,'Display name',input('name','text',{required:true,maxLength:60,autocomplete:'name',placeholder:'Enter your full name'}),true)}
- const email=field(form,'Email',input('email','email',{required:true,autocomplete:'email',placeholder:'Enter your email'}),true);let password=null;
- if(!reset){password=field(form,'Password',input('password','password',{required:true,minLength:6,autocomplete:signup?'new-password':'current-password',placeholder:signup?'Create a password':'Enter your password'}),true);const holder=e('div',undefined,'r-mobile-password');password.before(holder);const show=b('Show',()=>{const reveal=password.type==='password';password.type=reveal?'text':'password';show.textContent=t(reveal?'Hide':'Show');show.setAttribute('aria-pressed',String(reveal))});show.setAttribute('aria-label','Toggle password visibility');holder.append(password,show);if(!signup){const forgot=b('Forgot password?',()=>switchView('reset'));forgot.classList.add('r-mobile-auth-link');form.append(forgot)}}
- if(signup){const selected=e('div',undefined,'r-mobile-auth-selection');selected.append(e('span',t('Experience')),e('strong',t(mobileAuthMode==='both'?'Both':mobileAuthMode==='personal'?'Personal':'Robotics')),b('Change',()=>{mobileAuthWelcome=true;renderAuth()}));form.append(selected);mode={value:mobileAuthMode}}
- const submit=b(signup?'Create Account':reset?'Send reset link':'Continue',()=>{},true);submit.type='submit';form.append(submit);form.onsubmit=async ev=>{ev.preventDefault();submit.disabled=true;const done=beginLoading();try{let response;if(signup)response=await sb.auth.signUp({email:email.value,password:password.value,options:{data:{full_name:name.value,doweo_experience:mode.value},emailRedirectTo:location.origin+(mode.value==='personal'?'/?setup=1':'/robotics/')}});else if(reset)response=await sb.auth.resetPasswordForEmail(email.value,{redirectTo:location.origin+'/robotics/'});else response=await sb.auth.signInWithPassword({email:email.value,password:password.value});if(response.error)throw response.error;if(signup||reset)msg('Check your email.')}catch(err){msg(err.message,true)}finally{submit.disabled=false;done()}};
- card.append(form);
- if(!reset){const divider=e('div',t('Or sign in with'),'r-mobile-auth-divider'),google=b('Continue with Google',()=>task(async()=>{const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/robotics/'}});if(error)throw error}));google.classList.add('r-mobile-google');const g=e('span','G','r-mobile-google-mark');g.setAttribute('aria-hidden','true');google.prepend(g);card.append(divider,google)}
- card.append(b(signup||reset?'Already have an account? Sign in':'Don’t have an account? Create account',()=>switchView(signup||reset?'login':'signup')),status);const foot=e('div',undefined,'r-mobile-auth-foot');foot.append(lang(),b('main',()=>location.assign('/')));main.append(foot);app.append(main)
-}
-
 async function recovery(){const {d,f}=modal('Change password');const password=field(f,'Password',input('password','password',{required:true,minLength:8}),true);formActions(f,d,async()=>{const {error}=await sb.auth.updateUser({password:password.value});if(error)throw error;msg('Password updated.')})}
 async function onSession(next){const old=session?.user?.id,oldMode=preferred();session=next;paintBackground();if(old===next?.user?.id&&old){if(oldMode!==preferred()&&page!=='settings'&&!app.querySelector('.dw-mode-choices'))render();return;}if(dialog?.open)dialog.close();if(old&&old!==next?.user?.id){history.replaceState({...history.state,dwRoboticsDepth:0},'',location.href);signalBackHistory()}seq++;publicProfileTeamId='';publicProfileEditing=false;scheduleRequest++;scheduleRows=[];scheduleTeam=null;scheduleError='';resetSponsors();settingsTab='profile';sponsorScope=[];sponsorTab='summary';team=null;teams=[];records=[];permissions=null;profile=null;chatRows=[];notice='';roboticsNotificationCount=0;roboticsNotificationUser='';roboticsNotificationSeq++;if(!next){renderAuth();return}if(authView==='signup'&&preferred()==='personal'&&!inviteToken){location.replace('/?setup=1');return}app.replaceChildren();loadingNode.classList.add('r-loading-startup');const done=beginLoading(true);try{let join=inviteToken;try{if(join)sessionStorage.setItem('doweo-robotics-invite',join);else join=sessionStorage.getItem('doweo-robotics-invite')}catch(_){}if(join){try{const joined=await api('join/'+encodeURIComponent(join),'POST',{});sessionStorage.removeItem('doweo-robotics-invite');if(joined?.id)localStorage.setItem(teamKey(),joined.id)}catch(err){msg(err.message,true)}}const created=Date.parse(next.user.created_at||'');if(!next.user.user_metadata?.doweo_experience&&next.user.app_metadata?.provider==='google'&&Date.now()-created>=0&&Date.now()-created<86400000&&!location.hash.includes('type=recovery')){chooseFirstExperience();return}await load();void refreshNotificationBadge()}catch(err){render();msg(err.message,true)}finally{done()}}
 if(inviteToken)try{sessionStorage.setItem('doweo-robotics-invite',inviteToken)}catch(_){}
