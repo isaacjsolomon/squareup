@@ -1,6 +1,24 @@
 <!DOCTYPE html>
 <html lang="en" class="sq-auth-loading">
 <head>
+<style id="dw-account-avatar-fix-v1">
+@layer dwAccountAvatarFix {
+html body:not(.dw-robotics) :is(#dw-all-top-tools [data-dw-all-tool="account"],#dw-ref-toolbar [data-ref-tool="account"],#dw-mc-mobile-account)[data-dw-avatar-initials]{
+ display:grid!important;place-items:center!important;position:relative!important;box-sizing:border-box!important;width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;flex:0 0 42px!important;padding:0!important;overflow:hidden!important;border-radius:50%!important;border:1.5px solid var(--mc-link,#a8aaff)!important;background-color:var(--mc-raised,#292a36)!important;background-image:var(--dw-account-photo,none)!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;color:var(--mc-ink,#eeedf5)!important;opacity:1!important;line-height:1!important;box-shadow:none!important;
+}
+html body:not(.dw-robotics) :is(#dw-all-top-tools [data-dw-all-tool="account"],#dw-ref-toolbar [data-ref-tool="account"],#dw-mc-mobile-account)[data-dw-avatar-initials]::after{
+ content:attr(data-dw-avatar-initials)!important;display:grid!important;place-items:center!important;position:static!important;inset:auto!important;transform:none!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important;border:0!important;background:none!important;font-family:inherit!important;font-size:15px!important;font-weight:750!important;letter-spacing:.02em!important;color:var(--mc-ink,#eeedf5)!important;-webkit-text-fill-color:currentColor!important;visibility:visible!important;opacity:1!important;line-height:1!important;pointer-events:none!important;
+}
+html body:not(.dw-robotics) :is(#dw-all-top-tools [data-dw-all-tool="account"],#dw-ref-toolbar [data-ref-tool="account"],#dw-mc-mobile-account)[data-dw-avatar-photo]::after{content:""!important}
+html body:not(.dw-robotics) :is(#dw-all-top-tools [data-dw-all-tool="account"],#dw-ref-toolbar [data-ref-tool="account"],#dw-mc-mobile-account)[data-dw-avatar-initials] > :is(.dw-all-avatar-text,.dw-ref-avatar-label,img){display:none!important}
+html body:not(.dw-robotics) :is(#dw-all-top-tools [data-dw-all-tool="account"],#dw-ref-toolbar [data-ref-tool="account"],#dw-mc-mobile-account)[data-dw-avatar-initials]::before{content:none!important}
+html body:not(.dw-robotics) :is(#dw-all-top-tools [data-dw-all-tool="account"],#dw-ref-toolbar [data-ref-tool="account"],#dw-mc-mobile-account)[data-dw-avatar-initials]:focus-visible{outline:2px solid var(--mc-link,#a8aaff)!important;outline-offset:3px!important}
+@media(min-width:901px){html body:not(.dw-robotics) :is(#dw-all-top-tools,#dw-ref-toolbar){gap:10px!important;align-items:center!important}
+html body:not(.dw-robotics) :is(#dw-all-top-tools [data-dw-all-tool="notifications"],#dw-ref-toolbar [data-ref-tool="notifications"]){flex:0 0 36px!important;width:36px!important;min-width:36px!important;position:relative!important;overflow:hidden!important}}
+@media(max-width:900px){html body:not(.dw-robotics) #dw-mc-mobile-account[data-dw-avatar-initials]{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;flex:0 0 38px!important}}
+}
+</style>
+
 <style id="dw-expense-details-redesign-v1">
 @layer dwExpenseDetailsRedesign {
 html body:not(.dw-robotics) #sq-details-overlay {
@@ -4530,7 +4548,7 @@ $("settings-profile-form").addEventListener('submit',async function(e){
     var payload={displayName:$("settings-display-name").value.trim(),username:$("settings-username").value.trim(),bio:$("settings-bio").value.trim()};
     var data=await api('profile','PATCH',payload); myProfileSettings=data;
     await unwrap(supabase.auth.updateUser({data:{full_name:data.displayName}}));
-    currentUser.name=data.displayName; $("who").textContent='Hi, '+data.displayName;
+    currentUser.name=data.displayName; dwAvatarProfileName=data.displayName; $("who").textContent='Hi, '+data.displayName;
     renderMe();await loadProfileSettings();
     if(current&&current.id) {try{applyDetail(await api('trackers/'+current.id));}catch(_) {}}
     settingsMessage('settings-profile-msg','Profile saved!',true);
@@ -4700,28 +4718,55 @@ function hydrateAvatars(root) {
 }
 
 var myPhoto = null; // version of the logged-in user's photo
-function renderMe() {
-  var initial = currentUser ? (currentUser.name || currentUser.email || "?").charAt(0).toUpperCase() : "";
-  ["me-avatar", "photo-preview"].forEach(function (id) {
-    var el = $(id);
-    el.textContent = initial;
-    setAvatarPhoto(el, null);
-    if (currentUser && myPhoto) {
-      var v = myPhoto;
-      avatarUrl(currentUser.id, v).then(function (url) { if (myPhoto === v) setAvatarPhoto(el, url); });
-    }
+var dwAvatarProfileName='',dwAvatarGeneration=0,dwAvatarProfileRequest=0;
+var dwHeaderAvatar={initials:'ME',url:''};
+var dwHeaderAvatarSelector='#dw-all-top-tools [data-dw-all-tool="account"],#dw-ref-toolbar [data-ref-tool="account"],#dw-mc-mobile-account';
+function dwAccountInitials(name,email){
+  var value=String(name||'').trim();
+  if(!value||value.includes('@'))value=String(email||value).split('@')[0].replace(/[._+-]+/g,' ');
+  return value.split(/\s+/).filter(Boolean).slice(0,2).map(function(part){return Array.from(part)[0].toUpperCase()}).join('')||'ME';
+}
+function dwPaintHeaderAvatar(){
+  document.querySelectorAll(dwHeaderAvatarSelector).forEach(function(button){
+    if(button.getAttribute('data-dw-avatar-initials')!==dwHeaderAvatar.initials)button.setAttribute('data-dw-avatar-initials',dwHeaderAvatar.initials);
+    var photo=dwHeaderAvatar.url?'url('+JSON.stringify(dwHeaderAvatar.url)+')':'none';
+    if(button.style.getPropertyValue('--dw-account-photo')!==photo)button.style.setProperty('--dw-account-photo',photo);
+    button.toggleAttribute('data-dw-avatar-photo',!!dwHeaderAvatar.url);
   });
-  $("photo-upload").textContent = myPhoto ? "Upload a different photo" : "Upload a photo";
-  $("photo-remove").hidden = !myPhoto;
+}
+window.dwPaintHeaderAvatar=dwPaintHeaderAvatar;
+var dwAvatarFrame=0;
+function dwQueueHeaderAvatar(){if(!dwAvatarFrame)dwAvatarFrame=requestAnimationFrame(function(){dwAvatarFrame=0;dwPaintHeaderAvatar()})}
+new MutationObserver(dwQueueHeaderAvatar).observe(document.body,{childList:true,subtree:true});
+window.addEventListener('pageshow',dwQueueHeaderAvatar);
+function renderMe() {
+  var user=currentUser, owner=user&&user.id, version=myPhoto, generation=++dwAvatarGeneration;
+  var initial=user?dwAccountInitials(dwAvatarProfileName||user.name,user.email):'';
+  dwHeaderAvatar={initials:initial||'ME',url:''};dwPaintHeaderAvatar();
+  ["me-avatar", "photo-preview"].forEach(function(id){var el=$(id);el.textContent=initial;setAvatarPhoto(el,null);});
+  if(user&&version){
+    avatarUrl(owner,version).then(function(url){
+      if(!url||generation!==dwAvatarGeneration||currentUser?.id!==owner||myPhoto!==version)return;
+      var image=new Image();
+      image.onload=function(){
+        if(generation!==dwAvatarGeneration||currentUser?.id!==owner||myPhoto!==version)return;
+        ["me-avatar","photo-preview"].forEach(function(id){setAvatarPhoto($(id),url)});
+        dwHeaderAvatar.url=url;dwPaintHeaderAvatar();
+      };
+      image.src=url;
+    });
+  }
+  $("photo-upload").textContent=myPhoto?"Upload a different photo":"Upload a photo";
+  $("photo-remove").hidden=!myPhoto;
 }
 async function loadMyPhoto(user) {
-  myPhoto = null;
-  renderMe();
-  if (!user) return;
-  try {
-    var data = await api("profile");
-    if (currentUser && currentUser.id === user.id) { myPhoto = data.photo; renderMe(); }
-  } catch (e) {}
+  var request=++dwAvatarProfileRequest;
+  myPhoto=null;dwAvatarProfileName='';renderMe();
+  if(!user)return;
+  try{
+    var data=await api("profile");
+    if(request===dwAvatarProfileRequest&&currentUser&&currentUser.id===user.id){myPhoto=data.photo;dwAvatarProfileName=data.displayName||'';renderMe();}
+  }catch(e){}
 }
 
 function photoMsg(text, kind) {
@@ -4752,6 +4797,7 @@ function squarePhoto(file) {
   });
 }
 async function afterPhotoChange(version) {
+  ++dwAvatarProfileRequest;
   myPhoto = version;
   renderMe();
   if (current) {
@@ -13716,9 +13762,9 @@ new MutationObserver(queue).observe(document.body,{attributes:true,attributeFilt
 'use strict';
 const header=document.querySelector('.wrap>.sq-mobile-top'),nav=document.querySelector('.sq-mobile-nav');if(!header||!nav)return;
 const brand=header.querySelector('.sq-brand');if(brand&&!brand.querySelector('.dw-mc-brand-copy')){for(const n of [...brand.childNodes])if(n.nodeType===3)n.remove();const copy=document.createElement('span');copy.className='dw-mc-brand-copy';const title=document.createElement('strong');title.textContent='DoWeo';const subtitle=document.createElement('small');subtitle.textContent='Personal';copy.append(title,subtitle);brand.append(copy);}
-const account=document.createElement('button');account.id='dw-mc-mobile-account';account.type='button';account.setAttribute('aria-label','Open account settings');account.textContent='ME';account.onclick=()=>document.getElementById('nav-profile')?.click();header.querySelector('.sq-mobile-header-actions')?.append(account);
+const account=document.createElement('button');account.id='dw-mc-mobile-account';account.type='button';account.setAttribute('aria-label','Open account settings');account.onclick=()=>document.getElementById('nav-profile')?.click();header.querySelector('.sq-mobile-header-actions')?.append(account);
 const finance=document.createElement('button');finance.id='dw-mc-finance-nav';finance.type='button';finance.setAttribute('aria-label','Open Finance');finance.innerHTML='<span class="sq-m-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M5 19v-6m7 6V5m7 14v-9"/></svg></span>Finance';finance.onclick=()=>document.getElementById('nav-cashflow')?.click();nav.querySelector('#sq-mobile-more')?.before(finance);
-let queued=false;function sync(){queued=false;const body=document.body,source=document.querySelector('#me-avatar img,#settings-avatar img');if(source?.getAttribute('src')){let img=account.querySelector('img');if(!img){img=document.createElement('img');img.alt='';account.replaceChildren(img);}if(img.getAttribute('src')!==source.getAttribute('src'))img.setAttribute('src',source.getAttribute('src'));}else{const name=document.getElementById('dw-as-name')?.textContent?.trim()||'';const label=name&&name!=='Your profile'?name.split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase():'ME';if(account.textContent!==label||account.querySelector('img'))account.textContent=label;}const active=body.classList.contains('sq-finance-open')||body.classList.contains('analytics-view');finance.classList.toggle('active',active);if(active)nav.querySelector('[data-target=nav-home]')?.classList.remove('active');}
+let queued=false;function sync(){queued=false;const body=document.body;window.dwPaintHeaderAvatar?.();const active=body.classList.contains('sq-finance-open')||body.classList.contains('analytics-view');finance.classList.toggle('active',active);if(active)nav.querySelector('[data-target=nav-home]')?.classList.remove('active');}
 function schedule(){if(!queued){queued=true;requestAnimationFrame(sync);}}
 new MutationObserver(schedule).observe(document.body,{attributes:true,attributeFilter:['class'],childList:true,subtree:true});schedule();
 })();
