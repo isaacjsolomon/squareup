@@ -56,6 +56,14 @@ function canonicalRoute(next){if(next==='attendance'||next==='competition-prep')
 const labels={setup:'Team setup',overview:'Overview','my-work':'My Work',teams:'teams','public-profile':'Public Profile',budgets:'budget',purchases:'Purchases',approvals:'Approvals',reimbursements:'Reimbursements',dues:'Team Dues',sponsors:'Sponsorships',reports:'Analytics & Reports',members:'Members',chat:'Chat',settings:'Settings',notifications:'Notifications',events:'Events',outreach:'Outreach',tasks:'Tasks',impact:'Outreach & Impact',portfolio:'Reports & Portfolio',resources:'Resources',announcements:'Announcements',inbox:'Inbox',more:'More'};
 const iconPaths={setup:'M4 4h16v16H4zM7 12l3 3 7-7',tasks:'M3 6h2m3 0h13M3 12h2m3 0h13M3 18h2m3 0h13',impact:'M3 10v4h4l11 5V5L7 10H3m4 4 2 6h3l-2-5',portfolio:'M3 3v18h18M7 16v-5m5 5V6m5 10v-8',resources:'M3 5h7l2 3h9v12H3z',announcements:'M3 10v4h4l11 5V5L7 10H3m4 4 2 6h3l-2-5',inbox:'M3 5h18v14H3zM3 6l9 7 9-7',events:'M3 5h18v16H3zM3 9h18M7 3v4m10-4v4',outreach:'M3 10v4h4l11 5V5L7 10H3m4 4 2 6h3l-2-5',overview:'M3 10 12 3l9 7v10h-6v-7H9v7H3z',teams:'M16 21v-3a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v3M9 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8m10 11v-3a4 4 0 0 0-3-4m0-12a4 4 0 0 1 0 8',budgets:'M3 5h18v14H3zM3 9h18m-6 5h3',purchases:'M3 4h3l3 12h10l3-9H7m3 13h.01M19 20h.01',approvals:'M5 4h14v17H5zM9 12l2 2 4-4M9 4V2h6v2',reimbursements:'M5 3h14v18l-3-2-4 2-4-2-3 2zM9 8h6m-6 4h6',sponsors:'M3 8l4-4 5 4 5-4 4 4-9 12z',reports:'M3 3v18h18M7 16v-5m5 5V6m5 10v-8',members:'M3 4h18v16H3zM7 9a2 2 0 1 0 4 0 2 2 0 0 0-4 0m-1 7a3 3 0 0 1 6 0m3-7h3m-3 4h3',chat:'M4 4h16v12h-9l-5 4v-4H4z',settings:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2',more:'M4 6h16M4 12h16M4 18h16'};
 Object.assign(iconPaths,{'social-instagram':'M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zM16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM17.5 6.5h.01','social-tiktok':'M14 3v13a4 4 0 1 1-4-4M14 3c0 4 2 6 6 6','social-youtube':'M3 8a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3zM10 9l5 3-5 3z','social-github':'M8 20c-4 1-4-2-6-2m14 4v-4a3 3 0 0 0-1-2c4-.5 6-2 6-6 0-2-1-3-2-4 0-1 0-2-1-3l-4 2a10 10 0 0 0-4 0L6 3C5 4 5 5 5 6 4 7 3 8 3 10c0 4 2 5.5 6 6a3 3 0 0 0-1 2v4','social-website':'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18z'});
+Object.assign(iconPaths,{
+ 'account-security':'M12 3l8 3v6c0 5-5 8-8 10-3-2-8-5-8-10V6l8-3zM9 12l2 2 4-4',
+ 'password-key':'M15.5 14a5.5 5.5 0 1 0-5.5-5.5L3 15.5V21h5v-3h3v-3l1-1',
+ 'photo-remove':'M14 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v8M7 9a2 2 0 1 0 4 0 2 2 0 0 0-4 0M3 18l5-5 5 5 3-3M17 17l4 4m0-4-4 4',
+ 'logout':'M10 17l5-5-5-5m5 5H3M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5',
+ 'language-globe':'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18z',
+ 'privacy-lock':'M5 10h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM7 10V7a5 5 0 0 1 10 0v3M12 14v3'
+});
 function icon(key){const ns='http://www.w3.org/2000/svg',s=document.createElementNS(ns,'svg'),p=document.createElementNS(ns,'path');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('fill','none');s.setAttribute('stroke','currentColor');s.setAttribute('stroke-width','1.7');s.setAttribute('stroke-linecap','round');s.setAttribute('stroke-linejoin','round');s.setAttribute('aria-hidden','true');p.setAttribute('d',iconPaths[key]||iconPaths.more);s.append(p);return s}
 let session=null,teams=[],team=null,records=[],permissions=null,page='overview',busy=false,seq=0,notice='',authView='login',search='',dialog=null,chatRows=[],profile=null;
 const query=new URLSearchParams(location.search), inviteToken=query.get('join');
@@ -1535,7 +1543,7 @@ function openBackgroundPicker(){
  actions.append(b('Close',()=>d.close()),apply);f.append(filters,grid,chosen,actions);draw();
 }
 function languageCard(){
- const c=settingsSection('Language','Choose your preferred DoWeo language.','settings'),f=e('div',undefined,'r-form r-as-fields');field(f,'Language',lang(),true);c.append(f);return c
+ const c=settingsSection('Language','Choose your preferred DoWeo language.','language-globe'),f=e('div',undefined,'r-form r-as-fields');field(f,'Language',lang(),true);c.append(f);return c
 }
 function roboticsAppearance(){
  const current=roboticsBg(),section=e('div',undefined,'r-bg-setting'),preview=e('div',undefined,'r-bg-current-preview'),copy=e('div');preview.style.backgroundImage=current?.preview||current?.css||'linear-gradient(135deg,#0A1B2E,#173750)';copy.append(e('strong',t(current?.label||'Default')),e('small',t('Choose a background for your Robotics workspace.')));section.append(preview,copy,b('Change background',openBackgroundPicker));const wrap=e('div',undefined,'r-appearance-controls');wrap.append(e('h3',t('Background')),section,backgroundCredits(current),themeSetting());return wrap
@@ -1559,16 +1567,16 @@ function settingsNotifications(){
  }).catch(err=>{status.textContent=err.message});return c
 }
 function settingsAccount(){
- const c=settingsSection('Account & security','Manage your sign-in and account security.','settings');c.append(e('p',session.user.email||'','r-as-muted'));
- const pw=settingsLink('settings','Change password');pw.onclick=()=>task(async()=>{const {error}=await sb.auth.resetPasswordForEmail(session.user.email,{redirectTo:location.origin+'/robotics/'});if(error)throw error;msg('Check your email.')});c.append(pw);
- if(profile?.photo){const n=settingsLink('members','Remove profile photo');n.onclick=()=>task(async()=>{await api('profile/photo','DELETE');await loadProfile()});c.append(n)}
- const out=settingsLink('settings','Log out');out.onclick=()=>task(()=>sb.auth.signOut());c.append(out);
+ const c=settingsSection('Account & security','Manage your sign-in and account security.','account-security');c.append(e('p',session.user.email||'','r-as-muted'));
+ const pw=settingsLink('password-key','Change password');pw.onclick=()=>task(async()=>{const {error}=await sb.auth.resetPasswordForEmail(session.user.email,{redirectTo:location.origin+'/robotics/'});if(error)throw error;msg('Check your email.')});c.append(pw);
+ if(profile?.photo){const n=settingsLink('photo-remove','Remove profile photo');n.onclick=()=>task(async()=>{await api('profile/photo','DELETE');await loadProfile()});c.append(n)}
+ const out=settingsLink('logout','Log out');out.onclick=()=>task(()=>sb.auth.signOut());c.append(out);
  return c
 }
 function settingsPrivacy(){
  const c=e('div');c.append(e('p',t('Your payment handles are shared with members of your shared trackers.'),'r-as-muted'));
  for(const [label,href] of [['Privacy policy','/privacy/'],['Terms of service','/terms/']]){const a=e('a',t(label),'r-button');a.href=href;c.append(a)}
- c.append(b('Notification preferences',()=>selectSettingsTab('notifications')));return settingsFold('Privacy','Review how your information is used and shared.','settings',c)
+ c.append(b('Notification preferences',()=>selectSettingsTab('notifications')));return settingsFold('Privacy','Review how your information is used and shared.','privacy-lock',c)
 }
 function renderSettings(main){
  const title=e('div',undefined,'r-as-heading');title.append(e('h1',t('Account Settings')),e('p',t('Manage your profile, payments, privacy, and account preferences.')));main.append(title);settingsTabs(main);
