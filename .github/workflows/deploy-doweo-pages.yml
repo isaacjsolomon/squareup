@@ -78,7 +78,7 @@ jobs:
           h=h.replace('<head>','<head>\n<meta name="doweo-release" content="'+release+'">',1)
           assert h.count('<meta name="doweo-release"') == 1
           h=re.sub(r'((?:src|href)=["\']/?(?:styles[.]css|doweo-i18n[.]js|doweo-personal-design[.]css|doweo-workspace-lab[.]js))([?]v=[^"\']+)?(?=["\'])',lambda m:m[1]+'?v='+release,h)
-          Path('.pages-output/release.json').write_text(json.dumps({'release':release,'settings':'personal-settings-account-grid-20261211-v5'}))
+          Path('.pages-output/release.json').write_text(json.dumps({'release':release}))
           h=re.sub(r'doweo-interactions[.]js[?]v=[^" ]+', 'doweo-interactions.js?v='+os.environ['RELEASE_SHA'], h)
           h=re.sub(r'beta-feedback[.]js[?]v=[^" ]+', 'beta-feedback.js?v='+os.environ['RELEASE_SHA'], h)
           h=re.sub(r'doweo-reference-home[.]js[?]v=[^" ]+', 'doweo-reference-home.js?v='+os.environ['RELEASE_SHA'], h)
@@ -165,6 +165,21 @@ jobs:
           git checkout -B synchronize-tester origin/personal-ui-rebuild
           git merge --no-edit "$RELEASE_SHA"
           git push origin HEAD:refs/heads/personal-ui-rebuild
+      - name: Verify immutable deployment URLs
+        if: steps.release.outputs.skip != 'true'
+        env:
+          PROD_URL: ${{ steps.production.outputs.deployment-url }}
+          TEST_URL: ${{ steps.tester.outputs.deployment-url }}
+        run: |
+          set -euo pipefail
+          for url in "$PROD_URL" "$TEST_URL"; do
+            [ -n "$url" ] || continue
+            echo "Checking immutable deployment: $url"
+            curl -fsSL --retry 3 --max-time 20 "$url/release.json?v=$RELEASE_SHA" -o /tmp/immutable-release.json
+            cmp /tmp/immutable-release.json .pages-output/release.json
+            curl -fsSL --retry 3 --max-time 20 "$url/?v=$RELEASE_SHA" -o /tmp/immutable-index.html
+            cmp /tmp/immutable-index.html .pages-output/index.html
+          done
       - name: Verify exact release and API on deployed sites
         if: steps.release.outputs.skip != 'true'
         run: |
@@ -193,7 +208,7 @@ jobs:
             fi
             curl -fsSL --max-time 20 "$url/release.json?v=$RELEASE_SHA" -o /tmp/release-body
             cmp -s /tmp/release-body .pages-output/release.json || { echo "::error::Release manifest mismatch at $url"; failures=1; }
-            grep -Fq 'personal-settings-account-grid-20261211-v5' /tmp/prod.html || { echo "::error::Settings fix missing at $url"; failures=1; }
+            cmp -s /tmp/prod.html .pages-output/index.html || { echo "::error::Published HTML differs from tested release at $url"; failures=1; }
             for asset in doweo-i18n.js doweo-personal-design.css doweo-editorial-cleanup.css doweo-interactions.js doweo-reference-home.js styles.css robotics/app.js robotics/app.css robotics/dark-theme.css; do
               if ! curl -fsSL --max-time 20 "$url/$asset?v=$RELEASE_SHA" -o /tmp/prod.asset || ! cmp -s /tmp/prod.asset ".pages-output/$asset"; then echo "::error::Asset mismatch: $url/$asset"; failures=1; fi
             done
