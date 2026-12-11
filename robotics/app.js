@@ -1552,7 +1552,7 @@ function settingsPreferences(){return languageCard()}
 function settingsCustomization(){
  const grid=e('div',undefined,'r-as-two r-customization-grid');
  const theme=settingsSection('Theme','Choose how DoWeo looks in your workspace.','settings');theme.classList.add('r-customization-theme');
- const controls=themeSetting();for(const button of controls.querySelectorAll('button')){const label=button.lastChild;label.textContent=t(label.textContent.includes('Light')?'Light':'Dark');const check=e('span','✓','r-customization-check');check.setAttribute('aria-hidden','true');button.append(check)}theme.append(controls);
+ const controls=themeSetting();for(const [index,button] of [...controls.querySelectorAll('button')].entries()){const label=button.lastChild;label.textContent=t(index===0?'Light':'Dark');const check=e('span','✓','r-customization-check');check.setAttribute('aria-hidden','true');button.append(check)}theme.append(controls);
  const accent=settingsSection('Accent color','Personalize buttons, highlights, and interactive elements.','settings'),slot=e('div',undefined,'r-customization-accent');accent.classList.add('r-customization-colors');slot.dataset.dwAccentSlot='';accent.append(slot);
  const background=settingsSection('Background','Set a workspace background to give your space a distinct look and feel.','events');background.classList.add('r-customization-background');
  const layout=e('div',undefined,'r-customization-background-layout'),info=e('div',undefined,'r-customization-background-info');info.append(background.firstChild);
