@@ -179,7 +179,6 @@
      ['Create Tracker','Create a new tracker',()=>document.getElementById('tb-new')?.click()],
      ['Customize Homepage','Choose and arrange overview widgets',()=>window.dwWorkspaceLab?.customize()],
      ['Accent Color','Change workspace highlights',()=>window.dwWorkspaceLab?.appearance()],
-     ['Favorites','Open pinned pages',()=>window.dwWorkspaceLab?.favorites()],
      ['Split a Bill','Split a receipt with friends',()=>document.getElementById('quick-split')?.click()]
    ];
    return entries.map(([title,sub,action])=>({icon:'↗',title,sub,action}));
@@ -204,7 +203,7 @@
    const q=currentQuery(),ctx=snapshot(),cache=ensureIndex();
    if(!q){
      addMessage('Search your workspace or run a command. Use ↑ ↓ and Enter to navigate.');
-     appendGroup('Quick actions',featureRows().filter(x=>['Add Expense','Pay Now','Log Payment','Split a Bill','Create Tracker','Customize Homepage','Favorites'].includes(x.title)));
+     appendGroup('Quick actions',featureRows().filter(x=>['Add Expense','Pay Now','Log Payment','Split a Bill','Create Tracker','Customize Homepage'].includes(x.title)));
      return;
    }
    const all=collectedTrackers(ctx,cache);
