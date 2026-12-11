@@ -50,7 +50,17 @@ function mount(){
    }
   }return
  }
- const theme=$('settings-personal-theme');if(theme){for(const n of theme.querySelectorAll('button.settings-action'))if(n.textContent.trim()==='Manage favorites')n.remove();if(!theme.querySelector('.dw-lab-appearance')){const n=btn('Accent color',appearance);n.className='settings-action dw-lab-appearance';theme.append(n)}}
+ const theme=$('settings-personal-theme');if(theme)for(const n of theme.querySelectorAll('.dw-lab-appearance,button.settings-action'))if(n.classList.contains('dw-lab-appearance')||n.textContent.trim()==='Manage favorites')n.remove();
+ const slot=d.querySelector('[data-dw-personal-accent-slot]');if(slot){
+  if(slot.dataset.owner!==user){slot.replaceChildren();slot.dataset.owner=user;}
+  if(!slot.querySelector('.dw-lab-accent-grid')){
+   const grid=create('div','dw-lab-accent-grid'),status=create('small','dw-lab-accent-status');status.setAttribute('role','status');
+   const paint=()=>{for(const n of grid.children)n.setAttribute('aria-pressed',String(n.dataset.accent===read('accent','default')))};
+   for(const [id,[label,color]] of Object.entries(accents)){
+    const n=btn(label,()=>{if(!save('accent',id)){status.textContent='Could not save color.';return}applyAccent();paint();status.textContent='Accent saved on this device.'});n.className='settings-action dw-lab-accent-option';n.dataset.accent=id;const sw=create('span','dw-lab-accent-swatch');sw.style.background=color||'#6265e9';n.prepend(sw);grid.append(n)
+   }slot.append(grid,status);paint();
+  }
+ }
  const intro=$('dw-ref-home')?.querySelector('.dw-ref-intro');if(intro&&!intro.querySelector('.dw-lab-personal-customize')){const n=btn('Customize',customize);n.className='dw-lab-personal-customize';(intro.querySelector('.dw-ref-balance-status')||intro).append(n)}
 }
 let queued=false;function schedule(){if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;mount()})}}
