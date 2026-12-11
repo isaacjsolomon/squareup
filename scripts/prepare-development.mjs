@@ -38,7 +38,14 @@ export function prepare({root,output,key}){
       fs.mkdirSync(path.dirname(dst),{recursive:true});
       const data=fs.readFileSync(src);
       if(textual.test(file)||/^_(?:headers|redirects|routes\.json)$/.test(file)){
-        const before=data.toString('utf8'),after=rewriteRuntime(before,key);
+        const before=data.toString('utf8');
+        let after=rewriteRuntime(before,key);
+        if(file.startsWith('functions/')){
+          // Rename every direct environment binding. Existing production bindings are never used.
+          after=after.replace(/\benv(\??\.)(([A-Z][A-Z0-9_]+))/g,(_m,dot,name)=>'env'+dot+'DOWEO_DEV_'+name);
+          after=after.replaceAll('DOWEO_DEV_SUPABASE_SERVICE_ROLE_KEY','DOWEO_DEV_SERVICE_ROLE_KEY');
+          if(/\benv\s*\[/.test(after))throw Error('Review dynamic environment binding in '+file);
+        }
         if(before!==after)changed++;
         if(after.includes(PROD_REF)||after.includes(PROD_KEY))throw Error('Production configuration remains in '+file);
         fs.writeFileSync(dst,after);
@@ -64,8 +71,7 @@ export function prepare({root,output,key}){
     let claims;
     try { claims=JSON.parse(atob(key.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))); } catch {}
     if (claims?.ref !== 'athpsntkfhclgkploddl' || claims?.role !== 'service_role') return Response.json({error:'Development database key mismatch.'},{status:503,headers:{'Cache-Control':'no-store'}});
-    // Only the development DB credential is passed downstream. No production integrations.
-    context.env = {SUPABASE_SERVICE_ROLE_KEY:key};
+    // Generated API source reads only prefixed development environment bindings.
   }
   return context.next();
 }
