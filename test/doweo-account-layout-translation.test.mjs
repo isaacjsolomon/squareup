@@ -34,13 +34,14 @@ test('account deletion warning is translated without softening its consequences'
  assert.match(translated,/también se eliminarán/);
  assert.match(translated,/no se puede deshacer/);
 });
-test('account settings places equal height cards above a full width language grid',()=>{
- assert.match(picker,/html body #settings-content-account > \.settings-tab-grid/);
- assert.match(picker,/grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important/);
- assert.match(picker,/div:first-child\{[\s\S]*?grid-column:1!important;grid-row:1!important;display:flex/);
- assert.match(picker,/div:nth-child\(3\)\{[\s\S]*?grid-column:2!important;grid-row:1!important;display:flex/);
- assert.match(picker,/div:nth-child\(2\)\{[\s\S]*?grid-column:1 \/ -1!important;grid-row:2!important/);
- assert.match(picker,/flex:1 1 auto;box-sizing:border-box/);
+test('account settings uses static responsive columns instead of language-picker positioning',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ const account=html.slice(html.indexOf('id="settings-content-account"'),html.indexOf('<!-- Only shown after a NEW account'));
+ assert.match(account,/class="settings-tab-grid dw-account-layout"/);
+ assert.match(account,/class="dw-account-left"[\s\S]*?id="settings-language-panel"[\s\S]*?id="settings-password"[\s\S]*?id="delete-account-panel"[\s\S]*?class="dw-account-right"[\s\S]*?id="settings-accessibility-panel"/);
+ assert.doesNotMatch(html,/<script id="dw-account-unified-settings-js">/);
+ assert.doesNotMatch(picker,/#settings-content-account/);
+ assert.match(html,/\.dw-account-layout\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important/);
+ assert.match(html,/@media\(max-width:900px\)\{\s*html body:not\(\.dw-robotics\) #settings-page \.dw-account-layout\{grid-template-columns:minmax\(0,1fr\)!important/);
  assert.match(picker,/\.dw-language-modal \.dw-language-grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important\}/);
- assert.match(picker,/@media\(max-width:780px\)/);
 });
