@@ -7891,8 +7891,8 @@ function openReceiptWizard(parsed=null){
  button,input,select{font:inherit;color:inherit}button{cursor:pointer;background:#173750;border:1px solid #355E72;border-radius:10px;padding:9px 12px;min-height:40px}button:disabled{opacity:.52}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #60F1AD}
  header button{border:0;background:transparent;font-size:22px}nav{display:flex;padding:10px 10px 14px;text-align:center;border-bottom:1px solid #355E72}
  nav span{position:relative;flex:1;font-size:12px;color:#ABC6D7}nav b{display:grid;place-items:center;border:1px solid #ABC6D7;border-radius:50%;width:25px;height:25px;margin:0 auto 4px}nav span:not(:last-child)::after{content:'';position:absolute;height:1px;background:#355E72;top:12px;left:calc(50% + 16px);width:calc(100% - 32px)}nav .on b,.primary{background:#60F1AD;color:#0A1B2E;border-color:#60F1AD}
- article{flex:1;overflow:auto;padding:16px}footer{padding:10px 16px max(14px,env(safe-area-inset-bottom));border-top:1px solid #355E72}.primary{width:100%;font-weight:750;min-height:48px}
- .camera{position:relative;background:#102B40;height:clamp(200px,47dvh,500px);display:grid;place-items:center;border-radius:12px;overflow:hidden}.camera video{width:100%;height:100%;object-fit:cover}.guide{position:absolute;inset:10% 16%;border:2px dashed #60F1AD;border-radius:10px;pointer-events:none}.hint{color:#ABC6D7;font-size:13px}h2{font-size:24px;margin:0 0 12px}.row,.sum,.tools,.people{display:flex;align-items:center;gap:8px}.row{background:#173750;border:1px solid #355E72;border-radius:10px;padding:10px;margin:8px 0}.sum{justify-content:space-between;padding:8px 0;border-bottom:1px solid #355E72}.tools{justify-content:space-around;margin:12px 0}.people{overflow-x:auto;margin-bottom:14px}.people button{background:transparent;border:0;min-width:62px}.avatar{margin:0 auto 4px;display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:#204158;overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover}.selected .avatar{outline:2px solid #60F1AD}
+ article{flex:1;min-height:0;overflow:auto;padding:16px}article.capture-view{display:flex;flex-direction:column;gap:10px;overflow:auto}article.capture-view>p{margin:0;flex:none}footer{flex:none;padding:10px 16px max(14px,env(safe-area-inset-bottom));border-top:1px solid #355E72}.primary{width:100%;font-weight:750;min-height:48px}
+ .camera{position:relative;background:#102B40;flex:1 0 150px;min-height:150px;max-height:500px;display:grid;place-items:center;border-radius:12px;overflow:hidden}.camera video,.camera .capture-preview{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#102B40}.camera [hidden],.tools [hidden]{display:none!important}.camera .guide{position:absolute;inset:10% 16%;border:2px dashed #60F1AD;border-radius:10px;pointer-events:none}.camera-state{position:relative;z-index:2;text-align:center;padding:18px;max-width:290px;color:#F3F8FC}.camera-state p{margin:0 0 12px;color:#ABC6D7}.capture-tools{flex:none;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px;margin:0;padding:4px 0 8px}.capture-tools button{flex-shrink:0;min-height:44px}.capture-tools .shutter{padding:8px 16px;border-radius:12px;width:auto;height:auto;font-size:15px;font-weight:700;background:#60F1AD;color:#0A1B2E;border:1px solid #60F1AD}.hint{color:#ABC6D7;font-size:13px}h2{font-size:24px;margin:0 0 12px}.row,.sum,.tools,.people{display:flex;align-items:center;gap:8px}.row{background:#173750;border:1px solid #355E72;border-radius:10px;padding:10px;margin:8px 0}.sum{justify-content:space-between;padding:8px 0;border-bottom:1px solid #355E72}.tools{justify-content:space-around;margin:12px 0}.people{overflow-x:auto;margin-bottom:14px}.people button{background:transparent;border:0;min-width:62px}.avatar{margin:0 auto 4px;display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:#204158;overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover}.selected .avatar{outline:2px solid #60F1AD}
  input,select{min-width:0;width:100%;border:1px solid #355E72;background:#102B40;border-radius:6px;padding:7px}.grow{flex:1;min-width:0}.itemfields{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:6px}label{display:block;color:#ABC6D7;font-size:12px}.sum input,.sum select{width:46%}.shutter{border:4px double #102B40;border-radius:50%;width:56px;height:56px;background:#F3F8FC;color:#102B40;font-size:20px}.thumb{width:52px;height:68px;object-fit:cover;border-radius:8px}.assign{width:100%;text-align:left}.assign small{display:block;color:#F3F8FC;background:#204158;border-radius:18px;padding:4px 8px;font-size:12px;max-width:40%;overflow-wrap:anywhere}.assign b{flex:1;min-width:0;overflow-wrap:anywhere}.amount{font-variant-numeric:tabular-nums}.notice{margin:0;padding:0 16px;color:#ABC6D7}.notice:not(:empty){padding-block:8px}
  `;ui.innerHTML=`<main><header><button id="back" aria-label="Back">‹</button><strong>DoWeo</strong><button id="close" aria-label="Close receipt">×</button></header><nav></nav><article></article><p class="notice" role="status"></p><footer></footer></main>`;
  ui.prepend(sheet);
@@ -7902,8 +7902,11 @@ function openReceiptWizard(parsed=null){
  const cash=c=>new Intl.NumberFormat(undefined,{style:'currency',currency}).format(c/100);
  const cents=v=>Math.round(Number(v)*100);
  function amount(l){return cents(l.price)*l.qty}
- function stop(){stream?.getTracks().forEach(t=>t.stop());stream=null}
- function close(){if(busy&&step===3)return;generation++;stop();if(imageUrl)URL.revokeObjectURL(imageUrl);dialog.close();dialog.remove()}
+ let cameraRequest=null,capturing=false,flashOn=false;
+ function stop(){const old=stream;stream=null;cameraRequest=null;capturing=false;flashOn=false;old?.getTracks().forEach(t=>t.stop());const v=q('video');if(v){v.pause();v.srcObject=null}}
+ function onPageHidden(){if(document.visibilityState==='hidden'&&step===1&&!busy){generation++;stop();const panel=q('.camera-state');if(panel){q('video').hidden=true;q('.guide').hidden=true;panel.hidden=false;q('#camera-message').textContent='Camera paused. Tap Enable camera to resume.';q('#enable-camera').hidden=false;q('#flash').hidden=true;q('.shutter').textContent='Take photo';}}}
+ document.addEventListener('visibilitychange',onPageHidden);window.addEventListener('pagehide',onPageHidden);
+ function close(){if(busy&&step===3)return;generation++;stop();document.removeEventListener('visibilitychange',onPageHidden);window.removeEventListener('pagehide',onPageHidden);if(imageUrl)URL.revokeObjectURL(imageUrl);dialog.close();dialog.remove()}
  dialog.addEventListener('cancel',e=>{e.preventDefault();close()});q('#close').onclick=close;
  q('#back').onclick=()=>{if(busy||done)return;if(step===1)close();else{step--;paint()}};
  function line(name='',price=''){return {name,price,qty:1,people:[]}}
@@ -7916,28 +7919,76 @@ function openReceiptWizard(parsed=null){
  function valid(){const t=totals();return lines.length&&lines.every(l=>l.name.trim()&&Number.isInteger(l.qty)&&l.qty>0&&Number.isSafeInteger(amount(l))&&amount(l)>0)&&[tax,tip].every(v=>Number.isFinite(Number(v))&&Number(v)>=0)&&(!scanRequiresTotal||printed!=='')&&(printed===''||cents(printed)===t.total)}
  function primary(label,fn){footer.innerHTML='<button class="primary"></button>';const b=footer.firstChild;b.textContent=label;b.onclick=fn;return b}
  function progress(){q('nav').innerHTML=['Capture','Check items','Assign & split'].map((v,i)=>'<span class="'+(step>=i+1?'on':'')+'"><b>'+(step>i+1?'✓':i+1)+'</b>'+v+'</span>').join('')}
+ function cameraState(message,enable=true){
+  const panel=q('.camera-state');if(!panel)return;
+  q('video').hidden=true;q('.guide').hidden=true;q('#flash').hidden=true;
+  q('.shutter').textContent='Take photo';panel.hidden=false;q('#camera-message').textContent=message;q('#enable-camera').hidden=!enable;
+ }
+ function liveCamera(){const v=q('video');return Boolean(stream&&v?.videoWidth&&v?.videoHeight&&v.readyState>=2&&stream.getVideoTracks().some(t=>t.readyState==='live'))}
  async function camera(){
-  const ticket=++generation;
-  try{const media=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
-   if(ticket!==generation||!dialog.open||step!==1){media.getTracks().forEach(t=>t.stop());return}
-   stream=media;q('video').srcObject=media;const track=media.getVideoTracks()[0];
-   if(track.getCapabilities?.().torch){const flash=q('#flash');flash.hidden=false;flash.onclick=async()=>{try{await track.applyConstraints({advanced:[{torch:!track.getSettings().torch}]})}catch{notice.textContent='Flash is unavailable.'}}}
-  }catch{if(ticket===generation)notice.textContent='Use the shutter to open your camera, upload a photo, or enter items manually.'}
+  if(cameraRequest||stream||busy||step!==1||!dialog.open)return;
+  if(!navigator.mediaDevices?.getUserMedia||!window.isSecureContext){cameraState('Live preview is unavailable in this browser. Use Take photo or Upload photo.');q('#enable-camera').hidden=true;return;}
+  const ticket=++generation,video=q('video');
+  const active=()=>ticket===generation&&dialog.open&&step===1&&!busy;
+  cameraState('Starting camera…',false);
+  let request;
+  try{
+   request=navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:2560}},audio:false});
+   cameraRequest=request;
+   const media=await request;
+   if(!active()){media.getTracks().forEach(t=>t.stop());return;}
+   stream=media;video.muted=true;video.playsInline=true;video.hidden=false;video.srcObject=media;
+   const track=media.getVideoTracks()[0];
+   if(!track)throw Error('No camera track');
+   track.addEventListener('ended',()=>{if(!active())return;generation++;stop();cameraState('Camera disconnected. Enable it again or take a photo using your device.');},{once:true});
+   await receiptDeadline(Promise.resolve(video.play()),7000,'Camera preview could not start.');
+   if(!active())return;
+   if(!liveCamera())await receiptDeadline(new Promise(resolve=>{
+    const ready=()=>{if(liveCamera()){video.removeEventListener('loadeddata',ready);video.removeEventListener('canplay',ready);resolve();}};
+    video.addEventListener('loadeddata',ready);video.addEventListener('canplay',ready);ready();
+   }),7000,'Camera is not sending a picture.');
+   if(!active())return;
+   q('.camera-state').hidden=true;q('.guide').hidden=false;q('.shutter').textContent='Capture receipt';notice.textContent='Keep the entire receipt visible and tap Capture receipt.';
+   const flash=q('#flash');
+   if(track.getCapabilities?.().torch&&track.applyConstraints){flash.hidden=false;flash.onclick=async()=>{if(!active())return;try{await track.applyConstraints({advanced:[{torch:!flashOn}]});if(active()){flashOn=!flashOn;flash.textContent=flashOn?'Flash off':'Flash on';}}catch{if(active())notice.textContent='Flash is unavailable.';}};}
+  }catch(err){
+   if(!active())return;stop();
+   cameraState(err?.name==='NotAllowedError'||err?.name==='SecurityError'?'Camera permission was not granted. Enable access or use your device camera.':'Live camera is unavailable. Try again or use your device camera.');
+  }finally{if(cameraRequest===request)cameraRequest=null}
  }
  async function scan(file){if(!file||busy)return;const ticket=++generation;stop();busy=true;notice.textContent='Reading receipt…';
   if(imageUrl)URL.revokeObjectURL(imageUrl);imageUrl=URL.createObjectURL(file);
+  if(q('.capture-preview')){q('video').hidden=true;q('.guide').hidden=true;q('.camera-state').hidden=true;q('#flash').hidden=true;const preview=q('.capture-preview');preview.src=imageUrl;preview.hidden=false;q('.shutter').disabled=true;q('#upload').disabled=true;}
   try{const data=await squareUpReadReceipt(file,text=>{if(ticket===generation)notice.textContent=text});if(ticket!==generation)return;
    if(!data.items.length&&data.total==null)throw Error('No prices detected. Retake the photo or enter items manually.');
    busy=false;seed(data);if(!lines.length)lines.push(line());paint();if(!data.items.length)notice.textContent='Total detected. Add the missing items and check the total before splitting.';
-  }catch(e){if(ticket===generation)notice.textContent=e.message||'Could not read the receipt.'}finally{if(ticket===generation)busy=false}
+  }catch(e){if(ticket===generation){notice.textContent=e.message||'Could not read the receipt.';cameraState('Could not read the photo. Retake it or upload another.');if(q('.capture-preview'))q('.capture-preview').hidden=true;}}finally{if(ticket===generation){busy=false;if(q('.shutter'))q('.shutter').disabled=false;if(q('#upload'))q('#upload').disabled=false;}}
  }
  function capture(){
-  body.innerHTML='<p>Fit the whole receipt inside the frame</p><div class="camera"><video muted autoplay playsinline></video><div class="guide"></div></div><div class="tools"><button id="upload">Upload photo</button><button class="shutter" aria-label="Take photo">●</button><button hidden id="flash">Flash</button></div><input type="file" accept="image/*,.heic,.heif,.jpg,.jpeg,.png,.webp" hidden>';
-  const input=q('[type=file]');input.onchange=()=>{scan(input.files[0]);input.value=''};
-  q('#upload').onclick=()=>{if(!busy){input.removeAttribute('capture');input.click()}};
-  q('.shutter').onclick=()=>{if(busy)return;const v=q('video');if(!stream||!v.videoWidth){input.setAttribute('capture','environment');input.click();return}
-   const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;try{const ctx=c.getContext('2d');if(!ctx)throw Error('Camera unavailable');ctx.drawImage(v,0,0,c.width,c.height);const ticket=generation;c.toBlob(blob=>{if(!dialog.open||step!==1||generation!==ticket)return;if(blob)scan(new File([blob],'receipt.jpg',{type:'image/jpeg'}));else notice.textContent='Could not capture the photo. Choose Upload photo or try again.'},'image/jpeg',.94)}catch{input.setAttribute('capture','environment');input.click()}};
-  primary(lines.length?'Review items':'Enter items manually',()=>{generation++;busy=false;stop();if(!lines.length)lines.push(line());step=2;paint()});if(matchMedia('(pointer:coarse)').matches){notice.textContent='Tap Take photo to use your device camera, or upload a receipt.';}else camera();
+  body.innerHTML='<p>Fit the whole receipt inside the frame</p><div class="camera"><video muted autoplay playsinline hidden></video><img class="capture-preview" alt="Captured receipt" hidden><div class="guide" hidden></div><div class="camera-state"><p id="camera-message">Enable your camera to preview the receipt.</p><button type="button" id="enable-camera">Enable camera</button></div></div><div class="tools capture-tools"><button type="button" id="upload">Upload photo</button><button type="button" class="shutter" aria-label="Take photo">Take photo</button><button type="button" hidden id="flash">Flash on</button><button type="button" id="native-camera" hidden>Device camera</button></div><input type="file" accept="image/*,.heic,.heif,.jpg,.jpeg,.png,.webp" hidden>';
+  const input=q('[type=file]'),shutter=q('.shutter');
+  const pick=useCamera=>{if(busy||capturing)return;generation++;stop();cameraState('Choose a receipt photo or enable the live camera.');input.value='';if(useCamera)input.setAttribute('capture','environment');else input.removeAttribute('capture');input.click();};
+  input.onchange=()=>{const file=input.files?.[0];input.value='';if(file)scan(file)};
+  q('#upload').onclick=()=>pick(false);
+  q('#enable-camera').onclick=()=>{if(!busy&&!capturing)camera()};
+  q('#native-camera').hidden=!matchMedia('(pointer:coarse)').matches;q('#native-camera').onclick=()=>pick(true);
+  shutter.onclick=()=>{
+   if(busy||capturing)return;
+   if(!liveCamera()){pick(true);return;}
+   const v=q('video'),ticket=generation,c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;
+   try{
+    const ctx=c.getContext('2d');if(!ctx)throw Error('Camera unavailable');
+    ctx.drawImage(v,0,0,c.width,c.height);capturing=true;shutter.disabled=true;
+    c.toBlob(blob=>{
+     if(!dialog.open||step!==1||generation!==ticket)return;
+     capturing=false;shutter.disabled=false;
+     if(blob)scan(new File([blob],'receipt.jpg',{type:'image/jpeg'}));
+     else notice.textContent='Could not capture the photo. Try again or use Device camera.';
+    },'image/jpeg',.96);
+   }catch{capturing=false;shutter.disabled=false;pick(true)}
+  };
+  primary(lines.length?'Review items':'Enter items manually',()=>{generation++;busy=false;stop();if(!lines.length)lines.push(line());step=2;paint()});
+  camera();
  }
  function updateReview(){const t=totals();q('#sub').textContent=cash(t.subtotal||0);q('#grand').textContent=cash(t.total||0);notice.textContent=[scanRequiresTotal&&printed===''?'Enter the printed total before assigning items.':'',printed!==''&&cents(printed)!==t.total?'Printed total differs by '+cash(Math.abs(cents(printed)-t.total))+'. Check items, tax and tip.':'',scanSubtotal!=null&&cents(scanSubtotal)!==t.subtotal?'Scanned items do not match the printed subtotal ('+cash(cents(scanSubtotal))+').':'',...scanWarnings].filter(Boolean).join(' ')}
  function review(){
@@ -7983,7 +8034,7 @@ function openReceiptWizard(parsed=null){
    try{if(receiptSavedSignature===receiptSignature()){notice.textContent='These receipt expenses have already been saved.';return}await document.getElementById('receipt-save').onclick();if(receiptSavedSignature===receiptSignature()){done=true;body.inert=true;notice.textContent=document.getElementById('receipt-status').textContent;primary('Done',close)}}finally{busy=false;footer.inert=false;body.inert=done}
   }).disabled=!result.valid||!!due;
  }
- function paint(){generation++;stop();notice.textContent='';progress();if(step===1)capture();else if(step===2)review();else assign()}
+ function paint(){generation++;stop();notice.textContent='';body.classList.toggle('capture-view',step===1);progress();if(step===1)capture();else if(step===2)review();else assign()}
  if(parsed)seed(parsed);dialog.showModal();paint();return true;
 }
 
