@@ -216,6 +216,62 @@ html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-au
 html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-polls-page #dw-poll-cards .dw-poll-card{padding:13px!important}
 }
 }
+
+/* Mobile planner and poll layout refinement: single gutter, visible results, compact header. */
+@layer dwPersonalMobileShared {
+@media(max-width:900px){
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading):is(.sqev-page-open,.dw-polls-open)>.wrap{padding:0 12px!important;max-width:100%!important;width:100%!important;box-sizing:border-box!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading):is(.sqev-page-open,.dw-polls-open) .wrap>.sq-mobile-top{width:100%!important;max-width:100%!important;margin:0 0 10px!important;padding:8px 0!important;display:flex!important;justify-content:space-between!important;gap:8px!important;box-sizing:border-box!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading):is(.sqev-page-open,.dw-polls-open) .sq-mobile-top .sq-brand{flex:1 1 auto!important;min-width:0!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading):is(.sqev-page-open,.dw-polls-open) .sq-mobile-top .sq-mobile-header-actions{display:flex!important;flex:0 0 auto!important;gap:5px!important;min-width:0!important;margin:0!important;transform:none!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading):is(.sqev-page-open,.dw-polls-open) .sq-mobile-top .sq-mobile-header-actions>button{flex:0 0 36px!important;width:36px!important;min-width:36px!important;max-width:36px!important;padding:5px!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading):is(.sqev-page-open,.dw-polls-open) .sq-mobile-top #dw-mc-mobile-account{flex-basis:36px!important;width:36px!important;height:36px!important;min-width:36px!important;padding:0!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading).sqev-page-open #sqev-view,html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading).dw-polls-open #dw-polls-page:not([hidden]){width:100%!important;max-width:none!important;margin:0!important;padding:8px 0 calc(88px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box!important;min-width:0!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view :is(.sqev-shell,.sqev-layout,.sqev-feed,#sqev-dashboard){width:100%!important;max-width:none!important;margin:0!important;padding:0!important;box-sizing:border-box!important;min-width:0!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view .sqev-toolbar{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:start!important;gap:8px!important;padding:0!important;margin:0 0 14px!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view .sqev-toolbar>div:first-child{min-width:0!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view .sqev-toolbar h2,html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-polls-page #dw-polls-heading{font-size:26px!important;line-height:1.15!important;color:var(--am-text)!important;-webkit-text-fill-color:currentColor!important;opacity:1!important;margin:0!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view .sqev-toolbar .sqev-subtitle{font-size:12px!important;line-height:1.35!important;color:var(--am-muted)!important;margin:4px 0 0!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view .sqev-toolbar .sqev-toolbar-actions{display:flex!important;flex-direction:row!important;align-items:center!important;gap:5px!important;width:auto!important;margin:0!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view #sqev-back-home{width:44px!important;min-width:44px!important;height:44px!important;padding:0!important;font-size:0!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view #sqev-create-toggle{font-size:12px!important;padding:8px!important;min-height:44px!important;white-space:nowrap!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view .dw-event-week{padding:9px!important;margin:0 0 12px!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view .dw-event-week-head{margin:0!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view .dw-event-week-head button{min-height:38px!important;height:auto!important;padding:4px 9px!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view #dw-event-days button{min-height:0!important;height:54px!important;padding:3px 0!important;gap:1px!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view #dw-event-days button small{font-weight:500!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view #dw-event-days button strong{font-size:17px!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view .sqev-feed .sqev-filters{margin:0 0 10px!important;padding:0!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view .sqev-feed .sqev-searchrow{margin:0 0 12px!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view .sqev-searchrow input{min-height:44px!important;height:44px!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view .dw-event-summary{padding:9px 12px!important;margin:0 0 14px!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view .dw-event-summary>span:first-child{padding:6px!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view .sqev-headrow{margin:0 0 6px!important;padding:0!important;gap:6px!important;align-items:center!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view #sqev-feed-title{font-size:19px!important;color:var(--am-text)!important;line-height:1.2!important;margin:0!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view #sqev-count{margin:0 0 8px!important;font-size:13px!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view .sqev-event-card .sqev-open-card{color:var(--am-text)!important;-webkit-text-fill-color:currentColor!important;opacity:1!important;white-space:normal!important;overflow-wrap:anywhere!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view .sqev-date-tile :is(small,strong){color:var(--am-action-on,#102234)!important;-webkit-text-fill-color:currentColor!important;opacity:1!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-polls-page .dw-polls-heading{margin:0 0 14px!important;padding:0!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-polls-page #dw-poll-workspace{padding:0!important;margin:0!important;min-width:0!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-polls-page #dw-poll-workspace .dw-poll-toolbar{gap:8px!important;margin:0 0 10px!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-polls-page #dw-poll-workspace .dw-poll-filters{margin:0 0 10px!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-polls-page #dw-poll-cards .dw-poll-card{padding:15px!important;margin:0!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-polls-page #dw-poll-cards .dw-poll-card h3{color:var(--am-text)!important;-webkit-text-fill-color:currentColor!important;font-size:21px!important;line-height:1.25!important;overflow-wrap:anywhere!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-polls-page #dw-poll-cards .dw-poll-option{border:0!important;background:transparent!important;border-radius:6px!important;padding:5px 2px!important;grid-template-columns:minmax(45px,auto) minmax(45px,1fr) auto!important;gap:10px!important;isolation:isolate!important;overflow:visible!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-polls-page #dw-poll-cards .dw-poll-option[aria-pressed=true]{border:0!important;background:transparent!important;box-shadow:none!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-polls-page #dw-poll-cards .dw-poll-option::before{z-index:0!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-polls-page #dw-poll-cards .dw-poll-option .dw-poll-fill{z-index:1!important;justify-self:start!important;align-self:center!important;visibility:visible!important;opacity:1!important;background:var(--am-muted,#b9c5d5)!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-polls-page #dw-poll-cards .dw-poll-option[aria-pressed=true] .dw-poll-fill{background:var(--am-link,#71eed7)!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-polls-page #dw-poll-cards .dw-poll-option :is(.dw-poll-option-text,.dw-poll-tally){position:relative!important;z-index:2!important;color:var(--am-text)!important;-webkit-text-fill-color:currentColor!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-polls-page #dw-poll-cards .dw-poll-option .dw-poll-your-vote{font-size:10px!important;color:var(--am-link)!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-polls-page #dw-poll-cards .dw-poll-option:disabled{opacity:1!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-polls-page #dw-poll-cards .dw-poll-participation{display:flex!important;flex-wrap:wrap!important;gap:10px!important;justify-content:space-between!important}
+}
+@media(max-width:370px){
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view .sqev-toolbar{grid-template-columns:1fr!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-polls-page #dw-poll-cards .dw-poll-option .dw-poll-tally{font-size:11px!important}
+}
+}
 </style>
 <style id="dw-approved-mobile-overview-final-20261211">
 /* One mobile overview shell, one centered Add circle, no nested frame. */
