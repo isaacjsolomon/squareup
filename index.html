@@ -120,6 +120,17 @@ html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-au
 }
 }
 
+
+/* Shared back chevron: CSS geometry keeps the icon visible even when legacy SVG or text styles suppress it. */
+@layer dwPersonalMobileShared {
+@media(max-width:900px){
+html body :is(#sq-ng-back,#sq-ng-workspace-back,#settings-back,#notifications-back,#split-back,#sq-bills-back,#sqev-back-home,#sqev-back-events,#dw-chat-home,#dw-chat-back,#dw-polls-mobile-back,#sq-sidebar-back,#dw-people-back,#dw-global-back,.dw-mobile-section-back button,button.dw-mobile-more-back,button.dw-trip-directory-back,button.dw-standalone-back):not([hidden]){color:var(--am-text,#F3F8FC)!important;-webkit-text-fill-color:currentColor!important;align-items:center!important;justify-content:center!important;min-width:44px!important;min-height:44px!important;gap:8px!important}
+html body :is(#sq-ng-back,#sq-ng-workspace-back,#settings-back,#notifications-back,#split-back,#sq-bills-back,#sqev-back-home,#sqev-back-events,#dw-chat-home,#dw-chat-back,#dw-polls-mobile-back,#sq-sidebar-back,#dw-people-back,#dw-global-back,.dw-mobile-section-back button,button.dw-mobile-more-back,button.dw-trip-directory-back,button.dw-standalone-back)::before{content:""!important;display:inline-block!important;box-sizing:border-box!important;flex:0 0 11px!important;width:11px!important;height:11px!important;border:0!important;border-left:2.5px solid currentColor!important;border-bottom:2.5px solid currentColor!important;transform:rotate(45deg)!important;position:static!important;inset:auto!important;opacity:1!important;visibility:visible!important;background:none!important;box-shadow:none!important;margin:0 0 0 4px!important}
+html body :is(#sq-ng-back,#sq-ng-workspace-back,#settings-back,#notifications-back,#split-back,#sq-bills-back,#sqev-back-home,#sqev-back-events,#dw-chat-home,#dw-chat-back,#dw-polls-mobile-back,#sq-sidebar-back,#dw-people-back,#dw-global-back,.dw-mobile-section-back button,button.dw-mobile-more-back,button.dw-trip-directory-back,button.dw-standalone-back)>svg{display:none!important}
+html body :is(#sq-ng-back,#dw-global-back,.dw-mobile-section-back button)>span{display:none!important}
+html body :is(#sq-ng-back,#dw-global-back,.dw-mobile-section-back button){font-size:0!important}
+}
+}
 </style>
 <style id="dw-approved-mobile-overview-final-20261211">
 /* One mobile overview shell, one centered Add circle, no nested frame. */
