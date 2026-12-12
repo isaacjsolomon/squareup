@@ -290,10 +290,10 @@ export function initEvents({api,getTrackers,getUser}){
  <section class="sqev-photo-section" aria-label="Event image"><strong>Event photo <small>(optional)</small></strong><input name="cover_url" type="hidden"><img id="sqev-photo-preview" alt="Selected event cover" hidden><label class="sqev-photo-pick"><span>＋ Choose photo</span><small>Camera roll or files</small><input name="cover_file" type="file" accept="image/*" aria-label="Choose event photo"></label><button type="button" id="sqev-remove-photo" hidden>Remove photo</button><small id="sqev-photo-status" role="status"></small></section>
  </div><div class="sqev-form-footer"><p id="sqev-form-status" role="alert"></p>
  <div class="sqev-form-actions"><button class="sqev-secondary" type="button" id="sqev-form-cancel">Cancel</button><button class="sqev-primary" type="submit">Create Event</button></div></div></form></dialog>
- <div class="sqev-box sqev-feed">
+ <div class="sqev-box sqev-feed"><section class="dw-event-week" aria-label="Weekly calendar"><div class="dw-event-week-head"><button type="button" id="dw-event-month" aria-label="Open full calendar"></button><div><button type="button" id="dw-event-prev" aria-label="Previous week">‹</button><button type="button" id="dw-event-next" aria-label="Next week">›</button></div></div><div id="dw-event-days"></div></section>
  <div class="sqev-filters" aria-label="Filter events"><button type="button" data-filter="all" aria-pressed="true">All Events</button><button type="button" data-filter="mine" aria-pressed="false">My Events</button><button type="button" data-filter="going" aria-pressed="false">Going</button><button type="button" data-filter="past" aria-pressed="false">Past</button></div>
- <div class="sqev-searchrow"><input id="sqev-search" type="search" aria-label="Search events" placeholder="Search events..."><select id="sqev-tracker-filter" aria-label="Filter by tracker"><option value="">All trackers</option></select></div>
- <div class="sqev-headrow"><h3 id="sqev-feed-title">Upcoming Events</h3><button type="button" id="sqev-calendar-toggle" class="sqev-calendar-toggle" aria-expanded="false">▦ View Calendar</button></div>
+ <div class="sqev-searchrow"><input id="sqev-search" type="search" aria-label="Search events" placeholder="Search events..."><select id="sqev-tracker-filter" aria-label="Filter by tracker"><option value="">All trackers</option></select><select id="dw-event-period" aria-label="Date range"><option value="">Any date</option><option value="month">This month</option></select><select id="dw-event-attendance" aria-label="Attendance"><option value="">All attendees</option><option value="going">I am going</option><option value="notgoing">Not going</option></select></div>
+ <button type="button" class="dw-event-summary" id="dw-event-summary"><span aria-hidden="true">▦</span><span><strong id="dw-event-summary-month">This month</strong><small id="dw-event-summary-count"></small></span><span aria-hidden="true">›</span></button><div class="sqev-headrow"><h3 id="sqev-feed-title">Upcoming Events</h3><button type="button" id="sqev-calendar-toggle" class="sqev-calendar-toggle" aria-expanded="false">▦ View Calendar</button></div>
  <div id="sqev-calendar" class="sqev-calendar-panel" hidden><div class="sqev-calendar-head"><button type="button" id="sqev-prev-month" aria-label="Previous month">‹</button><strong id="sqev-month"></strong><button type="button" id="sqev-next-month" aria-label="Next month">›</button></div><div id="sqev-calendar-grid" class="sqev-calendar-grid"></div><button type="button" id="sqev-clear-date">Clear date filter</button></div>
  <span class="sqev-muted" id="sqev-count"></span><div id="sqev-list" class="sqev-events-grid"></div></div>
  </div></div>
@@ -387,7 +387,16 @@ export function initEvents({api,getTrackers,getUser}){
  const savedKey=()=> 'doweo-event-bookmarks:'+String(getUser()?.id||'');
  function bookmarks(){try{return new Set(JSON.parse(localStorage.getItem(savedKey())||'[]'))}catch{return new Set()}}
  function coverUrl(v){if(typeof v==='string'&&v.length<=180000&&/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/=]+$/.test(v))return v;try{const u=new URL(v);return u.protocol==='https:'?u.href:''}catch{return ''}}
- function renderCalendar(){
+ let week=new Date(),weekInitialized=false;
+ function renderWeek(){
+ const start=new Date(week.getFullYear(),week.getMonth(),week.getDate()-week.getDay());
+ $('dw-event-month').textContent=week.toLocaleDateString(undefined,{month:'short',year:'numeric'})+' ⌄';
+ $('dw-event-days').innerHTML=Array.from({length:7},(_,i)=>{const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i),key=dayKey(d),has=allEvents.some(e=>dayKey(e.starts_at)===key);return '<button type="button" data-week-day="'+key+'" aria-pressed="'+(calendarDate===key)+'" aria-label="'+safe(d.toLocaleDateString(undefined,{dateStyle:'full'}))+'"><small>'+safe(d.toLocaleDateString(undefined,{weekday:'short'}))+'</small><strong>'+d.getDate()+'</strong><span aria-hidden="true">'+(has?'•':'&nbsp;')+'</span></button>'}).join('');
+ const count=allEvents.filter(e=>!isPast(e)&&new Date(e.starts_at).getMonth()===week.getMonth()&&new Date(e.starts_at).getFullYear()===week.getFullYear()).length;
+ $('dw-event-summary-month').textContent=week.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+ $('dw-event-summary-count').textContent=count+' upcoming event'+(count===1?'':'s');
+ }
+ function renderCalendar(){renderWeek();
   $('sqev-month').textContent=month.toLocaleDateString(undefined,{month:'long',year:'numeric'});
   const y=month.getFullYear(),m=month.getMonth(),first=new Date(y,m,1).getDay(),last=new Date(y,m+1,0).getDate();
   const headers=['S','M','T','W','T','F','S'].map(x=>'<span>'+x+'</span>').join('');
@@ -405,6 +414,9 @@ export function initEvents({api,getTrackers,getUser}){
    if(filter==='all'&&isPast(e)&&!calendarDate)return false;
    if(tracker&&e.tracker_id!==tracker)return false;
    if(calendarDate&&dayKey(e.starts_at)!==calendarDate)return false;
+   if($('dw-event-period').value==='month'&&(new Date(e.starts_at).getMonth()!==week.getMonth()||new Date(e.starts_at).getFullYear()!==week.getFullYear()))return false;
+   const attendance=$('dw-event-attendance').value;
+   if((attendance==='going'&&e.my_rsvp!=='going')||(attendance==='notgoing'&&e.my_rsvp==='going'))return false;
    return !query||[e.title,e.location,e.description,e.tracker_name].some(x=>String(x||'').toLocaleLowerCase().includes(query));
   });
   if(filter==='past')filtered.reverse();
@@ -415,16 +427,21 @@ export function initEvents({api,getTrackers,getUser}){
    const d=new Date(e.starts_at),cover=coverUrl(e.cover_url),marked=saved.has(String(e.id));
    return `<article class="sqev-item sqev-event-card">
     <div class="sqev-cover"><span class="sqev-cover-symbol" aria-hidden="true">▦</span>${cover?' <img loading="lazy" referrerpolicy="no-referrer" alt="" src="'+safe(cover)+'">':''}
-    <span class="sqev-date-tile"><small>${safe(d.toLocaleDateString(undefined,{month:'short'}))}</small><strong>${safe(d.getDate())}</strong></span></div>
+    <span class="sqev-date-tile"><small>${safe(d.toLocaleDateString(undefined,{month:'short'}))}</small><strong>${safe(d.getDate())}</strong></span><span class="dw-event-weekday">${safe(d.toLocaleDateString(undefined,{weekday:"short"}))}</span></div>
     <div class="sqev-card-copy"><h4><button type="button" class="sqev-open-card" data-open="${safe(e.id)}">${safe(e.title)}</button></h4>
     <p>⌖ ${safe(e.location||'Location not set')}</p><p>◷ ${safe(date(e.starts_at))}</p>
-    <p>${Number.isInteger(e.going_count)?'♧ '+e.going_count+' going · ':''}${safe(e.tracker_name)}</p></div>
+    <p>${Number.isInteger(e.going_count)?'♧ '+e.going_count+' going · ':''}${safe(e.tracker_name)}</p><div class="dw-event-card-footer">${e.my_rsvp==="going"?'<span class="dw-event-going">Going</span>':''}<button type="button" data-open="${safe(e.id)}">View details ›</button></div></div>
     <button type="button" class="sqev-save" data-bookmark="${safe(e.id)}" aria-label="Save event" aria-pressed="${marked}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-7-5-7 5z"/></svg></button></article>`;
   }).join(''):'<div class="sqev-empty">No matching events. Create an event or change your filters.</div>';
   $('sqev-list').querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>img.remove(),{once:true}));
   renderCalendar();
  }
  panel.querySelector('.sqev-filters').addEventListener('click',ev=>{const b=ev.target.closest('[data-filter]');if(!b)return;filter=b.dataset.filter;calendarDate='';panel.querySelectorAll('[data-filter]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderFeed()});
+ $('dw-event-days').onclick=ev=>{const b=ev.target.closest('[data-week-day]');if(b){calendarDate=calendarDate===b.dataset.weekDay?'':b.dataset.weekDay;renderFeed()}};
+ for(const [id,offset] of [['dw-event-prev',-7],['dw-event-next',7]])$(id).onclick=()=>{week=new Date(week.getFullYear(),week.getMonth(),week.getDate()+offset);calendarDate='';renderFeed()};
+ $('dw-event-month').onclick=()=>{month=new Date(week.getFullYear(),week.getMonth(),1);$('sqev-calendar-toggle').click()};
+ $('dw-event-summary').onclick=()=>{$('dw-event-period').value=$('dw-event-period').value==='month'?'':'month';calendarDate='';renderFeed()};
+ $('dw-event-period').onchange=renderFeed;$('dw-event-attendance').onchange=renderFeed;
  $('sqev-search').addEventListener('input',renderFeed);
  $('sqev-tracker-filter').addEventListener('change',renderFeed);
  $('sqev-calendar-toggle').onclick=()=>{const el=$('sqev-calendar');el.hidden=!el.hidden;$('sqev-calendar-toggle').setAttribute('aria-expanded',String(!el.hidden));renderCalendar()};
@@ -466,7 +483,7 @@ export function initEvents({api,getTrackers,getUser}){
   $('sqev-total').textContent=String(events.length);
   $('sqev-upcoming').textContent=String(upcoming);
   $('sqev-past').textContent=String(events.length-upcoming);
-  allEvents=events;renderFeed();
+  allEvents=events;if(!weekInitialized&&events.length){const next=events.find(e=>!isPast(e));if(next)week=new Date(next.starts_at);weekInitialized=true;}renderFeed();
   if(failures)message('Some trackers could not be loaded. Try refreshing.');
  }
  async function details(id){
