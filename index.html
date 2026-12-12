@@ -272,6 +272,40 @@ html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-au
 html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-polls-page #dw-poll-cards .dw-poll-option .dw-poll-tally{font-size:11px!important}
 }
 }
+
+/* Split Bill standalone page: explicit route visibility, shared theme and guided steps. */
+@layer dwPersonalMobileShared {
+html body.split-view:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading)>#split-page{display:block!important;visibility:visible!important;opacity:1!important;position:fixed!important;inset:0!important;z-index:2147483200!important;transform:none!important;box-sizing:border-box!important;width:100%!important;max-width:none!important;height:100dvh!important;max-height:none!important;margin:0!important;padding:24px max(20px,calc((100vw - 880px)/2)) 32px!important;background:var(--am-bg,#0e1524)!important;color:var(--am-text,#f3f5fa)!important;border:0!important;border-radius:0!important;overflow:auto!important;overscroll-behavior:contain}
+html body:not(.split-view)>#split-page{display:none!important}
+html body.split-view:not(.dw-robotics) #split-page .split-header{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:12px!important;background:transparent!important;border:0!important;padding:0!important;margin:8px 0 18px!important}
+html body.split-view:not(.dw-robotics) #split-page .split-header h2{font-size:28px!important;line-height:1.2!important;color:var(--am-text)!important;margin:0!important}
+html body.split-view:not(.dw-robotics) #split-page #split-back{display:inline-flex!important;align-items:center!important;min-height:44px!important;background:transparent!important;color:var(--am-link)!important;border:0!important;padding:0 8px!important;font-size:14px!important}
+html body.split-view:not(.dw-robotics) #split-page .split-panel{background:var(--am-panel,#192335)!important;border:1px solid var(--am-border,#29374a)!important;border-radius:15px!important;padding:16px!important;color:var(--am-text)!important;box-shadow:none!important;min-width:0!important}
+html body.split-view:not(.dw-robotics) #split-page :is(h3,label,.split-name,.split-count,.split-summary-line){color:var(--am-text)!important;-webkit-text-fill-color:currentColor!important}
+html body.split-view:not(.dw-robotics) #split-page :is(input:not([type=radio],[type=checkbox],[type=file]),select){background:var(--am-card)!important;border:1px solid var(--am-border)!important;color:var(--am-text)!important;border-radius:10px!important;min-height:44px!important;font-size:16px!important;max-width:100%!important;box-sizing:border-box!important}
+html body.split-view:not(.dw-robotics) #split-page :is(input[type=radio],input[type=checkbox]){accent-color:var(--am-action,#4fe5c4)}
+html body.split-view:not(.dw-robotics) #split-page :is(#split-save,#dw-split-step-next,#dw-split-scan){background:var(--am-action,#4fe5c4)!important;color:var(--am-action-on,#102234)!important;-webkit-text-fill-color:currentColor!important;border:0!important;border-radius:10px!important;min-height:44px!important}
+html body.split-view:not(.dw-robotics) #split-page #split-save:disabled{opacity:.45!important}
+html body.split-view:not(.dw-robotics) #split-page :is(.split-message,.feature-muted){color:var(--am-muted)!important}
+html body.split-view:not(.dw-robotics) #split-page .split-method button{background:var(--am-card)!important;color:var(--am-text)!important;border:1px solid var(--am-border)!important;border-radius:9px!important}
+html body.split-view:not(.dw-robotics) #split-page .split-method button.active{border-color:var(--am-link)!important;color:var(--am-link)!important}
+@media(max-width:700px){
+html body.split-view:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading)>#split-page{padding:calc(12px + env(safe-area-inset-top,0px)) 14px calc(16px + env(safe-area-inset-bottom,0px))!important}
+html body.split-view:not(.dw-robotics) #split-page .split-layout{display:block!important;margin:0!important;padding:0!important}
+html body.split-view:not(.dw-robotics) #split-page [data-split-stage]{display:none!important}
+html body.split-view:not(.dw-robotics) #split-page[data-split-step="1"] [data-split-stage="1"],html body.split-view:not(.dw-robotics) #split-page[data-split-step="2"] [data-split-stage="2"],html body.split-view:not(.dw-robotics) #split-page[data-split-step="3"] [data-split-stage="3"]{display:block!important}
+html body.split-view:not(.dw-robotics) #split-page .dw-split-secondary-column{display:block!important}
+html body.split-view:not(.dw-robotics) #split-page[data-split-step="1"] .dw-split-secondary-column{display:none!important}
+html body.split-view:not(.dw-robotics) #split-page #dw-split-steps{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;margin:0 0 16px!important;padding:0!important}
+html body.split-view:not(.dw-robotics) #split-page #dw-split-steps>span{display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;padding:10px 4px!important;border-bottom:2px solid var(--am-border)!important;color:var(--am-muted)!important;font-size:13px!important}
+html body.split-view:not(.dw-robotics) #split-page #dw-split-steps>span[aria-current=step]{border-color:var(--am-link)!important;color:var(--am-link)!important}
+html body.split-view:not(.dw-robotics) #split-page #dw-split-step-footer{display:flex!important;position:sticky!important;bottom:0!important;align-items:center!important;gap:10px!important;padding:12px 0!important;margin:14px 0 0!important;background:var(--am-bg)!important;border-top:1px solid var(--am-border)!important}
+html body.split-view:not(.dw-robotics) #split-page #dw-split-step-footer>div{flex:1;display:grid;gap:3px;color:var(--am-text)!important}
+html body.split-view:not(.dw-robotics) #split-page #dw-split-step-footer button{min-height:44px!important;padding:10px 14px!important}
+html body.split-view:not(.dw-robotics) #split-page[data-split-step="1"] #dw-split-step-back,html body.split-view:not(.dw-robotics) #split-page:not([data-split-step="3"]) #split-save,html body.split-view:not(.dw-robotics) #split-page[data-split-step="3"] #dw-split-step-next{display:none!important}
+html body.split-view:not(.dw-robotics) #split-page:not(.dw-show-split-scan) .receipt-scan-box{display:none!important}
+}
+}
 </style>
 <style id="dw-approved-mobile-overview-final-20261211">
 /* One mobile overview shell, one centered Add circle, no nested frame. */
@@ -4178,6 +4212,9 @@ function openSplitPage() {
   document.getElementById("split-total").value = "";
   document.getElementById("split-message").textContent = "This records expenses in DoWeo. No money is transferred.";
   document.body.classList.remove("about-view","settings-view");
+  var splitPage=document.getElementById("split-page");
+  if(splitPage.parentNode!==document.body)document.body.appendChild(splitPage);
+  splitPage.hidden=false;splitPage.removeAttribute("aria-hidden");
   document.body.classList.add("split-view");
   if (location.hash !== "#split-bill") history.pushState(null,"","#split-bill");
   renderSplitPage();
@@ -14480,7 +14517,7 @@ const h=Math.ceil(sidebar.getBoundingClientRect().height);if(h>0)workspace.style
  const footer=document.createElement('div');footer.id='dw-split-step-footer';footer.innerHTML='<div><span>Total</span><strong id="dw-split-total">$0.00</strong></div><button type="button" id="dw-split-step-back">Back</button><button type="button" id="dw-split-step-next">Continue</button>';page.append(footer);
  const save=document.getElementById('split-save'),marker=document.createComment('split-save-original');save.before(marker);
  const scan=document.createElement('button');scan.id='dw-split-scan';scan.type='button';scan.textContent='Scan a receipt instead';first.prepend(scan);scan.onclick=()=>{page.classList.add('dw-show-split-scan');const file=document.getElementById('split-receipt-file');file.setAttribute('accept','image/*,.heic,.heif,.jpg,.jpeg,.png,.webp');file.removeAttribute('capture');file.value='';file.click();};
- function go(n){step=n;page.dataset.splitStep=String(n);error.textContent='';bar.querySelectorAll('span').forEach((e,i)=>{if(i===n-1)e.setAttribute('aria-current','step');else e.removeAttribute('aria-current');});if(mobile.matches)window.scrollTo({top:0,behavior:'instant'});}
+ function go(n){step=n;page.dataset.splitStep=String(n);error.textContent='';bar.querySelectorAll('span').forEach((e,i)=>{if(i===n-1)e.setAttribute('aria-current','step');else e.removeAttribute('aria-current');});if(mobile.matches)page.scrollTo({top:0,behavior:'instant'});}
  footer.querySelector('#dw-split-step-back').onclick=()=>go(Math.max(1,step-1));footer.querySelector('#dw-split-step-next').onclick=()=>{
   if(step===1){const total=document.getElementById('split-total'),payer=document.querySelector('#split-payers input:checked');if(!Number.isFinite(Number(total.value))||Number(total.value)<=0||!total.checkValidity()||!payer){error.textContent='Enter a valid bill total and choose who paid.';return;}}
   if(step===1||step===2){const description=document.getElementById('split-description');if(!description.value.trim()){description.value='Shared bill';description.dispatchEvent(new Event('input',{bubbles:true}));}}
@@ -14634,7 +14671,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   </button>
 </section>`;
  const by=id=>document.getElementById(id),tab=name=>d.querySelector('[data-sq-tab="'+name+'"]')?.click(),money=(n,c)=>new Intl.NumberFormat(undefined,{style:'currency',currency:c||'USD'}).format(Number(n)||0);
- home.querySelectorAll('[data-mh-action]').forEach(button=>button.onclick=()=>{const target=by(button.dataset.mhAction);if(!target)return;if(typeof target.onclick==='function')target.onclick.call(target);else target.click();});
+ home.querySelectorAll('[data-mh-action]').forEach(button=>button.onclick=()=>{if(button.dataset.mhAction==='quick-split'&&typeof openSplitPage==='function'){openSplitPage();return;}const target=by(button.dataset.mhAction);if(!target)return;if(typeof target.onclick==='function')target.onclick.call(target);else target.click();});
  byIdLocal('dw-mh-members').onclick=()=>tab('members');byIdLocal('dw-mh-upcoming').onclick=()=>tab('bills');home.querySelector('.dw-mh-see-all').onclick=()=>tab('expenses');
  function byIdLocal(id){return home.querySelector('#'+id);}
  home.querySelectorAll('.dw-mh-personal-stat').forEach(button=>button.addEventListener('click',()=>by('nav-cashflow')?.click()));
