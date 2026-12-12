@@ -1,31 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" class="sq-auth-loading">
 <head><style id="dw-personal-mobile-shared-20261211">
-/* Mobile consistency follow-up: keep layout and controls in the shared priority layer. */
-@layer dwPersonalMobileShared {
-@media(max-width:900px){
-html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #tracker-dashboard.sq-tab-expenses :is(#dw-expense-workspace,#sq-activity-card){background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
-html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #tracker-dashboard.sq-tab-expenses #history{background:var(--am-panel)!important;border:1px solid var(--am-border)!important;border-radius:15px!important;padding:12px!important;min-width:0!important}
-html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #tracker-dashboard.sq-tab-expenses #history>.entry{background:transparent!important;border:0!important;border-bottom:1px solid var(--am-border)!important;border-radius:0!important;box-shadow:none!important;min-width:0!important}
-html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #tracker-dashboard.sq-tab-expenses #history>.entry:last-child{border-bottom:0!important}
-html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #tracker-dashboard.sq-tab-expenses :is(.dw-expense-copy,.dw-expense-money){min-width:0!important;overflow-wrap:anywhere}
-html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #tracker-dashboard .dw-mobile-section-back:not([hidden]){max-width:100%!important;min-height:0!important;height:auto!important}
-html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #tracker-dashboard .dw-mobile-section-back button{min-height:44px!important;min-width:44px!important}
-html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sq-ng-back:not([hidden]){min-height:44px!important;min-width:44px!important}
-html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-chats #dw-chat-rows>button:not(.dw-chat-more) :is(b,strong,small){min-width:0!important;overflow-wrap:anywhere}
-html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-chats #dw-chat-rows>button:not(.dw-chat-more) i{background:var(--am-card)!important;color:var(--am-link)!important}
-html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) :is(#tracker-dashboard,#trackers-page,#analytics-page,#settings-page,#notifications-page,#friends-page,#dw-polls-page,#sq-bills-page,#sq-nextgen,#dw-chats,#dw-mobile-legal-page,#dw-mobile-social-page,#sq-help-page,#about-page,#split-page,#sqev-view) :is(button,select,input,textarea):focus-visible{outline:2px solid var(--am-link)!important;outline-offset:2px!important}
-html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-cf-mobile .cf-cats .cf-muted{width:100%!important;max-width:none!important}
-html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) .sq-mobile-nav>button:not(.sq-add){min-width:0!important;min-height:44px!important}
-html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-global-back{max-width:44px!important;max-height:44px!important}
-html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #tracker-dashboard.sq-tab-expenses :is(.dw-expenses-heading,.sq-activity-filters){flex-wrap:wrap!important;gap:10px!important}
-}
-@media(max-width:380px){
-html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #tracker-dashboard.sq-tab-expenses .dw-expense-tabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important}
-html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #tracker-dashboard.sq-tab-expenses .dw-expense-tabs button{min-width:0!important;white-space:normal!important}
-}
-}
-
 /* UI_RELEASE: personal-mobile-shared-20261211-v1. Scoped to authenticated Personal, never desktop or Robotics. */
 @layer dwPersonalMobileShared {
 @media(max-width:900px){
@@ -119,6 +94,32 @@ html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-au
 
 }
 }
+
+/* Mobile consistency follow-up: keep layout and controls in the shared priority layer. */
+@layer dwPersonalMobileShared {
+@media(max-width:900px){
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #tracker-dashboard.sq-tab-expenses :is(#dw-expense-workspace,#sq-activity-card){background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #tracker-dashboard.sq-tab-expenses #history{background:var(--am-panel)!important;border:1px solid var(--am-border)!important;border-radius:15px!important;padding:12px!important;min-width:0!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #tracker-dashboard.sq-tab-expenses #history>.entry{background:transparent!important;border:0!important;border-bottom:1px solid var(--am-border)!important;border-radius:0!important;box-shadow:none!important;min-width:0!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #tracker-dashboard.sq-tab-expenses #history>.entry:last-child{border-bottom:0!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #tracker-dashboard.sq-tab-expenses :is(.dw-expense-copy,.dw-expense-money){min-width:0!important;overflow-wrap:anywhere}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #tracker-dashboard .dw-mobile-section-back:not([hidden]){max-width:100%!important;min-height:0!important;height:auto!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #tracker-dashboard .dw-mobile-section-back button{min-height:44px!important;min-width:44px!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sq-ng-back:not([hidden]){min-height:44px!important;min-width:44px!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-chats #dw-chat-rows>button:not(.dw-chat-more) :is(b,strong,small){min-width:0!important;overflow-wrap:anywhere}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-chats #dw-chat-rows>button:not(.dw-chat-more) i{background:var(--am-card)!important;color:var(--am-link)!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) :is(#tracker-dashboard,#trackers-page,#analytics-page,#settings-page,#notifications-page,#friends-page,#dw-polls-page,#sq-bills-page,#sq-nextgen,#dw-chats,#dw-mobile-legal-page,#dw-mobile-social-page,#sq-help-page,#about-page,#split-page,#sqev-view) :is(button,select,input,textarea):focus-visible{outline:2px solid var(--am-link)!important;outline-offset:2px!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-cf-mobile .cf-cats .cf-muted{width:100%!important;max-width:none!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) .sq-mobile-nav>button:not(.sq-add){min-width:0!important;min-height:44px!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-global-back{max-width:44px!important;max-height:44px!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #tracker-dashboard.sq-tab-expenses :is(.dw-expenses-heading,.sq-activity-filters){flex-wrap:wrap!important;gap:10px!important}
+}
+@media(max-width:380px){
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #tracker-dashboard.sq-tab-expenses .dw-expense-tabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #tracker-dashboard.sq-tab-expenses .dw-expense-tabs button{min-width:0!important;white-space:normal!important}
+}
+}
+
 </style>
 <style id="dw-approved-mobile-overview-final-20261211">
 /* One mobile overview shell, one centered Add circle, no nested frame. */
