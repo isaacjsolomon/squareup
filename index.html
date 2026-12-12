@@ -306,6 +306,19 @@ html body.split-view:not(.dw-robotics) #split-page[data-split-step="1"] #dw-spli
 html body.split-view:not(.dw-robotics) #split-page:not(.dw-show-split-scan) .receipt-scan-box{display:none!important}
 }
 }
+
+/* Split Bill must be an opaque standalone screen, never a translucent dashboard overlay. */
+@layer dwPersonalMobileShared {
+html body.split-view:not(.dw-robotics){--dw-split-opaque:#0e1524;background:#0e1524!important;background-image:none!important}
+html.dw-personal-light body.split-view:not(.dw-robotics),html body.split-view:is(.dw-personal-light,[data-personal-theme=light]):not(.dw-robotics){--dw-split-opaque:#f7f6f3;background:#f7f6f3!important}
+html body.split-view:not(.dw-robotics) #split-page#split-page{background:var(--dw-split-opaque,#0e1524)!important;background-color:var(--dw-split-opaque,#0e1524)!important;background-image:none!important;opacity:1!important;mix-blend-mode:normal!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;isolation:isolate!important}
+html body.split-view:not(.dw-robotics) :is(#tracker-dashboard,#dw-mobile-home-layered,#dw-ref-home,#backdrop,#dw-mobile-spotify-shade){visibility:hidden!important}
+html body.split-view:not(.dw-robotics) #split-page #dw-split-step-footer{background:var(--dw-split-opaque,#0e1524)!important;opacity:1!important;backdrop-filter:none!important}
+@media(max-width:900px){
+html body.split-view:not(.dw-robotics) #split-page#split-page{position:fixed!important;inset:0 0 calc(66px + env(safe-area-inset-bottom,0px))!important;height:auto!important;min-height:0!important;max-height:none!important;width:100%!important;max-width:none!important;overflow-y:auto!important;overflow-x:hidden!important;z-index:2147483200!important}
+html body.split-view:not(.dw-robotics) .sq-mobile-nav{z-index:2147483300!important;background:var(--dw-split-opaque,#0e1524)!important;opacity:1!important}
+}
+}
 </style>
 <style id="dw-approved-mobile-overview-final-20261211">
 /* One mobile overview shell, one centered Add circle, no nested frame. */
@@ -4215,6 +4228,13 @@ function openSplitPage() {
   var splitPage=document.getElementById("split-page");
   if(splitPage.parentNode!==document.body)document.body.appendChild(splitPage);
   splitPage.hidden=false;splitPage.removeAttribute("aria-hidden");
+  // Inline important properties prevent legacy layout rules from clearing the route background.
+  if(!document.body.classList.contains("dw-robotics")){
+    splitPage.style.setProperty("background","var(--dw-split-opaque,#0e1524)","important");
+    splitPage.style.setProperty("opacity","1","important");
+    splitPage.style.setProperty("isolation","isolate","important");
+    splitPage.style.setProperty("mix-blend-mode","normal","important");
+  }
   document.body.classList.add("split-view");
   if (location.hash !== "#split-bill") history.pushState(null,"","#split-bill");
   renderSplitPage();
