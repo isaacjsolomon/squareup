@@ -163,6 +163,59 @@ html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-au
 html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) :is(#dw-poll-new,#sq-friends-refresh){background:var(--am-action,#4fe5c4)!important;color:var(--am-action-on,#102234)!important;border:0!important;border-radius:10px!important;min-height:44px!important}
 }
 }
+
+/* Selected Events and Polls mockups: responsive calendar planner and compact analytics. */
+@layer dwPersonalMobileShared {
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view .dw-event-week{background:var(--am-panel,#192335);border:1px solid var(--am-border,#29374a);border-radius:14px;padding:12px;margin-bottom:12px;color:var(--am-text,#f3f5fa)}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view .dw-event-week-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view .dw-event-week-head button{background:transparent!important;border:0!important;color:inherit!important;font-weight:700;min-height:38px;padding:5px 10px}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view #dw-event-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view #dw-event-days button{display:grid;justify-items:center;gap:3px;min-width:0;padding:7px 0;background:transparent!important;border:0!important;color:var(--am-text,#f3f5fa)!important;border-radius:9px}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view #dw-event-days button small{font-size:11px!important;color:inherit!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view #dw-event-days button strong{font-size:18px;color:inherit!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view #dw-event-days button span{font-size:13px;color:var(--am-link,#71eed7)}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view #dw-event-days button[aria-pressed=true]{background:var(--am-action,#4fe5c4)!important;color:var(--am-action-on,#102234)!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view #dw-event-days button[aria-pressed=true] span{color:inherit!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view .dw-event-summary{display:flex;align-items:center;text-align:left;gap:12px;width:100%;padding:12px;background:var(--am-panel,#192335)!important;border:1px solid var(--am-border,#29374a)!important;border-radius:13px;color:var(--am-text,#f3f5fa)!important;margin-bottom:16px}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view .dw-event-summary>span:first-child{background:var(--am-icon,#193c40);color:var(--am-link,#71eed7);border-radius:9px;padding:10px;font-size:22px}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view .dw-event-summary>span:nth-child(2){flex:1;display:grid;gap:3px}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view .dw-event-summary small{color:var(--am-muted,#b9c5d5)!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view .dw-event-card-footer{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap;margin-top:8px}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view .dw-event-card-footer button{position:relative;z-index:2;background:transparent!important;color:var(--am-text,#f3f5fa)!important;border:1px solid var(--am-border,#29374a)!important;border-radius:8px;padding:6px 9px;min-height:36px;font-size:12px}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view .dw-event-going{color:var(--am-link,#71eed7);font-size:11px}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view .dw-event-weekday{position:absolute;top:65px;left:0;right:0;text-align:center;z-index:1;font-size:11px;color:var(--am-muted,#b9c5d5)}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-polls-page .dw-poll-live-summary{font-size:11px;color:var(--am-muted,#b9c5d5);padding:6px 8px;background:var(--am-card,#1b2638);border:1px solid var(--am-border,#29374a);border-radius:8px}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-polls-page .dw-poll-ring-label{display:flex;align-items:center;gap:7px;font-size:12px}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-polls-page .dw-poll-ring-label>span{display:grid;line-height:1.2}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-polls-page .dw-poll-ring{display:block;flex:none;width:30px;height:30px;border-radius:50%;background:conic-gradient(var(--am-link,#71eed7) var(--participation),var(--am-border,#29374a) 0);position:relative}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-polls-page .dw-poll-ring:after{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--am-panel,#192335)}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-polls-page #dw-poll-cards .dw-poll-option{display:grid!important;grid-template-columns:minmax(42px,auto) minmax(36px,1fr) auto!important;align-items:center!important;gap:9px!important;min-height:44px!important;padding:5px 0!important;background:transparent!important;border:0!important;box-shadow:none!important;position:relative}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-polls-page #dw-poll-cards .dw-poll-option:before{content:"";grid-column:2;grid-row:1;height:8px;background:var(--am-border,#29374a);border-radius:8px;width:100%}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-polls-page #dw-poll-cards .dw-poll-option .dw-poll-fill{position:relative!important;inset:auto!important;grid-column:2;grid-row:1;align-self:center;height:8px!important;max-width:100%!important;opacity:1!important;border-radius:8px;background:var(--am-muted,#b9c5d5)!important;pointer-events:none}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-polls-page #dw-poll-cards .dw-poll-option[aria-pressed=true] .dw-poll-fill{background:var(--am-link,#71eed7)!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-polls-page #dw-poll-cards .dw-poll-option .dw-poll-option-text{grid-column:1;grid-row:1;display:grid!important;font-size:14px!important;gap:2px!important;max-width:105px;overflow-wrap:anywhere}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-polls-page #dw-poll-cards .dw-poll-option .dw-poll-tally{grid-column:3;grid-row:1;font-size:12px!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-polls-page #dw-poll-cards .dw-poll-options{gap:1px!important;margin:10px 0!important}
+@media(max-width:900px){
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view .sqev-shell{padding:0 4px!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view .sqev-toolbar{display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view .sqev-toolbar-actions{display:flex!important;width:auto!important;gap:6px!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view .sqev-toolbar-actions #sqev-create-toggle{background:var(--am-action,#4fe5c4)!important;color:var(--am-action-on,#102234)!important;border:0!important;border-radius:10px!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view .sqev-feed .sqev-searchrow{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view .sqev-searchrow input{grid-column:1/-1;width:100%!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view .sqev-searchrow select{width:100%!important;max-width:none!important;font-size:11px!important;padding:6px!important;min-height:44px!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view .sqev-event-card{grid-template-columns:68px minmax(0,1fr)!important;min-height:0!important;border-radius:13px!important;background:var(--am-panel)!important;border-color:var(--am-border)!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view .sqev-cover{background:var(--am-card)!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view .sqev-cover-symbol{display:none!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view .sqev-date-tile{background:var(--am-action,#4fe5c4)!important;color:var(--am-action-on,#102234)!important;left:8px!important;top:10px!important;width:52px!important;padding:6px!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view .sqev-date-tile :is(small,strong){color:inherit!important;-webkit-text-fill-color:currentColor!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view .sqev-card-copy{padding:12px 28px 10px 10px!important;min-width:0!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view .sqev-card-copy p{font-size:12px!important;line-height:1.4!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sqev-view .sqev-card-copy h4{font-size:16px!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-polls-page #dw-poll-cards .dw-poll-participation{gap:7px!important;align-items:center!important;font-size:11px!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-polls-page #dw-poll-cards .dw-poll-card{padding:13px!important}
+}
+}
 </style>
 <style id="dw-approved-mobile-overview-final-20261211">
 /* One mobile overview shell, one centered Add circle, no nested frame. */
@@ -13668,6 +13721,13 @@ document.getElementById('ac-log').addEventListener('click',async function(){
   const shown=rows.filter(p=>filter==='needs'?needsVote(p):filter==='archived'?p.archived:!p.archived&&(filter==='all'||(filter==='closed'?isClosed(p):!isClosed(p)))).sort((a,b)=>Number(pins.has(String(b.id)))-Number(pins.has(String(a.id))));
   const needs=workspace.querySelector('[data-poll-filter="needs"]');needs.textContent='Needs your vote ('+rows.filter(needsVote).length+')';
   workspace.querySelector('#dw-poll-count').textContent=shown.length+' poll'+(shown.length===1?'':'s');
+  const activePolls=rows.filter(p=>!p.archived&&!isClosed(p));
+  const eligibleTotal=activePolls.reduce((n,p)=>n+(Number(p.totalMembers)||0),0);
+  const votedTotal=activePolls.reduce((n,p)=>n+(Number(p.votedMembers??p.totalVotes)||0),0);
+  let summary=workspace.querySelector('.dw-poll-live-summary');
+  if(!summary){summary=document.createElement('span');summary.className='dw-poll-live-summary';workspace.querySelector('#dw-poll-count').before(summary);}
+  summary.textContent=(eligibleTotal?Math.min(100,Math.round(votedTotal/eligibleTotal*100))+'% participation':'Participation —')+' · '+activePolls.length+' active';
+
   cards.innerHTML=shown.map(p=>{
    const closed=isClosed(p),total=Number(p.totalVotes)||0,maximum=Math.max(0,...p.options.map(o=>Number(o.votes)||0));
    const winners=p.options.filter(o=>Number(o.votes)===maximum&&maximum>0);
@@ -13675,7 +13735,8 @@ document.getElementById('ac-log').addEventListener('click',async function(){
    const manageable=p.canManage??p.canClose;
    const menu=manageable?'<details class="dw-poll-menu"><summary aria-label="Manage poll: '+escape(p.question)+'">•••</summary><div role="group" aria-label="Poll actions">'+(!p.archived?'<button type="button" data-manage="'+(closed?'reopen':'close')+'" data-id="'+escape(p.id)+'">'+(closed?'Reopen':'Close')+' poll</button><button type="button" data-manage="edit" data-id="'+escape(p.id)+'" '+(total||closed?'disabled title="Duplicate this poll to change it after voting"':'')+'>Edit poll</button>':'')+'<button type="button" data-manage="duplicate" data-id="'+escape(p.id)+'">Duplicate poll</button><button type="button" data-manage="'+(p.archived?'restore':'archive')+'" data-id="'+escape(p.id)+'">'+(p.archived?'Restore':'Archive')+' poll</button></div></details>':'';
    const eligible=Number(p.totalMembers)||0,voted=Number(p.votedMembers??total);
-   const progress=eligible?'<span>'+voted+' of '+eligible+' members voted</span>':'<span>'+total+' vote'+(total===1?'':'s')+'</span>';
+   const participation=eligible?Math.min(100,Math.max(0,Math.round(voted/eligible*100))):0;
+   const progress=eligible?'<span>'+voted+' of '+eligible+' voted</span><span class="dw-poll-ring-label"><i class="dw-poll-ring" style="--participation:'+participation+'%" aria-hidden="true"></i><span><strong>'+participation+'%</strong><small>Participation</small></span></span>':'<span>'+total+' vote'+(total===1?'':'s')+'</span>';
    const pending=!closed&&!p.archived&&p.pendingNames?.length?'<details class="dw-poll-pending"><summary>Waiting for '+p.pendingNames.length+'</summary><span>'+p.pendingNames.map(escape).join(', ')+'</span></details>':'';
    const pid=escape(p.id),isPinned=pins.has(String(p.id));
    const actions='<div class="dw-poll-extra-actions"><button type="button" data-poll-extra="pin" data-id="'+pid+'" aria-pressed="'+isPinned+'">'+(isPinned?'Unpin poll':'Pin poll')+'</button>'+(!closed&&!p.archived&&manageable&&eligible>voted?'<button type="button" data-poll-extra="remind" data-id="'+pid+'">Remind voters</button>':'')+(closed&&!p.archived&&winners.length===1?'<button type="button" data-poll-extra="event" data-id="'+pid+'">Create event</button>':'')+'</div>';
