@@ -7903,7 +7903,7 @@ function openReceiptWizard(parsed=null){
  const cents=v=>Math.round(Number(v)*100);
  function amount(l){return cents(l.price)*l.qty}
  let cameraRequest=null,capturing=false,flashOn=false;
- function stop(){const old=stream;stream=null;cameraRequest=null;capturing=false;flashOn=false;old?.getTracks().forEach(t=>t.stop());const v=q('video');if(v){v.pause();v.srcObject=null}}
+ function stop(){const old=stream;stream=null;cameraRequest=null;capturing=false;flashOn=false;old?.getTracks().forEach(t=>t.stop());const v=q('video');if(v){v.pause();v.srcObject=null}const shutter=q('.shutter');if(shutter&&!busy)shutter.disabled=false}
  function onPageHidden(){if(document.visibilityState==='hidden'&&step===1&&!busy){generation++;stop();const panel=q('.camera-state');if(panel){q('video').hidden=true;q('.guide').hidden=true;panel.hidden=false;q('#camera-message').textContent='Camera paused. Tap Enable camera to resume.';q('#enable-camera').hidden=false;q('#flash').hidden=true;q('.shutter').textContent='Take photo';}}}
  document.addEventListener('visibilitychange',onPageHidden);window.addEventListener('pagehide',onPageHidden);
  function close(){if(busy&&step===3)return;generation++;stop();document.removeEventListener('visibilitychange',onPageHidden);window.removeEventListener('pagehide',onPageHidden);if(imageUrl)URL.revokeObjectURL(imageUrl);dialog.close();dialog.remove()}
