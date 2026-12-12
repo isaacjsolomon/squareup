@@ -1232,3 +1232,11 @@ html:not(.dw-robotics-chat-embedded) body.analytics-view:not(.dw-robotics,.sq-au
 html:not(.dw-robotics-chat-embedded) body.analytics-view:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #analytics-page#analytics-page [hidden]{display:none!important;}
 }
 }
+
+/* Mobile More selected-tab contrast — 2026-12-11 */
+@layer dwPersonalMobileShared {
+ @media(max-width:900px){
+  html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sq-mobile-more-sheet #dw-more-tabbed-launcher .dw-launch-tabs > button[aria-selected="true"],
+  html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sq-mobile-more-sheet #dw-more-tabbed-launcher .dw-launch-tabs > button[aria-selected="true"] :is(span,strong){color:#0A1B2E!important;-webkit-text-fill-color:#0A1B2E!important;text-shadow:none!important;}
+ }
+}
