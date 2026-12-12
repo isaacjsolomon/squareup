@@ -1,6 +1,83 @@
 <!DOCTYPE html>
 <html lang="en" class="sq-auth-loading">
-<head><style id="dw-personal-settings-robotics-parity-v4">
+<head><style id="dw-settings-robotics-parity-v5">
+@layer dwSettingsRoboticsParityV5{
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page{background:var(--sp-bg)!important;background-image:none!important;border:0!important;box-shadow:none!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page #settings-signed-in{display:block!important;position:static!important;inset:auto!important;overflow:visible!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page #settings-signed-in[hidden]{display:none!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page .settings-tabs{position:static!important;inset:auto!important;transform:none!important;grid-auto-flow:column!important;grid-auto-columns:auto!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page .settings-tabs>button.settings-tab{flex:1 1 0!important;max-width:none!important;position:static!important;transform:none!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page .settings-tab-content:not([hidden]){display:block!important;position:static!important;inset:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page .settings-tab-content[hidden]{display:none!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page .settings-tab-grid{grid-template-rows:auto!important;grid-auto-flow:row!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page .settings-tab-grid .settings-panel{position:static!important;inset:auto!important;float:none!important;transform:none!important;overflow:visible!important;align-self:start!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page .settings-tab-grid>.settings-panel{grid-row:auto!important;grid-column:auto!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page .dw-as-fields{width:100%!important;min-width:0!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page .dw-as-username{min-width:0!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page .dw-as-username>.settings-muted{margin:4px 0 0!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page #settings-avatar{display:grid!important;place-items:center!important;font-size:22px!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page #settings-content-payments .settings-tab-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page #settings-content-payments .settings-tab-grid>div:first-child{grid-column:1!important;grid-row:1!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page #settings-content-payments .dw-as-payment{grid-column:2!important;grid-row:1!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page #settings-content-payments .dw-sp-friend-payments{grid-column:1/-1!important;grid-row:2!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page #settings-content-notifications .settings-tab-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page #settings-content-notifications .settings-tab-grid>div{display:contents!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page #sq-notification-preferences{order:-3!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page #settings-push-panel{order:-2!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page #settings-install-panel{order:-1!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page .dw-inbox-reminder-setting{display:flex!important;flex-direction:column!important;gap:6px!important;margin:15px 0 8px!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page #settings-content-customization .dw-personal-customization-grid{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page #settings-content-customization .dw-personal-customization-grid>.settings-panel{align-self:stretch!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page #settings-content-customization .dw-sp-section-head{gap:12px!important;margin:0!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page #settings-content-customization .dw-sp-section-head h3{font-size:19px!important;line-height:1.25!important;margin:0 0 4px!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page #settings-content-customization .dw-sp-icon{width:42px!important;height:42px!important;flex:0 0 42px!important;border-radius:10px!important;background:color-mix(in srgb,var(--sp-accent) 18%,var(--sp-card))!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page #settings-content-customization .dw-personal-theme-options>button{position:relative!important;justify-content:center!important;gap:9px!important;border:1px solid var(--sp-line)!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page #settings-content-customization .dw-personal-theme-options>button[aria-pressed=true]{border-color:var(--sp-link)!important;color:var(--sp-link)!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page #settings-content-customization .dw-personal-theme-options>button[aria-pressed=true]::after{content:"✓";position:absolute;right:8px;top:7px;font-size:12px;color:var(--sp-link);}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page #settings-content-customization .dw-lab-accent-option[aria-pressed=true] .dw-lab-accent-swatch{outline:2px solid var(--sp-link);outline-offset:3px;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page #settings-content-customization .dw-lab-accent-option{min-height:0!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page #settings-content-customization #dw-workspace-background-panel{grid-column:1/-1!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page .dw-account-layout{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto!important;grid-auto-flow:row!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page .dw-account-layout>:is(.dw-account-left,.dw-account-right){display:contents!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page .dw-account-layout .settings-panel{grid-column:1/-1!important;grid-row:auto!important;position:static!important;inset:auto!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page #dw-sp-security{order:-5!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page #settings-language-panel{order:-4!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page #settings-experience-panel{order:-3!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page .dw-sp-privacy{order:-2!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page #settings-accessibility-panel{order:-1!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page #delete-account-panel{order:1!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page .dw-as-danger{display:none!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page #settings-language-panel .dw-language-preference{display:block!important;padding:0!important;margin:0!important;background:transparent!important;border:0!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page #settings-language-panel .dw-language-picker-toggle{display:none!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page #settings-language-panel [data-dw-language-select]{display:block!important;visibility:visible!important;opacity:1!important;position:static!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page #settings-language-panel .dw-language-preference>label{display:block!important;position:static!important;margin:0 0 7px!important;font-size:13px!important;color:var(--sp-ink)!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page #settings-language-panel .dw-language-preference>[data-dw-language-hint]{display:none!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page #settings-experience-panel>.dw-sp-section-head{margin:0 0 16px!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page #settings-accessibility-panel .dw-a11y-setting{min-height:48px!important;gap:12px!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page #settings-accessibility-panel .dw-a11y-setting>span{min-width:0!important;display:grid!important;gap:3px!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page #settings-accessibility-panel .dw-a11y-setting small{display:block!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page .settings-notice:empty{display:none!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page .dw-as-fold summary::-webkit-details-marker{display:none!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page .dw-as-fold summary .dw-as-chevron{flex:none!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page #settings-content-account .dw-sp-account-action{font-size:14px!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page .settings-action:disabled{opacity:.55!important;cursor:not-allowed!important;}
+@media(max-width:1200px){html body.settings-view:not(.dw-robotics) #settings-page#settings-page #settings-content-customization .dw-lab-accent-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;}}
+@media(max-width:900px){
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page{padding:9px 0 calc(28px + env(safe-area-inset-bottom,0px))!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page .settings-tabs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:thin!important;justify-content:flex-start!important;gap:5px!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page .settings-tabs>button.settings-tab{flex:1 0 auto!important;width:auto!important;min-width:0!important;padding:8px 12px!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page :is(#settings-content-payments,#settings-content-customization) .settings-tab-grid{grid-template-columns:minmax(0,1fr)!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page #settings-content-payments .settings-tab-grid>div:first-child,html body.settings-view:not(.dw-robotics) #settings-page#settings-page #settings-content-payments .dw-as-payment,html body.settings-view:not(.dw-robotics) #settings-page#settings-page #settings-content-payments .dw-sp-friend-payments{grid-column:1!important;grid-row:auto!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page #settings-content-payments .dw-as-payment{order:1!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page #settings-content-payments .dw-sp-friend-payments{order:2!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page #settings-content-customization .dw-personal-customization-grid>.settings-panel{padding:15px!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page .settings-heading{font-size:26px!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page :is(input:not([type=file],[type=checkbox],[type=radio],[type=range],[type=color]),select,textarea){font-size:16px!important;min-height:44px!important;}
+html body.settings-view:not(.dw-robotics) #settings-page#settings-page .settings-panel{padding:15px!important;}
+}
+}
+</style>
+<style id="dw-personal-settings-robotics-parity-v4">
 @layer dwPersonalSettingsFinal {
 html body.settings-view:not(.dw-robotics) #settings-page#settings-page{--sp-bg:var(--mc-bg,#181923);--sp-card:var(--mc-panel,#20212d);--sp-soft:var(--mc-raised,#292a36);--sp-nav:var(--mc-nav,#13141d);--sp-line:var(--mc-line,#353642);--sp-ink:var(--mc-ink,#eeedf5);--sp-muted:var(--mc-muted,#b1b0c0);--sp-link:var(--mc-link,#a8aaff);--sp-accent:var(--mc-accent,#6265e9);--sp-on:var(--mc-on,#fff);box-sizing:border-box!important;min-width:0!important;width:100%!important;max-width:none!important;color:var(--sp-ink)!important;}
 html body.settings-view:not(.dw-robotics) #settings-page#settings-page #settings-signed-in{box-sizing:border-box!important;max-width:1180px!important;width:100%!important;min-width:0!important;margin:0 auto!important;padding:0!important;}
@@ -3599,8 +3676,8 @@ html body #dw-household-create-dialog .dw-household-nav .dw-trip-create-feedback
         
         
 
-<div class="settings-panel dw-as-fold" id="settings-experience-panel" data-user-content><h3 data-dw-mode-text="experience">DoWeo Experience</h3><p class="settings-muted" data-dw-mode-text="modeHint">Your choice is saved to your account. You can switch anytime.</p><label class="settings-field"><span data-dw-mode-text="experience">DoWeo Experience</span><select id="settings-experience"><option value="personal" data-dw-mode-text="personal">DoWeo Personal</option><option value="robotics" data-dw-mode-text="robotics">DoWeo Robotics</option><option value="both" data-dw-mode-text="both">Both</option></select></label><button type="button" class="settings-action primary" id="settings-experience-save" data-dw-mode-text="saveMode">Save and switch</button><p class="settings-muted" id="settings-experience-status" role="status"></p></div>
-<details class="settings-panel dw-as-fold dw-sp-privacy"><summary><div class="dw-as-section-title"><span class="dw-as-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 21 7v5c0 5-4 8-9 10-5-2-9-5-9-10V7z"/></svg></span><div><h3>Privacy</h3><p class="settings-muted">Review how your information is used and shared.</p></div></div><span class="dw-as-chevron" aria-hidden="true"></span></summary><div class="dw-as-fold-content"><p class="settings-muted">Your payment handles are shared with members of your shared trackers. Manage notification preferences or review DoWeo’s privacy policy.</p><a class="settings-action" href="/privacy/">Privacy policy</a><button class="settings-action" type="button" id="dw-as-notifications">Notification preferences</button></div></details>
+<div class="settings-panel dw-as-fold" id="settings-experience-panel" data-user-content><div class="dw-sp-section-head"><span class="dw-sp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></span><div><h3 data-dw-mode-text="experience">DoWeo Experience</h3><p class="settings-muted" data-dw-mode-text="modeHint">Your choice is saved to your account. You can switch anytime.</p></div></div><label class="settings-field"><span data-dw-mode-text="experience">DoWeo Experience</span><select id="settings-experience"><option value="personal" data-dw-mode-text="personal">DoWeo Personal</option><option value="robotics" data-dw-mode-text="robotics">DoWeo Robotics</option><option value="both" data-dw-mode-text="both">Both</option></select></label><button type="button" class="settings-action primary" id="settings-experience-save" data-dw-mode-text="saveMode">Save and switch</button><p class="settings-muted" id="settings-experience-status" role="status"></p></div>
+<details class="settings-panel dw-as-fold dw-sp-privacy"><summary><div class="dw-as-section-title"><span class="dw-as-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 21 7v5c0 5-4 8-9 10-5-2-9-5-9-10V7z"/></svg></span><div><h3>Privacy</h3><p class="settings-muted">Review how your information is used and shared.</p></div></div><span class="dw-as-chevron" aria-hidden="true"></span></summary><div class="dw-as-fold-content"><p class="settings-muted">Your payment handles are shared with members of your shared trackers. Manage notification preferences or review DoWeo’s privacy policy.</p><a class="settings-action" href="/privacy/">Privacy policy</a><a class="settings-action" href="/terms/">Terms of service</a><button class="settings-action" type="button" id="dw-as-notifications">Notification preferences</button></div></details>
 <details class="settings-panel dw-as-fold dw-as-danger"><summary><div class="dw-as-section-title"><span class="dw-as-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16m-13 0 1 14h8l1-14M9 7V3h6v4m-5 4v6m4-6v6"/></svg></span><div><h3>Danger Zone</h3><p class="settings-muted">Manage permanent account deletion.</p></div></div><span class="dw-as-chevron" aria-hidden="true"></span></summary><div class="dw-as-fold-content"><p class="settings-muted">Deleting your account also deletes trackers you own for their members. This cannot be undone.</p><button class="settings-action" type="button" id="dw-as-delete-link">Review account deletion</button></div></details>
       </div>
     </div>
@@ -9364,6 +9441,9 @@ if ('serviceWorker' in navigator) {
 (function () {
   const tabs = Array.from(document.querySelectorAll('[data-settings-tab]'));
   function selectTab(name, focus = false) {
+    const heading=document.querySelector('#settings-signed-in .settings-heading'),subtitle=document.querySelector('#settings-signed-in .dw-as-subtitle');
+    if(heading)heading.textContent=name==='customization'?'Customize Workspace':'Account Settings';
+    if(subtitle)subtitle.textContent=name==='customization'?'Make DoWeo feel like yours. Choose a theme, accent color, and background for your workspace.':'Manage your profile, payments, privacy, and account preferences.';
     tabs.forEach(tab => {
       const active = tab.dataset.settingsTab === name;
       tab.classList.toggle('active', active);
@@ -9372,6 +9452,7 @@ if ('serviceWorker' in navigator) {
       const panel = document.getElementById('settings-content-' + tab.dataset.settingsTab);
       if (panel) panel.hidden = !active;
       if (active && focus) tab.focus();
+      if(active&&matchMedia('(max-width:900px)').matches){const bar=tab.parentElement;if(bar&&bar.scrollWidth>bar.clientWidth){bar.scrollLeft=tab.offsetLeft-bar.offsetLeft-(bar.clientWidth-tab.offsetWidth)/2;}}
     });
   }
   tabs.forEach((tab, index) => {
