@@ -4258,7 +4258,7 @@ function openSplitPage() {
   renderSplitPage();
   window.scrollTo(0,0);
 }
-function closeSplitPage() { document.body.classList.remove("split-view"); if (location.hash === "#split-bill") history.replaceState(null,"",location.pathname+location.search); window.scrollTo(0,0); }
+function closeSplitPage() { splitReceiptScanVersion++;document.body.classList.remove("split-view"); if (location.hash === "#split-bill") history.replaceState(null,"",location.pathname+location.search); window.scrollTo(0,0); }
 function splitCalc() {
   var amount = Number(document.getElementById("split-total").value);
   var cents = Number.isFinite(amount) && amount>0 ? Math.round(amount*100) : 0;
@@ -8739,7 +8739,7 @@ var squareUpScannedLines=[],splitReceiptScanVersion=0;
 document.getElementById('split-receipt-file').addEventListener('change',async function(){
  var file=this.files?.[0],status=document.getElementById('split-receipt-status');if(!file)return;
  const ticket=++splitReceiptScanVersion,trackerId=current?.id;this.value='';
- const valid=()=>ticket===splitReceiptScanVersion&&trackerId===current?.id&&!document.getElementById('split-page').hidden;
+ const valid=()=>ticket===splitReceiptScanVersion&&trackerId===current?.id&&document.body.classList.contains('split-view');
  const report=message=>{if(valid())status.textContent=message};
  report('Reading receipt and sorting items, tax, tip and total…');
  try{
