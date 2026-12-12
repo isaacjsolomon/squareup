@@ -7756,17 +7756,17 @@ function openReceiptWizard(parsed=null){
  async function scan(file){if(!file||busy)return;const ticket=++generation;stop();busy=true;notice.textContent='Reading receipt…';
   if(imageUrl)URL.revokeObjectURL(imageUrl);imageUrl=URL.createObjectURL(file);
   try{const data=await squareUpReadReceipt(file,text=>{if(ticket===generation)notice.textContent=text});if(ticket!==generation)return;
-   if(!data.items.length)throw Error('No items detected. Retake the photo or enter items manually.');
-   seed(data);paint();
+   if(!data.items.length&&data.total==null)throw Error('No prices detected. Retake the photo or enter items manually.');
+   busy=false;seed(data);if(!lines.length)lines.push(line());paint();if(!data.items.length)notice.textContent='Total detected. Add the missing items and check the total before splitting.';
   }catch(e){if(ticket===generation)notice.textContent=e.message||'Could not read the receipt.'}finally{if(ticket===generation)busy=false}
  }
  function capture(){
-  body.innerHTML='<p>Fit the whole receipt inside the frame</p><div class="camera"><video muted autoplay playsinline></video><div class="guide"></div></div><div class="tools"><button id="upload">Upload photo</button><button class="shutter" aria-label="Take photo">●</button><button hidden id="flash">Flash</button></div><input type="file" accept="image/*" hidden>';
+  body.innerHTML='<p>Fit the whole receipt inside the frame</p><div class="camera"><video muted autoplay playsinline></video><div class="guide"></div></div><div class="tools"><button id="upload">Upload photo</button><button class="shutter" aria-label="Take photo">●</button><button hidden id="flash">Flash</button></div><input type="file" accept="image/*,.heic,.heif,.jpg,.jpeg,.png,.webp" hidden>';
   const input=q('[type=file]');input.onchange=()=>{scan(input.files[0]);input.value=''};
   q('#upload').onclick=()=>{if(!busy){input.removeAttribute('capture');input.click()}};
   q('.shutter').onclick=()=>{if(busy)return;const v=q('video');if(!stream||!v.videoWidth){input.setAttribute('capture','environment');input.click();return}
-   const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);c.toBlob(blob=>{if(blob&&dialog.open&&step===1)scan(new File([blob],'receipt.jpg',{type:'image/jpeg'}))},'image/jpeg',.92)};
-  primary(lines.length?'Review items':'Enter items manually',()=>{generation++;busy=false;stop();if(!lines.length)lines.push(line());step=2;paint()});camera();
+   const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;try{const ctx=c.getContext('2d');if(!ctx)throw Error('Camera unavailable');ctx.drawImage(v,0,0,c.width,c.height);const ticket=generation;c.toBlob(blob=>{if(!dialog.open||step!==1||generation!==ticket)return;if(blob)scan(new File([blob],'receipt.jpg',{type:'image/jpeg'}));else notice.textContent='Could not capture the photo. Choose Upload photo or try again.'},'image/jpeg',.94)}catch{input.setAttribute('capture','environment');input.click()}};
+  primary(lines.length?'Review items':'Enter items manually',()=>{generation++;busy=false;stop();if(!lines.length)lines.push(line());step=2;paint()});if(matchMedia('(pointer:coarse)').matches){notice.textContent='Tap Take photo to use your device camera, or upload a receipt.';}else camera();
  }
  function updateReview(){const t=totals();q('#sub').textContent=cash(t.subtotal||0);q('#grand').textContent=cash(t.total||0);notice.textContent=printed!==''&&cents(printed)!==t.total?'Printed total differs by '+cash(Math.abs(cents(printed)-t.total))+'. Check items, tax and tip.':''}
  function review(){
@@ -7977,10 +7977,10 @@ async function receiptNormalizeImage(file){
   const url=URL.createObjectURL(blob);try{
    const image=new Image();await receiptDeadline(new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(new Error('Could not decode the image.'));image.src=url}),18000,'The photo took too long to decode.');
    const w=image.naturalWidth,h=image.naturalHeight;if(!w||!h)throw new Error('The photo is empty.');
-   const scale=Math.min(1,2600/Math.max(w,h));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));
+   const scale=Math.min(1,3200/Math.max(w,h),Math.sqrt(6000000/(w*h)));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));
    const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Could not prepare the photo.');
    ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);
-   return await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Could not prepare the photo.')),'image/jpeg',.94));
+   return await receiptDeadline(new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Could not prepare the photo.')),'image/jpeg',.96)),15000,'Preparing the photo timed out. Try another image.');
   }finally{URL.revokeObjectURL(url)}
  }
  try{return await raster(source)}catch(err){
@@ -7993,21 +7993,39 @@ async function receiptNormalizeImage(file){
 async function squareUpReadReceipt(file,onProgress=()=>{}){
  onProgress('Preparing receipt photo…');
  const image=await receiptNormalizeImage(file);
- const reader=await receiptLibrary('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js','Tesseract');
- onProgress('Loading receipt recognition…');
- let worker,expired=false;
- const creation=reader.createWorker('eng',1,{logger:m=>{
-  if(m.status==='recognizing text')onProgress('Reading receipt… '+Math.round((m.progress||0)*100)+'%');
- }});
- creation.then(w=>{if(expired)Promise.resolve(w.terminate()).catch(()=>{});},()=>{});
- try{
-  worker=await receiptDeadline(creation,60000,'Recognition could not start. Check your connection and retry.');
-  const result=await receiptDeadline(worker.recognize(image),90000,'Recognition timed out. Try a smaller or clearer photo.');
-  const parsed=squareUpParseReceipt(result.data.text);
-  const uncertain=(result.data.lines||[]).filter(l=>Number.isFinite(l.confidence)&&l.confidence<75);
-  parsed.uncertain=parsed.items.filter(item=>uncertain.some(l=>String(l.text).toLowerCase().includes(item.name.toLowerCase()))).map(item=>item.name);
-  return parsed;
- }finally{expired=true;if(worker)Promise.resolve(worker.terminate()).catch(()=>{})}
+ const roots=['https://cdn.jsdelivr.net/npm/','https://unpkg.com/'];
+ let lastError,partial=null;
+ for(const [attempt,root] of roots.entries()){
+  let worker,expired=false;
+  try{
+   onProgress(attempt?'Retrying receipt recognition…':'Loading receipt recognition…');
+   const reader=await receiptLibrary(root+'tesseract.js@5.1.1/dist/tesseract.min.js','Tesseract');
+   const creation=Promise.resolve().then(()=>reader.createWorker('eng',1,{
+    workerPath:root+'tesseract.js@5.1.1/dist/worker.min.js',
+    corePath:root+'tesseract.js-core@5.1.1',
+    ...(attempt?{langPath:'https://tessdata.projectnaptha.com/4.0.0_best_int',cacheMethod:'none'}:{}),
+    logger:m=>{if(!expired&&m.status==='recognizing text')onProgress('Reading receipt… '+Math.round((m.progress||0)*100)+'%');}
+   }));
+   creation.then(w=>{if(expired)Promise.resolve(w.terminate()).catch(()=>{});},()=>{});
+   worker=await receiptDeadline(creation,35000,'Receipt recognition could not start.');
+   if(typeof worker.setParameters==='function')await receiptDeadline(worker.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'}),8000,'Could not configure receipt recognition.');
+   let result=await receiptDeadline(worker.recognize(image),55000,'Recognition timed out.');
+   let parsed=squareUpParseReceipt(result.data.text);
+   if(!parsed.items.length&&typeof worker.setParameters==='function'){
+    await receiptDeadline(worker.setParameters({tessedit_pageseg_mode:'11'}),8000,'Could not configure second pass.');
+    const second=await receiptDeadline(worker.recognize(image),45000,'Second recognition pass timed out.');
+    const alternate=squareUpParseReceipt(second.data.text);
+    if(alternate.items.length>parsed.items.length||(parsed.total==null&&alternate.total!=null)){result=second;parsed=alternate}
+   }
+   const uncertain=(result.data.lines||[]).filter(l=>Number.isFinite(l.confidence)&&l.confidence<75);
+   parsed.uncertain=parsed.items.filter(item=>uncertain.some(l=>String(l.text).toLowerCase().includes(item.name.toLowerCase()))).map(item=>item.name);
+   if(parsed.items.length)return parsed;
+   if(parsed.total!=null)partial=parsed;
+   lastError=new Error('No item prices detected. Try a clearer photo or enter the items manually.');
+  }catch(err){lastError=err;}finally{expired=true;if(worker)Promise.resolve(worker.terminate()).catch(()=>{})}
+ }
+ if(partial)return partial;
+ throw new Error(lastError?.message||'Receipt recognition is unavailable. Try again or enter items manually.');
 }
 document.getElementById('receipt-file').onchange=async function(e){
  const file=e.target.files?.[0];if(!file)return;
@@ -8717,26 +8735,30 @@ document.getElementById('sq-recap-export').addEventListener('click',function(){
 });
 
 // Browser-based receipt recognition is provided as an assistive first pass, not a guaranteed extraction.
-var squareUpScannedLines=[];
+var squareUpScannedLines=[],splitReceiptScanVersion=0;
 document.getElementById('split-receipt-file').addEventListener('change',async function(){
  var file=this.files?.[0],status=document.getElementById('split-receipt-status');if(!file)return;
- status.textContent='Reading receipt and sorting items, tax, tip and total…';
+ const ticket=++splitReceiptScanVersion,trackerId=current?.id;this.value='';
+ const valid=()=>ticket===splitReceiptScanVersion&&trackerId===current?.id&&!document.getElementById('split-page').hidden;
+ const report=message=>{if(valid())status.textContent=message};
+ report('Reading receipt and sorting items, tax, tip and total…');
  try{
-  var parsed=await squareUpReadReceipt(file,message=>{status.textContent=message}),items=parsed.items;
-  if(!items.length){status.textContent='Could not recognize items. Try a clearer photo or enter the bill manually.';return;}
+  var parsed=await squareUpReadReceipt(file,report),items=parsed.items;if(!valid())return;
+  if(!items.length&&parsed.total==null){report('Could not recognize prices. Try a clearer photo or enter the bill manually.');return;}
   squareUpScannedLines=items;
   squareUpScannedLines.tax=parsed.tax;squareUpScannedLines.tip=parsed.tip;squareUpScannedLines.total=parsed.total;
   var calculated=items.reduce((sum,item)=>sum+Number(item.amount),0)+parsed.tax+parsed.tip;
   document.getElementById('split-total').value=(parsed.total===null?calculated:parsed.total).toFixed(2);
   if(!document.getElementById('split-description').value)document.getElementById('split-description').value='Scanned receipt';
   renderSplitSummary();
+  if(!current?.id||!items.length){report(items.length?'Receipt scanned. Open a shared tracker for item-by-item splitting.':'Total detected. Check the amount before splitting.');return;}
   // Automatically open the editable item-by-item assignment page after OCR.
   closeSplitPage();settingsRoute('dashboard');
   squareUpShowParsedReceipt(parsed,document.getElementById('receipt-status'));
   status.textContent='Receipt scanned. Item-by-item breakdown opened.';
   document.getElementById('split-receipt-items').innerHTML='';
   document.getElementById('split-use-itemized').hidden=true;
- }catch(err){status.textContent=err.message||'Could not read this receipt. Enter the amount manually or try another photo.';console.warn(err);}finally{this.value='';}
+ }catch(err){report(err.message||'Could not read this receipt. Enter the amount manually or try another photo.');console.warn(err);}
 });
 document.getElementById('split-use-itemized').addEventListener('click',()=>{
  if(!current)return alert('Open a shared tracker first.');
