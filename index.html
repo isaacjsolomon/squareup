@@ -319,6 +319,24 @@ html body.split-view:not(.dw-robotics) #split-page#split-page{position:fixed!imp
 html body.split-view:not(.dw-robotics) .sq-mobile-nav{z-index:2147483300!important;background:var(--dw-split-opaque,#0e1524)!important;opacity:1!important}
 }
 }
+
+@layer dwPersonalMobileShared {
+@media(max-width:700px){
+html body.split-view:not(.dw-robotics) #dw-split-scroll #dw-split-steps{margin:0 0 12px!important;padding:0!important}
+html body.split-view:not(.dw-robotics) #dw-split-scroll #dw-split-steps>span{padding:6px 0!important;min-height:42px!important}
+html body.split-view:not(.dw-robotics) #dw-split-scroll #split-back::before{content:""!important;display:block!important;width:10px!important;height:10px!important;border-left:2px solid var(--am-text,#f3f5fa)!important;border-bottom:2px solid var(--am-text,#f3f5fa)!important;transform:rotate(45deg)!important}
+html body.split-view:not(.dw-robotics) #dw-split-scroll .split-panel{background:var(--am-panel,#192335)!important;border-color:var(--am-border,#29374a)!important;padding:14px!important;border-radius:14px!important;margin:0!important}
+html body.split-view:not(.dw-robotics) #dw-split-scroll .split-field{display:grid!important;gap:6px!important;margin:0 0 14px!important;font-size:14px!important}
+html body.split-view:not(.dw-robotics) #dw-split-scroll .split-field input{width:100%!important;height:44px!important}
+html body.split-view:not(.dw-robotics) #dw-split-scroll .split-panel h3{font-size:16px!important;margin:12px 0 6px!important}
+html body.split-view:not(.dw-robotics) #dw-split-scroll .split-person{min-height:48px!important;padding:6px 0!important;margin:0!important;gap:8px!important}
+html body.split-view:not(.dw-robotics) #dw-split-scroll .split-person .split-name{min-width:0!important;overflow-wrap:anywhere;font-size:14px!important}
+html body.split-view:not(.dw-robotics) #dw-split-scroll #dw-split-scan{display:block!important;width:100%!important;margin:0 0 14px!important;min-height:44px!important;background:var(--am-card,#1b2638)!important;color:var(--am-link,#71eed7)!important;border:1px solid var(--am-border,#29374a)!important}
+html body.split-view:not(.dw-robotics) #dw-split-step-footer>div{min-width:0!important;display:grid!important;gap:2px!important}
+html body.split-view:not(.dw-robotics) #dw-split-step-footer #dw-split-total{font-size:20px!important;line-height:1.1!important}
+html body.split-view:not(.dw-robotics) #dw-split-step-error:empty{display:none!important}
+}
+}
 </style>
 <style id="dw-approved-mobile-overview-final-20261211">
 /* One mobile overview shell, one centered Add circle, no nested frame. */
@@ -14536,17 +14554,40 @@ const h=Math.ceil(sidebar.getBoundingClientRect().height);if(h>0)workspace.style
  const error=document.createElement('p');error.id='dw-split-step-error';error.setAttribute('role','alert');layout.after(error);
  const footer=document.createElement('div');footer.id='dw-split-step-footer';footer.innerHTML='<div><span>Total</span><strong id="dw-split-total">$0.00</strong></div><button type="button" id="dw-split-step-back">Back</button><button type="button" id="dw-split-step-next">Continue</button>';page.append(footer);
  const save=document.getElementById('split-save'),marker=document.createComment('split-save-original');save.before(marker);
+ const scroll=document.createElement('div');scroll.id='dw-split-scroll';
+ const header=page.querySelector('.split-header'),back=page.querySelector('#split-back');
+ const title=header.querySelector('h2');
+ const heading=document.createElement('div');heading.id='dw-split-page-title';
+ const anchor=document.createComment('split title original');title.before(anchor);
+ const tracked=new Map();
+ function force(el,props){if(!el)return;for(const [k,v] of Object.entries(props)){if(!tracked.has(el))tracked.set(el,new Map());const prior=tracked.get(el);if(!prior.has(k))prior.set(k,[el.style.getPropertyValue(k),el.style.getPropertyPriority(k)]);el.style.setProperty(k,v,'important');}}
+ function restore(){for(const [el,props] of tracked){for(const [k,[v,p]] of props){if(v)el.style.setProperty(k,v,p);else el.style.removeProperty(k);}}tracked.clear();}
+ function syncLayout(){
+  const active=mobile.matches&&document.body.classList.contains('split-view')&&!document.body.classList.contains('dw-robotics');
+  if(!active){restore();if(scroll.isConnected){anchor.after(title);page.insertBefore(back,scroll);page.insertBefore(header,scroll);page.insertBefore(bar,scroll);page.insertBefore(layout,scroll);page.insertBefore(error,scroll);scroll.remove();}return;}
+  if(!scroll.isConnected){page.insertBefore(scroll,footer);heading.append(back,title);scroll.append(heading,header,bar,layout,error);}
+  const dock=document.querySelector('.sq-mobile-nav');const dockHeight=dock?.getBoundingClientRect().height||70;
+  force(page,{display:'flex','flex-direction':'column',position:'fixed',inset:'0 0 '+dockHeight+'px 0',height:'auto','max-height':'none',width:'100%','max-width':'none',margin:'0',padding:'env(safe-area-inset-top,0px) 0 0',overflow:'hidden','box-sizing':'border-box','z-index':'2147483200',background:'var(--dw-split-opaque,#0e1524)'});
+  force(scroll,{display:'block',flex:'1 1 0','min-height':'0','overflow-y':'auto','overflow-x':'hidden',padding:'12px 14px 18px','box-sizing':'border-box','overscroll-behavior':'contain'});
+  force(heading,{display:'flex','align-items':'center',gap:'12px',margin:'0 0 12px'});
+  force(back,{position:'static',inset:'auto',transform:'none',display:'inline-flex','align-items':'center','justify-content':'center',width:'44px',height:'44px','min-width':'44px','min-height':'44px',padding:'0',margin:'0','font-size':'0',background:'var(--am-card,#1b2638)','border-radius':'12px'});
+  force(title,{margin:'0','font-size':'26px','line-height':'1.2',color:'var(--am-text,#f3f5fa)'});
+  force(header,{display:'block',padding:'0',margin:'0 0 10px',background:'transparent',border:'0'});
+  force(footer,{position:'static',inset:'auto',transform:'none',display:'flex',flex:'0 0 auto','align-items':'center',gap:'10px',margin:'0',padding:'10px 14px',width:'100%','box-sizing':'border-box','border-radius':'0',background:'var(--dw-split-opaque,#0e1524)','border-top':'1px solid var(--am-border,#29374a)'});
+  force(document.querySelector('.sq-mobile-top'),{visibility:'hidden'});
+ }
+
  const scan=document.createElement('button');scan.id='dw-split-scan';scan.type='button';scan.textContent='Scan a receipt instead';first.prepend(scan);scan.onclick=()=>{page.classList.add('dw-show-split-scan');const file=document.getElementById('split-receipt-file');file.setAttribute('accept','image/*,.heic,.heif,.jpg,.jpeg,.png,.webp');file.removeAttribute('capture');file.value='';file.click();};
- function go(n){step=n;page.dataset.splitStep=String(n);error.textContent='';bar.querySelectorAll('span').forEach((e,i)=>{if(i===n-1)e.setAttribute('aria-current','step');else e.removeAttribute('aria-current');});if(mobile.matches)page.scrollTo({top:0,behavior:'instant'});}
+ function go(n){step=n;page.dataset.splitStep=String(n);error.textContent='';bar.querySelectorAll('span').forEach((e,i)=>{if(i===n-1)e.setAttribute('aria-current','step');else e.removeAttribute('aria-current');});if(mobile.matches)(page.querySelector('#dw-split-scroll')||page).scrollTo({top:0,behavior:'instant'});}
  footer.querySelector('#dw-split-step-back').onclick=()=>go(Math.max(1,step-1));footer.querySelector('#dw-split-step-next').onclick=()=>{
   if(step===1){const total=document.getElementById('split-total'),payer=document.querySelector('#split-payers input:checked');if(!Number.isFinite(Number(total.value))||Number(total.value)<=0||!total.checkValidity()||!payer){error.textContent='Enter a valid bill total and choose who paid.';return;}}
   if(step===1||step===2){const description=document.getElementById('split-description');if(!description.value.trim()){description.value='Shared bill';description.dispatchEvent(new Event('input',{bubbles:true}));}}
   if(step===2){if(typeof renderSplitSummary==='function')renderSplitSummary();const result=typeof splitCalc==='function'?splitCalc():null;if(result?!result.valid:document.getElementById('split-save').disabled){error.textContent=!document.querySelector('#split-participants input[type=checkbox]:checked')?'Choose at least one person to split the bill.':'The assigned amounts must match the bill total. Percentages must add up to 100%.';return;}}
   go(Math.min(3,step+1));
  };
- function responsive(){if(mobile.matches)footer.append(save);else marker.after(save);}mobile.addEventListener('change',responsive);responsive();
- let wasOpen=document.body.classList.contains('split-view');new MutationObserver(()=>{const opened=document.body.classList.contains('split-view');if(opened&&!wasOpen){page.classList.remove('dw-show-split-scan');go(1);}wasOpen=opened;}).observe(document.body,{attributes:true,attributeFilter:['class']});
- new MutationObserver(()=>{document.getElementById('dw-split-total').textContent=document.getElementById('split-summary-total').textContent;}).observe(document.getElementById('split-summary-total'),{childList:true});go(1);
+ function responsive(){if(mobile.matches)footer.append(save);else marker.after(save);syncLayout();}mobile.addEventListener('change',responsive);responsive();
+ let wasOpen=document.body.classList.contains('split-view');new MutationObserver(()=>{const opened=document.body.classList.contains('split-view');if(opened&&!wasOpen){page.classList.remove('dw-show-split-scan');go(1);}wasOpen=opened;syncLayout();}).observe(document.body,{attributes:true,attributeFilter:['class']});
+ window.addEventListener('resize',syncLayout);new MutationObserver(()=>{document.getElementById('dw-split-total').textContent=document.getElementById('split-summary-total').textContent;}).observe(document.getElementById('split-summary-total'),{childList:true});go(1);
 })();</script>
 
 
