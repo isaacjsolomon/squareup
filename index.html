@@ -8115,7 +8115,7 @@ function squareUpParseReceipt(text){
   const prefix=name.match(/^[^\d]{1,12}\s+(\d{1,2}\s+[a-z].+)$/i);if(prefix){name=prefix[1];uncertain=true;}
   if(name.replace(/[^a-z]/gi,'').length<3){warnings.push('Some price labels were unreadable. Check the receipt totals and missing items.');return;}
   let qty=1,m=name.match(/^(\d{1,2})\s*[x×@]\s*(.+)$/i);
-  if(!m){m=name.match(/^(\d{1,2})\s+([a-z].+)$/i);if(m&&prices.length===1&&Number(m[1])>1)uncertain=true;}
+  if(!m){m=name.match(/^(\d{1,2})\s+([a-z].+)$/i);if(m&&prices.length===1&&Number(m[1])>1&&v%Number(m[1])!==0)uncertain=true;}
   if(m){qty=Number(m[1]);name=m[2].trim();}
   if(prices.length>=2){const unit=prices.at(-2);if(qty===1&&unit>0&&v%unit===0&&v/unit>=2&&v/unit<=20){qty=v/unit;uncertain=true;}if(unit*qty!==v)uncertain=true;}
   name=name.replace(/\s+[@x×]\s*$/i,'').trim();
@@ -8177,7 +8177,7 @@ function squareUpParseReceipt(text){
  }
  if(total==null)warnings.push('Printed total was not recognized. Enter it from the receipt before assigning items.');
  if(!taxSeen)warnings.push('Tax was not recognized; check the receipt and enter the tax if applicable.');
- if(!tipSeen&&tipSuggestions.length)warnings.push('Suggested tips are not charges. Enter only the tip actually paid.');
+ if(!tipSeen&&inTips)warnings.push('Suggested tips are not charges. Enter only the tip actually paid.');
  const checkedSuggestions=tipSuggestions.filter(s=>total!=null&&Math.abs(Math.round((s.total-s.amount)*100)-total)<=1&&(subtotal==null||Math.abs(Math.round(s.amount*100)-Math.round(subtotal*s.percent/100))<=2));
  const itemCents=items.reduce((s,x)=>s+Math.round(Number(x.amount)*100),0);
  return {merchant,items,tax:Math.max(0,tax)/100,tip:Math.max(0,tip)/100,total:total==null?null:total/100,subtotal:subtotal==null?null:subtotal/100,discount:discount/100,adjustments,taxSeen,tipSeen,subtotalSeen,tipSuggestions:checkedSuggestions,warnings:[...new Set(warnings)],uncertain:items.filter(x=>x.uncertain).map(x=>x.name),itemCents};
@@ -8241,6 +8241,43 @@ async function receiptNormalizeImage(file){
  }
 }
 // Improve faint thermal-paper print locally; keep the original as the first OCR pass.
+// Find a centered light paper strip without retaining or uploading the photo.
+function receiptPaperBounds(gray,w=120,h=160){
+ const median=a=>{const b=[...a].sort((x,y)=>x-y);return b[Math.floor(b.length/2)]};
+ const pairs=[],cx=Math.floor(w/2);
+ for(let y=10;y<h-8;y+=4){
+  const row=Array.from({length:w},(_,x)=>median(Array.from({length:5},(_,j)=>gray[(y+j-2)*w+x])));
+  const center=median(row.slice(cx-6,cx+6)),limit=Math.max(85,center*.70);
+  let a=cx,b=cx;
+  while(a>0&&row.slice(Math.max(0,a-2),a+1).filter(v=>v>=limit).length>=2)a--;
+  while(b<w-1&&row.slice(b,Math.min(w,b+3)).filter(v=>v>=limit).length>=2)b++;
+  if(b-a>w*.22&&b-a<w*.93)pairs.push([a,b]);
+ }
+ if(pairs.length<18)return null;
+ const ml=median(pairs.map(p=>p[0])),mr=median(pairs.map(p=>p[1]));
+ const good=pairs.filter(([a,b])=>Math.abs(a-ml)<=10&&Math.abs(b-mr)<=10);
+ if(good.length<Math.max(18,pairs.length*.65))return null;
+ const left=good.map(p=>p[0]).sort((a,b)=>a-b),right=good.map(p=>p[1]).sort((a,b)=>a-b);
+ const l=Math.max(0,(left[Math.floor((left.length-1)*.1)]-2)/w),r=Math.min(1,(right[Math.floor((right.length-1)*.9)]+2)/w);
+ return r-l>=.30&&r-l<=.86?{left:l,right:r}:null;
+}
+async function receiptCropPaper(blob){
+ const url=URL.createObjectURL(blob);
+ try{
+  const img=new Image();await receiptDeadline(new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url}),8000,'Could not open receipt for cropping.');
+  if(!img.naturalWidth||!img.naturalHeight||img.naturalWidth/img.naturalHeight>1.3)return null;
+  const tiny=document.createElement('canvas');tiny.width=120;tiny.height=160;
+  const ctx=tiny.getContext('2d',{willReadFrequently:true});if(!ctx)return null;
+  ctx.drawImage(img,0,0,120,160);const p=ctx.getImageData(0,0,120,160).data,gray=new Uint8Array(120*160);
+  for(let i=0;i<gray.length;i++)gray[i]=Math.round(.299*p[i*4]+.587*p[i*4+1]+.114*p[i*4+2]);
+  const bounds=receiptPaperBounds(gray);if(!bounds)return null;
+  const x=Math.round(bounds.left*img.naturalWidth),right=Math.round(bounds.right*img.naturalWidth),out=document.createElement('canvas');
+  out.width=right-x;out.height=img.naturalHeight;
+  const oc=out.getContext('2d');if(!oc||!out.width)return null;
+  oc.drawImage(img,x,0,out.width,out.height,0,0,out.width,out.height);
+  return await receiptDeadline(new Promise(resolve=>out.toBlob(resolve,'image/png')),10000,'Receipt cropping timed out.');
+ }finally{URL.revokeObjectURL(url)}
+}
 async function receiptEnhanceImage(blob){
  const url=URL.createObjectURL(blob);
  try{
@@ -8264,6 +8301,7 @@ async function receiptEnhanceImage(blob){
 async function squareUpReadReceipt(file,onProgress=()=>{}){
  onProgress('Preparing receipt photo…');
  const image=await receiptNormalizeImage(file);
+ const cropped=await receiptCropPaper(image).catch(()=>null);
  const roots=['https://cdn.jsdelivr.net/npm/','https://unpkg.com/'];
  let lastError,partial=null;
  for(const [attempt,root] of roots.entries()){
@@ -8280,15 +8318,20 @@ async function squareUpReadReceipt(file,onProgress=()=>{}){
    creation.then(w=>{if(expired)Promise.resolve(w.terminate()).catch(()=>{});},()=>{});
    worker=await receiptDeadline(creation,35000,'Receipt recognition could not start.');
    if(typeof worker.setParameters==='function')await receiptDeadline(worker.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'}),8000,'Could not configure receipt recognition.');
-   let result=await receiptDeadline(worker.recognize(image),55000,'Recognition timed out.');
+   let result=await receiptDeadline(worker.recognize(cropped||image),55000,'Recognition timed out.');
    let parsed=squareUpParseReceipt(result.data.text);
    if(receiptNeedsSecondPass(parsed)&&typeof worker.setParameters==='function'){
-    try{onProgress('Improving image contrast and checking item prices…');
-    const enhanced=await receiptEnhanceImage(image).catch(()=>image);
-    await receiptDeadline(worker.setParameters({tessedit_pageseg_mode:'11'}),8000,'Could not configure second pass.');
-    const second=await receiptDeadline(worker.recognize(enhanced),45000,'Second recognition pass timed out.');
-    const alternate=squareUpParseReceipt(second.data.text);
-    if((alternate.items.length||!parsed.items.length)&&receiptRecognitionScore(alternate)>receiptRecognitionScore(parsed)){result=second;parsed=alternate}}catch(err){if(!parsed.items.length&&parsed.total==null)throw err;}
+    for(const [mode,source] of [['11',image],['6',cropped||image]]){
+     if(!receiptNeedsSecondPass(parsed))break;
+     try{
+      onProgress(mode==='11'?'Checking receipt layout and totals…':'Enhancing faint print and checking totals…');
+      const candidate=mode==='11'?source:await receiptEnhanceImage(source).catch(()=>source);
+      await receiptDeadline(worker.setParameters({tessedit_pageseg_mode:mode}),8000,'Could not configure recognition pass.');
+      const next=await receiptDeadline(worker.recognize(candidate),45000,'Recognition pass timed out.');
+      const alternate=squareUpParseReceipt(next.data.text);
+      if((alternate.items.length||!parsed.items.length)&&receiptRecognitionScore(alternate)>receiptRecognitionScore(parsed)){result=next;parsed=alternate}
+     }catch(err){if(!parsed.items.length&&parsed.total==null)lastError=err;break;}
+    }
    }
    const uncertain=(result.data.lines||[]).filter(l=>Number.isFinite(l.confidence)&&l.confidence<75);
    parsed.uncertain=[...new Set([...(parsed.uncertain||[]),...parsed.items.filter(item=>uncertain.some(l=>String(l.text).toLowerCase().includes(item.name.replace(/^\d+\s*×\s*/,'').toLowerCase()))).map(item=>item.name)])];
