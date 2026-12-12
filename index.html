@@ -8003,7 +8003,7 @@ async function squareUpReadReceipt(file,onProgress=()=>{}){
    const creation=Promise.resolve().then(()=>reader.createWorker('eng',1,{
     workerPath:root+'tesseract.js@5.1.1/dist/worker.min.js',
     corePath:root+'tesseract.js-core@5.1.1',
-    ...(attempt?{langPath:'https://tessdata.projectnaptha.com/4.0.0_best_int',cacheMethod:'none'}:{}),
+    ...(attempt?{langPath:'https://unpkg.com/@tesseract.js-data/eng/4.0.0_best_int',cacheMethod:'none'}:{}),
     logger:m=>{if(!expired&&m.status==='recognizing text')onProgress('Reading receipt… '+Math.round((m.progress||0)*100)+'%');}
    }));
    creation.then(w=>{if(expired)Promise.resolve(w.terminate()).catch(()=>{});},()=>{});
