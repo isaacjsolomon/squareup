@@ -3,22 +3,22 @@
 <style id="r-accent-component-polish-20261214">
 /* Specific component corrections must precede the generic accent workspace layer. */
 @layer rAccentComponentPolish {
-html body.dw-robotics:has(.r-app-shell) dialog.r-polished-dialog{
+html body.dw-robotics:has(.r-app-shell) dialog.r-polished-dialog:has(>.r-form>.r-ftc-search){
  background:var(--rp-panel)!important;color:var(--rp-ink)!important;border:1px solid var(--rp-line)!important;
  border-radius:16px!important;padding:24px!important;box-sizing:border-box!important;
  width:min(640px,calc(100vw - 32px))!important;max-width:calc(100vw - 32px)!important;max-height:calc(100dvh - 32px)!important;overflow:auto!important;
 }
-html body.dw-robotics:has(.r-app-shell) dialog.r-polished-dialog>h2{margin:0 0 16px!important;font-size:23px!important;color:var(--rp-ink)!important}
-html body.dw-robotics:has(.r-app-shell) dialog.r-polished-dialog>.r-form{background:transparent!important;gap:12px!important;padding:0!important;margin:0!important}
-html body.dw-robotics:has(.r-app-shell) dialog.r-polished-dialog .r-form>.r-actions.r-wide{
+html body.dw-robotics:has(.r-app-shell) dialog.r-polished-dialog:has(>.r-form>.r-ftc-search)>h2{margin:0 0 16px!important;font-size:23px!important;color:var(--rp-ink)!important}
+html body.dw-robotics:has(.r-app-shell) dialog.r-polished-dialog:has(>.r-form>.r-ftc-search)>.r-form{background:transparent!important;gap:12px!important;padding:0!important;margin:0!important}
+html body.dw-robotics:has(.r-app-shell) dialog.r-polished-dialog:has(>.r-form>.r-ftc-search) .r-form>.r-actions.r-wide{
  position:static!important;inset:auto!important;display:flex!important;justify-content:flex-end!important;align-items:center!important;
  background:transparent!important;background-image:none!important;border:0!important;border-top:1px solid var(--rp-line)!important;
  border-radius:0!important;box-shadow:none!important;margin:8px 0 0!important;padding:14px 0 0!important;
 }
-html body.dw-robotics:has(.r-app-shell) dialog.r-polished-dialog .r-close-button{min-height:38px!important;min-width:88px!important;padding:8px 16px!important}
-html body.dw-robotics:has(.r-app-shell) dialog.r-polished-dialog>.r-message:empty{display:none!important}
-html body.dw-robotics:has(.r-app-shell) dialog.r-polished-dialog::backdrop{background:rgba(10,9,18,.65)!important;backdrop-filter:none!important}
-html body.dw-robotics:has(.r-app-shell) dialog.r-polished-dialog :is(.r-ftc-list,.r-ftc-filters){background:transparent!important;color:var(--rp-ink)!important;border-color:var(--rp-line)!important}
+html body.dw-robotics:has(.r-app-shell) dialog.r-polished-dialog:has(>.r-form>.r-ftc-search) .r-close-button{min-height:38px!important;min-width:88px!important;padding:8px 16px!important}
+html body.dw-robotics:has(.r-app-shell) dialog.r-polished-dialog:has(>.r-form>.r-ftc-search)>.r-message:empty{display:none!important}
+html body.dw-robotics:has(.r-app-shell) dialog.r-polished-dialog:has(>.r-form>.r-ftc-search)::backdrop{background:rgba(10,9,18,.65)!important;backdrop-filter:none!important}
+html body.dw-robotics:has(.r-app-shell) dialog.r-polished-dialog:has(>.r-form>.r-ftc-search) :is(.r-ftc-list,.r-ftc-filters){background:transparent!important;color:var(--rp-ink)!important;border-color:var(--rp-line)!important}
 @media(min-width:901px){
  html body.dw-robotics #r-app main.r-main.r-page:is([data-page=tasks],[data-page=members],[data-page=notifications]){
   display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:14px!important;
@@ -120,7 +120,7 @@ html body.dw-robotics:has(.r-app-shell) dialog.r-polished-dialog :is(.r-ftc-list
  html body.dw-robotics #r-app main[data-page=notifications] .r-notice-row-copy :is(small,span){font-size:12px!important;color:var(--rp-muted)!important}
  html body.dw-robotics #r-app main[data-page=notifications] .r-notice-state[data-status=approved]{background:color-mix(in srgb,var(--rp-positive) 15%,var(--rp-panel))!important;color:var(--rp-positive)!important}
 }
-@media(max-width:600px){html body.dw-robotics:has(.r-app-shell) dialog.r-polished-dialog{padding:16px!important}}
+@media(max-width:600px){html body.dw-robotics:has(.r-app-shell) dialog.r-polished-dialog:has(>.r-form>.r-ftc-search){padding:16px!important}}
 }
 </style>
 <style id="r-accent-workspace-20261214">
