@@ -95,6 +95,7 @@ jobs:
           node --check .pages-output/doweo-i18n.js
           node --check .pages-output/doweo-global-search.js
           node scripts/verify-pages-assets.mjs .pages-output
+          node --test test/doweo-release-html.test.mjs
       - name: Check shared design stylesheet
         if: steps.release.outputs.skip != 'true'
         run: |
