@@ -83,7 +83,11 @@ jobs:
           h=re.sub(r'beta-feedback[.]js[?]v=[^" ]+', 'beta-feedback.js?v='+os.environ['RELEASE_SHA'], h)
           h=re.sub(r'doweo-reference-home[.]js[?]v=[^" ]+', 'doweo-reference-home.js?v='+os.environ['RELEASE_SHA'], h)
           assert 'dw-selected-overview-v1' in h
-          p.write_text(h)
+          p.write_text(h.rstrip()+'\n')
+          r=Path('.pages-output/robotics/index.html')
+          rh=r.read_text()
+          rh=re.sub(r'((?:src|href)=["\']/?(?:robotics/(?:app[.]js|app[.]css|dark-theme[.]css|theme[.]css)|doweo-workspace-lab[.]js|doweo-interactions[.]js))([?]v=[^"\']+)?(?=["\'])',lambda m:m[1]+'?v='+release,rh)
+          r.write_text(rh.rstrip()+'\n')
           PY
           node --check .pages-output/doweo-interactions.js
           node --check .pages-output/doweo-reference-home.js
@@ -178,7 +182,7 @@ jobs:
             curl -fsSL --retry 3 --max-time 20 "$url/release.json?v=$RELEASE_SHA" -o /tmp/immutable-release.json
             cmp /tmp/immutable-release.json .pages-output/release.json
             curl -fsSL --retry 3 --max-time 20 "$url/?v=$RELEASE_SHA" -o /tmp/immutable-index.html
-            cmp /tmp/immutable-index.html .pages-output/index.html
+            node scripts/verify-release-html.mjs /tmp/immutable-index.html .pages-output/index.html
           done
       - name: Verify exact release and API on deployed sites
         if: steps.release.outputs.skip != 'true'
@@ -208,11 +212,11 @@ jobs:
             fi
             curl -fsSL --max-time 20 "$url/release.json?v=$RELEASE_SHA" -o /tmp/release-body
             cmp -s /tmp/release-body .pages-output/release.json || { echo "::error::Release manifest mismatch at $url"; failures=1; }
-            cmp -s /tmp/prod.html .pages-output/index.html || { echo "::error::Published HTML differs from tested release at $url"; failures=1; }
+            node scripts/verify-release-html.mjs /tmp/prod.html .pages-output/index.html || { echo "::error::Published HTML differs from tested release at $url"; failures=1; }
             for asset in doweo-i18n.js doweo-personal-design.css doweo-editorial-cleanup.css doweo-interactions.js doweo-reference-home.js styles.css robotics/app.js robotics/app.css robotics/dark-theme.css; do
               if ! curl -fsSL --max-time 20 "$url/$asset?v=$RELEASE_SHA" -o /tmp/prod.asset || ! cmp -s /tmp/prod.asset ".pages-output/$asset"; then echo "::error::Asset mismatch: $url/$asset"; failures=1; fi
             done
-            if ! curl -fsSL --max-time 20 "$url/robotics/?v=$RELEASE_SHA" -o /tmp/robotics.html || ! cmp -s /tmp/robotics.html .pages-output/robotics/index.html; then echo "::error::Robotics HTML mismatch at $url"; failures=1; fi
+            if ! curl -fsSL --max-time 20 "$url/robotics/?v=$RELEASE_SHA" -o /tmp/robotics.html || ! node scripts/verify-release-html.mjs /tmp/robotics.html .pages-output/robotics/index.html; then echo "::error::Robotics HTML mismatch at $url"; failures=1; fi
             status=$(curl -sS --max-time 20 -o /tmp/prod-api.json -w '%{http_code}' "$url/api/trackers")
             if [ "$status" != 401 ]; then echo "::error::Unexpected API status $status at $url"; failures=1; fi
             echo "Checked release marker, design assets and unauthenticated API: $url" >> "$GITHUB_STEP_SUMMARY"

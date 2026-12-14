@@ -10,6 +10,13 @@ html body.dw-robotics.r-theme-dark:has(.r-app-shell){color-scheme:dark;--r-nativ
 html body.dw-robotics:has(.r-app-shell) :is(.r-page,.r-dialog,.r-team-switch,.r-top,.r-side) :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file]),select,textarea){color-scheme:var(--r-native-scheme)!important}
 html body.dw-robotics:has(.r-app-shell) :is(.r-page,.r-dialog) :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file]),textarea)::placeholder{color:var(--rp-muted)!important;opacity:1!important;-webkit-text-fill-color:currentColor!important}
 html body.dw-robotics:has(.r-app-shell) :is(.r-page,.r-dialog,.r-team-switch) :is(button,a,input,select,textarea):focus-visible{outline:2px solid var(--rp-link)!important;outline-offset:2px}
+html body.dw-robotics:has(.r-app-shell) :is(.r-dialog,.r-page) :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file]),textarea,select){background:var(--rp-soft)!important;color:var(--rp-ink)!important;border-color:var(--rp-line)!important;-webkit-text-fill-color:currentColor!important}
+html body.dw-robotics:has(.r-app-shell) :is(.r-dialog,.r-page) :is(input[type=checkbox],input[type=radio],input[type=range]){accent-color:var(--rp-accent)!important}
+html body.dw-robotics:has(.r-app-shell) .r-dialog{background:var(--rp-panel)!important;color:var(--rp-ink)!important;border-color:var(--rp-line)!important}
+html body.dw-robotics:has(.r-app-shell) .r-dialog :is(h1,h2,h3,h4,label,legend){color:var(--rp-ink)!important;-webkit-text-fill-color:currentColor!important}
+html body.dw-robotics:has(.r-app-shell) .r-dialog :is(.r-note,.r-message,small){color:var(--rp-muted)!important}
+html body.dw-robotics:has(.r-app-shell) .r-dialog .r-error{color:var(--rp-negative)!important}
+
 }
 </style>
 <style id="r-shared-mobile-header-20261211">
