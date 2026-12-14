@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" class="sq-auth-loading">
-<head><script id="dw-theme-first-paint">try{const p=new URLSearchParams(location.search),m=p.get("roboticsChat")==="1"?p.get("roboticsTheme"):localStorage.getItem("doweo-theme-device");if(m==="light")document.documentElement.classList.add("dw-personal-light");if(m==="light"||m==="dark")document.documentElement.style.colorScheme=m}catch(_){};</script>
+<head><script id="dw-theme-first-paint">try{const p=new URLSearchParams(location.search),m=p.get("roboticsChat")==="1"?p.get("roboticsTheme"):localStorage.getItem("doweo-theme-device");if(m==="light"&&p.get("roboticsChat")!=="1")document.documentElement.classList.add("dw-personal-light");if(m==="light"||m==="dark")document.documentElement.style.colorScheme=m}catch(_){};</script>
 <style id="dw-theme-integrity-20261213">
 @layer dwThemeIntegrity {
 html body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading){--dw-repair-panel:var(--mc-panel,var(--personal-panel));--dw-repair-soft:var(--mc-raised,var(--personal-raised));--dw-repair-ink:var(--mc-ink,var(--personal-ink));--dw-repair-muted:var(--mc-muted,var(--personal-muted));--dw-repair-line:var(--mc-line,var(--personal-line));--dw-repair-accent:var(--mc-link,var(--personal-accent));--dw-repair-action:var(--mc-accent,var(--personal-accent));--dw-repair-on:var(--mc-on,var(--personal-on-accent));--dw-repair-scheme:dark}
@@ -5087,7 +5087,7 @@ function applyPersonalTheme(user){
  const id=user?.id;let mode='dark';
  if(id)try{const saved=localStorage.getItem('doweo-theme:'+id)||localStorage.getItem('doweo-personal-theme:'+id)||localStorage.getItem('doweo-robotics-theme:'+id);mode=saved==='light'?'light':'dark';localStorage.setItem('doweo-theme-device',mode)}catch(_){}
  if(roboticsChatRoute)mode=roboticsChatDark?'dark':'light';
- const light=mode==='light';
+ const light=mode==='light'&&!roboticsChatRoute;
  document.documentElement.style.colorScheme=mode;
  document.querySelector('meta[name="theme-color"]')?.setAttribute('content',light?'#f6f6f9':'#181923');
  document.documentElement.classList.toggle('dw-personal-light',light);
