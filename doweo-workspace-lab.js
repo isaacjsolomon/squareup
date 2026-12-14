@@ -64,5 +64,6 @@ function mount(){
  const intro=$('dw-ref-home')?.querySelector('.dw-ref-intro');if(intro&&!intro.querySelector('.dw-lab-personal-customize')){const n=btn('Customize',customize);n.className='dw-lab-personal-customize';(intro.querySelector('.dw-ref-balance-status')||intro).append(n)}
 }
 let queued=false;function schedule(){if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;mount()})}}
-new MutationObserver(schedule).observe(body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','data-personal-theme','data-tracker-overview']});window.addEventListener('resize',schedule);window.addEventListener('squareup:tracker-detail',schedule);window.addEventListener('dw-inbox-account-changed',schedule);d.addEventListener('click',schedule);schedule();
+const labRelevant='#settings-page,#dw-ref-home,#dw-clean-personal-rail,#r-app [data-page="settings"],[data-dw-accent-slot],[data-dw-personal-accent-slot]';
+new MutationObserver(records=>{if(records.some(r=>r.target===body||r.target.closest?.(labRelevant)||(r.type==='childList'&&[...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&(n.matches(labRelevant)||n.querySelector(labRelevant))))))schedule()}).observe(body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','data-personal-theme','data-tracker-overview']});window.addEventListener('resize',schedule);window.addEventListener('squareup:tracker-detail',schedule);window.addEventListener('dw-inbox-account-changed',schedule);d.addEventListener('click',schedule);schedule();
 })();

@@ -1,6 +1,17 @@
 <!DOCTYPE html>
 <html lang="en" class="sq-auth-loading">
-<head><style id="dw-overview-native-scroll-v1">
+<head><style id="dw-scroll-performance-v2">
+@layer dwScrollPerformance {
+html body:not(.sq-auth-loading,.sq-auth-guest) :is(#tracker-dashboard,#dw-ref-home,#trackers-page,#sq-bills-page,#sq-nextgen,#dw-expense-workspace,#analytics-page,#settings-page,#notifications-page,#friends-page,#sqev-view,#dw-polls-page,#dw-chats,#r-app .r-content){background-attachment:scroll!important;scroll-behavior:auto!important;}
+html.dw-reel-preview body:not(.dw-robotics,.sq-auth-loading,.sq-auth-guest){background-attachment:scroll!important;--reel-shadow:inset 0 1px 0 #ffffff12!important;}
+html.dw-reel-preview body:not(.dw-robotics,.sq-auth-loading,.sq-auth-guest) :is(#dw-all-topbar,aside.sidebar,#dw-ref-home .dw-ref-paper,#dw-ref-home .dw-ref-stat,#dw-ref-home #dw-ref-trackers,#dw-ref-home .dw-ref-tracker-tile){backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;}
+html.dw-reel-preview body:not(.dw-robotics,.sq-auth-loading,.sq-auth-guest) :is(#backdrop,#backdrop > *){animation:none!important;transition:none!important;filter:none!important;backdrop-filter:none!important;}
+@media(min-width:901px){
+html.dw-reel-preview body:not(.dw-robotics) #dw-ref-home :is(.dw-ref-stat,.dw-ref-tracker-tile){transition:color .1s,border-color .1s!important;}
+html.dw-reel-preview body:not(.dw-robotics) #dw-ref-home :is(.dw-ref-stat,.dw-ref-tracker-tile):hover{transform:none!important;box-shadow:none!important;}
+}
+}
+</style><style id="dw-overview-native-scroll-v1">
 @layer dwOverviewNativeScroll {
 @media(min-width:901px){
 html.dw-reel-preview:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-ref-home #dw-ref-trackers{min-height:0!important;min-width:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;}
@@ -11380,7 +11391,7 @@ function syncHomeInvite(){
 }
 document.addEventListener('visibilitychange',syncHomeInvite);
 window.addEventListener('squareup:tracker-detail',()=>setTimeout(syncHomeInvite,0));
-setInterval(syncHomeInvite,1000);
+setInterval(()=>{if(!document.hidden)syncHomeInvite()},15000);
 
 
 })();
@@ -15355,7 +15366,10 @@ function rail(){const host=document.getElementById('dw-clean-personal-rail'),roo
 }
 function active(){const root=railRef;if(!root)return;const dash=document.getElementById('tracker-dashboard');const body=document.body;const standalone=body?.matches('.sq-bills-open,.sq-finance-open,.analytics-view,.settings-view,.trackers-view,.dw-chats-open,.friends-view,.dw-polls-open,.sqev-page-open');const tab=!standalone&&dash?.querySelector('.sq-workspace-tabs button[aria-selected=true]')?.dataset.sqTab;for(const b of root.querySelectorAll('[data-mc-destination]')){const id=b.dataset.mcDestination;const on=id==='expense'?tab==='expenses':id==='bills'?tab==='bills'||body.classList.contains('sq-bills-open'):!!document.getElementById(id)?.classList.contains('active');b.classList.toggle('active',on);}if(tab==='expenses'||tab==='bills')root.querySelector('[data-destination="nav-home"]')?.classList.remove('active');}
 let queued=false;function update(){queued=false;if(document.body?.classList.contains('dw-robotics'))return;rail();active();desktopChart();balance();}function schedule(){if(!queued){queued=true;requestAnimationFrame(update);}}
-function init(){if(!document.body)return;new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class']});window.addEventListener('pageshow',schedule);document.addEventListener('doweo:uiupdated',schedule);schedule();}
+function init(){if(!document.body)return;
+ const relevant='#dw-ref-home,#sq-clean-net,#dw-clean-personal-rail,#tracker-select,#me-avatar,#tracker-dashboard .sq-workspace-tabs';
+ new MutationObserver(records=>{if(records.some(r=>{const el=r.target.nodeType===1?r.target:r.target.parentElement;return el===document.body||el?.id==='tracker-dashboard'||el?.closest(relevant)||(r.type==='childList'&&[...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&(n.matches(relevant)||n.querySelector(relevant))))}))schedule()}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class']});
+ window.addEventListener('pageshow',schedule);window.addEventListener('squareup:tracker-detail',schedule);document.addEventListener('doweo:uiupdated',schedule);schedule();}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 </script>
@@ -15629,21 +15643,23 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  const sidebar=document.querySelector('.sidebar');
  if(!sidebar)return;
  const toolbar=document.querySelector('.wrap>header.tracker-heading');
+ // Geometry belongs to the relevant view and changes on resize/navigation, not every scroll.
+ let alignmentFrame=0;
  function align(){
-  const style=document.documentElement.style;
-  style.setProperty('--dw-analytics-left',Math.max(0,sidebar.getBoundingClientRect().right)+'px');
-  const rect=toolbar?.getBoundingClientRect();
-  style.setProperty('--dw-report-top',Math.ceil(rect?.height?Math.max(0,rect.bottom):0)+'px');
-  // Cash Flow clears the visible fixed tabs and their tools, not the hidden legacy heading.
+  alignmentFrame=0;
+  if(!document.body.matches('.analytics-view,.sq-finance-open,.sq-bills-open'))return;
+  const style=document.documentElement.style,rect=toolbar?.getBoundingClientRect();
   const cashNavBottom=Math.max(0,...['dw-all-top-tabs','dw-all-top-tools'].map(id=>{const r=document.getElementById(id)?.getBoundingClientRect();return r?.height?r.bottom:0;}));
-  style.setProperty('--dw-cash-nav-clearance',Math.ceil(cashNavBottom+16)+'px');
+  const values={'--dw-analytics-left':Math.max(0,sidebar.getBoundingClientRect().right)+'px','--dw-report-top':Math.ceil(rect?.height?Math.max(0,rect.bottom):0)+'px','--dw-cash-nav-clearance':Math.ceil(cashNavBottom+16)+'px'};
+  for(const [key,value] of Object.entries(values))if(style.getPropertyValue(key)!==value)style.setProperty(key,value);
  }
- const observer=new ResizeObserver(align);
+ function queueAlignment(){if(!alignmentFrame)alignmentFrame=requestAnimationFrame(align)}
+ const observer=new ResizeObserver(queueAlignment);
  observer.observe(sidebar);
  if(toolbar)observer.observe(toolbar);
- new MutationObserver(align).observe(document.body,{attributes:true,attributeFilter:['class']});
- window.addEventListener('resize',align);
- window.addEventListener('scroll',align,{passive:true});align();
+ new MutationObserver(queueAlignment).observe(document.body,{attributes:true,attributeFilter:['class']});
+ window.addEventListener('resize',queueAlignment,{passive:true});
+ queueAlignment();
 })();
 </script><section id="dw-chats" aria-label="Chats" hidden>
  <div class="dw-chat-brand"><button type="button" id="dw-chat-home" aria-label="Back to home overview" title="Back to home overview">←</button><img src="/icons/icon-192.png" alt=""><b>DoWeo <span>Chat</span></b></div>
@@ -16871,7 +16887,7 @@ html body.dw-chats-open #sq-startup-overlay[hidden]{display:none!important}
  function requestSync(){
   if(syncQueued)return;
   syncQueued=true;
-  queueMicrotask(sync);
+  requestAnimationFrame(sync);
  }
  window.addEventListener('popstate',()=>{
   if(!current)return;
@@ -16882,7 +16898,8 @@ html body.dw-chats-open #sq-startup-overlay[hidden]{display:none!important}
   queueMicrotask(()=>{popping=false});
  });
  desktop.addEventListener('change',requestSync);
- new MutationObserver(requestSync).observe(document.documentElement,{
+ const watchedStandaloneIds=new Set(specs.map(spec=>spec[0]));
+ new MutationObserver(records=>{if(records.some(r=>watchedStandaloneIds.has(r.target.id)||(r.type==='childList'&&[...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&(watchedStandaloneIds.has(n.id)||[...watchedStandaloneIds].some(id=>n.querySelector('#'+CSS.escape(id))))))))requestSync()}).observe(document.documentElement,{
   subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class','aria-hidden']
  });
  document.addEventListener('DOMContentLoaded',()=>{setupLegalPage();requestSync()},{once:true});
@@ -16990,8 +17007,9 @@ html body.dw-chats-open #sq-startup-overlay[hidden]{display:none!important}
    }
   }
  }
- function queue(){if(!queued){queued=true;queueMicrotask(sync)}}
- new MutationObserver(queue).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden','aria-hidden']});
+ function queue(){if(!queued){queued=true;requestAnimationFrame(sync)}}
+ const watchedPopupIds=new Set(ids);
+ new MutationObserver(records=>{if(records.some(r=>watchedPopupIds.has(r.target.id)||(r.type==='childList'&&[...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&(watchedPopupIds.has(n.id)||ids.some(id=>n.querySelector('#'+CSS.escape(id))))))))queue()}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden','aria-hidden']});
  desktop.addEventListener('change',queue);window.addEventListener('pageshow',queue);
  document.addEventListener('keydown',function(event){
   if(event.key!=='Escape'||event.defaultPrevented||!desktop.matches)return;
@@ -17071,21 +17089,26 @@ html body.dw-chats-open #sq-startup-overlay[hidden]{display:none!important}
  }
  // Keep + Add as the single sidebar shortcut for creation.
  const edge=document.createElement('button');edge.type='button';edge.className='dw-rail-only dw-rail-edge';const toggle=document.getElementById('side-toggle');edge.onclick=()=>toggle.click();document.body.append(edge);
- const arrowObserver=new ResizeObserver(placeArrow);
+ let edgeFrame=0;
+ function queueArrow(){if(!edgeFrame)edgeFrame=requestAnimationFrame(()=>{edgeFrame=0;placeArrow()})}
+ const arrowObserver=new ResizeObserver(queueArrow);
  arrowObserver.observe(sidebar);arrowObserver.observe(nav);
  function placeArrow(){
   // Restore the original Personal Finance position; CSS hides the control during flyouts.
   const anchor=document.getElementById('dw-personal-finance')||document.getElementById('sqev-nav');
+  // The replacement sidebar does not use this legacy edge control.
+  if(document.getElementById('dw-clean-personal-rail')&&!document.getElementById('dw-clean-personal-rail').hidden){if(!edge.hidden)edge.hidden=true;return}
   const rail=sidebar.getBoundingClientRect();
-  edge.hidden=!desktop.matches||!sidebar.getClientRects().length||!anchor?.getClientRects().length;
+  const hidden=!desktop.matches||!sidebar.getClientRects().length||!anchor?.getClientRects().length;
+  if(edge.hidden!==hidden)edge.hidden=hidden;
   if(edge.hidden)return;
   const rect=anchor.getBoundingClientRect();
   edge.style.setProperty('--rail-arrow-y',Math.max(22,Math.min(rect.top+rect.height/2,rail.bottom-22))+'px');
   edge.style.setProperty('--rail-arrow-x',(rail.right-13)+'px');
  }
- document.addEventListener('scroll',placeArrow,{capture:true,passive:true});
- window.addEventListener('resize',placeArrow);
- new MutationObserver(placeArrow).observe(nav,{subtree:true,attributes:true,attributeFilter:['aria-expanded','open']});
+ sidebar.addEventListener('scroll',queueArrow,{passive:true});
+ window.addEventListener('resize',queueArrow,{passive:true});
+ new MutationObserver(queueArrow).observe(nav,{subtree:true,attributes:true,attributeFilter:['aria-expanded','open']});
 
  function sync(){const expanded=toggle.getAttribute('aria-expanded');edge.textContent=expanded==='true'?'‹':'›';edge.title=toggle.title;edge.setAttribute('aria-label',toggle.title);edge.setAttribute('aria-expanded',expanded)}
  new MutationObserver(sync).observe(toggle,{attributes:true,attributeFilter:['aria-expanded']});sync();

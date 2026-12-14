@@ -304,8 +304,9 @@
       const active=body.classList.contains('sq-bills-open')?'bills':legacyView?'':([...existingTabs.querySelectorAll('[data-sq-tab]')].find(b=>b.getAttribute('aria-selected')==='true')?.dataset.sqTab||'');
       for(const b of tabs.querySelectorAll('button[data-dw-all-tab]')){
         const selected=active===b.dataset.dwAllTab;
-        b.setAttribute('aria-current',selected?'page':'false');
-        b.setAttribute('aria-pressed',String(selected));
+        const current=selected?'page':'false',pressed=String(selected);
+        if(b.getAttribute('aria-current')!==current)b.setAttribute('aria-current',current);
+        if(b.getAttribute('aria-pressed')!==pressed)b.setAttribute('aria-pressed',pressed);
       }
       syncProfile();
       repairSidebar();

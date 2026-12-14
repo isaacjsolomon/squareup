@@ -5,6 +5,7 @@
  if(!root||!root.document||!root.DoWeoI18n)return;
  const i18n=root.DoWeoI18n;
  const original=new WeakMap(),attributes=new WeakMap();
+ let visibilityCache=new WeakMap(),restoreEnglish=false,hasNonEnglishRender=false;
  const excluded='script,style,noscript,code,pre,svg,canvas,[contenteditable],#sq-ai-stream,#tracker-chat-messages,.chat-bubble,.chat-line,.message-bubble,.sq-chat-message,.expense-description,.tracker-member-name,.sq-member-name,.sq-friend-name,[data-user-content],[data-chat-id],[data-entry-id]';
  const attrNames=['placeholder','aria-label','title','alt','value'];
  let approved=null,coreTranslations=null,language='en',cache={},requested=new Set(),pending=new Set(),captionPending=new Set(),running=0,scanTimer=null,saveTimer=null,retryTimer=null,lastRequest=0;
@@ -19,14 +20,14 @@
    // dropdown queued thousands of requests ahead of the text on screen.
    // Native option elements have no layout rectangles even while selectable.
    if(el.matches?.('option,optgroup'))return true;
-   let node=el;
-   while(node&&node!==root.document.body){
-     if(node.hidden||node.getAttribute?.('aria-hidden')==='true'||node.getAttribute?.('inert')!==null)return false;
-     const style=root.getComputedStyle(node);
-     if(style.display==='none'||style.visibility==='hidden'||style.visibility==='collapse')return false;
-     node=node.parentElement;
+   if(!el||el===root.document.body)return true;
+   if(visibilityCache.has(el))return visibilityCache.get(el);
+   let result=false;
+   if(!el.hidden&&el.getAttribute('aria-hidden')!=='true'&&!el.hasAttribute('inert')&&visible(el.parentElement)){
+     const style=root.getComputedStyle(el);
+     result=style.display!=='none'&&style.visibility!=='hidden'&&style.visibility!=='collapse';
    }
-   return true;
+   visibilityCache.set(el,result);return result;
  }
  function isSafe(element){
    return Boolean(element)&&!element.closest(excluded)&&!element.closest('[data-dw-language-select],[data-dw-language-grid]');
@@ -331,13 +332,21 @@
      if(el.textContent!==label)el.textContent=label;
    });
    fixRtlInputIdentifiers();
+   // English is already the source language. Scan text only when restoring
+   // an earlier translation; keep date formatting and special UI labels.
+   if(language==='en'&&!restoreEnglish){
+     translateCreateActions();localizeAboutHeader();return;
+   }
+   visibilityCache=new WeakMap();
+   if(language!=='en')hasNonEnglishRender=true;
    queueCaptions();
    translateCreateActions();
    const tree=root.document.createTreeWalker(root.document.body,NodeFilter.SHOW_TEXT);
    let node;
    while((node=tree.nextNode())){
      const el=node.parentElement;
-     if(!isSafe(el)||!visible(el))continue;
+     if(!isSafe(el)||(language!=='en'&&!visible(el)))continue;
+     if(language==='en'&&!original.has(node))continue;
      const entry=getOriginal(node),key=entry.source.trim();
      if(language==='en' && entry.rendered!==entry.source){node.nodeValue=entry.source;entry.rendered=entry.source;continue;}
      if(!eligible(key)&&language==='en')continue;
@@ -347,7 +356,8 @@
      if(eligible(key))queueToken(key);
    }
    root.document.querySelectorAll('[placeholder],[aria-label],[title],[alt],input[type="button"],input[type="submit"],input[type="reset"]').forEach(el=>{
-     if(!isSafe(el)||!visible(el))return;
+     if(!isSafe(el)||(language!=='en'&&!visible(el)))return;
+     if(language==='en'&&!attributes.has(el))return;
      let record=attributes.get(el);
      if(!record){record={};attributes.set(el,record);}
      for(const name of attrNames){
@@ -364,6 +374,7 @@
    });
    translateCreateActions();
    localizeAboutHeader();
+   if(language==='en'){restoreEnglish=false;hasNonEnglishRender=false;}
    pump();
  }
  function save(){
@@ -492,6 +503,7 @@
    if(!approved)return;
    const next=locale();
    if(language!==next){
+     restoreEnglish=next==='en'&&hasNonEnglishRender;
      language=next;pending.clear();captionPending.clear();requested.clear();retries.clear();
      if(retryTimer){clearTimeout(retryTimer);retryTimer=null;}
      readCache();
@@ -502,7 +514,7 @@
  }
  function schedule(){
    if(scanTimer!==null)return;
-   scanTimer=setTimeout(()=>{scanTimer=null;scan();},120);
+   scanTimer=setTimeout(()=>{const run=()=>{scanTimer=null;scan()};if(typeof root.requestIdleCallback==='function')root.requestIdleCallback(run,{timeout:700});else run();},180);
  }
  async function init(){
    try{
