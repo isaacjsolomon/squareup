@@ -264,7 +264,45 @@ if(enabled&&!host){
  const button=(cls,markup,action)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.innerHTML=markup;b.onclick=action;rail.append(b);return b;};
  const click=id=>document.getElementById(id)?.click();
  const brand=document.createElement('div');brand.className='brand';brand.innerHTML='<span class="label">DoWeo</span><button aria-label="Toggle sidebar">'+icon('collapse')+'</button>';brand.querySelector('button').onclick=()=>click('side-toggle');rail.append(brand);
- button('context',icon('layers')+'<span class="copy"><strong id="tracker-name">My trackers</strong><small>Current tracker</small></span><span class="chevron">⌄</span>',()=>click('nav-trackers'));
+ const trackerButton=button('context',icon('layers')+'<span class="copy"><strong id="tracker-name">My trackers</strong><small>Current tracker</small></span><span class="chevron">⌄</span>',null);
+ trackerButton.setAttribute('aria-expanded','false');trackerButton.setAttribute('aria-haspopup','dialog');trackerButton.setAttribute('aria-controls','dw-overview-tracker-picker');
+ const trackerPopup=document.createElement('div');trackerPopup.id='dw-overview-tracker-picker';trackerPopup.hidden=true;trackerPopup.setAttribute('role','dialog');trackerPopup.setAttribute('aria-label','Switch tracker');
+ const trackerStyle=document.createElement('style');trackerStyle.textContent=`
+ #dw-overview-tracker-picker{position:fixed;z-index:2147483001;width:280px;max-width:calc(100vw - 20px);max-height:calc(100dvh - 20px);box-sizing:border-box;display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid var(--reel-line,var(--mc-line));border-radius:12px;background:var(--reel-panel,var(--mc-panel,#20212d));color:var(--reel-ink,var(--mc-ink,#eeedf5));box-shadow:0 8px 24px #0004;overflow:hidden;font:14px/1.4 Inter,system-ui,sans-serif}
+ #dw-overview-tracker-picker[hidden]{display:none!important}
+ #dw-overview-tracker-picker .dw-picker-title{padding:3px 5px;font-weight:650}
+ #dw-overview-tracker-picker .dw-picker-list{display:flex;flex-direction:column;gap:4px;max-height:clamp(100px,48vh,340px);min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;scrollbar-width:thin;scrollbar-gutter:stable;touch-action:pan-y}
+ #dw-overview-tracker-picker button{display:flex;align-items:center;justify-content:space-between;flex:0 0 auto;gap:9px;min-height:40px;width:100%;padding:8px;border:1px solid transparent;border-radius:7px;background:transparent;color:inherit;font:inherit;cursor:pointer;text-align:left;white-space:normal;overflow-wrap:anywhere}
+ #dw-overview-tracker-picker button:hover,#dw-overview-tracker-picker button:focus-visible,#dw-overview-tracker-picker button[aria-current=true]{background:var(--reel-raised,var(--mc-raised,#292a36));border-color:var(--reel-line,var(--mc-line));}
+ #dw-overview-tracker-picker button:focus-visible{outline:2px solid var(--reel-accent,var(--mc-link));outline-offset:-2px}
+ #dw-overview-tracker-picker .dw-picker-footer{border-top:1px solid var(--reel-line,var(--mc-line));padding-top:5px}
+ #dw-overview-tracker-picker .dw-picker-status{margin:0;padding:0 5px;color:var(--reel-muted,var(--mc-muted));font-size:12px}
+ `;
+ document.head.append(trackerStyle);document.body.append(trackerPopup);
+ const trackerTitle=document.createElement('div');trackerTitle.className='dw-picker-title';trackerTitle.textContent='Switch tracker';
+ const trackerList=document.createElement('div');trackerList.className='dw-picker-list';trackerList.tabIndex=0;trackerList.setAttribute('aria-label','Your trackers');
+ const trackerStatus=document.createElement('p');trackerStatus.className='dw-picker-status';trackerStatus.setAttribute('role','status');
+ const trackerFooter=document.createElement('div');trackerFooter.className='dw-picker-footer';
+ const allTrackers=document.createElement('button');allTrackers.type='button';allTrackers.textContent='See all trackers';allTrackers.onclick=()=>{closeTrackerPicker();click('nav-trackers')};
+ trackerFooter.append(allTrackers);trackerPopup.append(trackerTitle,trackerList,trackerStatus,trackerFooter);
+ let trackerOpening=false;
+ function closeTrackerPicker(restore=false){if(trackerPopup.hidden)return;trackerPopup.hidden=true;trackerButton.setAttribute('aria-expanded','false');if(restore)trackerButton.focus();}
+ function openTrackerPicker(){
+  if(!trackerPopup.hidden){closeTrackerPicker(true);return}
+  closeRailAdd();const snap=window.dwSearchAccess?.snapshot?.();const active=String(snap?.active?.id||window.sqLastOpenedTrackerDetail?.id||'');const items=Array.isArray(snap?.trackers)?snap.trackers:[];trackerList.replaceChildren();trackerStatus.textContent=items.length?'':'No trackers available yet.';
+  for(const item of items){const id=String(item.id),row=document.createElement('button');row.type='button';const name=document.createElement('span');name.textContent=item.name||'Tracker';row.append(name);
+   if(id===active){row.setAttribute('aria-current','true');const mark=document.createElement('span');mark.textContent='✓';row.append(mark)}
+   row.onclick=async()=>{if(trackerOpening)return;if(typeof window.sqOpenTrackerForWeo!=='function'){trackerStatus.textContent='Trackers are still loading. Try again.';return}trackerOpening=true;row.disabled=true;trackerStatus.textContent='Opening tracker…';try{await window.sqOpenTrackerForWeo(id);if(String(window.sqLastOpenedTrackerDetail?.id)!==id)throw Error('Tracker did not open');closeTrackerPicker();click('nav-home');document.querySelector('#tracker-dashboard [data-sq-tab="overview"]')?.click();}catch(_){trackerStatus.textContent='Could not open tracker. Try again.'}finally{trackerOpening=false;row.disabled=false}};
+   trackerList.append(row);
+  }
+  trackerPopup.hidden=false;const rect=trackerButton.getBoundingClientRect(),box=trackerPopup.getBoundingClientRect();
+  trackerPopup.style.left=Math.max(10,Math.min(rect.right+8,innerWidth-box.width-10))+'px';trackerPopup.style.top=Math.max(10,Math.min(rect.top,innerHeight-box.height-10))+'px';trackerButton.setAttribute('aria-expanded','true');trackerList.scrollTop=0;(trackerList.querySelector('[aria-current=true]')||trackerList.querySelector('button')||allTrackers).focus({preventScroll:true});
+ }
+ trackerButton.onclick=openTrackerPicker;
+ document.addEventListener('pointerdown',event=>{const path=event.composedPath();if(!path.includes(trackerButton)&&!path.includes(trackerPopup))closeTrackerPicker()},true);
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!trackerPopup.hidden){event.preventDefault();closeTrackerPicker(true)}});
+ window.addEventListener('resize',()=>closeTrackerPicker());window.addEventListener('hashchange',()=>closeTrackerPicker());
+
  // The visible sidebar owns its Add menu; never proxy to hidden legacy details.
  const addButton=button('add','+ Add',null);
  addButton.dataset.dwNativeAdd='true';addButton.setAttribute('aria-expanded','false');
@@ -539,8 +577,8 @@ function refresh(){
  }
  if(button.hidden!==!pos)button.hidden=!pos;
 }
-function onScroll(){scrolling=true;if(!button.hidden)button.hidden=true;clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>{scrolling=false;schedule()},100)}
-function schedule(){if(!frame)frame=requestAnimationFrame(refresh)}
+function onScroll(event){if(event.target?.closest?.('#dw-overview-tracker-picker,.dw-ref-trackers-rail'))return;scrolling=true;if(!button.hidden)button.hidden=true;clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>{scrolling=false;schedule()},160)}
+function schedule(){if(!scrolling&&!frame)frame=requestAnimationFrame(refresh)}
 function later(){schedule();clearTimeout(settleTimer);settleTimer=setTimeout(schedule,180)}
 function unlock(){going=false;clearTimeout(unlockTimer);later()}
 button.addEventListener('click',event=>{
@@ -753,7 +791,7 @@ later();
   if(!layoutFrame)layoutFrame=requestAnimationFrame(geometry);
  }
  function schedule(){if(!queued){queued=true;requestAnimationFrame(sync);}}
- const observer=new MutationObserver(schedule);observer.observe(body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden','data-section','aria-hidden']});
+ const routeIds=new Set(ids);const observer=new MutationObserver(records=>{if(records.some(r=>r.target===body||routeIds.has(r.target.id)||r.target.matches?.('body > aside.sidebar,.dw-desktop-standalone')||(r.type==='childList'&&[...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&(routeIds.has(n.id)||n.querySelector?.('[id="tracker-dashboard"],[id="sq-nextgen"],[id="dw-chats"],[id="dw-ref-home"]'))))))schedule()});observer.observe(body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden','data-section','aria-hidden']});
  window.addEventListener('resize',schedule);window.addEventListener('hashchange',schedule);window.addEventListener('pageshow',schedule);desktop.addEventListener('change',schedule);document.addEventListener('click',schedule);
  if(typeof ResizeObserver==='function'){const rail=document.querySelector('body > aside.sidebar');if(rail)new ResizeObserver(schedule).observe(rail);}
  schedule();

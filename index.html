@@ -1,6 +1,30 @@
 <!DOCTYPE html>
 <html lang="en" class="sq-auth-loading">
-<head><script id="dw-theme-first-paint">try{const p=new URLSearchParams(location.search),m=p.get("roboticsChat")==="1"?p.get("roboticsTheme"):localStorage.getItem("doweo-theme-device");if(m==="light"&&p.get("roboticsChat")!=="1")document.documentElement.classList.add("dw-personal-light");if(m==="light"||m==="dark")document.documentElement.style.colorScheme=m}catch(_){};</script>
+<head><style id="dw-overview-native-scroll-v1">
+@layer dwOverviewNativeScroll {
+@media(min-width:901px){
+html.dw-reel-preview:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-ref-home #dw-ref-trackers{min-height:0!important;min-width:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;}
+html.dw-reel-preview body:not(.dw-robotics) #dw-ref-home #dw-ref-trackers .dw-ref-trackers-head{flex:0 0 auto!important;}
+html.dw-reel-preview body:not(.dw-robotics) #dw-ref-home #dw-ref-trackers .dw-ref-trackers-scroll{display:block!important;flex:1 1 auto!important;min-height:0!important;min-width:0!important;overflow:hidden!important;}
+html.dw-reel-preview body:not(.dw-robotics) #dw-ref-home #dw-ref-trackers .dw-ref-trackers-rail{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;width:100%!important;max-height:clamp(152px,28vh,250px)!important;min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important;scroll-snap-type:none!important;scroll-behavior:auto!important;scrollbar-width:thin!important;scrollbar-color:var(--reel-muted,var(--mc-muted)) transparent!important;scrollbar-gutter:stable;overscroll-behavior-y:contain;touch-action:pan-y;padding:3px 5px 5px 2px!important;box-sizing:border-box!important;}
+html.dw-reel-preview body:not(.dw-robotics) #dw-ref-home #dw-ref-trackers button.dw-ref-trackers-arrow{display:none!important;}
+html.dw-reel-preview body:not(.dw-robotics) #dw-ref-home #dw-ref-trackers button.dw-ref-tracker-tile{display:flex!important;flex:0 0 auto!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:74px!important;max-height:none!important;overflow:visible!important;padding:10px 12px!important;box-sizing:border-box!important;scroll-snap-align:none!important;}
+html.dw-reel-preview body:not(.dw-robotics) #dw-ref-home #dw-ref-trackers .dw-ref-tracker-art{display:none!important;}
+html.dw-reel-preview body:not(.dw-robotics) #dw-ref-home #dw-ref-trackers button.dw-ref-tracker-tile::after{display:none!important;}
+html.dw-reel-preview body:not(.dw-robotics) #dw-ref-home #dw-ref-trackers .dw-mc-tracker-icon{flex:0 0 35px!important;width:35px!important;height:35px!important;}
+html.dw-reel-preview body:not(.dw-robotics) #dw-ref-home #dw-ref-trackers .dw-ref-tracker-copy{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:3px!important;position:static!important;flex:1 1 auto!important;min-width:0!important;max-width:100%!important;padding:0!important;text-align:left!important;}
+html.dw-reel-preview body:not(.dw-robotics) #dw-ref-home #dw-ref-trackers .dw-ref-tracker-copy strong{white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.25!important;}
+html.dw-reel-preview body:not(.dw-robotics) #dw-ref-home #dw-ref-trackers :is(.dw-ref-tracker-copy small,.dw-mc-tracker-balance){white-space:normal!important;line-height:1.35!important;overflow:visible!important;}
+html.dw-reel-preview body:not(.dw-robotics) #dw-ref-home #dw-ref-trackers button.dw-ref-trackers-empty{justify-content:center!important;min-height:44px!important;}
+/* Native scrolling: eliminate repeated fixed backgrounds and live blur.
+   Leave the accent gradient, card colours and navigation design intact. */
+html.dw-reel-preview body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) :is([data-reel-page-active],#tracker-dashboard,#dw-ref-home,.wrap){background-attachment:scroll!important;scroll-behavior:auto!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+html.dw-reel-preview body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) :is(#dw-ref-home,#tracker-dashboard) :is(.dw-ref-paper,.dw-ref-stat,.dw-ref-tracker-tile){backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transition:color .12s,border-color .12s!important;}
+html.dw-reel-preview body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-ref-home .dw-ref-tracker-tile:hover{transform:none!important;box-shadow:none!important;}
+}
+}
+</style>
+<script id="dw-theme-first-paint">try{const p=new URLSearchParams(location.search),m=p.get("roboticsChat")==="1"?p.get("roboticsTheme"):localStorage.getItem("doweo-theme-device");if(m==="light"&&p.get("roboticsChat")!=="1")document.documentElement.classList.add("dw-personal-light");if(m==="light"||m==="dark")document.documentElement.style.colorScheme=m}catch(_){};</script>
 <style id="dw-theme-integrity-20261213">
 @layer dwThemeIntegrity {
 html body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading){--dw-repair-panel:var(--mc-panel,var(--personal-panel));--dw-repair-soft:var(--mc-raised,var(--personal-raised));--dw-repair-ink:var(--mc-ink,var(--personal-ink));--dw-repair-muted:var(--mc-muted,var(--personal-muted));--dw-repair-line:var(--mc-line,var(--personal-line));--dw-repair-accent:var(--mc-link,var(--personal-accent));--dw-repair-action:var(--mc-accent,var(--personal-accent));--dw-repair-on:var(--mc-on,var(--personal-on-accent));--dw-repair-scheme:dark}
@@ -15474,6 +15498,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  let queued=false,signature='',opening=false,previousActive='';
  section.querySelector('.dw-ref-trackers-all').onclick=()=>native('nav-trackers')?.click();
  function syncArrows(){
+  if(document.documentElement.classList.contains('dw-reel-preview'))return;
   const overflow=rail.scrollWidth>rail.clientWidth+3;
   for(const arrow of arrows){
    arrow.disabled=!overflow||(Number(arrow.dataset.step)<0?rail.scrollLeft<=2:rail.scrollLeft+rail.clientWidth>=rail.scrollWidth-2);
@@ -15503,8 +15528,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   const snapshot=window.dwSearchAccess?.snapshot?.(),active=snapshot?.active||window.sqLastOpenedTrackerDetail;
   const items=snapshot?.userId&&Array.isArray(snapshot.trackers)?snapshot.trackers:[];
   const key=JSON.stringify([snapshot?.userId,active?.id,active?.backdrop,items.map(t=>[t.id,t.name,t.memberCount,t.backdrop,kind(t)]),active?.members?.length]);
-  if(key===signature&&rail.childElementCount){syncArrows();return}
-  signature=key;const activeKey=String(active?.id||'');const previous=activeKey===previousActive?rail.scrollLeft:0;previousActive=activeKey;rail.replaceChildren();setStatus('');
+  if(key===signature&&rail.childElementCount)return;
+  signature=key;const activeKey=String(active?.id||'');const previous=activeKey===previousActive?rail.scrollLeft:0,previousTop=activeKey===previousActive?rail.scrollTop:0;previousActive=activeKey;rail.replaceChildren();setStatus('');
   if(!snapshot?.userId){const empty=document.createElement('p');empty.className='dw-ref-trackers-empty';empty.textContent='Loading your trackers…';rail.append(empty);syncArrows();return}
   if(!items.length){
    const empty=document.createElement('button');empty.type='button';empty.className='dw-ref-tracker-tile dw-ref-trackers-empty';empty.textContent='＋ Create a tracker';empty.onclick=()=>native('tb-new')?.click();rail.append(empty);syncArrows();return;
@@ -15522,7 +15547,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    meta.textContent=label+(selected?' · Current':kind(t)?' · '+kind(t):'');
    copy.append(name,meta);const mark=document.createElement('span');mark.className='dw-mc-tracker-icon';mark.setAttribute('aria-hidden','true');mark.innerHTML=kind(t)==='Trip'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m3 11 18-8-7 18-3-7-8-3zm8 3L21 3"/></svg>':kind(t)==='Household'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/></svg>';tile.append(art,mark,copy);rail.append(tile);
    if(selected){const balance=document.createElement('span');balance.className='dw-mc-tracker-balance';copy.append(balance);}
-   Promise.resolve(window.dwOverviewTrackerArtwork?.(id,art)).catch(()=>{});
+   if(!document.documentElement.classList.contains('dw-reel-preview'))Promise.resolve(window.dwOverviewTrackerArtwork?.(id,art)).catch(()=>{});
    tile.onclick=async()=>{
     if(opening)return;
     if(typeof window.sqOpenTrackerForWeo!=='function'){setStatus('Trackers are still loading. Try again.');return}
@@ -15536,14 +15561,14 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    };
   }
   const create=document.createElement('button');create.type='button';create.className='dw-ref-tracker-tile dw-ref-trackers-empty';create.textContent='＋ Create a tracker';create.onclick=()=>native('tb-new')?.click();rail.append(create);
-  rail.scrollLeft=previous;requestAnimationFrame(syncArrows);
+  rail.scrollLeft=previous;rail.scrollTop=previousTop;requestAnimationFrame(syncArrows);
  }
  function queue(){if(!queued){queued=true;requestAnimationFrame(render)}}
  function refresh(){signature='';queue()}
  new MutationObserver(queue).observe(dashboard,{childList:true,attributes:true,attributeFilter:['class']});
  const picker=native('tracker-select');if(picker)new MutationObserver(queue).observe(picker,{childList:true,subtree:true});
  const gallery=native('trackers-gallery');if(gallery)new MutationObserver(queue).observe(gallery,{childList:true});
- const backdrop=native('backdrop');if(backdrop)new MutationObserver(refresh).observe(backdrop,{attributes:true,attributeFilter:['style','class']});
+ const backdrop=native('backdrop');if(backdrop)new MutationObserver(()=>{if(!document.documentElement.classList.contains('dw-reel-preview'))refresh()}).observe(backdrop,{attributes:true,attributeFilter:['style','class']});
  new MutationObserver(queue).observe(document.body,{attributes:true,attributeFilter:['class']});
  window.addEventListener('squareup:tracker-detail',refresh);
  window.addEventListener('sq-trackers-updated',refresh);

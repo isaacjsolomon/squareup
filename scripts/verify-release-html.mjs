@@ -1,9 +1,19 @@
 // Verify published HTML, allowing only the known Cloudflare Pages analytics injection.
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
-const analytics = /<!-- Cloudflare Pages Analytics -->\s*<script\s+defer\s+src=(['"])https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js\1\s+data-cf-beacon=(['"])(?:(?!\2)[^<>])*\2(?:\s+integrity=(['"])[^<>]*?\3)?(?:\s+crossorigin=(['"])anonymous\4)?\s*><\/script>(?=\s*<\/body>\s*<\/html>\s*$)/;
+const analytics=/<!-- Cloudflare Pages Analytics -->\s*<script\b([^>]*)>\s*<\/script>\s*(?=<\/body>)/gi;
 export function normalizeServedHTML(value) {
- return value.replace(analytics,'').replace(/\s+$/,'');
+ const matches=[...value.matchAll(analytics)];
+ if(matches.length===1){
+  const [tag,attrs]=matches[0];
+  const attrRe=/([a-zA-Z][\w-]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+  const parsed=[...attrs.matchAll(attrRe)];
+  const allowed=new Set(['defer','async','src','data-cf-beacon','integrity','crossorigin','type','referrerpolicy']);
+  const src=parsed.find(m=>m[1].toLowerCase()==='src');
+  const leftover=attrs.replace(attrRe,'').trim();
+  if(!leftover&&parsed.every(m=>allowed.has(m[1].toLowerCase()))&&src&&(src[2]??src[3]??src[4])==='https://static.cloudflareinsights.com/beacon.min.js'&&parsed.some(m=>m[1].toLowerCase()==='data-cf-beacon'))value=value.replace(tag,'');
+ }
+ return value.replace(/\s+$/,'');
 }
 export function compareReleaseHTML(served, expected) {
  return normalizeServedHTML(served)===expected.replace(/\s+$/,'');
