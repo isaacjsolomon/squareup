@@ -5,6 +5,27 @@ if(['personal-ui-rebuild.doweo.pages.dev','doweo.pages.dev','doweo.app','www.dow
 </script>
 <style id="dw-mobile-tracker-chat-tester-css">
 @layer dwMobileCollectionTest {
+
+/* Keep the thread header and composer outside the only scrolling region. */
+@media(max-width:900px){
+html body.dw-chats-open:has(#dw-chat-thread:not([hidden])) :is(.sq-mobile-nav,#dw-global-back){display:none!important;}
+html body.dw-chats-open #dw-chats#dw-chats:has(#dw-chat-thread:not([hidden])){position:fixed!important;inset:var(--dw-inbox-top,0px) 0 auto!important;height:var(--dw-inbox-height,100dvh)!important;max-height:none!important;min-height:0!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;margin:0!important;padding:0!important;}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread:not([hidden]),
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread:not([hidden]) :is(#dw-chat-host,#dw-dm-panel,#chat-card,#chat-card>.tracker-collapsible-body):not([hidden]){display:flex!important;flex-direction:column!important;flex:1 1 0px!important;height:0!important;min-height:0!important;max-height:none!important;min-width:0!important;width:100%!important;box-sizing:border-box!important;overflow:hidden!important;margin:0!important;padding:0!important;position:relative!important;inset:auto!important;}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread.direct #dw-chat-host,
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread:not(.direct) #dw-dm-panel,
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread [hidden]{display:none!important;}
+html body.dw-chats-open #dw-chats#dw-chats #chat-card::details-content{display:flex!important;flex-direction:column!important;flex:1 1 0px!important;min-height:0!important;overflow:hidden!important;}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread>header{flex:0 0 auto!important;min-height:44px!important;}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread :is(#tracker-chat-messages,#dw-dm-messages){flex:1 1 0px!important;height:0!important;min-height:0!important;max-height:none!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread :is(#tracker-chat-form,#dw-dm-form):not([hidden]){display:flex!important;flex:0 0 auto!important;align-items:center!important;position:relative!important;inset:auto!important;width:100%!important;height:auto!important;min-height:56px!important;max-height:none!important;box-sizing:border-box!important;margin:0!important;padding:8px 12px max(8px,env(safe-area-inset-bottom,0px))!important;overflow:visible!important;gap:8px!important;z-index:3!important;background:var(--cp-panel,var(--am-panel,#102B40))!important;border-color:var(--cp-line,var(--am-border,#355E72))!important;}
+html body.dw-chats-open.dw-chat-keyboard #dw-chats#dw-chats #dw-chat-thread :is(#tracker-chat-form,#dw-dm-form):not([hidden]){padding-bottom:8px!important;}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread :is(#tracker-chat-input,#dw-dm-input){display:block!important;flex:1 1 0px!important;width:0!important;min-width:0!important;min-height:44px!important;max-width:none!important;font-size:16px!important;pointer-events:auto!important;touch-action:manipulation!important;}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread :is(#sq-chat-plus-button,#tracker-chat-form button[type=submit],#dw-dm-form button[type=submit]){flex:0 0 auto!important;min-height:44px!important;min-width:44px!important;pointer-events:auto!important;touch-action:manipulation!important;}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread #sq-chat-plus-wrap{flex:0 0 auto!important;position:relative!important;overflow:visible!important;}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread :is(#sq-chat-plus-menu,#sq-chat-connect-panel):not([hidden]){position:absolute!important;top:auto!important;bottom:calc(100% + 8px)!important;left:0!important;max-width:calc(100vw - 24px)!important;max-height:min(38vh,240px)!important;overflow:auto!important;z-index:10!important;}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread :is(#sq-photo-preview,#chat-reply-target,#dw-dm-status,.sq-chat-tools,.sq-chat-pin,.dw-dm-search):not([hidden]){flex:0 0 auto!important;max-height:64px!important;overflow:auto!important;}
+}
 @media(max-width:900px){
 html.dw-mobile-collection-test:not(.dw-robotics-chat-embedded) body:not(.dw-robotics) #trackers-page{box-sizing:border-box!important;padding-inline:16px!important;max-width:100%!important;min-width:0!important;}
 html.dw-mobile-collection-test body.trackers-view #trackers-page #trackers-gallery{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important;min-width:0!important;width:100%!important;padding-inline:0!important;}
@@ -8690,8 +8711,8 @@ function initMobileChatInbox(){
  async function direct(x){
   const seq=++version;threadId=x.id;list.hidden=media.matches;thread.hidden=false;dmPanel.hidden=false;
   document.getElementById('dw-chat-name').textContent=titleFor(x);thread.querySelector('header small').textContent='Direct message';thread.classList.add('direct');
-  dmBox.replaceChildren();dmSearch.hidden=true;dmSearch.value='';dmInput.value='';dmInput.placeholder='Message '+x.name;dmForm.hidden=!x.eligible;dmStatus.textContent='';
-  if(x.eligible&&!(['personal-ui-rebuild.doweo.pages.dev','doweo.pages.dev','doweo.app','www.doweo.app'].includes(location.hostname)&&media.matches&&!roboticsChatRoute))dmInput.focus({preventScroll:true});fit();
+  dmBox.replaceChildren();dmSearch.hidden=true;dmSearch.value='';dmInput.value='';dmInput.placeholder='Message '+x.name;dmForm.hidden=!x.eligible;dmStatus.textContent=x.eligible?'':'Messaging is unavailable for this contact.';
+  if(x.eligible)dmInput.focus({preventScroll:true});fit();
   let revision=0,signature='';const owner=String(currentUser?.id);
   function draw(data){const next=JSON.stringify(data);if(next===signature)return;const bottom=!signature||dmBox.scrollHeight-dmBox.clientHeight-dmBox.scrollTop<40;const oldTop=dmBox.scrollTop;signature=next;dmBox.replaceChildren();
    for(const m of [...data].reverse()){const bubble=document.createElement('p');bubble.className=m.sender_id===currentUser.id?'mine':'theirs';bubble.textContent=m.body;if(desktop()||(['personal-ui-rebuild.doweo.pages.dev','doweo.pages.dev','doweo.app','www.doweo.app'].includes(location.hostname)&&media.matches&&!roboticsChatRoute)){const time=document.createElement('small');time.className='dw-dm-time';time.textContent=new Date(m.created_at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});bubble.append(time)}dmBox.append(bubble)}
@@ -8704,7 +8725,7 @@ function initMobileChatInbox(){
    try{const {data,error}=await supabase.from('dw_private_messages').select('id,sender_id,body,created_at').or('sender_id.eq.'+x.id+',recipient_id.eq.'+x.id).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(100);
    if(seq!==version||request!==revision||String(currentUser?.id)!==owner)return;
    if(error||!Array.isArray(data))throw error||Error('Messages unavailable');
-   dmStatus.textContent='';const latest=data[0];if(latest){markSeen('dm:'+x.id,latest.created_at);x.preview=latest.body;x.date=latest.created_at;x.unread=0;if(!items.some(item=>item.direct&&String(item.id)===String(x.id)))items.push(x);}
+   dmStatus.textContent=x.eligible?'':'Messaging is unavailable for this contact.';const latest=data[0];if(latest){markSeen('dm:'+x.id,latest.created_at);x.preview=latest.body;x.date=latest.created_at;x.unread=0;if(!items.some(item=>item.direct&&String(item.id)===String(x.id)))items.push(x);}
    if(desktop()||(['personal-ui-rebuild.doweo.pages.dev','doweo.pages.dev','doweo.app','www.doweo.app'].includes(location.hostname)&&media.matches&&!roboticsChatRoute)){x.dmHistory=data;x.unread=0;draw(data)}else{const next=latest?.id||'empty';if(next===signature)return;
    const bottom=!signature||dmBox.scrollHeight-dmBox.clientHeight-dmBox.scrollTop<40;signature=next;dmBox.replaceChildren();
    for(const m of data.reverse()){const bubble=document.createElement('p');bubble.className=m.sender_id===currentUser.id?'mine':'theirs';bubble.textContent=m.body;dmBox.append(bubble)}
@@ -8879,9 +8900,13 @@ function initMobileChatInbox(){
   if(pane.hidden)return;
   if(!media.matches){alignPersonalChat();return;}
   const viewport=window.visualViewport;
-  pane.style.setProperty('--dw-inbox-height',(viewport?.height||innerHeight)+'px');
-  pane.style.setProperty('--dw-inbox-top',(viewport?.offsetTop||0)+'px');
-  const keyboard=viewport?Math.max(0,innerHeight-viewport.height-viewport.offsetTop):0;
+  const messages=thread.classList.contains('direct')?dmBox:document.getElementById('tracker-chat-messages');
+  const keepBottom=!!threadId&&messages&&messages.scrollHeight-messages.clientHeight-messages.scrollTop<60;
+  const height=Math.max(0,viewport?.height||innerHeight),top=Math.max(0,viewport?.offsetTop||0);
+  pane.style.setProperty('--dw-inbox-height',height+'px');
+  pane.style.setProperty('--dw-inbox-top',top+'px');
+  const keyboard=viewport?Math.max(0,document.documentElement.clientHeight-height-top):0;
+  if(keepBottom)requestAnimationFrame(()=>{if(!pane.hidden&&!thread.hidden&&messages.isConnected)messages.scrollTop=messages.scrollHeight;});
   const typing=!!threadId&&keyboard>100;
   document.body.classList.toggle('dw-chat-keyboard',typing);
   const dockRect=dock?.getBoundingClientRect(),footerTop=dock?.querySelector('.sq-add .sq-m-icon')?.getBoundingClientRect().top??dockRect?.top??innerHeight;
@@ -8900,7 +8925,7 @@ function initMobileChatInbox(){
  // Block background gestures without changing the body's positioning or scroll container.
  function containChatGesture(event){
   if(pane.hidden||!media.matches||event.touches?.length>1)return;
-  if(event.target.closest('[role="dialog"],[aria-modal="true"],dialog[open]'))return;
+  if(event.target.closest('[role="dialog"],[aria-modal="true"],dialog[open],input,textarea,select,button,label,[role="menu"],[contenteditable]'))return;
   for(let el=event.target;el&&el!==pane&&pane.contains(el);el=el.parentElement){
    if(el.scrollHeight>el.clientHeight+1&&/^(auto|scroll)$/.test(getComputedStyle(el).overflowY))return;
   }
@@ -8968,7 +8993,7 @@ function initMobileChatInbox(){
    document.querySelector('#sq-chat-mode-switch [data-mode="chat"]')?.click();
    const box=document.getElementById('tracker-chat-messages');if(!paintCachedGroup(x,box))box.textContent=desktop()?'Fetching conversation…':'Loading messages…';
    host.setAttribute('data-opening','');
-   if(!(['personal-ui-rebuild.doweo.pages.dev','doweo.pages.dev','doweo.app','www.doweo.app'].includes(location.hostname)&&media.matches&&!roboticsChatRoute))input.focus({preventScroll:true});
+   input.focus({preventScroll:true});
    fit();
    const recent=x.history && Date.now()-x.historyTime<10000;
    const [messages]=await Promise.all([recent?x.history:api('trackers/'+encodeURIComponent(x.id)+'/chat'),String(current?.id)!==String(x.id)?openTracker(x.id,true):null]);
@@ -8987,6 +9012,9 @@ function initMobileChatInbox(){
  host.addEventListener('submit',event=>{if(host.hasAttribute('data-opening')||String(current?.id)!==String(threadId)){event.preventDefault();event.stopImmediatePropagation()}},true);
  window.visualViewport?.addEventListener('resize',fit);
  window.visualViewport?.addEventListener('scroll',fit);
+ window.addEventListener('resize',fit,{passive:true});
+ pane.addEventListener('focusin',fit);
+ pane.addEventListener('focusout',()=>requestAnimationFrame(fit));
  query.oninput=paint;
  document.querySelectorAll('.dw-chat-filters button').forEach((button,i)=>button.onclick=()=>{
   filterIndex=i;unreadOnly=i===1;for(const b of button.parentElement.children)b.setAttribute('aria-pressed',String(b===button));paint();
