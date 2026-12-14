@@ -259,7 +259,7 @@ if(enabled&&!host){
  :host([data-collapsed]) .row,:host([data-collapsed]) .context,:host([data-collapsed]) .account{justify-content:center;padding-inline:0}
  </style><div class="rail"></div>`;
  const rail=root.querySelector('.rail');
- const paths={home:'<path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/>',chat:'<path d="M20 4H4v13h4v4l5-4h7z"/>',layers:'<path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/>',wallet:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18m-5 5h3"/>',users:'<circle cx="9" cy="7" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3m3-10v8m-4-4h8"/>',more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>',robot:'<rect x="4" y="7" width="16" height="13" rx="4"/><path d="M12 7V3M8 12h1m6 0h1m-7 4h6"/>',collapse:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m7-12-4 4 4 4"/>'};
+ const paths={calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M8 15h2m4 0h2"/>',home:'<path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/>',chat:'<path d="M20 4H4v13h4v4l5-4h7z"/>',layers:'<path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/>',wallet:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18m-5 5h3"/>',users:'<circle cx="9" cy="7" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3m3-10v8m-4-4h8"/>',more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>',robot:'<rect x="4" y="7" width="16" height="13" rx="4"/><path d="M12 7V3M8 12h1m6 0h1m-7 4h6"/>',collapse:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m7-12-4 4 4 4"/>'};
  const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+paths[k]+'</svg>';
  const button=(cls,markup,action)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.innerHTML=markup;b.onclick=action;rail.append(b);return b;};
  const click=id=>document.getElementById(id)?.click();
@@ -301,7 +301,12 @@ if(enabled&&!host){
  row('Overview','home','nav-home',()=>click('nav-home'));
  row('Chat','chat','nav-chat',()=>click('nav-chat'));
  row('Trackers','layers','nav-trackers',()=>click('nav-trackers'));
- row('Personal Finance','wallet','dw-personal-finance',()=>click('dw-personal-finance'));
+ // Tester-only: Events is a direct destination; keep the native finance controller for existing links.
+ if(location.hostname==='personal-ui-rebuild.doweo.pages.dev'){
+  row('Events','calendar','sqev-nav',()=>click('sqev-nav'));
+ }else{
+  row('Personal Finance','wallet','dw-personal-finance',()=>click('dw-personal-finance'));
+ }
  row('Social','users','social',()=>sidebar.querySelector('.dw-nav-social-trigger')?.click());
  const moreButton=row('More','more','more',()=>{
   const trigger=sidebar.querySelector('summary[aria-controls="dw-more-flyout"]');
@@ -657,7 +662,8 @@ later();
   }
   if(body.matches('.trackers-view'))return 'Trackers';
   if(body.matches('.analytics-view'))return 'Analytics';
-  if(body.matches('.sqev-page-open,.about-view,.sq-help-view'))return 'More';
+  if(body.matches('.sqev-page-open'))return 'Events';
+  if(body.matches('.about-view,.sq-help-view'))return 'More';
   const d=document.getElementById('tracker-dashboard');
   if(d?.classList.contains('sq-tab-expenses'))return 'Expenses';
   if(d?.classList.contains('sq-tab-bills'))return 'Bills';
