@@ -6,6 +6,70 @@ if(['personal-ui-rebuild.doweo.pages.dev','doweo.pages.dev','doweo.app','www.dow
 <style id="dw-mobile-tracker-chat-tester-css">
 @layer dwMobileCollectionTest {
 
+
+/* Mobile thread polish: theme-aware, compact, no changes to desktop or message data. */
+@media(max-width:900px){
+html body.dw-chats-open #dw-chats#dw-chats:has(#dw-chat-thread:not([hidden])){
+ --dw-thread-bg:var(--am-bg,var(--cp-bg,#0e1524));
+ --dw-thread-panel:var(--am-panel,var(--cp-panel,#192335));
+ --dw-thread-card:var(--am-card,var(--cp-raised,#203347));
+ --dw-thread-line:var(--am-border,var(--cp-line,#29374a));
+ --dw-thread-ink:var(--am-text,var(--cp-ink,#f3f5fa));
+ --dw-thread-muted:var(--am-muted,var(--cp-muted,#b9c5d5));
+ --dw-thread-accent:var(--am-link,var(--cp-accent,#71eed7));
+ --dw-thread-out:var(--dw-chat-bubble,#60e6af);
+ background:var(--dw-thread-bg)!important;color:var(--dw-thread-ink)!important;
+}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread:not([hidden]){background:var(--dw-thread-bg)!important;color:var(--dw-thread-ink)!important;gap:0!important;border:0!important;border-radius:0!important;}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread>header{
+ display:grid!important;grid-template-columns:44px minmax(0,1fr) 44px!important;align-items:center!important;gap:10px!important;
+ flex:0 0 auto!important;height:auto!important;min-height:58px!important;padding:max(8px,env(safe-area-inset-top,0px)) 14px 8px!important;margin:0!important;
+ background:var(--dw-thread-bg)!important;border:0!important;border-bottom:1px solid var(--dw-thread-line)!important;box-shadow:none!important;backdrop-filter:none!important;filter:none!important;
+}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread>header>div{min-width:0!important;text-align:center!important;}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-name{display:block!important;font-size:16px!important;font-weight:650!important;line-height:1.25!important;color:var(--dw-thread-ink)!important;-webkit-text-fill-color:currentColor!important;filter:none!important;}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread>header small{font-size:11px!important;line-height:1.35!important;color:var(--dw-thread-muted)!important;-webkit-text-fill-color:currentColor!important;margin-top:2px!important;}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread>header :is(#dw-chat-back,#dw-chat-find){display:grid!important;place-items:center!important;box-sizing:border-box!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;padding:0!important;margin:0!important;border:0!important;border-radius:12px!important;background:transparent!important;color:var(--dw-thread-ink)!important;-webkit-text-fill-color:currentColor!important;box-shadow:none!important;transform:none!important;filter:none!important;}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread>header #dw-chat-back{font-size:0!important;}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread>header #dw-chat-back::before{content:""!important;width:11px!important;height:11px!important;border:0!important;border-left:2px solid currentColor!important;border-bottom:2px solid currentColor!important;transform:rotate(45deg)!important;margin:0 0 0 4px!important;}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread>header #dw-chat-back::after{content:none!important;}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread>header #dw-chat-find svg{display:block!important;width:21px!important;height:21px!important;stroke:currentColor!important;}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread :is(#tracker-chat-messages,#dw-dm-messages){
+ box-sizing:border-box!important;background:var(--dw-chat-wall,var(--dw-thread-bg))!important;border:0!important;border-radius:0!important;margin:0!important;padding:12px 16px!important;
+ display:flex!important;flex-direction:column!important;gap:8px!important;justify-content:flex-start!important;align-content:start!important;scrollbar-width:thin;
+}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread #tracker-chat-messages>.chat-line:not(.sq-chat-message-hidden){flex:0 0 auto!important;min-height:0!important;gap:3px!important;margin:0!important;padding:0!important;}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread .chat-line.sq-chat-message-hidden{display:none!important;}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread :is(.chat-bubble,#dw-dm-messages p){
+ width:fit-content!important;max-width:82%!important;min-width:0!important;box-sizing:border-box!important;padding:9px 12px!important;margin:0!important;border:0!important;
+ font-size:14px!important;line-height:1.45!important;box-shadow:none!important;overflow-wrap:anywhere!important;border-radius:15px!important;
+}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread :is(.chat-line.mine .chat-bubble,#dw-dm-messages p.mine){background:var(--dw-thread-out)!important;color:#0a2630!important;-webkit-text-fill-color:currentColor!important;border-radius:15px 15px 5px 15px!important;}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread :is(.chat-line.theirs .chat-bubble,#dw-dm-messages p.theirs){background:var(--dw-thread-card)!important;color:var(--dw-thread-ink)!important;-webkit-text-fill-color:currentColor!important;border-radius:15px 15px 15px 5px!important;}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread :is(.chat-time,.dw-dm-time,.chat-sender){font-size:10px!important;line-height:1.3!important;color:var(--dw-thread-muted)!important;-webkit-text-fill-color:currentColor!important;margin:1px 3px!important;opacity:1!important;}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread #dw-dm-messages p.mine .dw-dm-time{color:#24514d!important;}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread .chat-reactions:empty{display:none!important;}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread .chat-bubble:has(>.sq-chat-linked-card),html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread .chat-bubble.dw-photo-only{padding:0!important;background:transparent!important;border:0!important;}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread .sq-chat-image{display:block!important;max-width:min(100%,220px)!important;max-height:200px!important;width:auto!important;height:auto!important;object-fit:contain!important;border-radius:12px!important;margin:0!important;}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread .sq-chat-linked-card{display:flex!important;align-items:center!important;gap:10px!important;width:100%!important;min-width:0!important;max-width:260px!important;margin:0!important;padding:10px 12px!important;border-radius:12px!important;border:1px solid var(--dw-thread-line)!important;background:var(--dw-thread-panel)!important;color:var(--dw-thread-ink)!important;box-shadow:none!important;white-space:normal!important;}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread .sq-chat-linked-card .sq-chat-linked-icon{display:grid!important;place-items:center!important;flex:0 0 34px!important;width:34px!important;height:34px!important;border-radius:9px!important;background:var(--dw-thread-card)!important;color:var(--dw-thread-accent)!important;}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread .sq-chat-linked-card .sq-chat-linked-icon svg{width:19px!important;height:19px!important;stroke:currentColor!important;}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread .sq-chat-linked-card strong{font-size:13px!important;font-weight:650!important;line-height:1.3!important;color:var(--dw-thread-ink)!important;-webkit-text-fill-color:currentColor!important;}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread .sq-chat-linked-card small{font-size:10px!important;line-height:1.3!important;color:var(--dw-thread-muted)!important;-webkit-text-fill-color:currentColor!important;letter-spacing:0!important;}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread :is(#tracker-chat-form,#dw-dm-form):not([hidden]){background:var(--dw-thread-bg)!important;border:0!important;border-top:1px solid var(--dw-thread-line)!important;border-radius:0!important;box-shadow:none!important;padding:8px 12px max(8px,env(safe-area-inset-bottom,0px))!important;}
+html body.dw-chats-open.dw-chat-keyboard #dw-chats#dw-chats #dw-chat-thread :is(#tracker-chat-form,#dw-dm-form):not([hidden]){padding-bottom:8px!important;}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread :is(#tracker-chat-input,#dw-dm-input){background:var(--dw-thread-panel)!important;color:var(--dw-thread-ink)!important;-webkit-text-fill-color:currentColor!important;border:1px solid var(--dw-thread-line)!important;border-radius:22px!important;padding:10px 13px!important;box-shadow:none!important;margin:0!important;}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread :is(#tracker-chat-input,#dw-dm-input)::placeholder{color:var(--dw-thread-muted)!important;-webkit-text-fill-color:currentColor!important;opacity:1!important;}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread #sq-chat-plus-button{width:44px!important;height:44px!important;display:grid!important;place-items:center!important;padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;background:var(--dw-thread-card)!important;color:var(--dw-thread-ink)!important;-webkit-text-fill-color:currentColor!important;font-size:25px!important;font-weight:400!important;line-height:1!important;box-shadow:none!important;}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread :is(#tracker-chat-form,#dw-dm-form) button[type=submit]{min-width:58px!important;height:44px!important;border-radius:22px!important;padding:0 13px!important;margin:0!important;font-size:13px!important;font-weight:650!important;background:var(--dw-thread-out)!important;color:#0a2630!important;-webkit-text-fill-color:currentColor!important;border:0!important;box-shadow:none!important;}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread :is(#sq-chat-plus-menu,#sq-chat-connect-panel):not([hidden]){box-sizing:border-box!important;width:min(270px,calc(100vw - 24px))!important;padding:5px!important;gap:0!important;background:var(--dw-thread-panel)!important;color:var(--dw-thread-ink)!important;border:1px solid var(--dw-thread-line)!important;border-radius:14px!important;box-shadow:0 8px 25px rgba(0,0,0,.2)!important;}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread #sq-chat-plus-menu button[role=menuitem]{display:flex!important;align-items:center!important;gap:10px!important;width:100%!important;min-height:44px!important;margin:0!important;padding:10px 12px!important;background:transparent!important;color:var(--dw-thread-ink)!important;-webkit-text-fill-color:currentColor!important;border:0!important;border-radius:8px!important;box-shadow:none!important;font-size:13px!important;font-weight:500!important;text-align:left!important;}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread #sq-chat-plus-menu button[role=menuitem]+button{border-top:1px solid var(--dw-thread-line)!important;}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread #sq-chat-plus-menu button[role=menuitem]:is(:hover,:focus-visible){background:var(--dw-thread-card)!important;}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread #sq-chat-plus-menu button svg{width:19px!important;height:19px!important;margin:0!important;color:var(--dw-thread-accent)!important;stroke:currentColor!important;}
+html body.dw-chats-open #dw-chats#dw-chats #dw-chat-thread #sq-chat-connect-panel .sq-connect-choice{background:var(--dw-thread-card)!important;color:var(--dw-thread-ink)!important;border-color:var(--dw-thread-line)!important;}
+}
+
 /* Keep the thread header and composer outside the only scrolling region. */
 @media(max-width:900px){
 html body.dw-chats-open:has(#dw-chat-thread:not([hidden])) :is(.sq-mobile-nav,#dw-global-back){display:none!important;}
@@ -8571,7 +8635,7 @@ function sqChatRichMessage(message){
  while((match=re.exec(raw))){
   out+=esc(raw.slice(start,match.index));
   const kind=match[1].toLowerCase()==='group poll'?'poll':'expense';
-  out+='<button type="button" class="sq-chat-linked-card" data-sq-linked="'+kind+'" data-sq-linked-id="'+esc(match[3])+'"><span class="sq-chat-linked-icon">'+(kind==='poll'?'▤':'▣')+'</span><span><small>'+(kind==='poll'?'GROUP POLL':'TRACKER EXPENSE')+'</small><strong>'+esc(match[2])+'</strong><small>Tap to view →</small></span></button>';
+  out+='<button type="button" class="sq-chat-linked-card" data-sq-linked="'+kind+'" data-sq-linked-id="'+esc(match[3])+'"><span class="sq-chat-linked-icon">'+(kind==='poll'?'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16M8 15v-4m4 4V7m4 8v-6"/></svg>':'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l3 2 3-2 3 2 3-2v18l-3-2-3 2-3-2-3 2zM9 9h6m-6 4h6"/></svg>')+'</span><span><small>'+(kind==='poll'?'GROUP POLL':'TRACKER EXPENSE')+'</small><strong>'+esc(match[2])+'</strong><small>Tap to view →</small></span></button>';
   start=re.lastIndex;
  }
  return out+esc(raw.slice(start));
@@ -8582,7 +8646,7 @@ async function loadTrackerChat(prefetched){var box=document.getElementById('trac
  box.innerHTML=rows.map(m=>{var mine=String(m.senderId)===String(currentUser?.id)||current.members.some(x=>x.isYou&&(String(x.userId||x.user_id||'')===String(m.senderId)||x.name===m.senderName)),parent=m.replyTo?byId.get(String(m.replyTo)):null;
  var reply=parent?'<div class="chat-reply-preview">'+esc(parent.senderName)+': '+esc(parent.message.slice(0,120))+'</div>':'';
  var reactions=(m.reactions||[]).map(r=>'<button class="chat-reaction'+(r.mine?' selected':'')+'" data-react="'+esc(m.id)+'" data-emoji="'+esc(r.emoji)+'">'+esc(r.emoji)+' '+r.count+'</button>').join('');
- return '<div class="chat-line '+(mine?'mine':'theirs')+'" data-chat-id="'+esc(m.id)+'">'+(mine?'':'<div class="chat-sender">'+esc(m.senderName)+'</div>')+'<div class="chat-bubble">'+reply+sqChatRichMessage(m.message)+(m.photoId?'<a href="/api/trackers/'+encodeURIComponent(id)+'/chat-photo/'+encodeURIComponent(m.photoId)+'" target="_blank" rel="noopener"><img class="sq-chat-image" data-photo="'+esc(m.photoId)+'" alt="Shared photo"></a>':'')+'</div><div class="chat-reactions">'+reactions+'</div><div class="chat-message-actions"><button type="button" data-pin="'+esc(m.id)+'">📌 Pin</button><button type="button" data-reply="'+esc(m.id)+'">↩ Reply</button>'+['❤️','👍','😂','🎉'].map(emoji=>'<button type="button" data-react="'+esc(m.id)+'" data-emoji="'+emoji+'">'+emoji+'</button>').join('')+'</div><div class="chat-time">'+esc(new Date(m.createdAt).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+'</div></div>';}).join('')||'<p class="dashboard-subheading">No messages yet. Say hello!</p>';
+ return '<div class="chat-line '+(mine?'mine':'theirs')+'" data-chat-id="'+esc(m.id)+'">'+(mine?'':'<div class="chat-sender">'+esc(m.senderName)+'</div>')+'<div class="chat-bubble'+(m.photoId&&!String(m.message||'').trim()&&!reply?' dw-photo-only':'')+'">'+reply+sqChatRichMessage(m.message)+(m.photoId?'<a href="/api/trackers/'+encodeURIComponent(id)+'/chat-photo/'+encodeURIComponent(m.photoId)+'" target="_blank" rel="noopener"><img class="sq-chat-image" data-photo="'+esc(m.photoId)+'" alt="Shared photo"></a>':'')+'</div><div class="chat-reactions">'+reactions+'</div><div class="chat-message-actions"><button type="button" data-pin="'+esc(m.id)+'">📌 Pin</button><button type="button" data-reply="'+esc(m.id)+'">↩ Reply</button>'+['❤️','👍','😂','🎉'].map(emoji=>'<button type="button" data-react="'+esc(m.id)+'" data-emoji="'+emoji+'">'+emoji+'</button>').join('')+'</div><div class="chat-time">'+esc(new Date(m.createdAt).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+'</div></div>';}).join('')||'<p class="dashboard-subheading">No messages yet. Say hello!</p>';
  squareUpApplyChatSearch();await squareUpRefreshPin();
  box.querySelectorAll('img[data-photo]').forEach(async img=>{try{var response=await fetch('/api/trackers/'+encodeURIComponent(id)+'/chat-photo/'+encodeURIComponent(img.dataset.photo),{headers:await authHeaders()});if(!response.ok)return;var blob=await response.blob();var url=URL.createObjectURL(blob);img.src=url;img.closest('a').href=url;img.onload=()=>setTimeout(()=>URL.revokeObjectURL(url),60000);}catch(e){}});
  }catch(err){box.textContent='Chat unavailable: '+err.message;}}
