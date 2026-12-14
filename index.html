@@ -12210,7 +12210,7 @@ async function render(){
  if(mobileSpace)root.dataset.dwSpaceRoute=tab;else root.removeAttribute('data-dw-space-route');
  syncSectionTabs();
  document.body.classList.toggle('dw-mobile-cashflow',!desktopSections.matches&&tab==='finance'&&financeOpenSource==='cashflow');
- if(document.body.classList.contains('dw-mobile-cashflow')){if(root.parentNode!==document.body){root._dwOriginalParent=root.parentNode;root._dwOriginalNext=root.nextSibling;document.body.appendChild(root);}root.style.setProperty('background',location.hostname==='personal-ui-rebuild.doweo.pages.dev'?'var(--reel-page-bg,var(--am-bg))':'var(--am-bg,var(--mc-bg))','important');root.style.setProperty('position','fixed','important');root.style.setProperty('inset','0 0 calc(66px + env(safe-area-inset-bottom,0px))','important');root.style.setProperty('width','100%','important');root.style.setProperty('max-width','none','important');root.style.setProperty('height','auto','important');root.style.setProperty('transform','none','important');root.style.setProperty('opacity','1','important');root.style.setProperty('z-index','2147483000','important');}else{root.querySelector(':scope > .cf-nav')?.remove();for(const prop of ['background','position','inset','width','max-width','height','transform','opacity','z-index'])root.style.removeProperty(prop);if(root.parentNode===document.body&&root._dwOriginalParent&&!mobileSpace)root._dwOriginalParent.insertBefore(root,root._dwOriginalNext?.parentNode===root._dwOriginalParent?root._dwOriginalNext:null);}
+ if(document.body.classList.contains('dw-mobile-cashflow')){if(root.parentNode!==document.body){root._dwOriginalParent=root.parentNode;root._dwOriginalNext=root.nextSibling;document.body.appendChild(root);}root.style.setProperty('background',['personal-ui-rebuild.doweo.pages.dev','doweo.pages.dev','doweo.app','www.doweo.app'].includes(location.hostname)?'var(--reel-page-bg,var(--am-bg))':'var(--am-bg,var(--mc-bg))','important');root.style.setProperty('position','fixed','important');root.style.setProperty('inset','0 0 calc(66px + env(safe-area-inset-bottom,0px))','important');root.style.setProperty('width','100%','important');root.style.setProperty('max-width','none','important');root.style.setProperty('height','auto','important');root.style.setProperty('transform','none','important');root.style.setProperty('opacity','1','important');root.style.setProperty('z-index','2147483000','important');}else{root.querySelector(':scope > .cf-nav')?.remove();for(const prop of ['background','position','inset','width','max-width','height','transform','opacity','z-index'])root.style.removeProperty(prop);if(root.parentNode===document.body&&root._dwOriginalParent&&!mobileSpace)root._dwOriginalParent.insertBefore(root,root._dwOriginalNext?.parentNode===root._dwOriginalParent?root._dwOriginalNext:null);}
  if(mobileSpace){if(root.parentNode!==document.body){root._dwOriginalParent=root.parentNode;root._dwOriginalNext=root.nextSibling;document.body.appendChild(root);}root.scrollTop=0;measureSpaceNav();requestAnimationFrame(measureSpaceNav);}
  document.getElementById('sq-ng-mobile-select').value=tab;
  root.querySelectorAll('[data-ng-tab]').forEach(b=>b.classList.toggle('selected',b.dataset.ngTab===tab));
@@ -18291,7 +18291,7 @@ const panel=more?.querySelector('.sq-balanced-sheet'),grid=panel?.querySelector(
 if(!panel||!grid||!head)return;
 const saved=new Map();
  // dw-reel-mobile-more-v8: retain the existing geometry, use the active palette for inline paint.
- const preview=location.hostname==='personal-ui-rebuild.doweo.pages.dev'&&!location.pathname.startsWith('/robotics');
+ const preview=['personal-ui-rebuild.doweo.pages.dev','doweo.pages.dev','doweo.app','www.doweo.app'].includes(location.hostname)&&!location.pathname.startsWith('/robotics');
  const color=(legacy,token)=>preview?'var('+token+', '+legacy+')':legacy;
  const surface=()=>preview?'var(--reel-page-bg, #0A1B2E)':'#0A1B2E';
 function paint(el,props){if(!el)return;if(!saved.has(el))saved.set(el,new Map());const values=saved.get(el);for(const [key,value] of Object.entries(props)){if(!values.has(key))values.set(key,[el.style.getPropertyValue(key),el.style.getPropertyPriority(key)]);if(el.style.getPropertyValue(key)!==value||el.style.getPropertyPriority(key)!=='important')el.style.setProperty(key,value,'important')}}
@@ -19486,12 +19486,12 @@ html body.analytics-view #analytics-page#analytics-page [hidden]{display:none!im
 })();
 </script>
 <link rel="stylesheet" href="/robotics/editorial-chat.css?v=2-inter">
-<script defer src="/doweo-interactions.js?v=20261213-mobile-parity-v8"></script>
+<script defer src="/doweo-interactions.js?v=20261213-production-release-v9"></script>
 
 <script id="dw-personal-viewport-measure">
 (function(){
- // The tester uses its single route layout in doweo-interactions.js.
- if(location.hostname==="personal-ui-rebuild.doweo.pages.dev"&&!location.pathname.startsWith("/robotics"))return;
+ // The released design uses its single route layout in doweo-interactions.js.
+ if(['personal-ui-rebuild.doweo.pages.dev','doweo.pages.dev','doweo.app','www.doweo.app'].includes(location.hostname)&&!location.pathname.startsWith("/robotics"))return;
  const mq=matchMedia('(min-width:901px)'), body=document.body;
  const routes=[['dw-polls-open','dw-polls-page'],['friends-view','friends-page'],['about-view','about-page'],['trackers-view','trackers-page'],['sqev-page-open','sqev-view']];
  const saved=new Map();
