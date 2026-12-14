@@ -3452,6 +3452,9 @@ if (sub === 'robotics') {
   if (!/^(FTC|FRC|FLL) #[0-9]{1,7} · .+ · [0-9]{4}–[0-9]{2}$/.test(trackerOwnerRecord?.name||'')) return fail('Not a robotics team.',404);
   const fields='id,tracker_id,created_by,kind,title,department,amount,status,notes,vendor,date,created_at,funding_team_ids,funding_meta';
   const recordId=parts[3];
+  // The tracker membership gate above applies before these checks. Approval is
+  // independent of general settings access and is always scoped to this team.
+  const isPurchaseApprover=owner||(Array.isArray(trackerOwnerRecord.robotics_profile?.purchase_approver_ids)&&trackerOwnerRecord.robotics_profile.purchase_approver_ids.includes(String(me.id).toLowerCase()));
   const kinds=['department','purchase','request','reimbursement','funding','saving'];
   if(parts.length>5||(recordId&&!uuid.test(recordId)))return fail('Invalid record.',400);
   const filters={or:'(tracker_id.eq.'+id+',and(kind.eq.funding,funding_team_ids.cs.{'+id+'}))',...(recordId?{id:'eq.'+recordId}:{})};
@@ -3513,7 +3516,7 @@ if (sub === 'robotics') {
     const kind=String(body.kind||'');
     if(!kinds.includes(kind))return fail('Invalid record type.',400);
     const manage=['department','funding','saving'].includes(kind);
-    if(!can(manage?'change_settings':'add_expenses'))return fail('Permission denied.',403);
+    if(kind!=='request'&&!can(manage?'change_settings':'add_expenses'))return fail('Permission denied.',403);
     const title=clean(body.title,120),department=clean(body.department||'',80)||'',notes=clean(body.notes||'',1000)||'',vendor=clean(body.vendor||'',120)||'';
     const amount=Number(body.amount);
     const date=String(body.date||new Date().toISOString().slice(0,10));
@@ -3542,7 +3545,10 @@ if (sub === 'robotics') {
     if(!row)return fail('Record not found.',404);
     const originalScope=rowScope(row);
     const writeFilters={id:'eq.'+row.id,tracker_id:'eq.'+row.tracker_id};
-    if(!can('change_settings')||(originalScope.length>1&&!await canShare(originalScope)))return fail('Permission denied. Shared funding is managed by the owner of all included teams.',403);
+    if(row.kind==='request'&&method==='PATCH'){
+      if(!isPurchaseApprover)return fail('Only a designated purchase approver can change this request.',403);
+      if(String(row.created_by).toLowerCase()===String(me.id).toLowerCase())return fail('You cannot approve or change the status of your own request.',403);
+    }else if(!can('change_settings')||(originalScope.length>1&&!await canShare(originalScope)))return fail('Permission denied. Shared funding is managed by the owner of all included teams.',403);
     if(method==='DELETE'){
       await db(table,{method:'DELETE',filters:writeFilters});return json({ok:true});
     }
@@ -3582,7 +3588,9 @@ if (sub === 'robotics') {
       funding:{pledged:['received']}
     };
     if(!transitions[row.kind]?.[row.status]?.includes(status))return fail('Invalid status change.',400);
-    const updated=await db(table,{method:'PATCH',filters:{...writeFilters,status:'eq.'+row.status},body:{status}});
+    const statusPatch={status};
+    if(row.kind==='request')statusPatch.funding_meta={...(row.funding_meta||{}),purchase_review:{by:me.id,status,at:new Date().toISOString()},...(row.status==='pending'?{purchase_decision:{by:me.id,status,at:new Date().toISOString()}}:{})};
+    const updated=await db(table,{method:'PATCH',filters:{...writeFilters,status:'eq.'+row.status},body:statusPatch});
     if(!updated.length)return fail('Record changed. Refresh and try again.',409);
     const {receipt,...result}=updated[0];
     return json({...result,hasReceipt:!!receipt});
@@ -4286,12 +4294,22 @@ if (body.name !== undefined) {
 }
 
 
+        if(body.purchase_approver_ids!==undefined){
+          if(!owner||!/^(FTC|FRC|FLL) #[0-9]{1,7} · .+ · [0-9]{4}–[0-9]{2}$/.test(trackerOwnerRecord?.name||''))return fail('Only the robotics team owner can configure purchase approvers.',403);
+          const raw=body.purchase_approver_ids;
+          if(!Array.isArray(raw)||raw.length>150||raw.some(x=>typeof x!=='string'||!uuid.test(x)))return fail('Choose valid team members.',400);
+          const ids=[...new Set(raw.map(x=>x.toLowerCase()))];
+          const currentMembers=await db('tracker_members',{select:'user_id',filters:{tracker_id:'eq.'+id}});
+          const eligible=new Set(currentMembers.map(x=>String(x.user_id).toLowerCase()));
+          if(ids.some(x=>!eligible.has(x)))return fail('Only current team members can be purchase approvers.',400);
+          patch.robotics_profile={...trackerOwnerRecord.robotics_profile,...patch.robotics_profile,purchase_approver_ids:ids.filter(x=>x!==String(trackerOwnerRecord.owner_id).toLowerCase())};
+        }
         if(body.robotics_role_templates!==undefined){
           if(!owner||!/^(FTC|FRC|FLL) #[0-9]{1,7} · .+ · [0-9]{4}–[0-9]{2}$/.test(trackerOwnerRecord?.name||''))return fail('Only the team owner can manage role templates.',403);
           const raw=body.robotics_role_templates;if(!Array.isArray(raw)||raw.length>30)return fail('Choose up to 30 team roles.',400);
           const names=new Set(['owner','editor','viewer']),templates=[];
           for(const item of raw){const name=typeof item?.name==='string'?item.name.trim():'',key=name.toLowerCase();if(!name||name.length>80||names.has(key)||!item.permissions||PERMISSION_KEYS.some(k=>typeof item.permissions[k]!=='boolean'))return fail('Use unique role names and valid permissions.',400);names.add(key);templates.push({name,permissions:Object.fromEntries(PERMISSION_KEYS.map(k=>[k,item.permissions[k]]))})}
-          patch.robotics_profile={...trackerOwnerRecord.robotics_profile,role_templates:templates};
+          patch.robotics_profile={...trackerOwnerRecord.robotics_profile,...patch.robotics_profile,role_templates:templates};
         }
         if(body.sponsorship_tiers!==undefined){
           if(!/^(FTC|FRC|FLL) #[0-9]{1,7} · .+ · [0-9]{4}–[0-9]{2}$/.test(trackerOwnerRecord?.name||''))return fail('Not a robotics team.',400);
