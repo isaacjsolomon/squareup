@@ -1,6 +1,35 @@
 <!DOCTYPE html>
 <html lang="en" class="sq-auth-loading">
-<head><script id="dw-mobile-tracker-chat-tester-v1">
+<head><script id="dw-theme-first-paint">try{const p=new URLSearchParams(location.search),m=p.get("roboticsChat")==="1"?p.get("roboticsTheme"):localStorage.getItem("doweo-theme-device");if(m==="light")document.documentElement.classList.add("dw-personal-light");if(m==="light"||m==="dark")document.documentElement.style.colorScheme=m}catch(_){};</script>
+<style id="dw-theme-integrity-20261213">
+@layer dwThemeIntegrity {
+html body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading){--dw-repair-panel:var(--mc-panel,var(--personal-panel));--dw-repair-soft:var(--mc-raised,var(--personal-raised));--dw-repair-ink:var(--mc-ink,var(--personal-ink));--dw-repair-muted:var(--mc-muted,var(--personal-muted));--dw-repair-line:var(--mc-line,var(--personal-line));--dw-repair-accent:var(--mc-link,var(--personal-accent));--dw-repair-action:var(--mc-accent,var(--personal-accent));--dw-repair-on:var(--mc-on,var(--personal-on-accent));--dw-repair-scheme:dark}
+html body.dw-personal-light:not(.dw-robotics){--dw-repair-scheme:light}
+html:not(.dw-robotics-chat-route) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) :is(#settings-page,#dw-expense-workspace,#sq-bills-page,#analytics-page,#sq-nextgen,#dw-polls-page,#dw-poll-editor,#dw-cf-mobile,#trackers-page,#friends-page,#sqev-view) :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file]),select,textarea){color-scheme:var(--dw-repair-scheme)!important}
+html body:not(.dw-robotics) :is(#analytics-page,#sq-nextgen[data-section="finance"]) :is(.sq-analytics-panel,.sq-ng-card,.sq-recap-stat,.dw-cash-panel) :is(h2,h3,h4,b,strong,th,td,.sq-chart-label,.sq-month-label,.sq-recent-amount,.sq-person-donut-hole span){color:var(--dw-repair-ink)!important;-webkit-text-fill-color:currentColor!important}
+html body:not(.dw-robotics) :is(#analytics-page,#sq-nextgen[data-section="finance"]) :is(.sq-analytics-panel,.sq-ng-card,.sq-recap-stat,.dw-cash-panel) :is(small,p,.sq-recent-date,.sq-analytics-subtitle,.sq-person-legend-item){color:var(--dw-repair-muted)!important;-webkit-text-fill-color:currentColor!important}
+html body:not(.dw-robotics) :is(#analytics-page,#sq-nextgen[data-section="finance"]) :is(.sq-person-donut-hole,.sq-analytics-filter select,.sq-analytics-filter input){background:var(--dw-repair-panel)!important;color:var(--dw-repair-ink)!important;border-color:var(--dw-repair-line)!important;-webkit-text-fill-color:currentColor!important}
+html body:not(.dw-robotics) #settings-page .settings-panel{background:var(--dw-repair-panel)!important;color:var(--dw-repair-ink)!important;border-color:var(--dw-repair-line)!important}
+html body:not(.dw-robotics) #settings-page .settings-panel :is(h3,h4,label,strong,b){color:var(--dw-repair-ink)!important;-webkit-text-fill-color:currentColor!important}
+html body:not(.dw-robotics) #settings-page .settings-panel .settings-muted{color:var(--dw-repair-muted)!important}
+html body:not(.dw-robotics) #settings-page .settings-panel :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file]),select,textarea){background:var(--dw-repair-soft)!important;color:var(--dw-repair-ink)!important;border-color:var(--dw-repair-line)!important;-webkit-text-fill-color:currentColor!important}
+@media(max-width:900px){
+html body.dw-polls-open:not(.dw-robotics) :is(#dw-polls-tracker-picker,.dw-poll-filters,.dw-poll-card,#dw-poll-editor){background:var(--dw-repair-panel)!important;color:var(--dw-repair-ink)!important;border-color:var(--dw-repair-line)!important}
+html body.dw-polls-open:not(.dw-robotics) :is(#dw-polls-heading,.dw-poll-card h3,.dw-poll-menu summary,.dw-poll-filters button:not([aria-pressed=true]),.dw-poll-menu button){color:var(--dw-repair-ink)!important;-webkit-text-fill-color:currentColor!important}
+html body.dw-polls-open:not(.dw-robotics) :is(#dw-polls-mobile-back,#dw-polls-tracker,#dw-polls-tracker-picker label,.dw-poll-toolbar,.dw-poll-muted,.dw-poll-participation,.dw-poll-deadline,#dw-poll-feedback,.dw-poll-empty){color:var(--dw-repair-muted)!important}
+html body.dw-polls-open:not(.dw-robotics) :is(#dw-polls-tracker-select,.dw-poll-option,.dw-poll-menu>div,#dw-poll-editor input:not([type=checkbox],[type=radio]),#dw-poll-editor button:not(.dw-poll-primary)){background:var(--dw-repair-soft)!important;color:var(--dw-repair-ink)!important;border-color:var(--dw-repair-line)!important;-webkit-text-fill-color:currentColor!important}
+html body.dw-polls-open:not(.dw-robotics) :is(.dw-poll-badge,.dw-poll-your-vote,.dw-poll-result){color:var(--dw-repair-accent)!important}
+html body.dw-polls-open:not(.dw-robotics) .dw-poll-badge{background:var(--dw-repair-soft)!important}
+html body.dw-polls-open:not(.dw-robotics) .dw-poll-option[aria-pressed=true]{border-color:var(--dw-repair-accent)!important}
+html body.dw-polls-open:not(.dw-robotics) .dw-poll-fill{background:color-mix(in srgb,var(--dw-repair-accent) 18%,var(--dw-repair-soft))!important}
+html body.dw-polls-open:not(.dw-robotics) :is(.dw-poll-primary,.dw-poll-filters button[aria-pressed=true]){background:var(--dw-repair-action)!important;color:var(--dw-repair-on)!important;-webkit-text-fill-color:currentColor!important}
+}
+html:not(.dw-robotics-chat-route) body:not(.dw-robotics) #dw-chats :is(#dw-chat-rows>button:not(.dw-chat-more) small,#dw-chat-thread header small){color:var(--dw-repair-muted)!important}
+html:not(.dw-robotics-chat-route) body:not(.dw-robotics) #dw-chats #dw-chat-rows>button[aria-current=true]:not(.dw-chat-more){background:var(--dw-repair-soft)!important;border-color:var(--dw-repair-line)!important;color:var(--dw-repair-ink)!important}
+html:not(.dw-robotics-chat-route) body:not(.dw-robotics) #dw-chats :is(#tracker-chat-input,#dw-dm-input,.dw-dm-search){background:var(--dw-repair-panel)!important;color:var(--dw-repair-ink)!important;border-color:var(--dw-repair-line)!important;color-scheme:var(--dw-repair-scheme)!important;-webkit-text-fill-color:currentColor!important}
+}
+</style>
+<script id="dw-mobile-tracker-chat-tester-v1">
 if(['personal-ui-rebuild.doweo.pages.dev','doweo.pages.dev','doweo.app','www.doweo.app'].includes(location.hostname))document.documentElement.classList.add('dw-mobile-collection-test');
 </script>
 <style id="dw-mobile-tracker-chat-tester-css">
@@ -5056,8 +5085,11 @@ function dwRenderWallPicker(user,mode,key,dim){
 
 function applyPersonalTheme(user){
  const id=user?.id;let mode='dark';
- if(id)try{mode=localStorage.getItem('doweo-personal-theme:'+id)==='light'?'light':'dark'}catch(_){}
- const light=!!id&&mode==='light'&&!roboticsChatRoute;
+ if(id)try{const saved=localStorage.getItem('doweo-theme:'+id)||localStorage.getItem('doweo-personal-theme:'+id)||localStorage.getItem('doweo-robotics-theme:'+id);mode=saved==='light'?'light':'dark';localStorage.setItem('doweo-theme-device',mode)}catch(_){}
+ if(roboticsChatRoute)mode=roboticsChatDark?'dark':'light';
+ const light=mode==='light';
+ document.documentElement.style.colorScheme=mode;
+ document.querySelector('meta[name="theme-color"]')?.setAttribute('content',light?'#f6f6f9':'#181923');
  document.documentElement.classList.toggle('dw-personal-light',light);
  document.body.classList.toggle('dw-personal-light',light);
  const palette=light?{bg:'#F1F4F5',panel:'#FFFFFF',raised:'#E7EEF0',line:'#D2DEE2',ink:'#142A38',muted:'#526976',accent:'#147451','on-accent':'#FFFFFF'}:{bg:'#0C1B29',panel:'#112435',raised:'#192F40',line:'#294151',ink:'#F3F8FC',muted:'#9DB2C2',accent:'#60F1AD','on-accent':'#0A1B2E'};
@@ -5071,8 +5103,9 @@ function applyPersonalTheme(user){
 }
 document.getElementById('settings-personal-theme').addEventListener('click',event=>{
  const button=event.target.closest('[data-personal-theme]');if(!button||!currentUser?.id)return;
- try{localStorage.setItem('doweo-personal-theme:'+currentUser.id,button.dataset.personalTheme);applyPersonalTheme(currentUser)}catch(_){window.dwInteraction?.feedback('Unable to save appearance on this device.')}
+ try{const mode=button.dataset.personalTheme;if(mode!=='light'&&mode!=='dark')return;const id=currentUser.id;localStorage.setItem('doweo-theme:'+id,mode);localStorage.setItem('doweo-personal-theme:'+id,mode);localStorage.setItem('doweo-robotics-theme:'+id,mode);applyPersonalTheme(currentUser)}catch(_){window.dwInteraction?.feedback('Unable to save appearance on this device.')}
 });
+window.addEventListener('storage',event=>{if(!roboticsChatRoute&&currentUser?.id&&event.key==='doweo-theme:'+currentUser.id)applyPersonalTheme(currentUser)});
 
 function showUser(user) {
   if(!user && document.body.classList.contains("settings-view")) settingsRoute("dashboard");
