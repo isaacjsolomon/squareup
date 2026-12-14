@@ -19482,10 +19482,12 @@ html body.analytics-view #analytics-page#analytics-page [hidden]{display:none!im
 })();
 </script>
 <link rel="stylesheet" href="/robotics/editorial-chat.css?v=2-inter">
-<script defer src="/doweo-interactions.js?v=20261210-sitewide-back-v2"></script>
+<script defer src="/doweo-interactions.js?v=20261213-route-stability-v7"></script>
 
 <script id="dw-personal-viewport-measure">
 (function(){
+ // The tester uses its single route layout in doweo-interactions.js.
+ if(location.hostname==="personal-ui-rebuild.doweo.pages.dev"&&!location.pathname.startsWith("/robotics"))return;
  const mq=matchMedia('(min-width:901px)'), body=document.body;
  const routes=[['dw-polls-open','dw-polls-page'],['friends-view','friends-page'],['about-view','about-page'],['trackers-view','trackers-page'],['sqev-page-open','sqev-view']];
  const saved=new Map();
