@@ -301,8 +301,8 @@ if(enabled&&!host){
  row('Overview','home','nav-home',()=>click('nav-home'));
  row('Chat','chat','nav-chat',()=>click('nav-chat'));
  row('Trackers','layers','nav-trackers',()=>click('nav-trackers'));
- // Tester-only: Events is a direct destination; keep the native finance controller for existing links.
- if(location.hostname==='personal-ui-rebuild.doweo.pages.dev'){
+ // Events is a direct destination; keep the native finance controller for existing links.
+ if(['personal-ui-rebuild.doweo.pages.dev','doweo.pages.dev','doweo.app','www.doweo.app'].includes(location.hostname)){
   row('Events','calendar','sqev-nav',()=>click('sqev-nav'));
  }else{
   row('Personal Finance','wallet','dw-personal-finance',()=>click('dw-personal-finance'));
@@ -409,7 +409,7 @@ new MutationObserver(schedule).observe(document.body,{attributes:true,attributeF
   if(rail&&!rail.getElementById('dw-personal-no-favorites')){
    const s=document.createElement('style');s.id='dw-personal-no-favorites';s.textContent='.dw-lab-favorites{display:none!important}';rail.append(s);
   }
-  if((location.hostname==='personal-ui-rebuild.doweo.pages.dev'&&document.documentElement.classList.contains('dw-reel-preview'))||!desktop.matches||!body.classList.contains('notifications-view')||body.matches('.dw-robotics,.sq-auth-guest,.sq-auth-loading')){restore();return}
+  if((['personal-ui-rebuild.doweo.pages.dev','doweo.pages.dev','doweo.app','www.doweo.app'].includes(location.hostname)&&document.documentElement.classList.contains('dw-reel-preview'))||!desktop.matches||!body.classList.contains('notifications-view')||body.matches('.dw-robotics,.sq-auth-guest,.sq-auth-loading')){restore();return}
   const sidebar=document.querySelector('body > aside.sidebar'),bar=document.getElementById('dw-all-topbar');
   if(!sidebar||!bar)return;
   const sb=sidebar.getBoundingClientRect(),tb=bar.getBoundingClientRect();
@@ -565,9 +565,9 @@ window.visualViewport?.addEventListener('scroll',schedule);
 later();
 })();
 
-/* dw-reel-glass-preview-v1 — never activates on doweo.app or production pages.dev. */
+/* dw-reel-glass-release — enabled on official production and tester domains. */
 ;(()=>{
- if(location.hostname!=='personal-ui-rebuild.doweo.pages.dev')return;
+ if(!['personal-ui-rebuild.doweo.pages.dev','doweo.pages.dev','doweo.app','www.doweo.app'].includes(location.hostname))return;
  if(location.pathname==='/robotics'||location.pathname.startsWith('/robotics/'))return;
  const root=document.documentElement;
  if(document.getElementById('dw-reel-glass-preview-v1'))return;
@@ -577,9 +577,9 @@ later();
  document.head.prepend(style);root.classList.add('dw-reel-preview');
 })();
 
-/* Tester-only Cash Flow recovery: retry the real existing authenticated fetch, never substitute fake balances. */
+/* Cash Flow recovery: retry the real existing authenticated fetch, never substitute fake balances. */
 ;(()=>{
- if(location.hostname!=='personal-ui-rebuild.doweo.pages.dev'||!document.documentElement.classList.contains('dw-reel-preview'))return;
+ if(!['personal-ui-rebuild.doweo.pages.dev','doweo.pages.dev','doweo.app','www.doweo.app'].includes(location.hostname)||!document.documentElement.classList.contains('dw-reel-preview'))return;
  let automaticAccount='',attemptTimer=0,queued=false;
  const trigger=()=>document.dispatchEvent(new Event('doweo:finance-saved'));
  function sync(){
@@ -604,7 +604,7 @@ later();
 /* dw-reel-accent-gradient-v4: use the same saved per-account preference as Workspace Lab. */
 ;(()=>{
  const root=document.documentElement,body=document.body;
- if(location.hostname!=='personal-ui-rebuild.doweo.pages.dev'||!root.classList.contains('dw-reel-preview'))return;
+ if(!['personal-ui-rebuild.doweo.pages.dev','doweo.pages.dev','doweo.app','www.doweo.app'].includes(location.hostname)||!root.classList.contains('dw-reel-preview'))return;
  const valid=new Set(['default','indigo','blue','teal','green','rose','purple','slate']);
  let queued=false;
  function refresh(){
@@ -617,7 +617,7 @@ later();
   const slot=document.querySelector('#settings-page [data-dw-personal-accent-slot]');
   if(slot&&!slot.querySelector('.dw-reel-accent-preview')){
    const preview=document.createElement('div');preview.className='dw-reel-accent-preview';preview.setAttribute('aria-hidden','true');
-   const note=document.createElement('small');note.className='dw-reel-accent-note';note.textContent='The accent also changes the gradient and glass surfaces throughout this preview.';
+   const note=document.createElement('small');note.className='dw-reel-accent-note';note.textContent='The accent also changes the gradient and surfaces throughout DoWeo.';
    slot.append(preview,note);
   }
  }
@@ -634,7 +634,7 @@ later();
 /* dw-reel-route-polish-v5: theme the actual shadow sidebar and keep route indicators unambiguous. */
 ;(()=>{
  const root=document.documentElement,body=document.body;
- if(location.hostname!=='personal-ui-rebuild.doweo.pages.dev'||!root.classList.contains('dw-reel-preview'))return;
+ if(!['personal-ui-rebuild.doweo.pages.dev','doweo.pages.dev','doweo.app','www.doweo.app'].includes(location.hostname)||!root.classList.contains('dw-reel-preview'))return;
  let queued=false;
  const shadowCSS=`
  :host{background:var(--reel-nav)!important;color:#fbf8ff!important;border-radius:inherit!important;}
@@ -682,7 +682,7 @@ later();
    }
   }
   for(const p of document.querySelectorAll('#sq-nextgen .dw-space-load-error p')){
-   if(/Backend not configured:.*SUPABASE_SERVICE_ROLE_KEY/i.test(p.textContent))p.textContent='This preview is not connected to its backend yet. Your saved data has not been changed.';
+   if(/Backend not configured:.*SUPABASE_SERVICE_ROLE_KEY/i.test(p.textContent))p.textContent='The service is temporarily unavailable. Your saved data has not been changed.';
   }
  }
  function schedule(){if(!queued){queued=true;requestAnimationFrame(sync);}}
@@ -693,7 +693,7 @@ later();
 /* dw-reel-opaque-routes-v6: one active screen; legacy controllers still own data and navigation. */
 ;(()=>{
  const root=document.documentElement,body=document.body;
- if(location.hostname!=='personal-ui-rebuild.doweo.pages.dev'||!root.classList.contains('dw-reel-preview'))return;
+ if(!['personal-ui-rebuild.doweo.pages.dev','doweo.pages.dev','doweo.app','www.doweo.app'].includes(location.hostname)||!root.classList.contains('dw-reel-preview'))return;
  const desktop=matchMedia('(min-width:901px)');
  const ids=['tracker-dashboard','trackers-page','sq-nextgen','sq-bills-page','dw-chats','dw-polls-page','friends-page','notifications-page','settings-page','analytics-page','sqev-view','about-page','split-page','sq-help-page','dw-mobile-legal-page','dw-mobile-social-page'];
  const routes=[['mobile-legal','.dw-mobile-legal-view','dw-mobile-legal-page'],['mobile-social','.dw-mobile-social-view','dw-mobile-social-page'],['chat','.dw-chats-open,.chat-view','dw-chats'],['bills','.sq-bills-open','sq-bills-page'],['finance','.sq-finance-open','sq-nextgen'],['polls','.dw-polls-open','dw-polls-page'],['events','.sqev-page-open','sqev-view'],['notifications','.notifications-view','notifications-page'],['settings','.settings-view','settings-page'],['friends','.friends-view','friends-page'],['analytics','.analytics-view','analytics-page'],['about','.about-view','about-page'],['split','.split-view','split-page'],['help','.sq-help-view','sq-help-page'],['trackers','.trackers-view','trackers-page']];
@@ -758,7 +758,7 @@ later();
 /* dw-reel-mobile-parity-v8: measure the existing bottom dock without replacing its handlers. */
 ;(()=>{
  const root=document.documentElement,body=document.body;
- if(location.hostname!=='personal-ui-rebuild.doweo.pages.dev'||!root.classList.contains('dw-reel-preview'))return;
+ if(!['personal-ui-rebuild.doweo.pages.dev','doweo.pages.dev','doweo.app','www.doweo.app'].includes(location.hostname)||!root.classList.contains('dw-reel-preview'))return;
  const mobile=matchMedia('(max-width:900px)');let queued=false,observed=null,ro=null;
  function sync(){
   queued=false;if(!mobile.matches||body.matches('.dw-robotics,.sq-auth-guest,.sq-auth-loading')){body.style.removeProperty('--reel-phone-dock');return;}
@@ -776,7 +776,7 @@ later();
 
 /* Tester polish: shared responsive controls without changing feature handlers. */
 ;(()=>{
- if(location.hostname!=='personal-ui-rebuild.doweo.pages.dev')return;
+ if(!['personal-ui-rebuild.doweo.pages.dev','doweo.pages.dev','doweo.app','www.doweo.app'].includes(location.hostname))return;
  const style=document.createElement('style');
  style.id='dw-tester-release-polish';
  style.textContent=`
