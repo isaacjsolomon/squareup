@@ -8702,9 +8702,9 @@ function initMobileChatInbox(){
    if(seq!==version||String(currentUser?.id)!==owner)return;
    const request=++revision;
    try{const {data,error}=await supabase.from('dw_private_messages').select('id,sender_id,body,created_at').or('sender_id.eq.'+x.id+',recipient_id.eq.'+x.id).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(100);
-   if(seq!==version||request!==revision)return;
+   if(seq!==version||request!==revision||String(currentUser?.id)!==owner)return;
    if(error||!Array.isArray(data))throw error||Error('Messages unavailable');
-   dmStatus.textContent='';const latest=data[0];if(latest){markSeen('dm:'+x.id,latest.created_at);x.preview=latest.body;x.date=latest.created_at;x.unread=0;}
+   dmStatus.textContent='';const latest=data[0];if(latest){markSeen('dm:'+x.id,latest.created_at);x.preview=latest.body;x.date=latest.created_at;x.unread=0;if(!items.some(item=>item.direct&&String(item.id)===String(x.id)))items.push(x);}
    if(desktop()||(['personal-ui-rebuild.doweo.pages.dev','doweo.pages.dev','doweo.app','www.doweo.app'].includes(location.hostname)&&media.matches&&!roboticsChatRoute)){x.dmHistory=data;x.unread=0;draw(data)}else{const next=latest?.id||'empty';if(next===signature)return;
    const bottom=!signature||dmBox.scrollHeight-dmBox.clientHeight-dmBox.scrollTop<40;signature=next;dmBox.replaceChildren();
    for(const m of data.reverse()){const bubble=document.createElement('p');bubble.className=m.sender_id===currentUser.id?'mine':'theirs';bubble.textContent=m.body;dmBox.append(bubble)}
@@ -8731,7 +8731,7 @@ function initMobileChatInbox(){
   if(heading){rows.scrollTop+=heading.getBoundingClientRect().top-rows.getBoundingClientRect().top;selectSection(button.dataset.section)}
  };
  function openConversation(x){
-  if(busy||(!media.matches&&document.querySelector('#tracker-chat-form button[type=submit]')?.disabled))return;
+  if(busy||document.querySelector('#tracker-chat-form button[type=submit]')?.disabled||dmForm.dataset.sending)return;
   restoreChat(x);showHiddenChats=false;restore();
   activeConversation=x;updatePin();
   if(x.direct)direct(x);else enter(x);
@@ -8908,7 +8908,7 @@ function initMobileChatInbox(){
  }
  for(const type of ['touchmove','wheel'])document.addEventListener(type,containChatGesture,{passive:false});
  let inboxGeneration=0,pageY=0;
- function dismiss(){if(pane.hidden)return;version++;inboxGeneration++;clearInterval(inboxTimer);restore();pane.hidden=true;document.body.classList.remove('dw-chats-open');window.scrollTo({top:pageY,behavior:'instant'});nav.removeAttribute('aria-current')}
+ function dismiss(){if(pane.hidden)return;version++;inboxGeneration++;clearInterval(inboxTimer);inboxTimer=0;restore();pane.hidden=true;document.body.classList.remove('dw-chats-open');window.scrollTo({top:pageY,behavior:'instant'});nav.removeAttribute('aria-current')}
  async function menu(){
   const generation=++inboxGeneration;
   if(!currentUser){return;}
@@ -8942,13 +8942,14 @@ function initMobileChatInbox(){
   if(inboxRefreshing||pane.hidden||choosing||threadId||document.hidden||String(currentUser?.id)!==inboxOwnerId||!mobilePersonal())return;
   const generation=inboxGeneration;inboxRefreshing=true;
   try{const contacts=await directory();if(generation!==inboxGeneration||pane.hidden||threadId||choosing||String(currentUser?.id)!==inboxOwnerId)return;
+   const fingerprint=()=>JSON.stringify(items.map(x=>[x.direct,x.id,x.date,x.preview,x.unread]));const prior=fingerprint();
    const existing=new Map(items.filter(x=>x.direct).map(x=>[String(x.id),x]));const updated=contacts.filter(x=>x.date).map(x=>Object.assign(existing.get(String(x.id))||{},x));
-   const prior=JSON.stringify(items.filter(x=>x.direct).map(x=>[x.id,x.date,x.preview,x.unread])); // group refresh below is independent
    contactDirectory=contacts;items=items.filter(x=>!x.direct).concat(updated).sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0));
-   const top=rows.scrollTop;paint();rows.scrollTop=top;
+   if(prior!==fingerprint()){const top=rows.scrollTop;paint();rows.scrollTop=top;}
   }catch(_){}finally{inboxRefreshing=false;}
  }
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refreshVisibleInbox();});
+ window.addEventListener('dw-inbox-account-changed',()=>{if(inboxOwnerId&&String(currentUser?.id)!==inboxOwnerId){dismiss();items=[];contactDirectory=[];people=[];rows.replaceChildren();dmBox.replaceChildren();inboxOwnerId=null;}});
  window.dwOpenMemberMessage=async function(memberId){
   if(!currentUser||!memberId||String(memberId)===String(currentUser.id))return;
   try{const contacts=await directory();const contact=contacts.find(x=>String(x.id)===String(memberId)&&x.eligible);if(!contact){alert('Direct messages are not available for this member.');return;}if(pane.hidden)pageY=window.scrollY;inboxGeneration++;version++;restore();pane.hidden=false;document.body.classList.add('dw-chats-open');nav.setAttribute('aria-current','page');contactDirectory=contacts;items=contacts.filter(x=>x.date||String(x.id)===String(memberId));openConversation(contact);fit();}catch(err){alert('Could not open this conversation. Try again.');}
@@ -9035,7 +9036,7 @@ document.getElementById('tracker-chat-messages')?.addEventListener('click',async
 async function loadRecurring(){var el=document.getElementById('recurring-list');if(!el)return;if(!current){el.textContent='Open a shared tracker to manage recurring expenses.';return;}
  try{var id=current.id;var rows=await api('trackers/'+id+'/recurring');if(!current||current.id!==id)return;el.innerHTML=rows.filter(x=>x.active).map(x=>'<div class="recurring-row"><div><b>'+esc(x.from_name)+' → '+esc(x.to_name)+'</b> · '+money(Number(x.amount))+'<small>'+esc(x.note||'Recurring expense')+' · '+esc(x.frequency)+' · Next '+esc(x.next_date)+'</small></div><button class="small-btn danger" data-stop-recurring="'+esc(x.id)+'">Stop</button></div>').join('')||'<p class="dashboard-subheading">No active recurring expenses.</p>';}catch(err){el.textContent='Schedules unavailable: '+err.message;}}
 document.getElementById('recurring-list')?.addEventListener('click',async function(ev){var id=ev.target.dataset.stopRecurring;if(!id||!current)return;if(!confirm('Stop future repeats? Existing expenses will remain.'))return;try{await api('trackers/'+current.id+'/recurring/'+id,'DELETE');await loadRecurring();}catch(err){alert(err.message);}});
-document.getElementById('tracker-chat-form').addEventListener('submit',async function(ev){ev.preventDefault();if(!current)return alert('Open a shared tracker first.');var input=document.getElementById('tracker-chat-input'),message=input.value.trim();if(!message&&!sqPhotoFile)return;var button=this.querySelector('button[type=submit]');button.disabled=true;try{var photoId=sqPhotoFile?await sqUploadPhoto(sqPhotoFile):null;var mentions=[...sqMentionIds].filter(mid=>{var m=current.members.find(x=>x.id===mid);return m&&message.includes('@'+m.name);});await api('trackers/'+current.id+'/chat','POST',{message,photoId,mentions,replyTo:squareUpReplyTo});input.value='';sqPhotoFile=null;sqMentionIds.clear();document.getElementById('sq-chat-photo-input').value='';document.getElementById('sq-photo-preview').hidden=true;squareUpReplyTo=null;document.getElementById('chat-reply-target').hidden=true;await loadTrackerChat();await refreshInbox();}catch(err){alert(err.message);}finally{button.disabled=false;}});
+document.getElementById('tracker-chat-form').addEventListener('submit',async function(ev){ev.preventDefault();if(!current)return alert('Open a shared tracker first.');var input=document.getElementById('tracker-chat-input'),message=input.value.trim();if(!message&&!sqPhotoFile)return;var button=this.querySelector('button[type=submit]');if(button.disabled)return;button.disabled=true;const target=current.id,owner=currentUser?.id,reply=squareUpReplyTo,photo=sqPhotoFile,mentions=[...sqMentionIds].filter(mid=>{var m=current.members.find(x=>x.id===mid);return m&&message.includes('@'+m.name);});try{var photoId=photo?await sqUploadPhoto(photo):null;if(currentUser?.id!==owner||current?.id!==target)throw Error('Conversation changed before sending. Please reopen it and retry.');await api('trackers/'+encodeURIComponent(target)+'/chat','POST',{message,photoId,mentions,replyTo:reply});if(currentUser?.id===owner&&current?.id===target){if(input.value.trim()===message)input.value='';sqPhotoFile=null;sqMentionIds.clear();document.getElementById('sq-chat-photo-input').value='';document.getElementById('sq-photo-preview').hidden=true;squareUpReplyTo=null;document.getElementById('chat-reply-target').hidden=true;await loadTrackerChat();}await refreshInbox();}catch(err){alert(err.message);}finally{button.disabled=false;}});
 var extraLastTracker=null;
 setInterval(function(){if(current && document.visibilityState === "visible"&&!document.body.classList.contains('dw-chats-open')){loadTrackerChat();}},30000);
 
