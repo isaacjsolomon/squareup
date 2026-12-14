@@ -12,3 +12,7 @@ test('unknown script fails',()=>assert.equal(compareReleaseHTML(inject(beacon.re
 test('extra script fails',()=>assert.equal(compareReleaseHTML(inject(beacon+'<script>unrelated()</script>'),html),false));
 test('duplicate injection fails',()=>assert.equal(compareReleaseHTML(inject(beacon+beacon),html),false));
 test('different release marker fails',()=>assert.equal(compareReleaseHTML(html.replace('<body>','<body>old'),html),false));
+
+test('Cloudflare opening and closing analytics comments pass',()=>assert.ok(compareReleaseHTML(inject(beacon+'<!-- Cloudflare Pages Analytics -->'),html)));
+test('closing analytics comment does not conceal other changes',()=>assert.equal(compareReleaseHTML(inject(beacon+'<!-- Cloudflare Pages Analytics -->',html.replace('light','dark')),html),false));
+test('closing comment does not permit extra scripts',()=>assert.equal(compareReleaseHTML(inject(beacon+'<!-- Cloudflare Pages Analytics --><script>unrelated()</script>'),html),false));

@@ -1,7 +1,7 @@
 // Verify published HTML, allowing only the known Cloudflare Pages analytics injection.
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
-const analytics=/<!-- Cloudflare Pages Analytics -->\s*<script\b([^>]*)>\s*<\/script>\s*(?=<\/body>)/gi;
+const analytics=/<!-- Cloudflare Pages Analytics -->\s*<script\b([^>]*)>\s*<\/script>(?:\s*<!-- Cloudflare Pages Analytics -->)?(?=\s*<\/body>)/gi;
 export function normalizeServedHTML(value) {
  const matches=[...value.matchAll(analytics)];
  if(matches.length===1){
