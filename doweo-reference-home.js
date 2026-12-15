@@ -222,10 +222,10 @@
   if(typeof window.squareUpOpenFinanceHub==='function')window.squareUpOpenFinanceHub('finance');
   else click('#nav-analytics');
  });
- chartHead.append(chartH,chartAction);
+ const chartPeriod=document.createElement('small');chartPeriod.className='dw-home-flow-month';chartHead.append(chartH,chartPeriod);
  const chartBody=document.createElement('div');chartBody.className='dw-ref-chart-body';chartBody.setAttribute('aria-live','polite');
  chartBody.textContent='Loading your cash flow…';
- chart.append(chartHead,chartBody);
+ const chartFooter=document.createElement('div');chartFooter.className='dw-home-flow-footer';const chartCaption=document.createElement('small');chartCaption.textContent='Monthly summary';chartFooter.append(chartCaption,chartAction);chart.classList.add('dw-home-flow-card');chart.append(chartHead,chartBody,chartFooter);
 
  const lower=document.createElement('div');lower.className='dw-ref-lower';
  const activityCard=document.createElement('section');activityCard.className='dw-ref-paper dw-ref-activity';
@@ -407,14 +407,14 @@
   incomeAmount.textContent=money(valid.filter(x=>x.kind==='income').reduce((n,x)=>n+Number(x.amount),0));
   spendAmount.textContent=money(valid.filter(x=>x.kind==='expense').reduce((n,x)=>n+Number(x.amount),0));
   const current=months[months.length-1],net=current.income-current.expense;
-  const period=document.createElement('small');period.className='dw-ref-cash-period';period.textContent=now.toLocaleDateString(monthLocale,{month:'long',year:'numeric'});
-  const summary=document.createElement('div');summary.className='dw-ref-cash-compact';
-  for(const [label,value,kind] of [[tr('income','Income'),current.income,'income'],[tr('expense','Expenses'),current.expense,'expense'],['Net cash flow',net,'net']]){
-   const cell=document.createElement('div'),name=document.createElement('small'),amount=document.createElement('strong');cell.className='dw-ref-cash-cell '+kind;name.textContent=label;amount.textContent=money(value);if(kind==='net')amount.classList.add(value<0?'dw-ref-negative':'dw-ref-positive');cell.append(name,amount);summary.append(cell);
+  chartPeriod.textContent=now.toLocaleDateString(monthLocale,{month:'long',year:'numeric'});
+  const summary=document.createElement('div');summary.className='dw-home-flow-metrics';
+  for(const [label,value,kind] of [[tr('income','Income'),current.income,'in'],[tr('expense','Expenses'),current.expense,'out'],['Net cash flow',net,'net']]){
+   const cell=document.createElement('div'),name=document.createElement('span'),amount=document.createElement('strong');cell.className='dw-home-flow-metric';cell.dataset.flowMetric=kind;cell.dataset.sign=value<0?'negative':value>0?'positive':'zero';name.textContent=label;amount.textContent=(kind==='net'&&value>0?'+':'')+money(value);cell.append(name,amount);summary.append(cell);
   }
-  const bar=document.createElement('div');bar.className='dw-ref-cash-ratio';bar.setAttribute('role','img');bar.setAttribute('aria-label','Income '+money(current.income)+'; expenses '+money(current.expense));const total=current.income+current.expense;
-  if(total>0){for(const [kind,value] of [['income',current.income],['expense',current.expense]]){const part=document.createElement('span');part.className=kind;part.style.flex=String(value/total);bar.append(part)}}
-  chartBody.append(period,summary,bar);
+  const bar=document.createElement('div');bar.className='dw-home-flow-bar';bar.setAttribute('role','img');bar.setAttribute('aria-label','Income '+money(current.income)+'; expenses '+money(current.expense));const total=current.income+current.expense;
+  if(total>0){const pct=100*current.income/total;bar.style.setProperty('--home-flow-ratio',pct+'%');bar.dataset.hasFlow='true'}
+  chartBody.append(summary,bar);
   document.dispatchEvent(new Event('doweo:uiupdated'));
  }
 
@@ -430,7 +430,7 @@
    else throw new Error('Unexpected finance response');
   }catch(_){
    incomeAmount.textContent='—';spendAmount.textContent='—';
-   chartBody.dataset.dwShellKey='chartUnavailable';
+   chartPeriod.textContent='';chartBody.dataset.dwShellKey='chartUnavailable';
    chartBody.textContent=tr('chartUnavailable','Cash flow is unavailable right now. You can still open Cash Flow from the sidebar.');
   }finally{financeBusy=false;}
  }
@@ -476,7 +476,7 @@
  document.addEventListener('doweo:languagechange',()=>{
    renderTimeGreeting();
    if(lastChartRows.length)showChart(lastChartRows);
-   else if(chartBody.querySelector('.dw-ref-cash-compact'))showChart([]);
+   else if(chartBody.querySelector('.dw-home-flow-metrics'))showChart([]);
  });
  // Auth and API are initialized asynchronously; do not freeze the dashboard.
  let attempts=0;
