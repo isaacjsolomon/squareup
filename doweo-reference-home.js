@@ -47,7 +47,22 @@
  const summaryStatus=document.createElement('div');summaryStatus.className='dw-ref-balance-status';
  const balanceBadge=document.createElement('span');balanceBadge.className='dw-ref-balance-pill';balanceBadge.id='dw-ref-balance-pill';
  const balanceLine=document.createElement('p');balanceLine.className='dw-ref-balance-line';balanceLine.id='dw-ref-balance-line';
- summaryStatus.append(balanceBadge,balanceLine);
+ const flipButton=document.createElement('button');flipButton.type='button';flipButton.className='dw-ref-status-flip';flipButton.dataset.face='status';flipButton.title='Click to flip and pause automatic rotation';
+ const flipInner=document.createElement('span');flipInner.className='dw-ref-status-flip-inner';
+ const statusFace=document.createElement('span');statusFace.className='dw-ref-status-face dw-ref-status-front';statusFace.setAttribute('aria-hidden','true');statusFace.append(balanceBadge);
+ const detailFace=document.createElement('span');detailFace.className='dw-ref-status-face dw-ref-status-back';detailFace.setAttribute('aria-hidden','true');
+ // The existing balance line is still updated by the original balance renderer.
+ const detailLabel=document.createElement('span');detailLabel.className='dw-ref-status-detail-label';detailLabel.textContent='Tracker balance';detailFace.append(detailLabel,balanceLine);
+ flipInner.append(statusFace,detailFace);flipButton.append(flipInner);summaryStatus.append(flipButton);
+ const reduceFlipMotion=matchMedia('(prefers-reduced-motion: reduce)');let flipManuallyPaused=false;
+ function flipStatus(){flipButton.dataset.face=flipButton.dataset.face==='status'?'detail':'status';}
+ flipButton.addEventListener('click',()=>{flipManuallyPaused=true;flipButton.title='Click to flip status';flipStatus()});
+ const statusFlipTimer=setInterval(()=>{
+  if(!flipButton.isConnected){clearInterval(statusFlipTimer);return}
+  if(flipManuallyPaused||reduceFlipMotion.matches||document.hidden||flipButton.matches(':hover,:focus-within')||!desktop.matches||!dashboard.classList.contains('sq-tab-overview')||!flipButton.getClientRects().length)return;
+  if(document.body.matches('.sq-bills-open,.sq-finance-open,.analytics-view,.settings-view,.trackers-view,.friends-view,.notifications-view,.dw-chats-open,.sqev-page-open,.dw-polls-open'))return;
+  flipStatus();
+ },6000);
  greet.append(timeIcon,greetingCopy,summaryStatus);
  // The current viewer's device time, not a server clock or a fixed time zone,
  // determines greeting and icon. The same banner respects the selected language.
@@ -155,6 +170,8 @@
    pieces.push(value);
    if(balanceLine.textContent!==text+' '+amount)balanceLine.replaceChildren(...pieces);
   }
+  detailLabel.textContent=lang==='en'?'Tracker balance':(window.dwUnifiedLocale?.t?.('netBalance')||'Tracker balance');
+  flipButton.setAttribute('aria-label',[balanceBadge.textContent,balanceLine.textContent].filter(Boolean).join('. '));
  }
  // Use the original real Add dropdown button itself, not a proxy control.
  // This preserves its keyboard menu interactions and all previous app tests.
