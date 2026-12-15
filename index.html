@@ -1,6 +1,48 @@
 <!DOCTYPE html>
 <html lang="en" class="sq-auth-loading">
 <head>
+<style id="dw-cashflow-organized-20261215">
+@layer dwCashFlowOrganized {
+html body #sq-nextgen #sq-ng-content .dw-flow-tabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:4px;margin:0 0 14px;border:1px solid var(--reel-line,var(--mc-line,#355e72));border-radius:12px;background:var(--reel-panel,var(--mc-panel,#102b40));max-width:440px}
+html body #sq-nextgen #sq-ng-content .dw-flow-tabs>button{display:block!important;min-height:40px!important;padding:8px 12px!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:8px!important;color:var(--reel-ink,var(--mc-ink,#f3f8fc))!important;font-weight:650!important;white-space:nowrap}
+html body #sq-nextgen #sq-ng-content .dw-flow-tabs>button[aria-pressed=true]{background:var(--reel-selected,var(--mc-soft,#204158))!important;color:var(--reel-accent,var(--mc-accent,#60f1ad))!important}
+html body #sq-nextgen #sq-ng-content :is(.dw-cash-kpis,.dw-cash-charts,.dw-cash-activity,.dw-cash-recent-row,.dw-flow-empty,.cf-row)[hidden]{display:none!important}
+html body #sq-nextgen #sq-ng-content .dw-cash-kpis{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important}
+html body #sq-nextgen #sq-ng-content .dw-cash-kpis .analytics-stat{min-height:110px!important;padding:15px!important;border-radius:13px!important}
+html body #sq-nextgen #sq-ng-content .dw-cash-kpis .dw-flow-income{border-color:#60cda3!important}
+html body #sq-nextgen #sq-ng-content .dw-cash-kpis .dw-flow-expense{border-color:#79a9ec!important}
+html body #sq-nextgen #sq-ng-content .dw-flow-jump{background:transparent!important;border:0!important;padding:5px 0 0!important;color:inherit!important;font-size:12px!important;text-align:start!important;box-shadow:none!important;align-self:flex-start}
+html body #sq-nextgen #sq-ng-content .dw-flow-options{padding:10px 14px!important;margin:0 0 12px!important;min-height:0!important;border-radius:10px!important}
+html body #sq-nextgen #sq-ng-content .dw-flow-options>summary{cursor:pointer;font-weight:600;font-size:13px}
+html body #sq-nextgen #sq-ng-content .dw-flow-options[open]>summary{margin-bottom:14px}
+html body #sq-nextgen #sq-ng-content .dw-flow-options:not([open])>:not(summary){display:none!important}
+html body #sq-nextgen #sq-ng-content .dw-flow-list-total{display:block;font-size:30px!important;margin:7px 0 3px;font-variant-numeric:tabular-nums}
+html body #sq-nextgen #sq-ng-content .dw-flow-list-count{display:block;font-size:12px}
+html body #sq-nextgen #sq-ng-content .dw-flow-search{min-height:40px!important;max-width:100%;width:min(250px,100%);box-sizing:border-box;border:1px solid var(--reel-line,var(--mc-line,#355e72));border-radius:9px;background:var(--reel-panel,var(--mc-panel,#102b40));color:var(--reel-ink,var(--mc-ink,#f3f8fc));padding:8px 11px}
+html body #sq-nextgen #sq-ng-content .dw-flow-category-breakdown details{border:1px solid var(--reel-line,var(--mc-line,#355e72));border-radius:9px;padding:10px 12px;margin-bottom:12px}
+html body #sq-nextgen #sq-ng-content .dw-flow-category-breakdown summary{cursor:pointer;font-size:13px;font-weight:600}
+html body #sq-nextgen #sq-ng-content .dw-flow-category-line{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--reel-line,var(--mc-line,#355e72));font-size:13px}
+html body #sq-nextgen #sq-ng-content .dw-flow-category-line:last-child{border:0}
+html body #dw-ref-home .dw-ref-chart{min-height:0!important;height:auto!important}
+html body #dw-ref-home .dw-ref-chart-body{min-height:0!important;height:auto!important;display:grid!important;gap:9px!important;padding:0!important}
+html body #dw-ref-home .dw-ref-cash-period{font-size:12px;color:var(--reel-muted,var(--mc-muted,#abc6d7))}
+html body #dw-ref-home .dw-ref-cash-compact{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;min-width:0}
+html body #dw-ref-home .dw-ref-cash-cell{display:grid;gap:5px;min-width:0}
+html body #dw-ref-home .dw-ref-cash-cell small{font-size:12px;color:var(--reel-muted,var(--mc-muted,#abc6d7))}
+html body #dw-ref-home .dw-ref-cash-cell strong{font-size:clamp(16px,1.6vw,25px);line-height:1.2;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+html body #dw-ref-home .dw-ref-cash-ratio{display:flex;overflow:hidden;height:5px;border-radius:5px;background:var(--reel-line,var(--mc-line,#355e72))}
+html body #dw-ref-home .dw-ref-cash-ratio .income{background:#60dca7}
+html body #dw-ref-home .dw-ref-cash-ratio .expense{background:#528bd5}
+@media(max-width:900px){
+html body #sq-nextgen #dw-cf-mobile .dw-flow-tabs{max-width:none;margin:0}
+html body #sq-nextgen #dw-cf-mobile[data-flow-view=summary] .cf-activity-heading,html body #sq-nextgen #dw-cf-mobile[data-flow-view=summary] .cf-activity-list,html body #sq-nextgen #dw-cf-mobile:not([data-flow-view=summary]) .cf-summary,html body #sq-nextgen #dw-cf-mobile[data-flow-view=income] .cf-cats,html body #sq-nextgen #dw-cf-mobile[data-flow-view=income] .cf-heading:not(.cf-activity-heading),html body #sq-nextgen #dw-cf-mobile:not([data-flow-view=summary]) #cf-all-activity{display:none!important}
+html body #sq-nextgen #dw-cf-mobile .cf-detail-total{display:grid;gap:5px;padding:14px;border:1px solid var(--mc-line,#355e72);border-radius:12px;background:var(--mc-panel,#102b40)}
+html body #sq-nextgen #dw-cf-mobile .cf-detail-total strong{font-size:28px;line-height:1.2}
+html body #sq-nextgen #dw-cf-mobile .cf-detail-total small{font-size:12px;color:var(--mc-muted,#abc6d7)}
+html body #sq-nextgen #dw-cf-mobile .dw-flow-search{width:100%}
+}
+}
+</style>
 <link rel="stylesheet" href="/doweo-mobile-accent-trial.css?v=20261214-1">
 <style id="dw-scroll-performance-v2">
 @layer dwScrollPerformance {
@@ -12531,7 +12573,7 @@ async function render(){
 }
 function measureSpaceNav(){if(!root.hasAttribute('data-dw-space-route'))return;const nav=document.querySelector('.sq-mobile-nav');const rect=nav?.getBoundingClientRect();if(rect&&rect.height>0)root.style.setProperty('--dw-space-nav-height',Math.ceil(Math.max(rect.height,window.innerHeight-rect.top))+'px');}
 window.addEventListener('resize',measureSpaceNav,{passive:true});window.visualViewport?.addEventListener('resize',measureSpaceNav,{passive:true});
-let cfPeriod='month',cfCategory='',cfAllCategories=false,cfAllActivity=false;
+let cfPeriod='month',cfCategory='',cfAllCategories=false,cfAllActivity=false,cfView='summary';
 function drawMobileCashFlow(){
  root.querySelector(':scope > .cf-nav')?.remove();
  root.style.setProperty('background','var(--mc-bg)','important');
@@ -12544,17 +12586,19 @@ function drawMobileCashFlow(){
  const rows=valid.filter(x=>!begin||(String(x.occurred_on).slice(0,10)>=begin&&String(x.occurred_on).slice(0,10)<=finish));
  const sum=(list,k)=>list.filter(x=>x.kind===k).reduce((a,x)=>a+Number(x.amount),0),inc=sum(rows,'income'),out=sum(rows,'expense'),total=inc+out,pct=total?100*inc/total:0;
  const cats=Object.create(null);rows.filter(x=>x.kind==='expense').forEach(x=>{const k=x.category||'Uncategorized';cats[k]=(cats[k]||0)+Number(x.amount)});
- const sorted=Object.entries(cats).sort((a,b)=>b[1]-a[1]),activity=rows.filter(x=>!cfCategory||(x.kind==='expense'&&(x.category||'Uncategorized')===cfCategory)).sort((a,b)=>String(b.created_at||b.occurred_on).localeCompare(String(a.created_at||a.occurred_on)));
+ const sorted=Object.entries(cats).sort((a,b)=>b[1]-a[1]),activity=rows.filter(x=>(cfView==='summary'||x.kind===cfView)&&(!cfCategory||(x.kind==='expense'&&(x.category||'Uncategorized')===cfCategory))).sort((a,b)=>String(b.created_at||b.occurred_on).localeCompare(String(a.created_at||a.occurred_on)));
  const signed=n=>(n>=0?'+':'−')+money(Math.abs(n));
  const prevStart=day(new Date(now.getFullYear(),now.getMonth()-(cfPeriod==='last'?2:1),1)),prevEnd=day(new Date(now.getFullYear(),now.getMonth()-(cfPeriod==='last'?1:0),0));
  const prev=valid.filter(x=>String(x.occurred_on).slice(0,10)>=prevStart&&String(x.occurred_on).slice(0,10)<=prevEnd),prevNet=sum(prev,'income')-sum(prev,'expense');
  const comparison=cfPeriod==='all'?'All recorded transactions':prevNet? signed(inc-out-prevNet)+' vs. previous month':'No previous net balance for comparison';
- content.innerHTML=`<div id="dw-cf-mobile"><label class="cf-date"><select id="cf-period" aria-label="Cash flow date range"><option value="month">${esc(now.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}))}</option><option value="last">Last month</option><option value="all">All time</option></select></label><button id="sq-ng-open-transaction" type="button">＋ Add expense or income</button><section class="cf-card cf-summary"><div><b class="cf-mint">Net Cash Flow</b><div class="cf-net">${esc(signed(inc-out))}</div></div><div class="cf-summary-breakdown"><div><span class="cf-dot"></span><span>Income<strong>${esc(money(inc))}</strong></span></div><div><span class="cf-dot cf-out"></span><span>Spending<strong>${esc(money(out))}</strong></span></div></div></section><div class="cf-heading"><h2>Spending by Category</h2><button id="cf-all-cats">${cfAllCategories?'Show less':'See all'} ›</button></div><div class="cf-cats">${(cfAllCategories?sorted:sorted.slice(0,4)).map(([k,v])=>`<button data-cf-cat="${esc(k)}" aria-pressed="${cfCategory===k}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${/food|din/i.test(k)?'M5 3v7m3-7v7m3-7v7M5 10q3 4 6 0M8 12v9M18 3v18m0-18q-5 4 0 10':/transport|travel/i.test(k)?'M4 16V9l3-5h10l3 5v7H4zm0-5h16M7 16v3m10-3v3':/shop/i.test(k)?'M4 8h16l-1 13H5zM8 8V6a4 4 0 018 0v2':'M4 12h2m5 0h2m5 0h2'}"/></svg><span>${esc(k)}</span><b>${esc(money(v))}</b></button>`).join('')||'<span class="cf-muted">No spending in this period.</span>'}</div><div class="cf-heading"><h2>Recent Activity</h2><button id="cf-all-activity">${cfAllActivity?'Show less':'See all'} ›</button></div><section class="cf-card">${(cfAllActivity?activity:activity.slice(0,3)).map(x=>`<div class="cf-row"><span class="cf-icon">${x.kind==='income'?'↓':'↑'}</span><div><b>${esc(x.description)}</b><small>${esc(x.category||x.kind)}</small></div><div><b class="${x.kind==='income'?'cf-mint':''}">${esc(signed(x.kind==='income'?Number(x.amount):-Number(x.amount)))}</b><small>${esc(new Date(String(x.occurred_on).slice(0,10)+'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}))}</small>${x.source==='tracker'?'':`<button class="cf-delete" data-delete="${esc(x.id)}" aria-label="Delete transaction">⋯</button>`}</div></div>`).join('')||'<span class="cf-muted">No transactions in this period.</span>'}</section><nav class="cf-nav" aria-label="Cash flow navigation"><button id="cf-home"><svg viewBox="0 0 24 24"><path d="M3 10l9-7 9 7v10h-6v-7H9v7H3z"/></svg>Home</button><button aria-current="page" id="cf-current"><svg viewBox="0 0 24 24"><path d="M5 20V12M12 20V7M19 20V3" stroke-linecap="round" stroke-width="3"/></svg>Cash Flow</button><button id="cf-settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/></svg>Settings</button></nav></div>`;
+ content.innerHTML=`<div id="dw-cf-mobile"><label class="cf-date"><select id="cf-period" aria-label="Cash flow date range"><option value="month">${esc(now.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}))}</option><option value="last">Last month</option><option value="all">All time</option></select></label><button id="sq-ng-open-transaction" type="button" data-flow-kind="${cfView==='income'?'income':'expense'}">${cfView==='summary'?'＋ Add transaction':cfView==='income'?'＋ Add income':'＋ Add expense'}</button><nav class="dw-flow-tabs" aria-label="Cash flow views">${[['summary','Summary'],['income','Income'],['expense','Expenses']].map(([k,label])=>`<button type="button" data-cf-view="${k}" aria-pressed="${cfView===k}">${label}</button>`).join('')}</nav><section class="cf-card cf-summary"><div><b class="cf-mint">Net Cash Flow</b><div class="cf-net">${esc(signed(inc-out))}</div></div><div class="cf-summary-breakdown"><div><span class="cf-dot"></span><span>Income<strong>${esc(money(inc))}</strong></span></div><div><span class="cf-dot cf-out"></span><span>Spending<strong>${esc(money(out))}</strong></span></div></div></section><div class="cf-heading"><h2>Spending by Category</h2><button id="cf-all-cats">${cfAllCategories?'Show less':'See all'} ›</button></div><div class="cf-cats">${(cfAllCategories?sorted:sorted.slice(0,4)).map(([k,v])=>`<button data-cf-cat="${esc(k)}" aria-pressed="${cfCategory===k}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${/food|din/i.test(k)?'M5 3v7m3-7v7m3-7v7M5 10q3 4 6 0M8 12v9M18 3v18m0-18q-5 4 0 10':/transport|travel/i.test(k)?'M4 16V9l3-5h10l3 5v7H4zm0-5h16M7 16v3m10-3v3':/shop/i.test(k)?'M4 8h16l-1 13H5zM8 8V6a4 4 0 018 0v2':'M4 12h2m5 0h2m5 0h2'}"/></svg><span>${esc(k)}</span><b>${esc(money(v))}</b></button>`).join('')||'<span class="cf-muted">No spending in this period.</span>'}</div><div class="cf-heading cf-activity-heading"><h2>${cfView==='income'?'Income':cfView==='expense'?'Expenses':'Recent Activity'}</h2><button id="cf-all-activity">${cfAllActivity?'Show less':'See all'} ›</button></div><section class="cf-card cf-activity-list">${(cfAllActivity||cfView!=='summary'?activity:activity.slice(0,3)).map(x=>`<div class="cf-row"><span class="cf-icon">${x.kind==='income'?'↓':'↑'}</span><div><b>${esc(x.description)}</b><small>${esc(x.category||x.kind)}</small></div><div><b class="${x.kind==='income'?'cf-mint':''}">${esc(signed(x.kind==='income'?Number(x.amount):-Number(x.amount)))}</b><small>${esc(new Date(String(x.occurred_on).slice(0,10)+'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}))}</small>${x.source==='tracker'?'':`<button class="cf-delete" data-delete="${esc(x.id)}" aria-label="Delete transaction">⋯</button>`}</div></div>`).join('')||'<span class="cf-muted">No transactions in this period.</span>'}</section><nav class="cf-nav" aria-label="Cash flow navigation"><button id="cf-home"><svg viewBox="0 0 24 24"><path d="M3 10l9-7 9 7v10h-6v-7H9v7H3z"/></svg>Home</button><button aria-current="page" id="cf-current"><svg viewBox="0 0 24 24"><path d="M5 20V12M12 20V7M19 20V3" stroke-linecap="round" stroke-width="3"/></svg>Cash Flow</button><button id="cf-settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/></svg>Settings</button></nav></div>`;
+ const mobile=content.querySelector('#dw-cf-mobile');mobile.dataset.flowView=cfView;const activityList=mobile.querySelector('.cf-activity-list');if(cfView!=='summary'){const total=document.createElement('div');total.className='cf-detail-total';total.innerHTML='<small>Total '+(cfView==='income'?'income':'expenses')+'</small><strong>'+esc(money(cfView==='income'?inc:out))+'</strong><small>'+activity.length+' matching transactions</small>';const search=document.createElement('input');search.type='search';search.className='dw-flow-search';search.placeholder='Search transactions…';search.setAttribute('aria-label','Search transactions');search.addEventListener('input',()=>{const q=search.value.trim().toLocaleLowerCase();for(const row of activityList.querySelectorAll('.cf-row'))row.hidden=!row.textContent.toLocaleLowerCase().includes(q)});activityList.before(total,search)}
+ mobile.querySelectorAll('[data-cf-view]').forEach(b=>b.onclick=()=>{cfView=b.dataset.cfView;cfCategory='';cfAllActivity=false;drawFinance()});
  content.querySelector('#cf-period').value=cfPeriod;
  content.querySelector('#cf-period').onchange=e=>{cfPeriod=e.target.value;cfCategory='';drawFinance()};
  content.querySelector('#cf-all-cats').onclick=()=>{cfAllCategories=!cfAllCategories;drawFinance()};
  content.querySelector('#cf-all-activity').onclick=()=>{cfAllActivity=!cfAllActivity;drawFinance()};
- content.querySelectorAll('[data-cf-cat]').forEach(b=>b.onclick=()=>{cfCategory=cfCategory===b.dataset.cfCat?'':b.dataset.cfCat;drawFinance()});
+ content.querySelectorAll('[data-cf-cat]').forEach(b=>b.onclick=()=>{cfCategory=cfCategory===b.dataset.cfCat?'':b.dataset.cfCat;cfView='expense';drawFinance()});
  content.querySelector('#cf-home').onclick=()=>{close();document.getElementById('nav-home')?.click()};
  content.querySelector('#cf-settings').onclick=()=>{close();document.getElementById('nav-settings')?.click()};
  content.querySelector('#cf-current').onclick=()=>root.querySelector('.sq-ng-shell')?.scrollTo({top:0,behavior:'auto'});
@@ -12647,7 +12691,7 @@ const closeModal=()=>{
 };
 opener.addEventListener('click',()=>{
  form.reset();
- setKind('expense');
+ setKind(opener.dataset.flowKind==='income'?'income':'expense');
  overlay.hidden=false;
  if(mobileTxn&&!overlay.open){try{overlay.showModal()}catch(error){feedback.textContent=error.message;overlay.setAttribute('open','');}}
  if(!mobileTxn)form.elements.namedItem('description').focus();
@@ -15676,7 +15720,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <script defer src="/doweo-beta-nudge.js?v=20261122-backdrop-colors-v1"></script>
 <!-- Screenshot-matched layout, preserving existing DoWeo data and controls. -->
 <link rel="stylesheet" href="/doweo-reference-home.css?v=20261124-deploy-trigger-v6-template-overview-v1-header-v2">
-<script defer src="/doweo-reference-home.js?v=20261123-time-greeting-wide-v2-template-overview-v1-type-v1-header-v2-regular-home"></script>
+<script defer src="/doweo-reference-home.js?v=20261215-compact-cashflow"></script>
 
 <!-- Unified desktop shell and reviewed offline labels for every supported language. -->
 <link rel="stylesheet" href="/doweo-unified-shell.css?v=20261123-cashflow-visible-v4">
@@ -15979,7 +16023,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 </script>
 <script defer src="/doweo-polls-dashboard.js?v=20261122-backdrop-colors-v1"></script>
-<script defer src="/doweo-cashflow-analytics.js?v=20261124-chart-colors-v1"></script>
+<script defer src="/doweo-cashflow-analytics.js?v=20261215-cashflow-tabs"></script>
 <!-- Workspace controller embedded at the end of the document to keep its version in sync with popup styles. -->
 <link rel="stylesheet" href="/doweo-desktop-standalone.css?v=20261124-creation-popups-v8">
 <link rel="stylesheet" href="/doweo-polls-dashboard.css?v=20261122-backdrop-colors-v1">
