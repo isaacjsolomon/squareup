@@ -89,6 +89,29 @@ html body:not(.dw-robotics) #tracker-dashboard.sq-tab-overview #dw-ref-home.dw-o
 }
 @media(max-width:900px){#dw-ref-home .dw-ref-upcoming-bills{display:none!important}}
 #dw-ref-home:is([data-tracker-overview=trip],[data-tracker-overview=household]) .dw-ref-upcoming-bills{display:none!important}
+
+@media(min-width:901px){
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-status-flip{
+ display:block!important;position:relative!important;box-sizing:border-box!important;flex:0 0 auto!important;width:auto!important;max-width:100%!important;min-width:0!important;min-height:42px!important;height:auto!important;padding:0!important;margin:0!important;overflow:visible!important;background:transparent!important;background-image:none!important;color:inherit!important;border:0!important;border-radius:8px!important;box-shadow:none!important;cursor:pointer!important;perspective:650px!important;transform:none!important;scale:1!important;
+}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-status-flip-inner{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto!important;align-items:center!important;justify-items:stretch!important;min-width:0!important;min-height:42px!important;transform-style:preserve-3d!important;transition:transform .62s cubic-bezier(.25,.7,.25,1)!important;transform:rotateX(0deg)!important;transform-origin:center center!important;
+}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-status-flip[data-face=detail] .dw-ref-status-flip-inner{transform:rotateX(-180deg)!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-status-face{
+ display:flex!important;flex-direction:column!important;align-items:flex-end!important;justify-content:center!important;gap:3px!important;grid-area:1/1!important;min-width:0!important;max-width:100%!important;align-self:stretch!important;backface-visibility:hidden!important;-webkit-backface-visibility:hidden!important;transform-style:preserve-3d!important;
+}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-status-front{transform:rotateX(0deg) translateZ(.5px)!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-status-back{transform:rotateX(180deg) translateZ(.5px)!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-status-detail-label{font-size:10px!important;line-height:1.2!important;font-weight:550!important;color:var(--reel-muted,var(--mc-muted,#abc6d7))!important;text-align:end!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-status-flip .dw-ref-balance-line{display:block!important;position:static!important;margin:0!important;padding:0!important;font-size:13px!important;line-height:1.35!important;text-align:end!important;max-width:100%!important;overflow-wrap:anywhere!important;white-space:normal!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-status-flip .dw-ref-balance-pill{align-self:flex-end!important;margin:0!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-status-flip:focus-visible{outline:2px solid var(--reel-accent,var(--mc-link,#abc6d7))!important;outline-offset:5px!important}
+@media(prefers-reduced-motion:reduce){
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-status-flip-inner{transition:none!important}
+}
+}
+
 }
 </style>
 <style id="dw-analytics-consolidated-20261215">
@@ -15993,7 +16016,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <script defer src="/doweo-beta-nudge.js?v=20261122-backdrop-colors-v1"></script>
 <!-- Screenshot-matched layout, preserving existing DoWeo data and controls. -->
 <link rel="stylesheet" href="/doweo-reference-home.css?v=20261124-deploy-trigger-v6-template-overview-v1-header-v2">
-<script defer src="/doweo-reference-home.js?v=20261215-balanced-bills"></script>
+<script defer src="/doweo-reference-home.js?v=20261215-status-flip"></script>
 
 <!-- Unified desktop shell and reviewed offline labels for every supported language. -->
 <link rel="stylesheet" href="/doweo-unified-shell.css?v=20261123-cashflow-visible-v4">
