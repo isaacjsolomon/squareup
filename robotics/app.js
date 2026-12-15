@@ -1039,7 +1039,7 @@ function renderSponsors(main){
  if(!['summary','kanban','dashboard','campaigns'].includes(sponsorTab))sponsorTab='summary';
  const key=sponsorKey(),ready=sponsorSnapshot?.key===key,rows=currentSponsorRows();
  heading(main,t('Sponsorships'),fundingPicker(),...(manage()?[b('Manage sponsorship tiers',manageSponsorshipTiers)]:[]),b('Export CSV',()=>{if(ready)sponsorCSV(rows)}),...(canCreateSponsor()?[b('Add sponsorship',()=>sponsorForm(),true)]:[]));
- const tabs=e('nav',undefined,'r-fund-tabs r-shared-segmented-tabs');tabs.setAttribute('aria-label',t('Sponsorships'));for(const [key,label] of [['summary','Summary'],['kanban','Pipeline'],['dashboard','Directory'],['campaigns','Campaigns']]){const n=b(label,()=>{sponsorTab=key;render()});if(sponsorTab===key)n.setAttribute('aria-current','page');tabs.append(n)}main.append(tabs);
+ const tabs=e('nav',undefined,'r-fund-tabs r-shared-segmented-tabs');tabs.setAttribute('aria-label',t('Sponsorships'));for(const [key,label] of [['summary','Summary'],['kanban','Board'],['dashboard','Directory'],['campaigns','Campaigns']]){const n=b(label,()=>{sponsorTab=key;render()});if(sponsorTab===key)n.setAttribute('aria-current','page');tabs.append(n)}main.append(tabs);
  if(sponsorTab==='campaigns'){operationPanel('campaign',main,true);return}
  if(!ready){if(sponsorError){main.append(e('p',sponsorError,'r-error'),b('Refresh',()=>{resetSponsors();render()}));return}main.append(e('p',t('loading'),'r-home-empty'));if(!sponsorPending)void loadSponsorScope();return;}
  if(rows.some(r=>fundScope(r).length>1))main.append(e('p',t('Shared sponsorships are counted once; funds are not allocated to individual teams.'),'r-fund-scope-note'));
