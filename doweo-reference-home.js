@@ -258,7 +258,36 @@
  });
  const settleVisual=document.createElement('div');settleVisual.className='dw-selected-settle-visual';settleVisual.setAttribute('aria-hidden','true');settleVisual.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3"/></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3"/></svg><span>→</span><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>';
  settleCard.append(settleHead,smartSlot,settleVisual,settleCTA);
- lower.append(activityCard,settleCard);
+ const billsCard=document.createElement('section');billsCard.className='dw-ref-paper dw-ref-upcoming-bills';billsCard.setAttribute('aria-labelledby','dw-ref-bills-title');
+ const billsHead=document.createElement('div');billsHead.className='dw-ref-card-heading';const billsTitle=document.createElement('h2');billsTitle.id='dw-ref-bills-title';billsTitle.textContent='Upcoming Bills';const billsLink=document.createElement('button');billsLink.type='button';billsLink.className='dw-ref-text-link';billsLink.textContent='View all →';billsLink.onclick=()=>click('#sq-bills-open');billsHead.append(billsTitle,billsLink);
+ const billsList=document.createElement('div');billsList.className='dw-ref-bills-list';billsList.setAttribute('aria-live','polite');
+ const billsFoot=document.createElement('div');billsFoot.className='dw-ref-bills-foot';const billsScope=document.createElement('small');billsScope.textContent='Current tracker';const billsAdd=document.createElement('button');billsAdd.type='button';billsAdd.className='dw-ref-text-link';billsAdd.textContent='+ Add bill';billsAdd.onclick=()=>{if(click('#sq-bills-open')){if(!click('#dw-bills-add-desktop'))click('#sq-bill-mobile-toggle')}};billsFoot.append(billsScope,billsAdd);billsCard.append(billsHead,billsList,billsFoot);
+ let billRequest=0,billKey='',billAt=0,billPending=false;
+ function billMessage(title,detail,retry=false){billsList.replaceChildren();const el=document.createElement('div');el.className='dw-ref-bills-empty';const h=document.createElement('strong');h.textContent=title;const p=document.createElement('small');p.textContent=detail;el.append(h,p);if(retry){const b=document.createElement('button');b.type='button';b.className='dw-ref-text-link';b.textContent='Retry';b.onclick=()=>refreshOverviewBills(true);el.append(b)}billsList.append(el)}
+ function overviewBillContext(){const snapshot=window.dwSearchAccess?.snapshot?.(),tracker=window.sqLastOpenedTrackerDetail||snapshot?.active;return {tracker,key:snapshot?.userId&&tracker?.id&&tracker.id!=='local'?JSON.stringify([snapshot.userId,tracker.id]):''}}
+ function upcomingBillEntries(items,now,schedule){
+  const start=new Date(now.getFullYear(),now.getMonth(),now.getDate()),end=new Date(start);end.setDate(end.getDate()+29);const entries=[];
+  for(let month=new Date(start.getFullYear(),start.getMonth(),1);month<=end;month.setMonth(month.getMonth()+1)){
+   for(const item of items){if(item.active===false||item.recurring_enabled===false)continue;for(const day of schedule(item,month.getFullYear(),month.getMonth())){const date=new Date(month.getFullYear(),month.getMonth(),day);if(date>=start&&date<=end)entries.push({item,date})}}
+  }return entries.sort((a,b)=>a.date-b.date||String(a.item.name||'').localeCompare(String(b.item.name||'')));
+ }
+ async function refreshOverviewBills(force=false){
+  if(!desktop.matches||!dashboard.classList.contains('sq-tab-overview')||dashboard.classList.contains('dw-template-original'))return;
+  const {tracker,key}=overviewBillContext();if(!key){billRequest++;billKey='';billAt=0;billPending=false;billsScope.textContent='Current tracker';billMessage('No tracker selected','Open a tracker to view upcoming bills.');return}
+  if(key===billKey&&(billPending||(!force&&billAt&&Date.now()-billAt<30000)))return;
+  if(typeof window.squareUpApi!=='function'||typeof window.dwBillScheduleDays!=='function'){billMessage('Loading bills…','Connecting to your tracker.');return}
+  const changed=key!==billKey,token=++billRequest;billKey=key;billAt=0;billPending=true;billsScope.textContent=tracker.name||'Current tracker';if(changed||!billsList.childElementCount)billMessage('Loading bills…','Checking the next 30 days.');
+  try{const items=await window.squareUpApi('trackers/'+encodeURIComponent(tracker.id)+'/bills');if(token!==billRequest||overviewBillContext().key!==key)return;if(!Array.isArray(items))throw Error('Unexpected bills response');
+   const entries=upcomingBillEntries(items,new Date(),window.dwBillScheduleDays);billsList.replaceChildren();
+   if(!entries.length){billMessage('You’re all caught up','No scheduled bills or subscriptions in the next 30 days.');return}
+   for(const {item,date} of entries){const row=document.createElement('button');row.type='button';row.className='dw-ref-bill-row';const stamp=document.createElement('span');stamp.className='dw-ref-bill-date';const day=document.createElement('strong');day.textContent=String(date.getDate());const mon=document.createElement('small');mon.textContent=date.toLocaleDateString(undefined,{month:'short'});stamp.append(mon,day);
+    const copy=document.createElement('span');copy.className='dw-ref-bill-copy';const name=document.createElement('strong');name.textContent=item.name||'Bill';const detail=document.createElement('small');detail.textContent=(item.kind==='subscription'?'Subscription':'Bill')+' · '+(window.dwBillFrequency?.(item.frequency)||item.frequency||'Scheduled');copy.append(name,detail);
+    const value=document.createElement('strong');value.className='dw-ref-bill-value';try{value.textContent=new Intl.NumberFormat(undefined,{style:'currency',currency:tracker.currency||'USD'}).format(Number(item.amount)||0)}catch(_){value.textContent=money(item.amount)}row.append(stamp,copy,value);row.onclick=()=>{if(typeof window.sqPremiumDetails==='function')window.sqPremiumDetails(item,tracker.id);else click('#sq-bills-open')};billsList.append(row)}
+  }catch(_){if(token===billRequest&&overviewBillContext().key===key)billMessage('Could not load bills','Your saved bills are still available in Bills.',true)}
+  finally{if(token===billRequest){billPending=false;billAt=Date.now()}}
+ }
+ billMessage('Loading bills…','Checking your current tracker.');
+ lower.append(activityCard,billsCard,settleCard);
  root.classList.add('dw-overview-without-cashflow');root.append(intro,statGrid,lower);
  toolbar.after(root);
 
@@ -337,6 +366,7 @@
   if(active){
    if(originalActivity.parentNode!==activitySlot)activitySlot.append(originalActivity);
    if(originalSmart.parentNode!==smartSlot)smartSlot.append(originalSmart);
+   refreshOverviewBills(false);
   }else{
    if(originalActivity.parentNode!==activityHome)activityHome.append(originalActivity);
    if(originalSmart.parentNode!==smartHome)smartHome.append(originalSmart);
@@ -440,7 +470,10 @@
  const greeting=document.getElementById('sq-return-greeting');
  if(greeting)new MutationObserver(syncBalances).observe(greeting,{childList:true,characterData:true,subtree:true});
  desktop.addEventListener('change',()=>{layout();syncBalances();if(desktop.matches)refreshFinance(true);});
- window.addEventListener('squareup:tracker-detail',()=>{layout();syncBalances();refreshFinance(false);});
+ window.addEventListener('squareup:tracker-detail',()=>{layout();syncBalances();refreshFinance(false);refreshOverviewBills(true);});
+ window.addEventListener('focus',()=>refreshOverviewBills(false));
+ let wasBillsOpen=document.body.classList.contains('sq-bills-open');new MutationObserver(()=>{const open=document.body.classList.contains('sq-bills-open');if(wasBillsOpen&&!open)refreshOverviewBills(true);wasBillsOpen=open;}).observe(document.body,{attributes:true,attributeFilter:['class']});
+ document.addEventListener('doweo:bills-updated',()=>refreshOverviewBills(true));
  let returningViaHome=false;
  document.querySelectorAll('#tracker-dashboard .sq-workspace-tabs [data-sq-tab]').forEach(btn=>{
   btn.addEventListener('click',()=>{
@@ -482,7 +515,7 @@
  let attempts=0;
  const bootstrap=setInterval(()=>{
   if(typeof window.squareUpApi==='function'){
-   clearInterval(bootstrap);syncBalances();refreshFinance(true);
+   clearInterval(bootstrap);syncBalances();refreshFinance(true);refreshOverviewBills(true);
   }else if(++attempts>=25){clearInterval(bootstrap);}
  },700);
  window.addEventListener('pagehide',()=>clearInterval(bootstrap),{once:true});
