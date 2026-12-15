@@ -406,81 +406,15 @@
   // Cash Flow workspace. Tracker balances remain independent.
   incomeAmount.textContent=money(valid.filter(x=>x.kind==='income').reduce((n,x)=>n+Number(x.amount),0));
   spendAmount.textContent=money(valid.filter(x=>x.kind==='expense').reduce((n,x)=>n+Number(x.amount),0));
-  const active=months.filter(m=>m.count>0);
-  if(active.length===0){
-    const empty=document.createElement('div');empty.className='dw-ref-chart-empty';
-    const headline=document.createElement('strong');headline.dataset.dwShellKey='noRecentCashflow';
-    headline.textContent=tr('noRecentCashflow','No cash flow in the last six months');
-    const detail=document.createElement('span');detail.dataset.dwShellKey='cashflowEmptyHint';
-    detail.textContent=tr('cashflowEmptyHint','Record income or spending to see your monthly trend.');
-    const link=document.createElement('button');link.type='button';link.dataset.dwShellKey='openCashFlow';
-    link.textContent=tr('openCashFlow','Open Cash Flow →');
-    link.addEventListener('click',()=>chartAction.click());
-    empty.append(headline,detail,link);chartBody.append(empty);
-    document.dispatchEvent(new Event('doweo:uiupdated'));
-    return;
+  const current=months[months.length-1],net=current.income-current.expense;
+  const period=document.createElement('small');period.className='dw-ref-cash-period';period.textContent=now.toLocaleDateString(monthLocale,{month:'long',year:'numeric'});
+  const summary=document.createElement('div');summary.className='dw-ref-cash-compact';
+  for(const [label,value,kind] of [[tr('income','Income'),current.income,'income'],[tr('expense','Expenses'),current.expense,'expense'],['Net cash flow',net,'net']]){
+   const cell=document.createElement('div'),name=document.createElement('small'),amount=document.createElement('strong');cell.className='dw-ref-cash-cell '+kind;name.textContent=label;amount.textContent=money(value);if(kind==='net')amount.classList.add(value<0?'dw-ref-negative':'dw-ref-positive');cell.append(name,amount);summary.append(cell);
   }
-  const current=months[months.length-1];
-  const summary=document.createElement('div');summary.className='dw-ref-chart-summary';
-  const count=document.createElement('span');count.className='dw-ref-chart-range';count.dataset.dwShellKey='lastSixMonths';
-  count.textContent=tr('lastSixMonths','Last 6 months');
-  const net=document.createElement('span');net.className='dw-ref-chart-net';
-  const netLabel=document.createElement('span');netLabel.dataset.dwShellKey='netThisMonth';
-  netLabel.textContent=tr('netThisMonth','Net this month');
-  const netValue=document.createElement('strong');
-  netValue.textContent=money(current.income-current.expense);
-  netValue.className=current.income-current.expense<0?'dw-ref-negative':'dw-ref-positive';
-  net.append(netLabel,netValue);summary.append(count,net);
-  chartBody.append(summary);
-  const maximum=Math.max(...months.map(m=>Math.max(m.income,m.expense)),1);
-  const approximate=maximum/4;
-  const power=Math.pow(10,Math.floor(Math.log10(approximate)));
-  const stepCandidates=[1,2,2.5,5,10].map(n=>n*power);
-  let step=stepCandidates.find(n=>n>=approximate);
-  if(!step)step=10*power;
-  const scale=step*4;
-  const plot=document.createElement('div');plot.className='dw-ref-month-chart';
-  plot.setAttribute('role','img');
-  plot.setAttribute('aria-label',tr('incomeVsSpending','Monthly income and spending')+' — '+tr('lastSixMonths','Last 6 months'));
-  const grid=document.createElement('div');grid.className='dw-ref-chart-grid';
-  const axis=new Intl.NumberFormat(monthLocale,{style:'currency',currency:'USD',notation:'compact',maximumFractionDigits:1});
-  for(let tick=4;tick>=0;tick--){
-    const line=document.createElement('div');line.className='dw-ref-chart-gridline';
-    const label=document.createElement('span');label.textContent=axis.format(step*tick);
-    const rule=document.createElement('i');rule.setAttribute('aria-hidden','true');
-    line.append(label,rule);grid.append(line);
-  }
-  const bars=document.createElement('div');bars.className='dw-ref-chart-months';
-  months.forEach(m=>{
-    const group=document.createElement('div');group.className='dw-ref-chart-month';
-    const tracks=document.createElement('div');tracks.className='dw-ref-chart-tracks';
-    for(const kind of ['income','expense']){
-      const track=document.createElement('div');track.className='dw-ref-chart-track';
-      const bar=document.createElement('span');bar.className='dw-ref-chart-bar dw-ref-bar-'+kind;
-      const value=m[kind];
-      const pct=Math.min(100,Math.max(0,value/scale*100));
-      bar.style.height=value?Math.max(1.5,pct)+'%':'0%';
-      if(!value)bar.classList.add('dw-ref-zero');
-      bar.title=m.label+' — '+tr(kind,kind==='income'?'Income':'Spending')+': '+money(value);
-      track.append(bar);tracks.append(track);
-    }
-    const label=document.createElement('small');label.textContent=m.label;
-    const inactive=document.createElement('span');inactive.className='dw-ref-empty-month';
-    inactive.textContent=m.count?'': '·';
-    inactive.setAttribute('aria-hidden','true');
-    group.append(tracks,inactive,label);
-    bars.append(group);
-  });
-  plot.append(grid,bars);chartBody.append(plot);
-  const legend=document.createElement('div');legend.className='dw-ref-chart-legend';
-  for(const [key,color] of [['income','dw-ref-legend-income'],['expense','dw-ref-legend-expense']]){
-    const part=document.createElement('span');
-    const dot=document.createElement('i');dot.className=color;dot.setAttribute('aria-hidden','true');
-    const text=document.createElement('span');text.dataset.dwShellKey=key;
-    text.textContent=tr(key,key==='income'?'Income':'Spending');
-    part.append(dot,text);legend.append(part);
-  }
-  chartBody.append(legend);
+  const bar=document.createElement('div');bar.className='dw-ref-cash-ratio';bar.setAttribute('role','img');bar.setAttribute('aria-label','Income '+money(current.income)+'; expenses '+money(current.expense));const total=current.income+current.expense;
+  if(total>0){for(const [kind,value] of [['income',current.income],['expense',current.expense]]){const part=document.createElement('span');part.className=kind;part.style.flex=String(value/total);bar.append(part)}}
+  chartBody.append(period,summary,bar);
   document.dispatchEvent(new Event('doweo:uiupdated'));
  }
 
@@ -542,7 +476,7 @@
  document.addEventListener('doweo:languagechange',()=>{
    renderTimeGreeting();
    if(lastChartRows.length)showChart(lastChartRows);
-   else if(chartBody.querySelector('.dw-ref-chart-empty'))showChart([]);
+   else if(chartBody.querySelector('.dw-ref-cash-compact'))showChart([]);
  });
  // Auth and API are initialized asynchronously; do not freeze the dashboard.
  let attempts=0;
