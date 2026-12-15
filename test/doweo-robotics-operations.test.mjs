@@ -39,3 +39,32 @@ test('task timeline dates persist, remain optional, and reject backwards ranges'
 test('resources retain folder and allowed department metadata without accepting forged versions',()=>{const clean=cleanOperation('resource',{folder:'  Design documents  ',department:'Mechanics',url:'https://example.com/design',versions:[{path:'fake'}]},new Set(),new Set(['Mechanics']));assert.equal(clean.folder,'Design documents');assert.equal(clean.department,'Mechanics');assert.equal(clean.versions,undefined);assert.equal(cleanOperation('resource',{department:'Other team'},new Set(),new Set()).department,'')});
 
 test('meeting and competition preparation sanitize member references and attendance minutes',()=>{const members=new Set(['member']),depts=new Set(['Build']);const m=cleanOperation('meeting',{date:'2026-12-05',department:'Build',attendance:[{member:'member',status:'present',minutes:9999},{member:'foreign',status:'present',minutes:20}]},members,depts);assert.equal(m.attendance.length,1);assert.equal(m.attendance[0].minutes,1440);const p=cleanOperation('competition_prep',{checklist:[{text:'Pack tools',category:'Packing',assignee:'foreign',done:true}]},members,depts);assert.equal(p.checklist[0].assignee,'');assert.equal(p.checklist[0].done,true)});
+
+
+test('sponsor automation reuses stable task IDs, cancels open work and reopens follow-ups',async()=>{
+ const {webcrypto}=await import('node:crypto');
+ const source=readFileSync(new URL('../functions/api/[[path]].js',import.meta.url),'utf8');
+ const start=source.indexOf('async function syncSponsorTasks('),end=source.indexOf('async function sponsorTaskResult(',start);
+ assert.ok(start>=0&&end>start);
+ const tasks=new Map(),member='11111111-1111-4111-8111-111111111111';
+ const db=async(table,q)=>{
+  if(table==='trackers')return [{owner_id:member}];
+  if(table==='tracker_members')return [{user_id:member}];
+  assert.equal(table,'doweo_robotics_operations');
+  const id=q.filters?.id?.slice(3)||q.body?.id;
+  if(q.method==='POST'){assert.ok(!tasks.has(id));const row={...q.body,updated_at:'created'};tasks.set(id,row);return [row];}
+  if(q.method==='PATCH'){const prior=tasks.get(id);if(!prior||q.filters.updated_at!=='eq.'+prior.updated_at)return [];const row={...prior,...q.body};tasks.set(id,row);return [row];}
+  return tasks.has(id)?[tasks.get(id)]:[];
+ };
+ const sync=new Function('db','me','crypto',source.slice(start,end)+';return syncSponsorTasks;')(db,{id:member},webcrypto);
+ const sponsor={id:'22222222-2222-4222-8222-222222222222',kind:'funding',tracker_id:'33333333-3333-4333-8333-333333333333',status:'potential',title:'Example',funding_meta:{followUp:'2027-01-01',automation:{followup:true,assignee:member,benefits:['logo','thanks']}}};
+ const open=()=>[...tasks.values()].filter(t=>t.data.status!=='done');
+ await sync(sponsor);await sync(sponsor);assert.equal(tasks.size,1);assert.equal(open()[0].data.assignee,member);
+ const confirmed={...sponsor,status:'received'};await sync(confirmed,sponsor);await sync(confirmed,sponsor);assert.equal(tasks.size,3);assert.equal(open().length,2);
+ const closed={...confirmed,status:'rejected'};await sync(closed,confirmed);assert.equal(open().length,0);
+ await sync(sponsor,closed);assert.equal(open().length,1);
+ const task=open()[0];task.data.status='done';task.data.sponsor_cancelled=false;
+ await sync(sponsor,sponsor);assert.equal(open().length,0);
+ await sync({...sponsor,funding_meta:{...sponsor.funding_meta,followUp:'2027-02-01'}},sponsor);assert.equal(open().length,1);
+ assert.equal(tasks.size,3);
+});
