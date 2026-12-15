@@ -3455,7 +3455,8 @@ if (sub === 'robotics') {
   const kinds=['department','purchase','request','reimbursement','funding','saving'];
   if(parts.length>5||(recordId&&!uuid.test(recordId)))return fail('Invalid record.',400);
   const filters={or:'(tracker_id.eq.'+id+',and(kind.eq.funding,funding_team_ids.cs.{'+id+'}))',...(recordId?{id:'eq.'+recordId}:{})};
-  const fundingStages=['potential','contacted','pledged','received'];
+  const fundingStages=['potential','contacted','pledged','received','rejected'];
+  const closureReasons=['declined','no_response','not_eligible','withdrawn','other'];
   const rowScope=r=>Array.isArray(r.funding_team_ids)&&r.funding_team_ids.length?r.funding_team_ids:[r.tracker_id];
   const validDate=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(Date.parse(value+'T00:00:00Z'));
   function scopeOf(value,fallback){
@@ -3496,6 +3497,12 @@ if (sub === 'robotics') {
       result.contacts=contacts;result.contact=contacts[0]?.name||'';result.email=contacts[0]?.email||'';
     }
     for(const key of ['followUp','deadline']){const value=raw[key]||'';if(value&&!validDate(value))return null;result[key]=value;}
+    if(raw.closure!==undefined){
+      const c=raw.closure;if(!c||typeof c!=='object'||Array.isArray(c)||!closureReasons.includes(c.reason))return null;
+      if(c.note!==undefined&&typeof c.note!=='string')return null;
+      if(c.revisit&& !validDate(c.revisit))return null;
+      result.closure={reason:c.reason,note:clean(c.note||'',500),revisit:c.revisit||''};
+    }
     result.type=raw.type==='grant'?'grant':'sponsor';
     if(typeof raw.tier_id==='string'&&/^[a-z0-9_-]{1,64}$/.test(raw.tier_id))result.tier_id=raw.tier_id;
     if(raw.tier_mode==='auto'||raw.tier_mode==='manual')result.tier_mode=raw.tier_mode;
@@ -3545,6 +3552,7 @@ if (sub === 'robotics') {
     if(kind==='funding'){
       const ids=scopeOf(body.funding_team_ids,[id]),meta=fundingMeta(body.funding_meta);
       if(!ids||!ids.includes(id)||!meta)return fail('Invalid sponsorship details or teams.',400);
+      if(status==='rejected'){if(!meta.closure)return fail('Choose a closure reason.',400);meta.closure.closedOn=new Date().toISOString().slice(0,10);meta.closure.previousStage='potential';}else delete meta.closure;
       if(ids.length>1&&!await canShare(ids))return fail('Shared funding requires teams you own in the same currency.',403);
       if(!meta.tier_mode&&sponsorTierConfig(trackerOwnerRecord.robotics_profile).automatic&&meta.type==='sponsor'&&!meta.tier)meta.tier_mode='auto';
       extra={funding_team_ids:ids,funding_meta:await applySponsorTier(meta,amount,id)};
@@ -3587,7 +3595,13 @@ if (sub === 'robotics') {
           if(contacts.length){contacts[0]={...contacts[0],name:meta.contact,email:meta.email};}else if(meta.contact||meta.email){contacts.push({name:meta.contact,email:meta.email,role:'',phone:''});}
           meta.contacts=contacts.filter(c=>c.name||c.email||c.role||c.phone);meta.contact=meta.contacts[0]?.name||'';meta.email=meta.contacts[0]?.email||'';
         }
-        patch.funding_meta=meta;}
+        if(!meta.closure&&row.funding_meta?.closure)meta.closure={...row.funding_meta.closure};patch.funding_meta=meta;}
+      if(status==='rejected'){
+        const meta={...(patch.funding_meta||row.funding_meta||{})};const closure=meta.closure;
+        if(!closure||!closureReasons.includes(closure.reason))return fail('Choose a closure reason.',400);
+        if(row.status!=='rejected'&&!body.funding_meta?.closure)return fail('Choose a closure reason.',400);
+        meta.closure={...closure,closedOn:row.status==='rejected'?(row.funding_meta?.closure?.closedOn||new Date().toISOString().slice(0,10)):new Date().toISOString().slice(0,10),previousStage:row.status==='rejected'?(row.funding_meta?.closure?.previousStage||'contacted'):row.status};patch.funding_meta=meta;
+      }else if(row.funding_meta?.closure){patch.funding_meta={...(patch.funding_meta||row.funding_meta),closure:row.funding_meta.closure};}
       for(const [key,max] of [['title',120],['vendor',120],['notes',1000]])if(body[key]!==undefined){const value=clean(body[key],max)||'';if(key==='title'&&!value)return fail('Enter a sponsorship name.',400);patch[key]=value;}
       if(body.amount!==undefined){const amount=Number(body.amount);if(body.amount===''||!Number.isFinite(amount)||amount<=0||amount>1e10)return fail('Invalid funding amount.',400);patch.amount=Math.round(amount*100)/100;}
       if(body.date!==undefined){if(!validDate(body.date))return fail('Invalid date.',400);patch.date=body.date;}
