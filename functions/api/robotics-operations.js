@@ -31,7 +31,7 @@ export function cleanOperation(kind,raw,memberIds,deptNames){
  case 'campaign':return {notes:desc,goal:number(d.goal),raised:number(d.raised),due:day(d.due),status:choice(d.status,['active','completed','paused'],'active'),url:https(d.url)};
  case 'correspondence':return {notes:desc,organization:text(d.organization,160),assignee,status:choice(d.status,['open','waiting','closed'],'open'),due:day(d.due),category:choice(d.category,['sponsor','supplier','outreach','other'],'other')};
  case 'announcement':return {notes:desc,department,pinned:d.pinned===true,publish_at:iso(d.publish_at)};
- case 'resource':return {notes:desc,url:https(d.url),category:choice(d.category,['sponsorship','finance','outreach','policies','other'],'other'),folder:text(d.folder,80),department};
+ case 'resource':return {notes:desc,url:https(d.url),category:choice(d.category,['sponsorship','finance','engineering','receipts','outreach','policies','other'],'other'),folder:text(d.folder,80),department};
  default:throw Error('Unsupported record');
  }
 }
@@ -86,10 +86,11 @@ export async function onRequest({request,env}){
   for(const r of tasks.filter(r=>r.data?.status!=='done')){const due=r.data?.due||'';addAlert('task:'+r.id+':'+(r.data?.assignee||'')+':'+due,r.title,due?(due<today?'Overdue · ':due<=week?'Due soon · ':'Assigned · ')+due:'Assigned to you','tasks')}
   for(const r of upcoming.filter(r=>r.starts_at.slice(0,10)<=week&&(r.robotics_options?.category==='competition'||r.robotics_options?.ftc_key)))addAlert('event:'+r.id+':'+r.starts_at,r.title,'Upcoming competition · '+r.starts_at.slice(0,10),'events');
   for(const r of announcements.filter(r=>Date.parse(r.updated_at||r.created_at)>=now-14*86400000))addAlert('announcement:'+r.id+':'+(r.updated_at||r.created_at),r.title,'Team announcement'+(r.data?.department?' · '+r.data.department:''),'announcements');
-  if(access.manage){const ledger=await db('doweo_robotics_records',{tracker_id:'eq.'+id,select:'id,kind,title,status,funding_meta,date',limit:1000});for(const r of ledger){if(['request','reimbursement'].includes(r.kind)&&r.status==='pending')addAlert('approval:'+r.id,r.title,'Awaiting approval',r.kind==='request'?'approvals':'reimbursements');if(r.kind==='funding'&&r.status!=='received'&&r.funding_meta?.followUp&&r.funding_meta.followUp<=week)addAlert('sponsor:'+r.id+':'+r.funding_meta.followUp,r.title,'Sponsor follow-up · '+r.funding_meta.followUp,'sponsors')}}
+  if(access.manage){const ledger=await db('doweo_robotics_records',{tracker_id:'eq.'+id,select:'id,kind,title,status,funding_meta,date',limit:1000});for(const r of ledger){if(['request','reimbursement'].includes(r.kind)&&r.status==='pending')addAlert('approval:'+r.id,r.title,'Awaiting approval',r.kind==='request'?'approvals':'reimbursements');if(r.kind==='funding'&&!['received','rejected'].includes(r.status)&&r.funding_meta?.followUp&&r.funding_meta.followUp<=week&&!allTasks.some(t=>t.data?.sponsor_source?.id===r.id&&t.data?.sponsor_source?.key==='followup'))addAlert('sponsor:'+r.id+':'+r.funding_meta.followUp,r.title,'Sponsor follow-up · '+r.funding_meta.followUp,'sponsors');if(r.kind==='funding'&&r.status==='rejected'&&r.funding_meta?.closure?.revisit&&r.funding_meta.closure.revisit<=week)addAlert('revisit:'+r.id+':'+r.funding_meta.closure.revisit,r.title,'Revisit sponsorship · '+r.funding_meta.closure.revisit,'sponsors')}}
   const season=access.tracker.name.split(' · ').at(-1),dues=(await db('doweo_robotics_dues',{tracker_id:'eq.'+id,season:'eq.'+season,limit:1}))[0]?.data;
   if(dues){for(const fee of dues.fees||[]){if(dues.waivers?.some(w=>w.member===me.id&&w.fee===fee.id))continue;const paid=(dues.payments||[]).filter(p=>p.member===me.id&&p.fee===fee.id).reduce((n,p)=>n+p.cents,0);if(fee.cents>paid)addAlert('dues:'+fee.id+':'+(fee.cents-paid),fee.name,'Your participation fee has an outstanding balance','dues')}}
-  return response({tasks,announcements,events:upcoming,departments:[...myDepts],alerts:alerts.slice(0,100)});
+  const departmentProgress=depts.map(d=>{const rows=allTasks.filter(r=>r.data?.department===d.title&&!r.data?.sponsor_cancelled);return {name:d.title,total:rows.length,done:rows.filter(r=>r.data?.status==='done').length}}).filter(d=>d.total);
+  return response({tasks,announcements,events:upcoming,departments:[...myDepts],departmentProgress,alerts:alerts.slice(0,100)});
  }
  if(kind==='dues'){
   const season=access.tracker.name.split(' · ').at(-1),table='doweo_robotics_dues',filter={tracker_id:'eq.'+id,season:'eq.'+season};
@@ -190,7 +191,7 @@ export async function onRequest({request,env}){
  try{data=cleanOperation(kind,['task','meeting','competition_prep'].includes(kind)?{...existing?.data,...body.data}:body.data,memberIds,deptNames)}catch(err){return response({error:err.message},400)}
  if(kind==='task'){
   if(data.stage){const columns=await rowsFor(id,'task_column');if(!columns.some(c=>c.id===data.stage))return response({error:'Choose a column in this team'},400);data.status='doing'}
-  data.comments=Array.isArray(existing?.data?.comments)?existing.data.comments:[];
+  data.comments=Array.isArray(existing?.data?.comments)?existing.data.comments:[];if(existing?.data?.sponsor_source){data.sponsor_source=existing.data.sponsor_source;data.sponsor_cancelled=existing.data.sponsor_cancelled===true;}
   const comment=text(body.comment,1200);
   if(comment){if(data.comments.length>=100)return response({error:'Comment limit reached'},400);data.comments=[...data.comments,{id:crypto.randomUUID(),author_id:me.id,text:comment,created_at:new Date().toISOString()}]}
  }

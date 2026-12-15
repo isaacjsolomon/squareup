@@ -3503,12 +3503,38 @@ if (sub === 'robotics') {
       if(c.revisit&& !validDate(c.revisit))return null;
       result.closure={reason:c.reason,note:clean(c.note||'',500),revisit:c.revisit||''};
     }
+    if(raw.automation!==undefined){const x=raw.automation;if(!x||typeof x!=='object'||Array.isArray(x)||typeof x.followup!=='boolean'||!Array.isArray(x.benefits)||x.benefits.some(k=>!['logo','social','event','thanks'].includes(k))||x.assignee&& !uuid.test(x.assignee))return null;result.automation={followup:x.followup,assignee:x.assignee||'',benefits:[...new Set(x.benefits)]};}
     result.type=raw.type==='grant'?'grant':'sponsor';
     if(typeof raw.tier_id==='string'&&/^[a-z0-9_-]{1,64}$/.test(raw.tier_id))result.tier_id=raw.tier_id;
     if(raw.tier_mode==='auto'||raw.tier_mode==='manual')result.tier_mode=raw.tier_mode;
     return result;
   }
 
+  async function syncSponsorTasks(record,previous=null){
+    if(!record||record.kind!=='funding')return;
+    const tableName='doweo_robotics_operations',meta=record.funding_meta||{},automation=meta.automation;
+    if(!automation&&!previous?.funding_meta?.automation)return;
+    const labels={followup:'Follow up with ',logo:'Logo placement for ',social:'Social media recognition for ',event:'Community event with ',thanks:'Thank-you message for '};
+    const primary=record.tracker_id,oldPrimary=previous?.tracker_id;
+    const tracker=automation?(await db('trackers',{select:'owner_id',filters:{id:'eq.'+primary},limit:1}))[0]:null;
+    const roster=tracker?new Set([tracker.owner_id,...(await db('tracker_members',{select:'user_id',filters:{tracker_id:'eq.'+primary},limit:1000})).map(m=>m.user_id)]):new Set();
+    const assignee=roster.has(automation?.assignee)?automation.assignee:'';
+    const active=!['received','rejected'].includes(record.status);
+    const desired=new Set();if(active&&automation?.followup)desired.add('followup');if(record.status==='received')for(const k of automation?.benefits||[])desired.add(k);
+    const teamIds=[...new Set([primary,oldPrimary].filter(Boolean))];
+    for(const trackerId of teamIds)for(const key of Object.keys(labels)){
+      const enabled=trackerId===primary&&desired.has(key),bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('doweo-sponsor-task:'+trackerId+':'+record.id+':'+key)));bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;const hex=Array.from(bytes.slice(0,16),v=>v.toString(16).padStart(2,'0')).join(''),taskId=hex.slice(0,8)+'-'+hex.slice(8,12)+'-'+hex.slice(12,16)+'-'+hex.slice(16,20)+'-'+hex.slice(20);
+      const filters={id:'eq.'+taskId,tracker_id:'eq.'+trackerId,kind:'eq.task'},prior=(await db(tableName,{filters,limit:1}))[0];
+      if(prior&&prior.data?.sponsor_source?.id!==record.id)continue;
+      if(!enabled){if(prior&&prior.data?.status!=='done'){await db(tableName,{method:'PATCH',filters:{...filters,updated_at:'eq.'+prior.updated_at},body:{data:{...prior.data,status:'done',stage:'',sponsor_cancelled:true},updated_at:new Date().toISOString()}});}continue;}
+      if(prior?.data?.status==='done'&&!prior.data.sponsor_cancelled)continue;
+      const source={id:record.id,key},due=key==='followup'?(meta.followUp||new Date(Date.now()+7*86400000).toISOString().slice(0,10)):'',title=(labels[key]+(record.vendor||record.title)).slice(0,160);
+      const data={...(prior?.data||{}),sponsor_source:source,sponsor_cancelled:false,notes:prior?.data?.notes|| (key==='followup'?(meta.followUpNote||'Follow up on the sponsorship opportunity.'):'Deliver the agreed sponsor benefit.'),assignee,department:prior?.data?.department||'',start:'',due:key==='followup'?due:prior?.data?.due||'',priority:prior?.data?.priority||'normal',status:prior?.data?.sponsor_cancelled?'todo':prior?.data?.status||'todo',stage:prior?.data?.sponsor_cancelled?'':prior?.data?.stage||'',dependency:prior?.data?.dependency||'',checklist:prior?.data?.checklist||[],attachments:prior?.data?.attachments||[],comments:prior?.data?.comments||[]};
+      if(prior){const updated=await db(tableName,{method:'PATCH',filters:{...filters,updated_at:'eq.'+prior.updated_at},body:{title,data,updated_at:new Date().toISOString()}});if(!updated.length)throw Error('Linked task changed');}
+      else{try{await db(tableName,{method:'POST',body:{id:taskId,tracker_id:trackerId,created_by:me.id,kind:'task',title,data}})}catch(err){const existing=(await db(tableName,{filters,limit:1}))[0];if(!existing||existing.data?.sponsor_source?.id!==record.id)throw err;}}
+    }
+  }
+  async function sponsorTaskResult(record,previous=null){try{await syncSponsorTasks(record,previous);return publicRecord(record);}catch{return {...publicRecord(record),automation_warning:'Sponsorship saved, but linked tasks could not fully sync. Reopen the sponsorship and save again to retry.'};}}
   async function applySponsorTier(meta,amount,primaryId){
     const profile=primaryId===id?trackerOwnerRecord.robotics_profile:(await db('trackers',{select:'robotics_profile',filters:{id:'eq.'+primaryId},limit:1}))[0]?.robotics_profile;
     const cfg=sponsorTierConfig(profile);
@@ -3558,7 +3584,7 @@ if (sub === 'robotics') {
       extra={funding_team_ids:ids,funding_meta:await applySponsorTier(meta,amount,id)};
     }
     const row=(await db(table,{method:'POST',body:{tracker_id:id,created_by:me.id,kind,title,department,amount:Math.round(amount*100)/100,status,notes,vendor,date,receipt,...extra}}))[0];
-    return json(publicRecord(row),201);
+    return json(kind==='funding'?await sponsorTaskResult(row):publicRecord(row),201);
   }
   if(recordId&&parts.length===4&&['PATCH','DELETE'].includes(method)){
     const row=(await db(table,{select:fields,filters,limit:1}))[0];
@@ -3567,7 +3593,7 @@ if (sub === 'robotics') {
     const writeFilters={id:'eq.'+row.id,tracker_id:'eq.'+row.tracker_id};
     if(!can('change_settings')||(originalScope.length>1&&!await canShare(originalScope)))return fail('Permission denied. Shared funding is managed by the owner of all included teams.',403);
     if(method==='DELETE'){
-      await db(table,{method:'DELETE',filters:writeFilters});return json({ok:true});
+      await db(table,{method:'DELETE',filters:writeFilters});if(row.kind==='funding'){try{await syncSponsorTasks({...row,status:'rejected'},row)}catch{}}return json({ok:true});
     }
     if(row.kind==='department'){
       const patch={};
@@ -3595,7 +3621,7 @@ if (sub === 'robotics') {
           if(contacts.length){contacts[0]={...contacts[0],name:meta.contact,email:meta.email};}else if(meta.contact||meta.email){contacts.push({name:meta.contact,email:meta.email,role:'',phone:''});}
           meta.contacts=contacts.filter(c=>c.name||c.email||c.role||c.phone);meta.contact=meta.contacts[0]?.name||'';meta.email=meta.contacts[0]?.email||'';
         }
-        if(!meta.closure&&row.funding_meta?.closure)meta.closure={...row.funding_meta.closure};patch.funding_meta=meta;}
+        if(!meta.closure&&row.funding_meta?.closure)meta.closure={...row.funding_meta.closure};if(meta.automation===undefined&&row.funding_meta?.automation)meta.automation=row.funding_meta.automation;patch.funding_meta=meta;}
       if(status==='rejected'){
         const meta={...(patch.funding_meta||row.funding_meta||{})};const closure=meta.closure;
         if(!closure||!closureReasons.includes(closure.reason))return fail('Choose a closure reason.',400);
@@ -3608,7 +3634,7 @@ if (sub === 'robotics') {
       if(patch.funding_meta||row.funding_meta?.tier_mode==='auto'||patch.tracker_id)patch.funding_meta=await applySponsorTier({... (patch.funding_meta||row.funding_meta||{})},patch.amount??row.amount,patch.tracker_id||row.tracker_id);
       const updated=await db(table,{method:'PATCH',filters:{...writeFilters,status:'eq.'+row.status},body:patch});
       if(!updated.length)return fail('Record changed. Refresh and try again.',409);
-      return json(publicRecord(updated[0]));
+      return json(await sponsorTaskResult(updated[0],row));
     }
     const status=String(body.status||'');
     const transitions={
