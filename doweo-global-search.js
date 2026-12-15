@@ -42,7 +42,7 @@
  const api=(path)=>window.squareUpApi(path);
  const keyOf=(kind,tracker,item)=>kind+':'+text(tracker)+':'+text(item);
  const newIndex=(owner)=>({owner,loadedAt:0,loading:false,trackers:[],details:[],polls:[],bills:[],messages:[],wishes:[],notifications:[],friends:[],personal:[],errors:0});
- let index=newIndex(null),profile={query:'',rows:[],loading:false,error:false};
+ let index=newIndex(null),profile={query:'',rows:[],loading:false,error:false},ftc={query:'',rows:[],loading:false,error:false};
  let returnFocus=null,querySerial=0,searchTimer=null,renderTimer=null;
  function currentQuery(){return clean(input.value);}
  function activeOwner(){return snapshot().userId||null;}
@@ -83,7 +83,7 @@
    ensureIndex();
    returnFocus=document.activeElement;
    overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');
-   selectedFilter='all';syncFilters();results.scrollTop=0;input.value='';profile={query:'',rows:[],loading:false,error:false};
+   selectedFilter='all';syncFilters();results.scrollTop=0;input.value='';profile={query:'',rows:[],loading:false,error:false};ftc={query:'',rows:[],loading:false,error:false};
    render();input.focus();
    // Populate authenticated sources immediately instead of waiting for the first keystroke.
    if(activeOwner())void loadIndex();
@@ -291,7 +291,8 @@
      action:()=>access()?.openFriends('find',u.username)
    })):[];
    const groups=[
-     ['Pages & features',featureRows().filter(f=>matches(q,f.title,f.sub))],
+     ['FTC teams',ftc.query===q?ftc.rows.map(x=>({title:x.name,sub:'FTC #'+x.team_number+' · Official directory',action:()=>{const u=new URL('/robotics/',location.origin);u.searchParams.set('ftcTeam',String(x.team_number));location.assign(u.href)}})):[]],
+     ['Pages & features',[...featureRows().filter(f=>matches(q,f.title,f.sub)),{title:'Search Robotics',sub:'Find tasks, documents, teams and robotics records',action:()=>{const u=new URL('/robotics/',location.origin);u.searchParams.set('search',input.value.trim());location.assign(u.href)}}]],
      ['Trackers',trackerHits],
      ['Shared tracker members',memberHits],
      ['Friends',friendHits],
@@ -308,9 +309,9 @@
    const count=visibleGroups.reduce((total,[name,items])=>total+appendGroup(name,items),0);
    if(!ctx.userId)addMessage('Sign in to search your shared content and DoWeo profiles.');
    else if(q.length<2)addMessage('Type at least 2 characters to search all your accessible content.');
-   else if(cache.loading||profile.loading)addMessage('Searching your accessible DoWeo content…');
+   else if(cache.loading||profile.loading||ftc.loading)addMessage('Searching your accessible DoWeo content…');
    else if(!count)addMessage(selectedFilter==='all'?'No matching content found. Try another name, tracker, question, or keyword.':'No matches in this category. Choose All to see other results.');
-   if(cache.errors>0&&!cache.loading&&ctx.userId)
+   if((cache.errors>0||ftc.error)&&!cache.loading&&ctx.userId)
      addMessage('Some sources could not be loaded. Try reopening search to refresh.');
  }
  async function loadIndex(){
@@ -388,10 +389,17 @@
    }
    queueRender();
  }
+ async function loadFTC(q,serial){
+   if(!activeOwner()||q.length<2)return;
+   ftc={query:q,rows:[],loading:true,error:false};queueRender();const owner=activeOwner();
+   const term=input.value.trim().replace(/^ftc\s*#?\s*/i,'').trim()||input.value.trim();
+   try{const data=await api('ftc-directory?'+new URLSearchParams({mode:'search',q:term,live:/^#?\d{1,5}$/.test(term)?'1':'0'}));if(serial!==querySerial||activeOwner()!==owner||currentQuery()!==q||!overlay.classList.contains('open'))return;ftc={query:q,rows:asList(data.teams),loading:false,error:false};}
+   catch{if(serial!==querySerial||activeOwner()!==owner||currentQuery()!==q)return;ftc={query:q,rows:[],loading:false,error:true};}queueRender();
+ }
  function schedule(){
    ++querySerial;
    if(searchTimer!==null)clearTimeout(searchTimer);
-   profile={query:'',rows:[],loading:false,error:false};
+   profile={query:'',rows:[],loading:false,error:false};ftc={query:'',rows:[],loading:false,error:false};
    ensureIndex();
    render();
    const q=currentQuery();
@@ -401,9 +409,11 @@
      searchTimer=null;
      if(serial!==querySerial||!overlay.classList.contains('open'))return;
      loadIndex();
-     if(q.length>=3)loadProfiles(q,serial);
+     if(q.length>=3)loadProfiles(q,serial);loadFTC(q,serial);
    },300);
  }
  input.addEventListener('input',schedule);
+ const deep=new URL(location.href),initial=deep.searchParams.get('search');if(initial){let attempts=0;const wait=setInterval(()=>{if(!activeOwner()&&++attempts<80)return;clearInterval(wait);if(!activeOwner())return;deep.searchParams.delete('search');history.replaceState(history.state,'',deep);open();input.value=initial;schedule();},250);}
+
  window.addEventListener('sq-trackers-updated',()=>{index.loadedAt=0;if(overlay.classList.contains('open'))schedule();});
 })();
