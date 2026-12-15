@@ -701,7 +701,7 @@ later();
   if(body.matches('.sq-bills-open'))return 'Bills';
   if(body.matches('.sq-finance-open')){
    const section=document.getElementById('sq-nextgen')?.dataset.section;
-   return ['trip','home'].includes(section)?'Trackers':section==='finance'?'Cash Flow':'Personal Finance';
+   return ['trip','home'].includes(section)?'Trackers':section==='finance'&&document.getElementById('sq-nextgen')?.hasAttribute('data-personal-analytics')?'Analytics':'Personal Finance';
   }
   if(body.matches('.trackers-view'))return 'Trackers';
   if(body.matches('.analytics-view'))return 'Analytics';
