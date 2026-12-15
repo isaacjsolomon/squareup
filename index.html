@@ -1,6 +1,72 @@
 <!DOCTYPE html>
 <html lang="en" class="sq-auth-loading">
 <head>
+<style id="dw-overview-flat-flow-20261215">
+@layer dwOverviewFlatFlow {
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home{
+ --home-flow-ink:var(--am-text,var(--reel-ink,var(--mc-ink,#f3f8fc)));
+ --home-flow-muted:var(--am-muted,var(--reel-muted,var(--mc-muted,#abc6d7)));
+ --home-flow-line:var(--am-border,var(--reel-line,var(--mc-line,#355e72)));
+ --home-flow-raised:var(--am-card,var(--reel-raised,var(--mc-raised,#204158)));
+ --home-flow-in:#74e5b7;--home-flow-out:#9bc5ff;--home-flow-loss:#ff9eab;
+}
+html.dw-personal-light body:not(.dw-robotics) #tracker-dashboard #dw-ref-home,html body:is(.dw-personal-light,[data-personal-theme=light]):not(.dw-robotics) #tracker-dashboard #dw-ref-home{--home-flow-in:#15744f;--home-flow-out:#285c99;--home-flow-loss:#b32d4a}
+@media(min-width:901px){
+html body:not(.dw-robotics) #tracker-dashboard.sq-tab-overview #dw-ref-home#dw-ref-home:not([data-tracker-overview=trip],[data-tracker-overview=household])>.dw-home-flow-card{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto!important;align-content:space-between!important;align-items:start!important;justify-items:stretch!important;gap:8px!important;width:100%!important;min-width:0!important;box-sizing:border-box!important;height:150px!important;min-height:150px!important;max-height:150px!important;align-self:start!important;padding:13px 17px!important;margin:0!important;border-radius:14px!important;overflow:visible!important;
+}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home#dw-ref-home>.dw-home-flow-card>.dw-ref-card-heading,
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home#dw-ref-home>.dw-home-flow-card>.dw-home-flow-footer{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;min-width:0!important;width:100%!important;height:auto!important;min-height:0!important;padding:0!important;margin:0!important;
+}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home#dw-ref-home>.dw-home-flow-card .dw-ref-card-heading h2{font-size:16px!important;line-height:1.25!important;margin:0!important;padding:0!important;font-weight:650!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home#dw-ref-home>.dw-home-flow-card :is(.dw-home-flow-month,.dw-home-flow-footer>small){font-size:11px!important;line-height:1.3!important;color:var(--home-flow-muted)!important;margin:0!important;padding:0!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home#dw-ref-home>.dw-home-flow-card>.dw-ref-chart-body{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto 5px!important;align-items:start!important;justify-items:stretch!important;align-content:start!important;gap:10px!important;width:100%!important;min-width:0!important;max-width:none!important;min-height:0!important;height:auto!important;max-height:none!important;margin:0!important;padding:0!important;flex:none!important;
+}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home#dw-ref-home .dw-home-flow-metrics{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:auto!important;align-items:start!important;justify-items:stretch!important;gap:10px!important;width:100%!important;min-width:0!important;max-width:none!important;margin:0!important;padding:0!important;
+}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home#dw-ref-home .dw-home-flow-metric{
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;gap:4px!important;width:100%!important;min-width:0!important;padding:0!important;margin:0!important;min-height:0!important;background:transparent!important;border:0!important;box-shadow:none!important;
+}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home#dw-ref-home .dw-home-flow-metric>span{font-size:11px!important;line-height:1.3!important;color:var(--home-flow-muted)!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home#dw-ref-home .dw-home-flow-metric>strong{font-size:clamp(19px,2vw,28px)!important;line-height:1.12!important;letter-spacing:-.025em!important;font-weight:700!important;font-variant-numeric:tabular-nums!important;overflow-wrap:anywhere!important;color:var(--home-flow-ink)!important;-webkit-text-fill-color:currentColor!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-home-flow-metric[data-flow-metric=in]>strong{color:var(--home-flow-in)!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-home-flow-metric[data-flow-metric=out]>strong{color:var(--home-flow-out)!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-home-flow-metric[data-flow-metric=net][data-sign=negative]>strong{color:var(--home-flow-loss)!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-home-flow-bar{display:block!important;width:100%!important;height:5px!important;min-height:5px!important;max-height:5px!important;border:0!important;border-radius:5px!important;background:var(--home-flow-line)!important;margin:0!important;padding:0!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-home-flow-bar[data-has-flow=true]{background:linear-gradient(90deg,#60dca7 0%,#60dca7 var(--home-flow-ratio),#528bd5 var(--home-flow-ratio),#528bd5 100%)!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-home-flow-footer>.dw-ref-text-link{font-size:11px!important;font-weight:600!important;padding:0!important;margin:0!important;min-height:0!important;height:auto!important;line-height:1.3!important;white-space:nowrap!important}
+html.dw-reel-preview body:not(.dw-robotics) #tracker-dashboard.sq-tab-overview #dw-ref-home#dw-ref-home:not([data-tracker-overview=trip],[data-tracker-overview=household])>#dw-ref-trackers{
+ height:150px!important;min-height:150px!important;max-height:150px!important;box-sizing:border-box!important;align-self:start!important;padding:13px 15px!important;display:flex!important;flex-direction:column!important;gap:6px!important;overflow:hidden!important;margin:0!important;border-radius:14px!important;
+}
+html.dw-reel-preview body:not(.dw-robotics) #tracker-dashboard #dw-ref-home#dw-ref-home>#dw-ref-trackers .dw-ref-trackers-head{margin:0!important;flex:0 0 auto!important}
+html.dw-reel-preview body:not(.dw-robotics) #tracker-dashboard #dw-ref-home#dw-ref-home>#dw-ref-trackers .dw-ref-trackers-scroll{display:block!important;flex:1 1 0!important;min-height:0!important;overflow:hidden!important}
+html.dw-reel-preview body:not(.dw-robotics) #tracker-dashboard #dw-ref-home#dw-ref-home>#dw-ref-trackers .dw-ref-trackers-rail{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:3px!important;max-height:100%!important;height:100%!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;scroll-snap-type:none!important;padding:0 4px 0 0!important}
+html.dw-reel-preview body:not(.dw-robotics) #tracker-dashboard #dw-ref-home#dw-ref-home>#dw-ref-trackers button.dw-ref-tracker-tile:not(.dw-ref-trackers-empty){flex:0 0 auto!important;min-height:48px!important;height:auto!important;max-height:none!important;box-sizing:border-box!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;border:0!important;border-bottom:1px solid var(--home-flow-line)!important;border-radius:0!important;background:transparent!important;background-image:none!important;box-shadow:none!important;padding:5px 3px!important}
+html.dw-reel-preview body:not(.dw-robotics) #tracker-dashboard #dw-ref-home#dw-ref-home>#dw-ref-trackers .dw-ref-tracker-tile .dw-ref-tracker-copy{gap:2px!important}
+html.dw-reel-preview body:not(.dw-robotics) #tracker-dashboard #dw-ref-home#dw-ref-home>#dw-ref-trackers .dw-ref-tracker-tile .dw-ref-tracker-copy strong{font-size:12px!important}
+html.dw-reel-preview body:not(.dw-robotics) #tracker-dashboard #dw-ref-home#dw-ref-home>#dw-ref-trackers .dw-ref-tracker-tile .dw-ref-tracker-copy small{font-size:10px!important}
+html.dw-reel-preview body:not(.dw-robotics) #tracker-dashboard.sq-tab-overview #dw-ref-home#dw-ref-home:not([data-tracker-overview=trip],[data-tracker-overview=household])>.dw-ref-intro{min-height:0!important;height:auto!important;margin:0!important;padding:0!important}
+html.dw-reel-preview body:not(.dw-robotics) #tracker-dashboard.sq-tab-overview #dw-ref-home#dw-ref-home:not([data-tracker-overview=trip],[data-tracker-overview=household]) .dw-ref-greeting{min-height:58px!important;padding:0 2px!important;margin:0!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home#dw-ref-home .dw-ref-activity #sq-return-activity{display:grid!important;gap:0!important;background:transparent!important;border:0!important;padding:0!important;margin:0!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home#dw-ref-home .dw-ref-activity #sq-return-activity>.sq-return-row{
+ background:transparent!important;background-image:none!important;border:0!important;border-bottom:1px solid var(--home-flow-line)!important;border-radius:0!important;box-shadow:none!important;padding:10px 3px!important;margin:0!important;min-height:54px!important;height:auto!important;max-height:none!important;transform:none!important;box-sizing:border-box!important;
+}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home#dw-ref-home .dw-ref-activity #sq-return-activity>.sq-return-row:last-child{border-bottom:0!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home#dw-ref-home .dw-ref-activity #sq-return-activity>.sq-return-row:is(:hover,:focus-visible){background:color-mix(in srgb,var(--home-flow-raised) 42%,transparent)!important;border-radius:7px!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home#dw-ref-home .dw-ref-activity #sq-return-activity>.sq-return-row::before{background:var(--home-flow-raised)!important;box-shadow:none!important;border:0!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home#dw-ref-home .dw-ref-activity #sq-return-activity .dw-activity-name{color:var(--home-flow-ink)!important;font-size:13px!important;line-height:1.25!important;min-height:0!important;visibility:visible!important;opacity:1!important;-webkit-text-fill-color:currentColor!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home#dw-ref-home .dw-ref-activity #sq-return-activity .dw-activity-people{color:var(--home-flow-muted)!important;font-size:11px!important;line-height:1.3!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home#dw-ref-home .dw-ref-activity #sq-return-activity .dw-activity-value{color:var(--home-flow-ink)!important;font-size:14px!important;font-weight:650!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home#dw-ref-home #dw-ref-smart-slot :is(#smart-settle-card,#smart-settle-card>.tracker-collapsible-body,#smart-settle-list){background:transparent!important;background-image:none!important;box-shadow:none!important;border:0!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home#dw-ref-home #dw-ref-smart-slot #smart-settle-list>*{background:transparent!important;background-image:none!important;border:0!important;border-bottom:1px solid var(--home-flow-line)!important;border-radius:0!important;box-shadow:none!important;padding:10px 2px!important;margin:0!important;color:var(--home-flow-ink)!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home#dw-ref-home #dw-ref-smart-slot #smart-settle-list>*:last-child{border-bottom:0!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home#dw-ref-home #dw-ref-smart-slot #smart-settle-list :is(span,strong,b,small){background:transparent!important;color:var(--home-flow-ink)!important;-webkit-text-fill-color:currentColor!important}
+}
+}
+</style>
 <style id="dw-cashflow-formatting-20261215">
 @layer dwCashFlowFormatting {
 html body:not(.dw-robotics) #sq-nextgen #sq-ng-content:has(>.dw-cash-header){
@@ -15808,7 +15874,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <script defer src="/doweo-beta-nudge.js?v=20261122-backdrop-colors-v1"></script>
 <!-- Screenshot-matched layout, preserving existing DoWeo data and controls. -->
 <link rel="stylesheet" href="/doweo-reference-home.css?v=20261124-deploy-trigger-v6-template-overview-v1-header-v2">
-<script defer src="/doweo-reference-home.js?v=20261215-compact-cashflow"></script>
+<script defer src="/doweo-reference-home.js?v=20261215-flat-overview"></script>
 
 <!-- Unified desktop shell and reviewed offline labels for every supported language. -->
 <link rel="stylesheet" href="/doweo-unified-shell.css?v=20261123-cashflow-visible-v4">
