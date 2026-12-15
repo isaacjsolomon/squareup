@@ -68,3 +68,16 @@ test('sponsor automation reuses stable task IDs, cancels open work and reopens f
  await sync({...sponsor,funding_meta:{...sponsor.funding_meta,followUp:'2027-02-01'}},sponsor);assert.equal(open().length,1);
  assert.equal(tasks.size,3);
 });
+
+test('document folders move descendants without modifying files or versions, reject unsafe deletes and cycles',async()=>{
+ const {planDocumentFolder}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+ const rows=[{id:'1',title:'A',data:{folder:'A',is_folder:true}},{id:'2',title:'Receipt',data:{folder:'A/Sub',file:{path:'unchanged'},versions:[{path:'old'}]}},{id:'3',title:'B',data:{folder:'B',is_folder:true}}];
+ const result=planDocumentFolder(rows,'A','B/A','rename');
+ assert.equal(result.updates[1].data.folder,'B/A/Sub');
+ assert.deepEqual(result.updates[1].data.file,rows[1].data.file);
+ assert.deepEqual(result.updates[1].data.versions,rows[1].data.versions);
+ assert.throws(()=>planDocumentFolder(rows,'A','A/Sub/A','rename'));
+ assert.throws(()=>planDocumentFolder(rows,'A','B','rename'));
+ assert.throws(()=>planDocumentFolder(rows,'A','','delete'));
+ assert.equal(planDocumentFolder(rows,'B','','delete').remove.length,1);
+});

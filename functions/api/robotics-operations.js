@@ -22,6 +22,28 @@ const https=v=>{if(!v)return '';const u=new URL(v);if(u.protocol!=='https:'||u.u
 const response=(v,s=200)=>Response.json(v,{status:s,headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
 const digest=async v=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v))),b=>b.toString(16).padStart(2,'0')).join('');
 const recordKinds=['task','campaign','correspondence','announcement','resource','archive'];
+
+const folderContains=(path,root)=>path===root||path.startsWith(root+'/');
+function validFolderPath(path,allowRoot=false){return typeof path==='string'&&(allowRoot&&path===''||path.length>0&&path.length<=80&&path.split('/').every(p=>p&&p===p.trim()&&p!=='.'&&p!=='..'&&!/[\x00-\x1f\x7f\\]/.test(p)))}
+export function planDocumentFolder(rows,source,destination,action){
+ if(!validFolderPath(source)||!['rename','delete'].includes(action))throw Error('Invalid folder action');
+ const affected=rows.filter(r=>folderContains(String(r.data?.folder||''),source));
+ if(!affected.length)throw Error('Folder no longer exists. Refresh and try again.');
+ if(action==='delete'){
+  if(affected.some(r=>!r.data?.is_folder||r.data.folder!==source))throw Error('Move all files and subfolders out before deleting this folder.');
+  return {remove:affected,updates:[]};
+ }
+ if(!validFolderPath(destination))throw Error('Invalid destination folder');
+ if(source===destination)return {remove:[],updates:[]};
+ if(destination.toLowerCase().startsWith(source.toLowerCase()+'/'))throw Error('A folder cannot be moved inside itself.');
+ const outside=rows.filter(r=>!affected.includes(r));
+ if(outside.some(r=>folderContains(String(r.data?.folder||'').toLowerCase(),destination.toLowerCase())))throw Error('A folder with this name already exists.');
+ const parent=destination.includes('/')?destination.slice(0,destination.lastIndexOf('/')):'';
+ if(parent&&!outside.some(r=>folderContains(String(r.data?.folder||''),parent)))throw Error('Destination folder no longer exists.');
+ const updates=affected.map(r=>{const folder=destination+String(r.data.folder).slice(source.length);if(!validFolderPath(folder))throw Error('The new folder path exceeds 80 characters or is invalid.');return {row:r,title:r.data.is_folder?folder.split('/').at(-1):r.title,data:{...r.data,folder}}});
+ return {remove:[],updates};
+}
+
 export function cleanOperation(kind,raw,memberIds,deptNames){
  const d=raw&&typeof raw==='object'?raw:{},desc=text(d.notes,4000),assignee=memberIds.has(d.assignee)?d.assignee:'',department=deptNames.has(d.department)?d.department:'';
  switch(kind){
@@ -31,7 +53,7 @@ export function cleanOperation(kind,raw,memberIds,deptNames){
  case 'campaign':return {notes:desc,goal:number(d.goal),raised:number(d.raised),due:day(d.due),status:choice(d.status,['active','completed','paused'],'active'),url:https(d.url)};
  case 'correspondence':return {notes:desc,organization:text(d.organization,160),assignee,status:choice(d.status,['open','waiting','closed'],'open'),due:day(d.due),category:choice(d.category,['sponsor','supplier','outreach','other'],'other')};
  case 'announcement':return {notes:desc,department,pinned:d.pinned===true,publish_at:iso(d.publish_at)};
- case 'resource':return {notes:desc,url:https(d.url),category:choice(d.category,['sponsorship','finance','engineering','receipts','outreach','policies','other'],'other'),folder:text(d.folder,80),department,...(d.is_folder===true?{is_folder:true}:{})};
+ case 'resource':if(d.folder!==undefined&&!validFolderPath(d.folder,true))throw Error('Invalid folder path');return {notes:desc,url:https(d.url),category:choice(d.category,['sponsorship','finance','engineering','receipts','outreach','policies','other'],'other'),folder:text(d.folder,80),department,...(d.is_folder===true?{is_folder:true}:{})};
  default:throw Error('Unsupported record');
  }
 }
@@ -166,8 +188,22 @@ export async function onRequest({request,env}){
  }
  const canWrite=kind==='task'||kind==='correspondence'?access.edit:access.manage;
  if(!canWrite)return response({error:'Permission denied'},403);
+ if(kind==='resource'&&body.folder_action!==undefined){
+  if(m!=='PATCH')return response({error:'Method not allowed'},405);
+  const rows=await rowsFor(id,'resource');if(rows.length>=500)return response({error:'Too many documents to safely change this folder.'},409);
+  let plan;try{plan=planDocumentFolder(rows,body.source,body.destination,body.folder_action)}catch(err){return response({error:err.message},400)}
+  const changed=[];const scoped=row=>({id:'eq.'+row.id,tracker_id:'eq.'+id,kind:'eq.resource',updated_at:'eq.'+row.updated_at});
+  try{
+   for(const item of plan.updates){const saved=(await db(TABLE,scoped(item.row),'PATCH',{title:item.title,data:item.data,updated_at:new Date().toISOString()}))[0];if(!saved)throw Error('Folder changed');changed.push({old:item.row,saved});}
+   for(const row of plan.remove){const deleted=await db(TABLE,scoped(row),'DELETE');if(!deleted.length)throw Error('Folder changed');}
+  }catch{
+   let restored=true;for(const {old,saved} of changed.reverse()){try{const back=await db(TABLE,scoped(saved),'PATCH',{title:old.title,data:old.data,updated_at:new Date().toISOString()});if(!back.length)restored=false;}catch{restored=false}}
+   return response({error:restored?'Folder changed or could not be saved. Refresh and retry.':'Some folder paths changed. Refresh to review them before retrying. No files were deleted.'},409);
+  }
+  return response({ok:true,updated:plan.updates.length,removed:plan.remove.length});
+ }
  const rowId=body.id,filter={id:'eq.'+rowId,tracker_id:'eq.'+id,kind:'eq.'+kind};
- if(m==='DELETE'){if(!uuid(rowId))return response({error:'Invalid record'},400);if(kind==='archive')return response({error:'Archives are immutable'},400);const removed=await db(TABLE,filter,'DELETE');if(kind==='resource'){await removeFile(id,removed[0]?.data?.file);for(const v of removed[0]?.data?.versions||[])await removeFile(id,v)}return response({ok:true})}
+ if(m==='DELETE'){if(!uuid(rowId))return response({error:'Invalid record'},400);if(kind==='archive')return response({error:'Archives are immutable'},400);if(kind==='resource'){const prior=(await db(TABLE,{...filter,limit:1}))[0];if(!prior)return response({error:'Document not found'},404);if(prior.data?.is_folder)return response({error:'Use the folder menu to delete folders.'},400);if(body.expected_updated_at&&body.expected_updated_at!==prior.updated_at)return response({error:'Document changed. Refresh and try again.'},409);filter.updated_at='eq.'+prior.updated_at;}const removed=await db(TABLE,filter,'DELETE');if(kind==='resource'&&!removed.length)return response({error:'Document changed or not found'},409);if(kind==='resource'){await removeFile(id,removed[0]?.data?.file);for(const v of removed[0]?.data?.versions||[])await removeFile(id,v)}return response({ok:true})}
  if(!['POST','PATCH'].includes(m))return response({error:'Method not allowed'},405);
  let existing=null;
  if(['task','meeting','competition_prep'].includes(kind)&&m==='PATCH'){
