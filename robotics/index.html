@@ -1,5 +1,49 @@
 <!doctype html>
 <html lang="en"><head>
+<style id="r-task-timeline-fill-20261215">
+@layer rTaskTimelineFill {
+@media(min-width:761px){
+/* Fill the desktop workspace without stretching actual task rows. */
+html body.dw-robotics #r-app .r-content>main.r-main.r-page[data-page=tasks][data-task-view=timeline]{
+ box-sizing:border-box!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;
+ height:max(560px,calc(100dvh - 20px))!important;min-height:0!important;max-height:none!important;padding-bottom:24px!important;
+}
+html body.dw-robotics #r-app main[data-page=tasks][data-task-view=timeline]>:is(.r-task-hero,.r-task-toolbar,.r-task-status){flex:0 0 auto!important}
+html body.dw-robotics #r-app main[data-page=tasks][data-task-view=timeline]>.r-task-board[data-view=timeline]{
+ display:flex!important;flex-direction:column!important;flex:1 1 0!important;min-height:240px!important;min-width:0!important;max-height:none!important;margin:0!important;padding:0!important;
+}
+html body.dw-robotics #r-app main[data-page=tasks] .r-gantt-workspace:not(.r-gantt-expanded){
+ flex:1 1 0!important;min-height:0!important;min-width:0!important;align-items:stretch!important;grid-template-rows:minmax(0,1fr)!important;
+}
+html body.dw-robotics #r-app main[data-page=tasks] .r-gantt-workspace>.r-gantt-card{
+ box-sizing:border-box!important;display:flex!important;flex-direction:column!important;min-height:0!important;min-width:0!important;
+}
+html body.dw-robotics #r-app main[data-page=tasks] .r-gantt-card>:not(.r-gantt-scroll){flex:0 0 auto!important}
+html body.dw-robotics #r-app main[data-page=tasks] .r-gantt-workspace:not(.r-gantt-expanded) .r-gantt-scroll{
+ flex:1 1 0!important;min-height:0!important;max-height:none!important;overflow:auto!important;border-radius:0 0 13px 13px!important;
+}
+html body.dw-robotics #r-app main[data-page=tasks] .r-gantt-workspace .r-gantt-grid{
+ display:flex!important;flex-direction:column!important;min-height:100%!important;
+}
+html body.dw-robotics #r-app main[data-page=tasks] .r-gantt-grid>.r-gantt-header{flex:0 0 auto!important}
+html body.dw-robotics #r-app main[data-page=tasks] .r-gantt-grid>.r-gantt-body{display:flex!important;flex-direction:column!important;flex:1 0 auto!important}
+html body.dw-robotics #r-app main[data-page=tasks] .r-gantt-body>.r-gantt-row{flex:0 0 auto!important}
+/* Continue the date grid below the last real row; today's marker extends through it. */
+html body.dw-robotics #r-app main[data-page=tasks] .r-gantt-body::after{
+ content:"";display:block;flex:1 0 0;min-height:0;margin-left:var(--gantt-label);border-left:1px solid var(--rp-line);pointer-events:none;
+ background-image:linear-gradient(to right,color-mix(in srgb,var(--rp-line) 75%,transparent) 1px,transparent 1px),linear-gradient(to right,transparent 71.4286%,color-mix(in srgb,var(--rp-soft) 45%,transparent) 71.4286%);
+ background-size:var(--gantt-week) 100%,var(--gantt-week) 100%;background-position:left top;
+}
+html body.dw-robotics #r-app main[data-page=tasks] .r-gantt-grid:is([data-range="7"],[data-range="14"]) .r-gantt-body::after{
+ background-image:linear-gradient(to right,var(--rp-line) 1px,transparent 1px),linear-gradient(to right,color-mix(in srgb,var(--rp-line) 30%,transparent) 1px,transparent 1px);
+ background-size:var(--gantt-week) 100%,var(--gantt-day) 100%;
+}
+html body.dw-robotics #r-app main[data-page=tasks] .r-gantt-workspace:not(.r-gantt-expanded)>.r-gantt-details:not([hidden]){min-height:0!important;max-height:100%!important;overflow:auto!important}
+html body.dw-robotics #r-app main[data-page=tasks] .r-gantt-details[hidden]{display:none!important}
+}
+}
+</style>
+
 <style id="r-task-compact-controls-20261215">
 @layer rTaskCompactControls {
 html body.dw-robotics #r-app main[data-page=tasks] .r-task-toolbar{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;flex-wrap:wrap!important;min-width:0!important;margin:0!important;position:relative;z-index:12}
