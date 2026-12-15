@@ -189,12 +189,6 @@
       shortcut.style.setProperty('order',getComputedStyle(social).order,'important');
       social.before(shortcut);
     }
-    // Anchor Cash Flow to the real desktop nav immediately ahead of Analytics.
-    // This fixes older flex ordering and avoids proxy links or duplicate buttons.
-    const cashflow=sidebarNav.querySelector(':scope > #nav-cashflow');
-    const analytics=sidebarNav.querySelector(':scope > #nav-analytics');
-    if(cashflow&&analytics&&cashflow.nextElementSibling!==analytics)
-      sidebarNav.insertBefore(cashflow,analytics);
     // Every direct navigation surface, including independently implemented
     // Social/More controls, gets the exact same icon box and text metrics.
     const entries=[
