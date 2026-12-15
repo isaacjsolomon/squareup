@@ -966,7 +966,7 @@ function renderOverview(main){
  overviewGreeting(main);homeHero(main);const s=stats();
  if(!team){const budget=homeSection('budget','View all',createTeam);budget.classList.add('r-budget-focus');budget.append(e('div','—','r-hero-metric'),e('small',t('remaining')));main.append(budget,homeTeamRail());return}
  const top=e('div',undefined,'r-reference-metrics r-wide-metrics'),use=e('button',undefined,'r-card r-wide-metric r-wide-use'),copy=e('div',undefined,'r-wide-metric-copy');use.type='button';copy.append(e('small',t('Budget Used')),e('strong',s.budget>0?Math.round(s.spent/s.budget*100)+'%':'—','r-value'));use.append(budgetRing(s),copy);use.onclick=()=>go('budgets');
- top.append(wideMetric('remaining',money(s.remaining),'budgets','remaining'),wideMetric('Funding received',money(s.funding),'budgets','budget'),wideMetric('spent',money(s.spent),'purchases','spent'));main.append(top);main.append(overviewActionCenter());
+ top.append(wideMetric('remaining',money(s.remaining),'budgets','remaining'),wideMetric('Funding received',money(s.funding),'budgets','budget'),wideMetric('spent',money(s.spent),'purchases','spent'));main.append(top);
  const grid=e('div',undefined,'r-wide-home-grid r-compact-overview-grid'),events=wideSection(upcomingCard(),'events'),season=seasonChart(s),recent=wideSection(homeRecent(),'overview');events.classList.add('r-wide-upcoming');recent.classList.add('r-wide-recent');grid.append(events,season,recent);main.append(grid);
 }
 let sponsorTab='summary',sponsorScope=[],sponsorSnapshot=null,sponsorTicket=0,sponsorPending=false,sponsorError='';
@@ -1841,8 +1841,35 @@ async function loadSchedule(){
  catch(err){if(ticket!==scheduleRequest||team?.id!==id||session?.user?.id!==who)return;scheduleError=err.message;}
  if((page==='overview'||(page==='events'&&eventsSection!=='competitions'))&&!dialog?.open)render();
 }
+function competitionCountdownStart(r){
+ const raw=new Date(r.starts_at),options=r.robotics_options||{};if(!Number.isFinite(+raw))return NaN;
+ // Imported all-day FTC dates are stored as UTC dates, not confirmed start times.
+ if(options.all_day&&options.ftc_key)return +new Date(raw.getUTCFullYear(),raw.getUTCMonth(),raw.getUTCDate());
+ if(options.all_day)return +new Date(raw.getFullYear(),raw.getMonth(),raw.getDate());
+ return +raw;
+}
+function competitionCountdownParts(start,now=Date.now()){
+ const total=Math.max(0,Math.ceil((start-now)/1000));return [Math.floor(total/86400),Math.floor(total%86400/3600),Math.floor(total%3600/60),total%60];
+}
+function upcomingCompetitionCountdown(rows){
+ const card=e('section',undefined,'r-overview-comp-countdown');card.setAttribute('aria-label',t('Next competition'));
+ const candidates=rows.filter(r=>!eventType(r)&&(r.robotics_options?.ftc_key||r.robotics_options?.category==='competition')&&Number.isFinite(competitionCountdownStart(r))).sort((a,b)=>competitionCountdownStart(a)-competitionCountdownStart(b));
+ const current=()=>candidates.find(r=>Date.parse(r.ends_at)>=Date.now());
+ let selected=current(),digits=[],timer=null,stateLabel=null,units=null;
+ function draw(){
+  card.replaceChildren();digits=[];stateLabel=null;units=null;
+  if(!selected){const message=e('div',undefined,'r-overview-comp-empty');message.append(e('strong',t('Next competition')),e('small',t('No upcoming competition scheduled.')));card.append(message,b('View competitions',()=>{eventsSection='competitions';competitionScope='my';go('events')}));return}
+  const options=selected.robotics_options||{},identity=e('div',undefined,'r-overview-comp-identity'),symbol=e('span',undefined,'r-overview-comp-icon'),copy=e('div',undefined,'r-overview-comp-copy');symbol.append(icon('events'));copy.append(e('small',t('Next competition')),e('h3',selected.title),e('p',[scheduleDate(selected),selected.location].filter(Boolean).join(' · ')));identity.append(symbol,copy);
+  units=e('div',undefined,'r-overview-comp-units');units.setAttribute('role','timer');units.setAttribute('aria-live','off');
+  for(const [index,label] of ['Days','Hours','Min','Sec'].entries()){const unit=e('div',undefined,'r-overview-comp-unit'),value=e('strong','00');digits[index]=value;unit.append(value,e('small',t(label)));units.append(unit)}
+  const footer=e('div',undefined,'r-overview-comp-footer');stateLabel=e('small',options.all_day?t('Until event date · local midnight'):t('Until scheduled start'));footer.append(stateLabel,b('View event',()=>scheduleDetails(selected,false),true));card.append(identity,units,footer);
+ }
+ function tick(){const next=current();if(next!==selected){selected=next;draw()}if(!selected)return;const start=competitionCountdownStart(selected),now=Date.now(),started=now>=start;units.hidden=started;stateLabel.textContent=started?t(selected.robotics_options?.all_day?'Competition day / in progress':'Competition in progress'):t(selected.robotics_options?.all_day?'Until event date · local midnight':'Until scheduled start');if(!started){const parts=competitionCountdownParts(start,now);for(let i=0;i<parts.length;i++){const value=String(parts[i]).padStart(2,'0');if(digits[i].textContent!==value)digits[i].textContent=value}}}
+ draw();tick();if(candidates.length){timer=setInterval(()=>{if(!card.isConnected){clearInterval(timer);return}tick()},1000)}return card;
+}
 function upcomingCard(){
  const c=homeSection('Upcoming Events','View all',()=>{eventsSection='team';go('events')}),upcoming=(scheduleTeam===team?.id?scheduleRows:[]).filter(r=>Date.parse(r.ends_at)>=Date.now()).sort((a,b)=>Date.parse(a.starts_at)-Date.parse(b.starts_at)),events=[...upcoming.filter(r=>r.robotics_options?.ftc_key),...upcoming.filter(r=>!r.robotics_options?.ftc_key).slice(0,3)].sort((a,b)=>Date.parse(a.starts_at)-Date.parse(b.starts_at));
+ if(scheduleTeam===team?.id&&scheduleLoaded&&!scheduleError)c.append(upcomingCompetitionCountdown(upcoming));
  if(!events.length){const empty=e('div',undefined,'r-wide-empty-event');const symbol=e('span',undefined,'r-wide-empty-icon');symbol.append(icon('events'));empty.append(symbol,e('p',scheduleError?t('Unable to load events'):t('No upcoming events')));if(add())empty.append(b('Create Event',()=>scheduleForm(false)));c.append(empty);return c}
  for(const r of events){const n=scheduleRow(r,!!eventType(r)),d=new Date(r.starts_at),art=n.querySelector('.r-schedule-art'),copy=n.querySelector(':scope > div');if(copy){const details=[...copy.querySelectorAll('small')].slice(1);const labels=details.map(x=>x.textContent).filter(x=>x!=='FIRST FTC · Added to dashboard');details.forEach(x=>x.remove());if(labels.length)copy.append(e('small',labels.join(' · '),'r-overview-event-meta'))}art.replaceChildren(e('small',new Intl.DateTimeFormat(loc(),{month:'short',...(r.robotics_options?.ftc_key&&r.robotics_options?.all_day?{timeZone:'UTC'}:{})}).format(d)),e('strong',String(r.robotics_options?.ftc_key&&r.robotics_options?.all_day?d.getUTCDate():d.getDate())));art.classList.add('r-wide-date-tile');c.append(n)}return c
 }
