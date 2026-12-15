@@ -31,7 +31,7 @@ export function cleanOperation(kind,raw,memberIds,deptNames){
  case 'campaign':return {notes:desc,goal:number(d.goal),raised:number(d.raised),due:day(d.due),status:choice(d.status,['active','completed','paused'],'active'),url:https(d.url)};
  case 'correspondence':return {notes:desc,organization:text(d.organization,160),assignee,status:choice(d.status,['open','waiting','closed'],'open'),due:day(d.due),category:choice(d.category,['sponsor','supplier','outreach','other'],'other')};
  case 'announcement':return {notes:desc,department,pinned:d.pinned===true,publish_at:iso(d.publish_at)};
- case 'resource':return {notes:desc,url:https(d.url),category:choice(d.category,['sponsorship','finance','engineering','receipts','outreach','policies','other'],'other'),folder:text(d.folder,80),department};
+ case 'resource':return {notes:desc,url:https(d.url),category:choice(d.category,['sponsorship','finance','engineering','receipts','outreach','policies','other'],'other'),folder:text(d.folder,80),department,...(d.is_folder===true?{is_folder:true}:{})};
  default:throw Error('Unsupported record');
  }
 }
@@ -197,7 +197,8 @@ export async function onRequest({request,env}){
  }
  let priorFile=null,newFile=null,priorVersions=[];
  if(kind==='resource'){
-  if(m==='PATCH'){if(!uuid(rowId))return response({error:'Invalid record'},400);const prior=(await db(TABLE,{...filter,limit:1}))[0];if(!prior)return response({error:'Record not found'},404);if(body.expected_updated_at&&body.expected_updated_at!==prior.updated_at)return response({error:'Resource changed. Refresh and try again.'},409);filter.updated_at='eq.'+prior.updated_at;priorFile=prior.data?.file||null;priorVersions=(prior.data?.versions||[]).filter(v=>validResourcePath(id,v.path))}
+  if(m==='PATCH'){if(!uuid(rowId))return response({error:'Invalid record'},400);const prior=(await db(TABLE,{...filter,limit:1}))[0];if(!prior)return response({error:'Record not found'},404);if(body.expected_updated_at&&body.expected_updated_at!==prior.updated_at)return response({error:'Resource changed. Refresh and try again.'},409);filter.updated_at='eq.'+prior.updated_at;if(!!prior.data?.is_folder!==!!data.is_folder)return response({error:'Cannot change a file into a folder or vice versa'},400);if(data.is_folder&&(prior.data.folder!==data.folder||prior.title!==title))return response({error:'Folder renaming is not supported yet'},400);priorFile=prior.data?.file||null;priorVersions=(prior.data?.versions||[]).filter(v=>validResourcePath(id,v.path))}
+  if(data.is_folder){const parts=data.folder.split('/');if(!data.folder||parts.some(p=>!p.trim()||p!==p.trim()||p==='.'||p==='..'||/[\x00-\x1f]/.test(p))||parts.at(-1)!==title||body.attachment||data.url)return response({error:'Invalid folder details'},400);if(m==='POST'){const priorRows=await rowsFor(id,'resource');if(priorRows.some(r=>String(r.data?.folder||'').toLowerCase()===data.folder.toLowerCase()||String(r.data?.folder||'').toLowerCase().startsWith(data.folder.toLowerCase()+'/')))return response({error:'Folder already exists'},409);}}
   if(body.attachment){
    let file;try{file=decodeResourceFile(body.attachment)}catch(err){return response({error:err.message},400)}
    const path=id+'/'+crypto.randomUUID();
@@ -205,7 +206,7 @@ export async function onRequest({request,env}){
    if(!uploaded.ok)return response({error:'File upload failed. Please retry.'},502);
    newFile={path,name:file.name,size:file.bytes.length,uploaded_at:new Date().toISOString()};data.file=newFile;
   }else if(!body.remove_file&&validResourcePath(id,priorFile?.path))data.file=priorFile;
-  if(!data.url&&!data.file)return response({error:'Enter an HTTPS resource link or upload a file'},400);
+  if(!data.is_folder&&!data.url&&!data.file)return response({error:'Enter an HTTPS resource link or upload a file'},400);
   data.versions=[...(newFile&&priorFile?[{...priorFile,uploaded_at:priorFile.uploaded_at||null}]:[]),...priorVersions].slice(0,10);
  }
  if(kind==='campaign'&&!(data.goal>0))return response({error:'Enter a positive fundraising goal'},400);
