@@ -259,7 +259,7 @@
  const settleVisual=document.createElement('div');settleVisual.className='dw-selected-settle-visual';settleVisual.setAttribute('aria-hidden','true');settleVisual.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3"/></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3"/></svg><span>→</span><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>';
  settleCard.append(settleHead,smartSlot,settleVisual,settleCTA);
  lower.append(activityCard,settleCard);
- root.append(intro,statGrid,chart,lower);
+ root.classList.add('dw-overview-without-cashflow');root.append(intro,statGrid,lower);
  toolbar.after(root);
 
  // UI_RELEASE: doweo-template-overview-20261128-v1-regular-home
@@ -491,33 +491,6 @@
  // Keep a real sidebar notifications destination, like the approved mockup.
  const nav=document.querySelector('.sidebar .squareup-nav');
  const analytics=document.getElementById('nav-analytics');
- // Existing destinations can now live in the My Wallet flyout rather than the
- // direct sidebar. Search the whole document to avoid cloning Cash Flow.
- if(nav&&analytics){
-   let cashFlow=document.getElementById('nav-cashflow');
-   if(!cashFlow){
-     cashFlow=document.createElement('button');
-     cashFlow.type='button';cashFlow.id='nav-cashflow';cashFlow.className='sq-nav-link';
-     cashFlow.setAttribute('aria-label','Open Cash Flow');
-     cashFlow.innerHTML='<span class="sq-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m6 15 4-4 3 2 5-7"/><path d="M16 6h2v2"/></svg></span><span class="sq-nav-label">Cash Flow</span>';
-     cashFlow.addEventListener('click',()=>{
-       document.getElementById('nav-home')?.click();
-       window.squareUpOpenFinanceHub?.('finance');
-       nav.querySelectorAll('.sq-nav-link').forEach(button=>{
-         button.classList.remove('active');button.removeAttribute('aria-current');
-       });
-       cashFlow.classList.add('active');cashFlow.setAttribute('aria-current','page');
-     });
-   }
-   // Keep Cash Flow beside Analytics only when both are direct sidebar links.
-   // When the destinations are in My Wallet, do not reorder or duplicate them.
-   if(!cashFlow.isConnected){
-     if(analytics.closest('#dw-my-wallet-flyout'))analytics.after(cashFlow);
-     else analytics.before(cashFlow);
-   }else if(cashFlow.parentElement===nav&&analytics.parentElement===nav&&cashFlow.nextElementSibling!==analytics){
-     analytics.before(cashFlow);
-   }
- }
  if(nav&&analytics){
   let button=document.getElementById('dw-ref-nav-notifications');
   if(!button){
