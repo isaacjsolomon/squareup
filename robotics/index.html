@@ -1,5 +1,36 @@
 <!doctype html>
 <html lang="en"><head>
+<style id="r-header-tools-parity-20261215">
+@layer rHeaderToolsParity {
+html body.dw-robotics #r-app .r-top :is(.r-header-search,.r-reel-notifications,.r-account-tool){box-sizing:border-box!important;display:grid!important;place-items:center!important;flex:0 0 42px!important;width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;max-width:42px!important;max-height:42px!important;position:relative!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;color:var(--rp-muted,var(--rp-ink))!important;box-shadow:none!important;cursor:pointer}
+html body.dw-robotics #r-app .r-top :is(.r-header-search,.r-reel-notifications)>svg{display:block!important;width:23px!important;height:23px!important;min-width:23px!important;max-width:23px!important;flex:none!important;margin:0!important;stroke-width:1.8!important;color:currentColor!important}
+html body.dw-robotics #r-app .r-top :is(.r-header-search,.r-reel-notifications,.r-account-tool):hover{background:var(--rp-hover,var(--rp-soft))!important;color:var(--rp-ink)!important}
+html body.dw-robotics #r-app .r-top :is(.r-header-search,.r-reel-notifications,.r-account-tool):focus-visible{outline:2px solid var(--rp-link)!important;outline-offset:2px!important}
+html body.dw-robotics #r-app .r-top .r-account-tool{border:1px solid var(--rp-line)!important;background:var(--rp-soft)!important;padding:3px!important;overflow:hidden!important;color:var(--rp-ink)!important}
+html body.dw-robotics #r-app .r-top .r-account-tool>.r-person-avatar{display:grid!important;place-items:center!important;box-sizing:border-box!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;margin:0!important;border:0!important;border-radius:50%!important;overflow:hidden!important;font-size:15px!important}
+html body.dw-robotics #r-app .r-top .r-account-tool img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important}
+html body.dw-robotics #r-app .r-top .r-reel-notifications>.r-notification-badge{position:absolute!important;inset:1px 0 auto auto!important;min-width:14px!important;height:14px!important;font-size:9px!important;line-height:14px!important;padding:0 3px!important;pointer-events:none!important}
+html body.dw-robotics #r-app .r-top .r-reel-notifications>.r-notification-badge[hidden]{display:none!important}
+@media(min-width:901px){
+html body.dw-robotics #r-app .r-top>.r-top-tools{gap:6px!important;align-items:center!important;flex-shrink:0!important}
+html body.dw-robotics #r-app .r-content:has(>main[data-page=overview])>.r-top{min-height:54px!important}
+}
+@media(min-width:761px) and (max-width:900px){
+html body.dw-robotics #r-app .r-top :is(.r-header-search,.r-reel-notifications){display:none!important}
+}
+@media(max-width:760px){
+html body.dw-robotics #r-app .r-app-shell .r-content>.r-top{grid-template-columns:minmax(0,1fr) 36px 36px 40px!important;column-gap:5px!important}
+html body.dw-robotics #r-app .r-top .r-header-search{grid-column:2!important;grid-row:1!important}
+html body.dw-robotics #r-app .r-top .r-reel-notifications{grid-column:3!important;grid-row:1!important}
+html body.dw-robotics #r-app .r-top :is(.r-header-search,.r-reel-notifications){width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;max-width:36px!important;max-height:36px!important}
+html body.dw-robotics #r-app .r-top .r-account-tool{grid-column:4!important;grid-row:1!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;max-width:40px!important;max-height:40px!important}
+html body.dw-robotics #r-app .r-top :is(.r-header-search,.r-reel-notifications)>svg{width:21px!important;height:21px!important;min-width:21px!important;max-width:21px!important}
+}
+html body.dw-robotics dialog.r-workspace-search-dialog .r-create-menu{max-height:min(45dvh,340px);overflow:auto}
+html body.dw-robotics dialog.r-workspace-search-dialog .r-create-action>strong{flex:1;text-align:start}
+}
+</style>
+
 <style id="r-timeline-clarity-20261215">
 @layer rTimelineClarity {
 @media(min-width:761px){
@@ -1044,7 +1075,7 @@ body.dw-robotics:has(.r-app-shell) :focus-visible{outline-color:var(--rp-link)!i
 }
 @media(max-width:760px){body.dw-robotics #r-app .r-parity-add{display:none!important;}body.dw-robotics #r-app .r-page .r-greeting-title{font-size:22px!important;}body.dw-robotics #r-app .r-page .r-wide-hero{min-height:0!important;padding:6px 0!important;}body.dw-robotics #r-app .r-page .r-wide-hero h1{font-size:23px!important;}}
 }
-</style><link rel="stylesheet" href="/doweo-editorial-cleanup.css?v=20261208-visible-v3"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f5f2eb"><meta name="description" content="DoWeo Robotics: shared team finance, budgets and purchases."><title>DoWeo Robotics</title><link rel="icon" href="/robotics/brand.svg?v=2"><link rel="manifest" href="/robotics/manifest.webmanifest"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="/robotics/theme.css?v=6"><link rel="stylesheet" href="/robotics/app.css?v=70-event-calendar-repair"><link id="r-dark-theme-stylesheet" rel="stylesheet" href="/robotics/dark-theme.css?v=63-sponsor-drag" media="not all"><script defer src="/doweo-i18n.js"></script><script defer src="/doweo-translations.js"></script><script defer src="/doweo-backdrop-catalog.js?v=20261124-60-presets-v2"></script><script defer src="/robotics/locales.js?v=35-account-your-teams"></script><script type="module" src="/robotics/app.js?v=20261215-timeline-clarity"></script><style id="r-minimal-startup-v1">
+</style><link rel="stylesheet" href="/doweo-editorial-cleanup.css?v=20261208-visible-v3"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f5f2eb"><meta name="description" content="DoWeo Robotics: shared team finance, budgets and purchases."><title>DoWeo Robotics</title><link rel="icon" href="/robotics/brand.svg?v=2"><link rel="manifest" href="/robotics/manifest.webmanifest"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="/robotics/theme.css?v=6"><link rel="stylesheet" href="/robotics/app.css?v=70-event-calendar-repair"><link id="r-dark-theme-stylesheet" rel="stylesheet" href="/robotics/dark-theme.css?v=63-sponsor-drag" media="not all"><script defer src="/doweo-i18n.js"></script><script defer src="/doweo-translations.js"></script><script defer src="/doweo-backdrop-catalog.js?v=20261124-60-presets-v2"></script><script defer src="/robotics/locales.js?v=35-account-your-teams"></script><script type="module" src="/robotics/app.js?v=20261215-header-tools"></script><style id="r-minimal-startup-v1">
 html body.dw-robotics #r-loading.r-loading-startup:not([hidden]){position:fixed!important;inset:0!important;display:grid!important;place-items:center!important;background:#0A1B2E!important;z-index:2147483647!important;pointer-events:auto!important;}
 html body.dw-robotics #r-loading.r-loading-startup .r-loading-content{display:flex!important;align-items:center!important;flex-direction:column!important;gap:24px!important;background:transparent!important;box-shadow:none!important;padding:0!important;border:0!important;}
 html body.dw-robotics #r-loading.r-loading-startup img{width:88px!important;height:88px!important;object-fit:contain!important;animation:none!important;}
