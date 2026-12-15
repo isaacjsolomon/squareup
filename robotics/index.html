@@ -1,5 +1,68 @@
 <!doctype html>
 <html lang="en"><head>
+<style id="r-competition-dashboard-20261215">
+@layer rCompetitionDashboard {
+html body.dw-robotics #r-app main[data-page=events] .r-competition-workspace{background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;padding:0!important;min-width:0!important}
+html body.dw-robotics #r-app .r-competition-workspace>.r-event-workspace-head{margin:0 0 14px!important;align-items:center!important}
+html body.dw-robotics #r-app .r-competition-split{display:grid!important;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr)!important;align-items:stretch!important;gap:14px!important;min-width:0!important}
+html body.dw-robotics #r-app .r-competition-split.r-competition-single{grid-template-columns:minmax(0,1fr)!important}
+html body.dw-robotics #r-app .r-competition-panel{box-sizing:border-box!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;min-width:0!important;gap:12px!important;padding:18px!important;background:var(--rp-panel)!important;border:1px solid var(--rp-line)!important;border-radius:14px!important;color:var(--rp-ink)!important}
+html body.dw-robotics #r-app .r-competition-panel-head{display:grid!important;gap:4px!important}
+html body.dw-robotics #r-app .r-competition-panel-title{display:flex!important;align-items:center!important;gap:8px!important}
+html body.dw-robotics #r-app .r-competition-panel-title>svg{width:20px!important;height:20px!important;color:var(--rp-link)!important;flex:none!important}
+html body.dw-robotics #r-app .r-competition-panel-title>h3{margin:0!important;font-size:17px!important;font-weight:650!important;color:var(--rp-ink)!important}
+html body.dw-robotics #r-app .r-competition-panel-head>small{color:var(--rp-muted)!important;font-size:12px!important}
+html body.dw-robotics #r-app .r-competition-panel>.r-ftc-filters{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:7px!important;min-width:0!important}
+html body.dw-robotics #r-app .r-competition-panel>.r-ftc-filters>input{flex:1 1 0!important;width:0!important;min-width:0!important;max-width:none!important;min-height:38px!important;height:38px!important;padding:7px 10px!important;background:var(--rp-soft)!important;color:var(--rp-ink)!important;border:1px solid var(--rp-line)!important;border-radius:8px!important;font-size:13px!important}
+html body.dw-robotics #r-app .r-competition-filter{position:relative!important;flex:none!important;z-index:15!important}
+html body.dw-robotics #r-app .r-competition-filter>summary{display:flex!important;align-items:center!important;gap:6px!important;list-style:none!important;cursor:pointer!important;min-height:38px!important;height:38px!important;padding:7px 10px!important;white-space:nowrap!important;border:1px solid var(--rp-line)!important;border-radius:8px!important;background:var(--rp-soft)!important;color:var(--rp-ink)!important;font-size:12px!important;box-shadow:none!important}
+html body.dw-robotics #r-app .r-competition-filter>summary::-webkit-details-marker{display:none!important}
+html body.dw-robotics #r-app .r-competition-filter>summary>svg{width:16px!important;height:16px!important}
+html body.dw-robotics #r-app .r-competition-filter-count{display:inline-grid;place-items:center;min-width:17px;height:17px;border-radius:9px;background:var(--rp-panel);font-size:11px}
+html body.dw-robotics #r-app .r-competition-filter-count[hidden]{display:none!important}
+html body.dw-robotics #r-app .r-competition-filter-body{display:grid!important;position:absolute!important;inset:calc(100% + 6px) 0 auto auto!important;z-index:25!important;gap:9px!important;width:min(250px,calc(100vw - 42px))!important;box-sizing:border-box!important;padding:12px!important;background:var(--rp-panel)!important;color:var(--rp-ink)!important;border:1px solid var(--rp-line)!important;border-radius:10px!important;box-shadow:0 12px 28px #0003!important}
+html body.dw-robotics #r-app .r-competition-filter:not([open])>.r-competition-filter-body{display:none!important}
+html body.dw-robotics #r-app .r-competition-filter-body>label{display:grid!important;gap:4px!important;font-size:12px!important;color:var(--rp-muted)!important}
+html body.dw-robotics #r-app .r-competition-filter-body select{min-width:0!important;max-width:100%!important;width:100%!important;height:36px!important;min-height:36px!important;background:var(--rp-soft)!important;color:var(--rp-ink)!important;border:1px solid var(--rp-line)!important;border-radius:7px!important}
+html body.dw-robotics #r-app .r-competition-filter-footer{display:flex!important;justify-content:space-between!important;gap:8px!important;border-top:1px solid var(--rp-line);padding-top:8px}
+html body.dw-robotics #r-app .r-competition-panel>.r-ftc-status{font-size:12px!important;color:var(--rp-muted)!important;margin:0!important}
+html body.dw-robotics #r-app .r-competition-panel>.r-ftc-list{display:grid!important;align-content:start!important;grid-auto-rows:max-content!important;gap:7px!important;min-width:0!important;min-height:0!important;max-height:clamp(250px,45dvh,560px)!important;overflow:auto!important;overscroll-behavior:contain!important;padding:1px 3px 1px 1px!important;scrollbar-width:thin!important}
+html body.dw-robotics #r-app .r-competition-panel .r-ftc-event-row{background:var(--rp-soft)!important;background-image:none!important;color:var(--rp-ink)!important;border:1px solid var(--rp-line)!important;border-radius:9px!important;min-height:70px!important;padding:10px!important;gap:10px!important;box-shadow:none!important}
+html body.dw-robotics #r-app .r-competition-panel .r-ftc-event-row:hover{background:var(--rp-hover,var(--rp-soft))!important;border-color:var(--rp-link)!important}
+html body.dw-robotics #r-app .r-competition-panel .r-ftc-event-row strong{color:var(--rp-ink)!important;font-size:14px!important;line-height:1.35!important}
+html body.dw-robotics #r-app .r-competition-panel .r-ftc-event-row small{color:var(--rp-muted)!important;font-size:11px!important;line-height:1.35!important}
+html body.dw-robotics #r-app .r-competition-panel .r-ftc-event-date{background:var(--rp-panel)!important;color:var(--rp-ink)!important;flex:0 0 42px!important;width:42px!important;min-width:42px!important;border-radius:7px!important}
+html body.dw-robotics #r-app .r-competition-panel .r-ftc-event-date>strong{font-size:19px!important}
+html body.dw-robotics #r-app .r-competition-panel .r-ftc-roster-link{font-size:11px!important;color:var(--rp-link)!important;white-space:nowrap!important}
+html body.dw-robotics #r-app .r-competition-panel[data-competition-scope=my] .r-ftc-roster-link{font-size:0!important}
+html body.dw-robotics #r-app .r-competition-panel[data-competition-scope=my] .r-ftc-roster-link::after{content:"›";font-size:20px!important}
+html body.dw-robotics #r-app .r-competition-next{display:grid!important;gap:6px!important;padding:14px!important;background:var(--rp-soft)!important;border:1px solid var(--rp-line)!important;border-radius:10px!important}
+html body.dw-robotics #r-app .r-competition-next>small{font-size:12px!important;color:var(--rp-muted)!important;font-weight:550!important}
+html body.dw-robotics #r-app .r-competition-next>.r-competition-countdown{font-size:28px!important;line-height:1.15!important;letter-spacing:-.7px!important;color:var(--rp-link)!important;font-weight:750!important}
+html body.dw-robotics #r-app .r-competition-next>h4{margin:0!important;font-size:15px!important;color:var(--rp-ink)!important}
+html body.dw-robotics #r-app .r-competition-next>p{font-size:12px!important;line-height:1.45!important;margin:0!important;color:var(--rp-muted)!important}
+html body.dw-robotics #r-app .r-competition-next>.r-button{margin-top:4px!important;min-height:34px!important;font-size:12px!important;border-radius:7px!important}
+html body.dw-robotics #r-app .r-competition-schedule-label{font-size:13px!important;margin:1px 0 0!important;color:var(--rp-ink)!important}
+html body.dw-robotics #r-app .r-competition-panel>.r-actions{margin:0!important;gap:6px!important;justify-content:space-between!important}
+html body.dw-robotics #r-app .r-competition-panel>.r-actions:empty{display:none!important}
+html body.dw-robotics #r-app .r-competition-empty{display:grid;gap:4px;padding:18px 8px;text-align:center;color:var(--rp-muted)}
+html body.dw-robotics #r-app .r-competition-empty>strong{font-size:13px;color:var(--rp-ink)}
+html body.dw-robotics #r-app .r-competition-mobile-scope{display:none!important}
+@media(max-width:1000px){
+html body.dw-robotics #r-app .r-competition-split{grid-template-columns:minmax(0,1fr)!important}
+html body.dw-robotics #r-app .r-competition-mobile-scope{display:flex!important}
+html body.dw-robotics #r-app .r-competition-split[data-scope=world]>.r-competition-panel[data-competition-scope=my],html body.dw-robotics #r-app .r-competition-split[data-scope=my]>.r-competition-panel[data-competition-scope=world]{display:none!important}
+html body.dw-robotics #r-app .r-competition-panel>.r-ftc-list{max-height:none!important;overflow:visible!important}
+}
+@media(max-width:760px){
+html body.dw-robotics #r-app .r-competition-panel{padding:12px!important;gap:10px!important}
+html body.dw-robotics #r-app .r-competition-workspace>.r-event-workspace-head{gap:9px!important}
+html body.dw-robotics #r-app .r-competition-panel .r-mobile-ftc-card{background:var(--rp-soft)!important;border-color:var(--rp-line)!important}
+html body.dw-robotics #r-app .r-competition-panel .r-mobile-ftc-card .r-ftc-event-row{background:transparent!important;border:0!important;padding:0!important}
+}
+}
+</style>
+
 <style id="r-task-timeline-fill-20261215">
 @layer rTaskTimelineFill {
 @media(min-width:761px){
@@ -1186,7 +1249,7 @@ body.dw-robotics:has(.r-app-shell) :focus-visible{outline-color:var(--rp-link)!i
 }
 @media(max-width:760px){body.dw-robotics #r-app .r-parity-add{display:none!important;}body.dw-robotics #r-app .r-page .r-greeting-title{font-size:22px!important;}body.dw-robotics #r-app .r-page .r-wide-hero{min-height:0!important;padding:6px 0!important;}body.dw-robotics #r-app .r-page .r-wide-hero h1{font-size:23px!important;}}
 }
-</style><link rel="stylesheet" href="/doweo-editorial-cleanup.css?v=20261208-visible-v3"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f5f2eb"><meta name="description" content="DoWeo Robotics: shared team finance, budgets and purchases."><title>DoWeo Robotics</title><link rel="icon" href="/robotics/brand.svg?v=2"><link rel="manifest" href="/robotics/manifest.webmanifest"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="/robotics/theme.css?v=6"><link rel="stylesheet" href="/robotics/app.css?v=70-event-calendar-repair"><link id="r-dark-theme-stylesheet" rel="stylesheet" href="/robotics/dark-theme.css?v=63-sponsor-drag" media="not all"><script defer src="/doweo-i18n.js"></script><script defer src="/doweo-translations.js"></script><script defer src="/doweo-backdrop-catalog.js?v=20261124-60-presets-v2"></script><script defer src="/robotics/locales.js?v=35-account-your-teams"></script><script type="module" src="/robotics/app.js?v=20261215-compact-tasks"></script><style id="r-minimal-startup-v1">
+</style><link rel="stylesheet" href="/doweo-editorial-cleanup.css?v=20261208-visible-v3"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f5f2eb"><meta name="description" content="DoWeo Robotics: shared team finance, budgets and purchases."><title>DoWeo Robotics</title><link rel="icon" href="/robotics/brand.svg?v=2"><link rel="manifest" href="/robotics/manifest.webmanifest"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="/robotics/theme.css?v=6"><link rel="stylesheet" href="/robotics/app.css?v=70-event-calendar-repair"><link id="r-dark-theme-stylesheet" rel="stylesheet" href="/robotics/dark-theme.css?v=63-sponsor-drag" media="not all"><script defer src="/doweo-i18n.js"></script><script defer src="/doweo-translations.js"></script><script defer src="/doweo-backdrop-catalog.js?v=20261124-60-presets-v2"></script><script defer src="/robotics/locales.js?v=35-account-your-teams"></script><script type="module" src="/robotics/app.js?v=20261215-competition-dashboard"></script><style id="r-minimal-startup-v1">
 html body.dw-robotics #r-loading.r-loading-startup:not([hidden]){position:fixed!important;inset:0!important;display:grid!important;place-items:center!important;background:#0A1B2E!important;z-index:2147483647!important;pointer-events:auto!important;}
 html body.dw-robotics #r-loading.r-loading-startup .r-loading-content{display:flex!important;align-items:center!important;flex-direction:column!important;gap:24px!important;background:transparent!important;box-shadow:none!important;padding:0!important;border:0!important;}
 html body.dw-robotics #r-loading.r-loading-startup img{width:88px!important;height:88px!important;object-fit:contain!important;animation:none!important;}
