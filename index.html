@@ -1,6 +1,94 @@
 <!DOCTYPE html>
 <html lang="en" class="sq-auth-loading">
 <head>
+<style id="dw-cashflow-formatting-20261215">
+@layer dwCashFlowFormatting {
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content:has(>.dw-cash-header){
+ --cf-surface:var(--am-panel,var(--personal-panel,var(--mc-panel,#102b40)));
+ --cf-raised:var(--am-card,var(--personal-raised,var(--mc-raised,#173750)));
+ --cf-edge:var(--am-border,var(--personal-line,var(--mc-line,#355e72)));
+ --cf-ink:var(--am-text,var(--personal-ink,var(--mc-ink,#f3f8fc)));
+ --cf-muted:var(--am-muted,var(--personal-muted,var(--mc-muted,#abc6d7)));
+ --cf-income:#74e5b7;--cf-expense:#9bc5ff;--cf-loss:#ff9eab;
+}
+html.dw-personal-light body:not(.dw-robotics) #sq-nextgen #sq-ng-content,html body:is(.dw-personal-light,[data-personal-theme=light]):not(.dw-robotics) #sq-nextgen #sq-ng-content{--cf-income:#13764f;--cf-expense:#245d9c;--cf-loss:#b32d4a}
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content [hidden]{display:none!important}
+@media(min-width:901px){
+html body.sq-finance-open:not(.dw-robotics) #sq-nextgen#sq-nextgen[data-section="finance"]:has(>.sq-ng-shell>#sq-ng-content>.dw-cash-header){padding:18px 0 0!important;top:0!important;bottom:0!important;min-height:0!important;overflow:hidden!important}
+html body.sq-finance-open:not(.dw-robotics) #sq-nextgen#sq-nextgen[data-section="finance"]:has(>.sq-ng-shell>#sq-ng-content>.dw-cash-header)>.sq-ng-shell{padding:10px clamp(18px,2.5vw,36px) 28px!important;height:100%!important;max-height:100%!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;scrollbar-gutter:stable}
+html body.sq-finance-open:not(.dw-robotics) #sq-nextgen#sq-nextgen[data-section="finance"] #sq-ng-content>.dw-cash-header{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;min-height:0!important;height:auto!important;padding:0 0 12px!important;margin:0!important}
+html body.sq-finance-open:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-cash-header h2{font-size:clamp(25px,2.1vw,32px)!important;line-height:1.16!important;color:var(--cf-ink)!important;-webkit-text-fill-color:currentColor!important;margin:0 0 5px!important}
+html body.sq-finance-open:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-cash-header p{font-size:12px!important;line-height:1.4!important;color:var(--cf-muted)!important;-webkit-text-fill-color:currentColor!important;margin:0!important}
+html body.sq-finance-open:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-cash-header-actions{gap:9px!important}
+html body.sq-finance-open:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-cash-header-actions .sq-analytics-filter{font-size:0!important;gap:0!important}
+html body.sq-finance-open:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-cash-header-actions :is(#dw-cash-range,#sq-ng-open-transaction){font-size:13px!important;min-height:38px!important;height:38px!important;padding:7px 12px!important;border-radius:8px!important}
+html body.sq-finance-open:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-cash-header-actions #dw-cash-range{background:var(--cf-raised)!important;border:1px solid var(--cf-edge)!important;color:var(--cf-ink)!important;-webkit-text-fill-color:currentColor!important;color-scheme:inherit!important}
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-flow-toolbar{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;flex-wrap:wrap!important;border-bottom:1px solid var(--cf-edge)!important;margin:0 0 15px!important;padding:0 0 0!important}
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-flow-toolbar>.dw-flow-tabs{display:flex!important;align-items:center!important;gap:5px!important;max-width:none!important;width:auto!important;background:transparent!important;border:0!important;border-radius:0!important;padding:0!important;margin:0!important}
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-flow-toolbar .dw-flow-tabs>button{position:relative!important;min-height:40px!important;padding:8px 17px 11px!important;font-size:13px!important;line-height:1.3!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:var(--cf-muted)!important;-webkit-text-fill-color:currentColor!important}
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-flow-toolbar .dw-flow-tabs>button[aria-pressed=true]{background:transparent!important;box-shadow:inset 0 -2px var(--cf-income)!important;color:var(--cf-ink)!important;font-weight:700!important}
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-flow-recap-toggle{min-height:32px!important;padding:5px 9px!important;font-size:12px!important;background:transparent!important;color:var(--cf-ink)!important;border:1px solid var(--cf-edge)!important;border-radius:7px!important;box-shadow:none!important;white-space:nowrap!important;margin:0 0 5px!important}
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-flow-recap-toggle[aria-expanded=true]{background:var(--cf-raised)!important}
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-cash-kpis{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important;margin:0 0 14px!important}
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-cash-kpis .analytics-stat{box-sizing:border-box!important;min-height:100px!important;height:auto!important;max-height:none!important;padding:13px 15px!important;gap:4px!important;border:1px solid var(--cf-edge)!important;background:var(--cf-surface)!important;background-image:none!important;box-shadow:none!important;border-radius:11px!important}
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-cash-kpis .sq-stat-label{display:flex!important;align-items:center!important;gap:7px!important;font-size:12px!important;color:var(--cf-muted)!important;margin:0!important}
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-cash-kpis .sq-stat-icon{width:26px!important;height:26px!important;flex:0 0 26px!important;border-radius:7px!important;background:var(--cf-raised)!important;color:var(--cf-muted)!important;font-size:15px!important}
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-cash-kpis .analytics-stat>strong{font-size:clamp(24px,2.3vw,33px)!important;font-weight:700!important;line-height:1.12!important;color:var(--cf-ink)!important;-webkit-text-fill-color:currentColor!important;font-variant-numeric:tabular-nums!important;margin:2px 0!important}
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-cash-kpis .dw-flow-income :is(.sq-stat-icon,strong){color:var(--cf-income)!important;-webkit-text-fill-color:currentColor!important}
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-cash-kpis .dw-flow-expense :is(.sq-stat-icon,strong){color:var(--cf-expense)!important;-webkit-text-fill-color:currentColor!important}
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-cash-kpis[data-net-sign=positive] .dw-flow-net>strong{color:var(--cf-income)!important}
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-cash-kpis[data-net-sign=negative] .dw-flow-net>strong{color:var(--cf-loss)!important}
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-cash-kpis :is(small,.dw-flow-jump){font-size:11px!important;color:var(--cf-muted)!important;margin:0!important;padding:0!important;min-height:0!important;line-height:1.35!important}
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-cash-charts{display:grid!important;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)!important;align-items:stretch!important;gap:12px!important;margin:0 0 12px!important}
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content :is(.dw-cash-charts>.dw-cash-panel,.dw-cash-activity,.dw-flow-options){min-height:0!important;height:auto!important;max-height:none!important;padding:15px!important;margin:0!important;background:var(--cf-surface)!important;background-image:none!important;border:1px solid var(--cf-edge)!important;border-radius:12px!important;box-shadow:none!important;color:var(--cf-ink)!important}
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-flow-options{margin:0 0 12px!important}
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-cash-panel .sq-analytics-panel-heading{margin:0 0 11px!important;gap:8px!important}
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-cash-panel h3{font-size:16px!important;line-height:1.3!important;color:var(--cf-ink)!important}
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-cash-key{font-size:11px!important;margin:4px 0 0!important}
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-flow-plot{display:grid!important;grid-template-columns:max-content minmax(0,1fr)!important;align-items:start!important;gap:7px!important;min-width:0!important}
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-flow-axis{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;height:146px;font-size:10px;color:var(--cf-muted);font-variant-numeric:tabular-nums;padding:0 0 0 2px;box-sizing:border-box}
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-cash-chart-scroll{height:auto!important;min-height:0!important;padding:0 0 3px!important;margin:0!important}
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-cash-chart-months{height:166px!important;min-height:166px!important;max-height:166px!important;gap:6px!important;grid-template-columns:repeat(var(--dw-cash-columns),minmax(30px,1fr))!important;width:max(100%,calc(var(--dw-cash-columns)*35px))!important}
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-cash-month{height:166px!important;min-height:0!important}
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-cash-bars{height:146px!important;min-height:146px!important;max-height:146px!important;background:repeating-linear-gradient(to top,var(--cf-edge) 0,var(--cf-edge) 1px,transparent 1px,transparent 36.25px)!important;border-bottom:1px solid var(--cf-edge)!important;gap:4px!important}
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-cash-month .sq-month-label{margin:5px 0 0!important;font-size:11px!important;color:var(--cf-muted)!important}
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-cash-person-chart{display:flex!important;align-items:center!important;gap:12px!important;min-height:0!important;height:auto!important;flex-wrap:wrap!important}
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-cash-donut{width:132px!important;height:132px!important;flex:0 0 132px!important;margin:0 auto!important}
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-cash-donut .sq-person-donut-hole{width:65%!important;height:65%!important;background:var(--cf-surface)!important}
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-cash-donut .sq-person-donut-hole strong{font-size:15px!important;color:var(--cf-ink)!important}
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-cash-donut .sq-person-donut-hole span{font-size:10px!important;color:var(--cf-muted)!important}
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-cash-legend{display:grid!important;gap:6px!important;min-width:120px!important;flex:1 1 140px!important;max-height:180px!important;overflow:auto!important}
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-cash-person-row{gap:7px!important;padding:0!important}
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-cash-person-row>div{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:2px 6px!important;font-size:11px!important;flex:1!important;min-width:0!important}
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-cash-person-row>div>small{grid-column:1/-1!important;font-size:10px!important}
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-cash-footnote{background:transparent!important;border:0!important;padding:3px 0!important;margin:8px 0 0!important;color:var(--cf-muted)!important;font-size:11px!important;box-shadow:none!important}
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-cash-activity .dw-flow-list-total{font-size:31px!important;line-height:1.1!important}
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content[data-flow-view=income] .dw-flow-list-total,html body:not(.dw-robotics) #sq-nextgen #sq-ng-content[data-flow-view=income] .sq-recent-amount{color:var(--cf-income)!important;-webkit-text-fill-color:currentColor!important}
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content[data-flow-view=expense] .dw-flow-list-total,html body:not(.dw-robotics) #sq-nextgen #sq-ng-content[data-flow-view=expense] .sq-recent-amount{color:var(--cf-expense)!important;-webkit-text-fill-color:currentColor!important}
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-cash-recent-row{min-height:48px!important;padding:9px 5px!important;gap:8px!important;border-bottom:1px solid var(--cf-edge)!important}
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-cash-recent-row>button[data-delete]{min-height:28px!important;padding:4px 8px!important;font-size:11px!important;border-radius:6px!important;box-shadow:none!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home#dw-ref-home>.dw-ref-chart{height:160px!important;min-height:160px!important;max-height:160px!important;box-sizing:border-box!important;align-self:start!important;justify-content:flex-start!important;padding:14px 17px!important;gap:7px!important;margin:0!important;overflow:hidden!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home#dw-ref-home>.dw-ref-chart>.dw-ref-card-heading{flex:0 0 auto!important;min-height:0!important;height:auto!important;margin:0!important;padding:0!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home#dw-ref-home>.dw-ref-chart>.dw-ref-chart-body{display:grid!important;grid-template-rows:auto auto auto!important;align-content:start!important;justify-content:stretch!important;align-items:start!important;flex:0 0 auto!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;gap:8px!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home#dw-ref-home>.dw-ref-chart .dw-ref-cash-compact{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;align-items:start!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home#dw-ref-home>.dw-ref-chart .dw-ref-cash-cell{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto!important;gap:4px!important;align-content:start!important;align-items:start!important;padding:0!important;margin:0!important;min-height:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home#dw-ref-home>.dw-ref-chart .dw-ref-cash-cell>small{font-size:11px!important;line-height:1.3!important;margin:0!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home#dw-ref-home>.dw-ref-chart .dw-ref-cash-cell>strong{font-size:clamp(17px,1.8vw,25px)!important;line-height:1.13!important;margin:0!important;font-weight:700!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home#dw-ref-home>.dw-ref-chart .dw-ref-cash-period{font-size:11px!important;margin:0!important;line-height:1.25!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home#dw-ref-home>.dw-ref-chart .dw-ref-cash-ratio{height:4px!important;min-height:4px!important;margin:1px 0 0!important}
+html.dw-reel-preview body:not(.dw-robotics) #tracker-dashboard #dw-ref-home#dw-ref-home>#dw-ref-trackers{box-sizing:border-box!important;height:160px!important;min-height:160px!important;max-height:160px!important;padding:12px 15px!important;margin:0!important;overflow:hidden!important;align-self:start!important;gap:5px!important}
+html.dw-reel-preview body:not(.dw-robotics) #tracker-dashboard #dw-ref-home#dw-ref-home>#dw-ref-trackers .dw-ref-trackers-head{margin:0 0 3px!important;flex:0 0 auto!important}
+html.dw-reel-preview body:not(.dw-robotics) #tracker-dashboard #dw-ref-home#dw-ref-home>#dw-ref-trackers .dw-ref-trackers-rail{max-height:112px!important;gap:5px!important;padding:2px 4px 2px 0!important}
+html.dw-reel-preview body:not(.dw-robotics) #tracker-dashboard #dw-ref-home#dw-ref-home>#dw-ref-trackers button.dw-ref-tracker-tile{min-height:54px!important;height:auto!important;padding:6px 9px!important;gap:8px!important;border-radius:8px!important}
+html.dw-reel-preview body:not(.dw-robotics) #tracker-dashboard #dw-ref-home#dw-ref-home>#dw-ref-trackers .dw-ref-tracker-copy{gap:2px!important}
+html.dw-reel-preview body:not(.dw-robotics) #tracker-dashboard #dw-ref-home#dw-ref-home>#dw-ref-trackers .dw-ref-tracker-copy strong{font-size:12px!important}
+html.dw-reel-preview body:not(.dw-robotics) #tracker-dashboard #dw-ref-home#dw-ref-home>#dw-ref-trackers .dw-ref-tracker-copy small{font-size:10px!important}
+}
+@media(min-width:901px) and (max-width:1150px){
+html body:not(.dw-robotics) #sq-nextgen #sq-ng-content .dw-cash-charts{grid-template-columns:minmax(0,1fr)!important}
+}
+}
+</style>
 <style id="dw-cashflow-organized-20261215">
 @layer dwCashFlowOrganized {
 html body #sq-nextgen #sq-ng-content .dw-flow-tabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:4px;margin:0 0 14px;border:1px solid var(--reel-line,var(--mc-line,#355e72));border-radius:12px;background:var(--reel-panel,var(--mc-panel,#102b40));max-width:440px}
@@ -16023,7 +16111,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 </script>
 <script defer src="/doweo-polls-dashboard.js?v=20261122-backdrop-colors-v1"></script>
-<script defer src="/doweo-cashflow-analytics.js?v=20261215-cashflow-tabs"></script>
+<script defer src="/doweo-cashflow-analytics.js?v=20261215-cashflow-format-v2"></script>
 <!-- Workspace controller embedded at the end of the document to keep its version in sync with popup styles. -->
 <link rel="stylesheet" href="/doweo-desktop-standalone.css?v=20261124-creation-popups-v8">
 <link rel="stylesheet" href="/doweo-polls-dashboard.css?v=20261122-backdrop-colors-v1">
