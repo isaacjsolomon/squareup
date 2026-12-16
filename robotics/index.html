@@ -1,5 +1,31 @@
 <!doctype html>
 <html lang="en"><head>
+<style id="r-finance-spacing-20261216">
+@layer rFinanceSpacing {
+html body.dw-robotics #r-app .r-content>main.r-main.r-page.r-finance-page{
+ --finance-gap:16px;
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:var(--finance-gap)!important;
+}
+html body.dw-robotics #r-app .r-content>main.r-main.r-page.r-finance-page>*{
+ margin-block:0!important;min-width:0;box-sizing:border-box;flex-shrink:0;
+}
+html body.dw-robotics #r-app .r-content>main.r-main.r-page.r-finance-page>:is(.r-finance-pair,.r-finance-overview,.r-reference-finance-metrics,.r-dues-metrics,.r-budget-sections){
+ gap:var(--finance-gap)!important;align-items:stretch!important;
+}
+html body.dw-robotics #r-app .r-content>main.r-main.r-page.r-finance-page>:is(.r-finance-pair,.r-finance-overview,.r-reference-finance-metrics,.r-dues-metrics,.r-budget-sections)>*{
+ margin:0!important;min-width:0;
+}
+html body.dw-robotics #r-app .r-content>main.r-main.r-page.r-finance-page>.r-finance-subnav{
+ margin:0!important;gap:8px!important;
+}
+html body.dw-robotics #r-app .r-content>main.r-main.r-page.r-finance-page .r-finance-inventory[open]>summary{margin-bottom:var(--finance-gap)!important}
+html body.dw-robotics #r-app .r-content>main.r-main.r-page.r-finance-page .r-finance-inventory>.r-home-section{margin:0!important}
+@media(max-width:760px){
+ html body.dw-robotics #r-app .r-content>main.r-main.r-page.r-finance-page{--finance-gap:12px}
+}
+}
+</style>
+
 <style id="r-finance-organized-20261216">
 @layer rFinanceOrganized {
 html body.dw-robotics #r-app main .r-finance-primary-tabs{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px!important;padding:5px!important;min-width:0}
