@@ -624,8 +624,8 @@ if (
 
   const parts = params.path || [];
   console.log('SquareUp API route debug:', {
-  path: new URL(request.url).pathname,
-  parts,
+  path: parts[0]==='join'?'/api/join/[redacted]':new URL(request.url).pathname,
+  parts: parts[0]==='join'?['join','[redacted]']:parts,
   method: request.method
 });
   const method = request.method;
@@ -1056,33 +1056,54 @@ await db('squareup_push_subscriptions', {
       return json({ ok: true });
     }
 
-    // JOIN TRACKER
-    if (parts[0] === 'join' && parts[1] && method === 'POST') {
-      const t = (await db('trackers', {
-        filters: { invite_token: 'eq.' + parts[1] }
-      }))[0];
-
-      if (!t)
-        return fail(
-          'This invite link is no longer valid.',
-          404
-        );
-
-      await db('tracker_members', {
-        method: 'POST',
-        body: {
-          tracker_id: t.id,
-          user_id: me.id,
-          email: me.email,
-          name: me.name,
-          role: 'member'
-        },
-        select: '*'
-      }).catch(async e => {
-        if (!String(e).includes('duplicate')) throw e;
-      });
-
-      return json({ id: t.id, name: t.name });
+    // JOIN TRACKER — authenticated invitation onboarding, including optional department choice.
+    if (parts[0] === 'join' && parts[1] && parts.length === 2 && ['GET','POST'].includes(method)) {
+      const token=parts[1];
+      if(!/^[a-f0-9]{36}$/i.test(token))return fail('This invite link is no longer valid.',404);
+      const t=(await db('trackers',{select:'id,name,owner_id',filters:{invite_token:'eq.'+token},limit:1}))[0];
+      if(!t)return fail('This invite link is no longer valid.',404);
+      const robotics=/^(FTC|FRC|FLL) #[0-9]{1,7} · .+ · [0-9]{4}–[0-9]{2}$/.test(t.name||'');
+      const deptFilters={tracker_id:'eq.'+t.id,kind:'eq.department'};
+      const listDepartments=()=>db('doweo_robotics_records',{select:'id,title,funding_meta',filters:deptFilters,order:'title.asc'});
+      const assigned=r=>Array.isArray(r.funding_meta?.member_ids)&&r.funding_meta.member_ids.some(x=>String(x).toLowerCase()===String(me.id).toLowerCase());
+      if(method==='GET'){
+        if(!robotics)return fail('This is not a robotics team invitation.',400);
+        const departments=await listDepartments();
+        // A valid invitation and an authenticated account are required; never expose
+        // budgets, other members, or private department metadata in this response.
+        const options=departments.some(assigned)?[]:departments.map(r=>({id:r.id,title:r.title,icon:r.funding_meta?.department_icon||'more'}));
+        return Response.json({id:t.id,name:t.name,departments:options},{headers:{'Cache-Control':'no-store, private'}});
+      }
+      const selected=body.department_id;
+      let department=null;
+      if(selected!==undefined&&selected!==null&&selected!==''){
+        if(!robotics||typeof selected!=='string'||!uuid.test(selected))return fail('Choose a valid team department.',400);
+        const departments=await listDepartments();
+        department=departments.find(r=>r.id===selected);
+        if(!department)return fail('This department is no longer available.',404);
+        if(departments.some(r=>r.id!==selected&&assigned(r)))return fail('You already belong to a department. Ask a team administrator to change it.',409);
+      }
+      await db('tracker_members',{
+        method:'POST',body:{tracker_id:t.id,user_id:me.id,email:me.email,name:me.name,role:'member'},select:'*'
+      }).catch(e=>{if(!String(e).includes('duplicate'))throw e});
+      if(department&&!assigned(department)){
+        // Compare-and-swap the metadata so simultaneous joins do not erase assignments.
+        // Only append the authenticated user's ID; no arbitrary membership or role edits.
+        let saved=false;
+        for(let attempt=0;attempt<4;attempt++){
+          const rows=await listDepartments(),current=rows.find(r=>r.id===selected);
+          if(!current)return fail('This department is no longer available. Choose another.',409);
+          if(assigned(current)){saved=true;break}
+          if(rows.some(assigned))return fail('You already belong to a department. Ask a team administrator to change it.',409);
+          const old=current.funding_meta,meta=old&&typeof old==='object'&&!Array.isArray(old)?old:{};
+          const ids=Array.isArray(meta.member_ids)?meta.member_ids:[];
+          if(ids.length>=150)return fail('This department is full. Choose another or contact your team.',409);
+          const updated=await db('doweo_robotics_records',{method:'PATCH',select:'id',filters:{...deptFilters,id:'eq.'+selected,funding_meta:old==null?'is.null':'eq.'+JSON.stringify(old)},body:{funding_meta:{...meta,member_ids:[...ids,me.id]}}});
+          if(updated.length){saved=true;break}
+        }
+        if(!saved)return fail('Department changed while joining. Please try again.',409);
+      }
+      return json({id:t.id,name:t.name,...(department?{department:{id:department.id,title:department.title}}:{})});
     }
 
     // PROFILE
