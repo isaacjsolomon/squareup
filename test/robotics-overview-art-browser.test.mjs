@@ -104,6 +104,24 @@ test('Robotics overview renders selected artwork across the content column and r
    await page.reload({waitUntil:'domcontentloaded'});await page.locator(card).first().waitFor();
    await page.waitForFunction(()=>getComputedStyle(document.querySelector('.r-content')).backgroundImage.includes('url('));
    assert.match((await read()).image,/url\(/,'Home photo also extends beyond the greeting');
+   if(!desktop){
+    await page.waitForFunction(()=>document.querySelector('.r-top .dw-home-band-art')?.style.backgroundImage.includes('url('));
+    const readBand=()=>page.evaluate(()=>{
+     const header=document.querySelector('.r-top'),greeting=document.querySelector('.r-overview-greeting');
+     const parts=[header.querySelector('.dw-home-band-art'),greeting.querySelector('.dw-home-band-art'),document.querySelector('.dw-home-band-safe .dw-home-band-art')].map(el=>{const s=getComputedStyle(el);return {image:s.backgroundImage,top:parseFloat(s.top),width:parseFloat(s.width),height:parseFloat(s.height)}});
+     return {parts,headerWidth:header.getBoundingClientRect().width,theme:document.querySelector('meta[name="theme-color"]').content,status:document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')?.content};
+    });
+    const band=await readBand();
+    assert.equal(band.status,'black-translucent','standalone status bar allows artwork underneath');
+    assert.equal(band.theme,'#23465E','Safari toolbar uses matching fallback color');
+    assert.ok(band.parts.every(p=>p.image===band.parts[0].image&&p.width===band.parts[0].width&&p.height===band.parts[0].height),'status bar, header and greeting share one image canvas');
+    assert.ok(Math.abs(band.parts[0].width-band.headerWidth)<=1,'art covers the full header width');
+    assert.equal(band.parts[0].top,0,'art starts at the top of the header');
+    await page.evaluate(()=>window.scrollTo(0,200));await page.waitForFunction(()=>window.scrollY>0);
+    await page.evaluate(()=>window.dispatchEvent(new Event('resize')));await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+    assert.deepEqual((await readBand()).parts,band.parts,'scrolling and repainting do not move the shared image origin');
+    await page.evaluate(()=>window.scrollTo(0,0));
+   }
    await page.evaluate(()=>{location.hash='settings'});await page.locator('main[data-page=settings]').waitFor();
    assert.equal(await page.locator('.dw-robotics-overview-canvas').count(),0,'overview art does not leak to other pages');
    await ctx.close();
