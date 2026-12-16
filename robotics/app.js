@@ -1131,7 +1131,7 @@ function moveSponsor(r,status){
 }
 function sponsorForm(existing=null,stage='pledged',initialIds=null,initialType='sponsor',reopen=false){
  if(!team)return;
- const {d,f}=modal(existing?'Edit sponsorship':stage==='potential'?'Add prospect':'Add sponsorship'),meta=fundMeta(existing||{});d.classList.add('r-sponsor-edit-dialog','r-sponsor-organized','r-polished-dialog');d.insertBefore(e('p',t('Track funding, sponsor details and team assignments.'),'r-dialog-subtitle'),f);
+ const {d,f}=modal(existing?'Edit sponsorship':stage==='potential'?'Add prospect':'Add sponsorship'),meta=fundMeta(existing||{});d.classList.add('r-sponsor-edit-dialog','r-sponsor-organized','r-polished-dialog','r-sponsor-sidebar-editor');d.insertBefore(e('p',t('Track funding, sponsor details and team assignments.'),'r-dialog-subtitle'),f);
  if(existing&&sponsorTab==='kanban'&&editableSponsor(existing)&&stages.some(([key])=>key===existing.status)){
   const items=sponsorBoardItems(currentSponsorRows(),existing.status),index=items.findIndex(x=>x.id===existing.id);
   if(index>=0&&items.length>1){const order=e('div',undefined,'r-sponsor-order-actions r-wide');order.append(e('small',t('Board position')+' · '+(index+1)+' / '+items.length));for(const [label,delta] of [['Move up',-1],['Move down',1]]){const n=b(label,()=>{d.close();void reorderSponsor(existing,items,index+delta)});n.disabled=index+delta<0||index+delta>=items.length;order.append(n)}f.append(order)}
@@ -1198,8 +1198,69 @@ function sponsorForm(existing=null,stage='pledged',initialIds=null,initialType='
  subtitle.textContent=t(existing?'Update funding, contacts and next steps.':'Add funding details and manage your sponsor relationship.');
  copy.append(heading,subtitle);const close=b('Close',()=>d.close());close.className='r-button r-sponsor-header-close';close.textContent='×';close.setAttribute('aria-label',t('Close'));header.append(copy,close);d.insertBefore(header,f);
  const actions=f.querySelector(':scope > .r-actions'),save=actions.querySelector('button[type=submit]'),cancel=actions.querySelector('button[type=button]');save.textContent=t(reopen?'Reopen sponsorship':existing?'Save changes':'Add sponsorship');cancel.textContent=t('Cancel');cancel.className='r-button r-sponsor-cancel';actions.replaceChildren(cancel,save);
- if(existing&&existing.status!=='rejected'){const closeAction=b('Close sponsorship',()=>{status.value='rejected';paintClosure();closureSection.box.scrollIntoView({block:'nearest'});closeReason.focus()});closeAction.classList.add('r-sponsor-close-action');actions.prepend(closeAction);}
+ if(existing&&existing.status!=='rejected'){const closeAction=b('Close sponsorship',()=>{status.value='rejected';paintClosure();showEditorSection('funding');closureSection.box.scrollIntoView({block:'nearest'});closeReason.focus()});closeAction.classList.add('r-sponsor-close-action');actions.prepend(closeAction);}
  if(existing){const remove=b('Delete sponsorship',()=>{if(confirm(t('Delete')+'?')){d.close();task(async()=>{await api(sponsorPath(existing),'DELETE');await refreshSponsorships()})}});remove.classList.add('r-sponsor-delete');actions.prepend(remove);}
+ // Keep one form and its original save path: changing sections never resets fields.
+ const assetsSection=section('Logo & assets','Manage the sponsor logo used throughout your workspace.'),notesSection=section('Notes','Keep internal context and important details in one place.'),benefitsSection=section('Sponsor benefits','Create linked tasks for promised sponsor benefits.');
+ const logoUpload=identitySection.fields.querySelector('.r-logo-upload');if(logoUpload)assetsSection.fields.append(logoUpload);
+ identitySection.fields.append(type.closest('label'));fundingSection.fields.append(relationship.closest('label'));
+ notesSection.fields.append(notes.closest('label'));
+ benefitsSection.fields.append(benefitBox);benefitBox.open=true;
+ touchBox.open=false;touchBox.classList.add('r-sponsor-touch-history');
+ const orderActions=f.querySelector(':scope > .r-sponsor-order-actions');if(orderActions)fundingSection.fields.append(orderActions);
+ const editor=e('div',undefined,'r-sponsor-editor-body'),rail=e('nav',undefined,'r-sponsor-editor-rail'),content=e('div',undefined,'r-sponsor-editor-content');
+ rail.setAttribute('aria-label','Sponsor editor sections');const entries=[
+ ['basic','Basic info','more',[identitySection.box]],
+ ['contacts','Contacts','teams',[contactSection.box]],
+ ['funding','Sponsorship','sponsors',[fundingSection.box,closureSection.box]],
+ ['followups','Follow-ups','events',[followSection.box,benefitsSection.box]],
+ ['assets','Logo & assets','resources',[assetsSection.box]],
+ ['notes','Notes','tasks',[notesSection.box]]
+ ];
+ const panels=new Map(),buttons=new Map();let currentSection='basic';
+ for(const [key,label,glyph,sections] of entries){const p=e('div',undefined,'r-sponsor-editor-pane'),n=b(label,()=>showEditorSection(key));p.id='r-sponsor-pane-'+key;p.dataset.section=key;p.append(...sections);n.classList.add('r-sponsor-editor-nav');n.prepend(icon(glyph));n.setAttribute('aria-controls',p.id);buttons.set(key,n);panels.set(key,p);rail.append(n);content.append(p)}
+ const prev=b('← Previous',()=>moveEditor(-1)),next=b('Next →',()=>moveEditor(1));prev.classList.add('r-sponsor-editor-prev');next.classList.add('r-sponsor-editor-next');actions.prepend(prev);actions.insertBefore(next,save);
+ function showEditorSection(key){if(!panels.has(key))return;currentSection=key;for(const [k,p] of panels)p.hidden=k!==key;for(const [k,n] of buttons){n.setAttribute('aria-current',k===key?'page':'false');n.setAttribute('aria-pressed',String(k===key));}const i=entries.findIndex(x=>x[0]===key);prev.disabled=i===0;next.hidden=i===entries.length-1;content.scrollTop=0;}
+ function moveEditor(delta){const i=entries.findIndex(x=>x[0]===currentSection);const target=entries[i+delta];if(target)showEditorSection(target[0]);}
+ editor.append(rail,content);f.insertBefore(editor,actions);
+ // Make native validation reveal the first invalid control even on a different section.
+ let invalidQueued=false;f.addEventListener('invalid',ev=>{const p=ev.target.closest('.r-sponsor-editor-pane');if(!p||invalidQueued)return;invalidQueued=true;showEditorSection(p.dataset.section);if(ev.target.closest('details'))ev.target.closest('details').open=true;queueMicrotask(()=>{invalidQueued=false;ev.target.focus()});},true);
+ const sponsorIdentity=e('div',undefined,'r-sponsor-editor-identity'),avatar=sponsorLogo(existing||{},true),nameLine=e('strong',undefined,'r-sponsor-editor-name'),statusLine=e('span',undefined,'r-sponsor-editor-status');
+ const updateHeader=()=>{nameLine.textContent=vendor.value.trim()||title.value.trim()||(existing?'Sponsor':'New sponsor');statusLine.textContent=t(sponsorStatuses.find(x=>x[0]===status.value)?.[1]||status.value||'Draft');statusLine.dataset.state=status.value;};
+ sponsorIdentity.append(avatar,nameLine);copy.prepend(sponsorIdentity);header.insertBefore(statusLine,close);
+ for(const n of [vendor,title,status])n.addEventListener(n===status?'change':'input',updateHeader);updateHeader();
+ if(!document.getElementById('r-sponsor-sidebar-editor-css')){const css=e('style');css.id='r-sponsor-sidebar-editor-css';css.textContent=`
+html body.dw-robotics dialog.r-sponsor-organized.r-sponsor-sidebar-editor{width:min(1080px,calc(100vw - 36px))!important;max-width:calc(100vw - 36px)!important;max-height:calc(100dvh - 36px)!important;box-sizing:border-box!important;padding:0!important;overflow:auto!important}
+html body.dw-robotics dialog.r-sponsor-sidebar-editor .r-sponsor-organized-header{align-items:center!important;padding:18px 24px!important;gap:14px!important}
+html body.dw-robotics dialog.r-sponsor-sidebar-editor .r-sponsor-organized-header>div{flex:1;min-width:0}
+html body.dw-robotics dialog.r-sponsor-sidebar-editor .r-sponsor-editor-identity{display:flex;gap:10px;align-items:center;margin-bottom:8px;min-width:0}
+html body.dw-robotics dialog.r-sponsor-sidebar-editor .r-sponsor-editor-identity img{width:36px!important;height:36px!important;object-fit:contain}
+html body.dw-robotics dialog.r-sponsor-sidebar-editor .r-sponsor-editor-name{font-size:20px;color:var(--so-ink);overflow-wrap:anywhere}
+html body.dw-robotics dialog.r-sponsor-sidebar-editor .r-sponsor-organized-header h2{font-size:15px!important;font-weight:600!important;color:var(--so-muted)!important}
+html body.dw-robotics dialog.r-sponsor-sidebar-editor .r-sponsor-editor-status{font-size:12px;color:var(--so-accent);padding:6px 11px;border:1px solid var(--so-line);border-radius:999px;white-space:nowrap}
+html body.dw-robotics dialog.r-sponsor-organized.r-sponsor-sidebar-editor>.r-form{padding:0!important;gap:0!important}
+html body.dw-robotics dialog.r-sponsor-sidebar-editor .r-sponsor-editor-body{display:grid;grid-template-columns:205px minmax(0,1fr);min-height:420px;min-width:0}
+html body.dw-robotics dialog.r-sponsor-sidebar-editor .r-sponsor-editor-rail{display:flex;flex-direction:column;gap:5px;padding:18px 12px;background:var(--so-bg);border-inline-end:1px solid var(--so-line);min-width:0}
+html body.dw-robotics dialog.r-sponsor-sidebar-editor .r-sponsor-editor-rail .r-sponsor-editor-nav{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;width:100%!important;min-height:44px!important;text-align:start!important;padding:10px 12px!important;background:transparent!important;border:1px solid transparent!important;border-radius:8px!important;color:var(--so-ink)!important;font-size:14px!important;box-shadow:none!important}
+html body.dw-robotics dialog.r-sponsor-sidebar-editor .r-sponsor-editor-rail .r-sponsor-editor-nav svg{width:19px;height:19px;flex:none}
+html body.dw-robotics dialog.r-sponsor-sidebar-editor .r-sponsor-editor-rail .r-sponsor-editor-nav[aria-pressed=true]{background:color-mix(in srgb,var(--so-accent) 14%,var(--so-bg))!important;color:var(--so-accent)!important;border-color:color-mix(in srgb,var(--so-accent) 45%,var(--so-line))!important}
+html body.dw-robotics dialog.r-sponsor-sidebar-editor .r-sponsor-editor-content{padding:24px 30px;min-width:0;max-height: min(60dvh,640px);overflow:auto;overscroll-behavior:contain}
+html body.dw-robotics dialog.r-sponsor-sidebar-editor .r-sponsor-editor-pane{display:grid;gap:18px;min-width:0}
+html body.dw-robotics dialog.r-sponsor-sidebar-editor .r-sponsor-editor-pane[hidden]{display:none!important}
+html body.dw-robotics dialog.r-sponsor-sidebar-editor .r-sponsor-section{border:0!important;border-radius:0!important;background:transparent!important;padding:0!important;gap:18px!important}
+html body.dw-robotics dialog.r-sponsor-sidebar-editor .r-sponsor-section-head{padding-bottom:14px;border-bottom:1px solid var(--so-line)}
+html body.dw-robotics dialog.r-sponsor-sidebar-editor .r-sponsor-section-head h3{font-size:21px!important}
+html body.dw-robotics dialog.r-sponsor-sidebar-editor .r-sponsor-fields{gap:16px!important}
+html body.dw-robotics dialog.r-sponsor-sidebar-editor .r-sponsor-touch-history{border:1px solid var(--so-line);border-radius:9px;padding:12px;min-width:0}
+html body.dw-robotics dialog.r-sponsor-sidebar-editor .r-sponsor-touch-history summary{cursor:pointer;font-weight:600;margin-bottom:6px}
+html body.dw-robotics dialog.r-sponsor-sidebar-editor .r-sponsor-touch-history .r-home-activity{display:flex;gap:10px;justify-content:space-between;align-items:center;overflow-wrap:anywhere}
+html body.dw-robotics dialog.r-sponsor-organized.r-sponsor-sidebar-editor>.r-form>.r-actions.r-wide{margin:0!important;padding:14px 24px!important;gap:8px!important}
+html body.dw-robotics dialog.r-sponsor-sidebar-editor .r-sponsor-editor-prev{margin-inline-end:auto!important}
+html body.dw-robotics dialog.r-sponsor-sidebar-editor .r-sponsor-editor-prev:disabled{opacity:.45}
+html body.dw-robotics dialog.r-sponsor-sidebar-editor .r-sponsor-editor-next[hidden]{display:none!important}
+@media(max-width:680px){html body.dw-robotics dialog.r-sponsor-organized.r-sponsor-sidebar-editor{width:calc(100vw - 12px)!important;max-width:calc(100vw - 12px)!important;max-height:calc(100dvh - 12px)!important}html body.dw-robotics dialog.r-sponsor-sidebar-editor .r-sponsor-organized-header{padding:12px!important;gap:7px!important}html body.dw-robotics dialog.r-sponsor-sidebar-editor .r-sponsor-editor-name{font-size:17px}html body.dw-robotics dialog.r-sponsor-sidebar-editor .r-sponsor-editor-status{font-size:11px;padding:5px 7px}html body.dw-robotics dialog.r-sponsor-sidebar-editor .r-sponsor-editor-body{grid-template-columns:minmax(0,1fr);min-height:0}html body.dw-robotics dialog.r-sponsor-sidebar-editor .r-sponsor-editor-rail{flex-direction:row;overflow:auto;padding:9px;border-inline-end:0;border-bottom:1px solid var(--so-line)}html body.dw-robotics dialog.r-sponsor-sidebar-editor .r-sponsor-editor-rail .r-sponsor-editor-nav{width:auto!important;flex:none;white-space:nowrap;padding:8px!important;font-size:12px!important}html body.dw-robotics dialog.r-sponsor-sidebar-editor .r-sponsor-editor-content{padding:18px 14px;max-height:52dvh}html body.dw-robotics dialog.r-sponsor-organized.r-sponsor-sidebar-editor>.r-form>.r-actions.r-wide{padding:10px 12px!important}html body.dw-robotics dialog.r-sponsor-sidebar-editor .r-sponsor-editor-prev{margin-inline-end:0!important}}
+`;document.head.append(css)}
+ showEditorSection(existing?'funding':'basic');
 }
 
 function showSponsor(r){
