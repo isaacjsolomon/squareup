@@ -91,7 +91,18 @@ test('Approved Robotics mobile routes render with correct light and dark theme',
      const u=new URL(page.url());u.hash=key;await page.goto(u.href,{waitUntil:'domcontentloaded'});
      await visual(key,header);
      if(key==='settings'&&viewport.width===390){
+
+      const rail=page.locator('.dw-settings-scroll-rail');
+      await rail.waitFor({state:'visible'});
+      const railInfo=await rail.evaluate(el=>({overflow:el.scrollWidth>el.clientWidth,scrollbar:getComputedStyle(el).scrollbarWidth,buttons:[...el.querySelectorAll('button[role=tab]')].map(b=>({height:b.getBoundingClientRect().height,background:getComputedStyle(b).backgroundColor,wrap:getComputedStyle(b).whiteSpace}))}));
+      assert.ok(railInfo.overflow,'full-size tab labels can scroll on mobile');assert.equal(railInfo.scrollbar,'none');
+      assert.ok(railInfo.buttons.every(b=>b.height>=44&&b.background==='rgba(0, 0, 0, 0)'&&b.wrap==='nowrap'),'flat, readable touch targets');
+      await rail.evaluate(el=>el.scrollLeft=el.scrollWidth);
+      await page.waitForFunction(()=>{const el=document.querySelector('.dw-settings-scroll-rail');return el.scrollLeft>0});
+      await rail.getByRole('tab',{name:'Account',exact:true}).click();
+      await page.waitForFunction(()=>{const el=document.querySelector('.dw-settings-scroll-rail'),b=el?.querySelector('[aria-selected=true]');return b?.textContent.trim()==='Account'&&b.getBoundingClientRect().right<=el.getBoundingClientRect().right+1});
       await page.locator('#r-settings-tab-customization').click();
+      await page.waitForFunction(()=>{const el=document.querySelector('.dw-settings-scroll-rail'),b=el?.querySelector('[aria-selected=true]');return b?.textContent.trim()==='Customization'&&b.getBoundingClientRect().left>=el.getBoundingClientRect().left-1&&b.getBoundingClientRect().right<=el.getBoundingClientRect().right+1});
       const settings=page.locator('.dw-greeting-settings');await settings.waitFor({state:'visible'});
       const prefGroup=page.locator('.dw-compact-customization');
       await prefGroup.locator('.dw-pref-icon').first().waitFor({state:'visible'});
