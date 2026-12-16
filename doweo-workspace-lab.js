@@ -59,7 +59,40 @@ function paintGreeting(el,appearance){
  if(!el.classList.contains('dw-greeting-customized'))el.classList.add('dw-greeting-customized');
  for(const child of el.querySelectorAll('#dw-mh-greeting,#dw-mh-date,.dw-mh-time-icon,.r-greeting-title,.r-greeting-date,.r-greeting-icon,.dw-ref-greeting-copy h1,.dw-ref-greeting-date,.dw-ref-time-icon')){inline(child,'color',appearance.ink);inline(child,'-webkit-text-fill-color','currentColor')}
 }
-function applyGreeting(){const a=greetingAppearance(greetingChoice());for(const el of d.querySelectorAll(greetingSelector))paintGreeting(el,a)}
+/* Paint one virtual image canvas, clipped into the header, safe area and greeting.
+   All three slices share the same cover sizing and image origin. */
+let homeBand=null;
+function clearHomeBand(){
+ if(!homeBand)return;
+ const {header,greeting,strip,headerArt,greetingArt}=homeBand;
+ header.classList.remove('dw-home-band-header');greeting.classList.remove('dw-home-band-greeting');
+ headerArt.remove();greetingArt.remove();strip.remove();
+ for(const p of ['--dw-home-band-ink','--dw-home-band-muted'])inline(header,p,null);
+ homeBand=null;
+}
+function bandArt(parent){const art=create('span','dw-home-band-art');art.setAttribute('aria-hidden','true');parent.prepend(art);return art}
+function syncHomeBand(a){
+ const mobile=matchMedia(robot()?'(max-width:760px)':'(max-width:900px)').matches;
+ const header=robot()?d.querySelector('#r-app .r-content>.r-top'):d.querySelector('.wrap>.sq-mobile-top');
+ const greeting=robot()?d.querySelector('#r-app main[data-page=overview] .r-overview-greeting'):d.querySelector('#tracker-dashboard.dw-mobile-layered-home.sq-tab-overview #dw-mobile-home-layered .dw-mh-intro');
+ const off=body.matches('.sq-auth-guest,.sq-auth-loading,.trackers-view,.analytics-view,.settings-view,.friends-view,.notifications-view,.about-view,.split-view,.sq-bills-open,.sq-finance-open,.dw-chats-open,.chat-view,.dw-polls-open,.sqev-page-open,.sq-help-view')||d.documentElement.classList.contains('dw-robotics-chat-embedded');
+ if(!mobile||!owner()||!header||!greeting||(!robot()&&off)||!header.getClientRects().length||!greeting.getClientRects().length){clearHomeBand();return}
+ if(homeBand&&(homeBand.header!==header||homeBand.greeting!==greeting))clearHomeBand();
+ if(!homeBand){
+  const strip=create('div','dw-home-band-safe');strip.setAttribute('aria-hidden','true');body.append(strip);
+  homeBand={header,greeting,strip,headerArt:bandArt(header),greetingArt:bandArt(greeting),safeArt:bandArt(strip)};
+  header.classList.add('dw-home-band-header');greeting.classList.add('dw-home-band-greeting');
+ }
+ const {strip,headerArt,greetingArt,safeArt}=homeBand;
+ const h=header.getBoundingClientRect(),g=greeting.getBoundingClientRect(),safe=strip.getBoundingClientRect().height;
+ const offset=Math.max(h.height,g.top-h.top)+safe,total=Math.max(1,Math.ceil(offset+g.height)),width=Math.max(1,Math.round(g.width));
+ inline(header,'--dw-home-band-ink',a.ink);inline(header,'--dw-home-band-muted',a.ink);
+ for(const [art,top,clip,left] of [[headerArt,-safe,'inset('+safe+'px 0 '+Math.max(0,total-offset)+'px 0)',g.left-h.left],[greetingArt,-offset,'inset('+offset+'px 0 0 0)',0],[safeArt,0,'none',g.left]]){
+  for(const [p,v] of Object.entries({'top':top+'px','left':left+'px','width':width+'px','height':total+'px','background-color':a.bg,'background-image':a.image,'clip-path':clip}))inline(art,p,v);
+ }
+ if(a.ink==='#071b2e'){if(!strip.classList.contains('dw-home-band-light'))strip.classList.add('dw-home-band-light')}else if(strip.classList.contains('dw-home-band-light'))strip.classList.remove('dw-home-band-light');
+}
+function applyGreeting(){const a=greetingAppearance(greetingChoice());for(const el of d.querySelectorAll(greetingSelector))paintGreeting(el,a);syncHomeBand(a)}
 const gs=create('style');gs.id='dw-greeting-customization-style';gs.textContent=String.raw`
 html body #tracker-dashboard #dw-mobile-home-layered .dw-mh-intro.dw-greeting-customized :is(#dw-mh-greeting,#dw-mh-date,.dw-mh-time-icon),html body #dw-ref-home .dw-ref-greeting.dw-greeting-customized :is(h1,.dw-ref-greeting-date,.dw-ref-time-icon,.dw-ref-balance-line,.dw-lab-personal-customize),html body.dw-robotics #r-app main[data-page=overview] .r-overview-greeting.dw-greeting-customized :is(.r-greeting-title,.r-greeting-date,.r-greeting-icon,.r-greeting-context){color:var(--dw-greeting-ink)!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important}
 html body #tracker-dashboard #dw-mobile-home-layered .dw-mh-intro.dw-greeting-customized::before,html body #tracker-dashboard #dw-mobile-home-layered .dw-mh-intro.dw-greeting-customized::after{content:none!important;display:none!important}
@@ -138,6 +171,49 @@ html body #settings-page#settings-page#settings-page .settings-tabs,html body.dw
 html body #settings-page#settings-page#settings-page .settings-tabs>button,html body.dw-robotics #r-app main[data-page=settings] .r-settings-tabs>button{flex:0 0 auto!important;min-width:0!important;min-height:44px!important;padding:6px 9px!important;border:0!important;border-radius:6px!important;white-space:nowrap!important;background:transparent!important;font-size:12px!important;box-shadow:none!important}
 html body #settings-page#settings-page#settings-page .settings-tabs>button[aria-selected=true],html body.dw-robotics #r-app main[data-page=settings] .r-settings-tabs>button[aria-selected=true]{background:var(--approved-action,var(--mc-accent,var(--rp-accent)))!important;color:var(--approved-on,var(--mc-on,var(--rp-on)))!important}
 @media(max-width:900px){html body #settings-page#settings-page#settings-page{padding-inline:14px!important}html body #settings-page#settings-page#settings-page .settings-panel,html body.dw-robotics #r-app main[data-page=settings] .r-as-panel{box-shadow:none!important}html body #settings-page#settings-page#settings-page .dw-compact-customization>.settings-panel,html body.dw-robotics #r-app main[data-page=settings] .dw-compact-customization>.r-card{padding:12px 0!important}}
+
+/* Shared home image: one cover-sized canvas split into matching slices. */
+.dw-home-band-art{position:absolute!important;display:block!important;pointer-events:none!important;z-index:-1!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;border:0!important;border-radius:0!important;margin:0!important;padding:0!important;max-width:none!important;max-height:none!important}
+html body .dw-home-band-header.dw-home-band-header.dw-home-band-header,html body.dw-robotics #r-app .r-content>.r-top.dw-home-band-header{isolation:isolate!important;position:relative!important;overflow:visible!important;background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;color:var(--dw-home-band-ink)!important}
+html body .dw-home-band-header.dw-home-band-header :is(.sq-brand,.dw-mc-brand-copy,.dw-mc-brand-copy strong,.dw-mc-brand-copy small,.r-approved-brand,.r-approved-brand strong,.r-approved-brand small,#sq-mobile-search,#sq-mobile-notifications,#sq-mobile-header-menu,.r-header-search,.r-reel-notifications,.r-account-tool),html body.dw-robotics #r-app .r-top.dw-home-band-header :is(.r-approved-brand strong,.r-approved-brand small,.r-header-search,.r-reel-notifications,.r-account-tool){color:var(--dw-home-band-ink)!important;-webkit-text-fill-color:currentColor!important}
+html body .dw-home-band-header :is(#sq-mobile-search,#sq-mobile-notifications,#sq-mobile-header-menu,.r-header-search,.r-reel-notifications) svg{color:var(--dw-home-band-ink)!important;stroke:currentColor!important}
+html body .dw-home-band-greeting.dw-home-band-greeting{position:relative!important;isolation:isolate!important;overflow:visible!important}
+.dw-home-band-safe{position:fixed!important;top:0!important;left:0!important;right:0!important;height:env(safe-area-inset-top,0px)!important;overflow:hidden!important;isolation:isolate!important;pointer-events:none!important;z-index:10001!important}
+.dw-home-band-safe.dw-home-band-light:after{content:"";position:absolute;inset:0;background:linear-gradient(#0009,#0004);pointer-events:none}
+/* Flat customization index, with a dedicated background editor. */
+html body #settings-page .dw-compact-customization .dw-compact-summary,html body.dw-robotics #r-app .dw-compact-customization .dw-compact-summary{min-height:58px!important;padding:0!important;gap:12px!important}
+.dw-compact-summary .dw-compact-copy strong{font-size:15px!important;font-weight:600!important}
+.dw-compact-summary .dw-compact-copy small{font-size:12px!important}
+.dw-compact-summary .dw-compact-thumb{width:58px!important;height:36px!important;border-radius:6px!important}
+.dw-compact-summary .dw-compact-chevron{font-size:22px!important}
+.dw-greeting-editor{box-sizing:border-box!important;width:min(480px,100%)!important;max-width:100%!important;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 12px)!important;padding:0!important;margin:auto!important;border:0!important;border-radius:16px!important;overflow:auto!important;background:var(--approved-bg,var(--mc-bg,var(--rp-bg,#0a1b2e)))!important;color:var(--approved-ink,var(--mc-ink,var(--rp-ink,#f3f8fc)))!important;box-shadow:0 12px 48px #0005!important}
+.dw-greeting-editor:not([open]){display:none!important}
+.dw-greeting-editor::backdrop{background:rgba(0,0,0,.48)}
+.dw-greeting-editor .dw-editor-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px 12px;position:sticky;top:0;z-index:1;background:var(--approved-bg,var(--mc-bg,var(--rp-bg,#0a1b2e)))}
+.dw-greeting-editor .dw-editor-head h2{font-size:18px!important;font-weight:650!important;margin:0!important;line-height:1.25!important;color:inherit!important}
+.dw-greeting-editor .dw-editor-done{border:0!important;background:transparent!important;color:var(--approved-link,var(--mc-link,var(--rp-link,#a8d4f5)))!important;font-size:14px!important;font-weight:650!important;min-height:44px!important;padding:6px 0 6px 12px!important;cursor:pointer}
+.dw-greeting-editor .dw-compact-content{padding:0 18px 18px!important}
+.dw-greeting-editor .dw-greeting-preview{display:block!important;min-height:0!important;padding:0!important;border-radius:10px!important;margin:0 0 16px!important}
+.dw-preview-top{display:flex;align-items:center;gap:7px;padding:14px 12px 8px;font-size:13px;font-weight:700}
+.dw-preview-top img{width:23px;height:23px;object-fit:contain}
+.dw-preview-top .dw-preview-tools{margin-inline-start:auto;font-size:17px;letter-spacing:5px}
+.dw-preview-greeting{display:flex;align-items:center;gap:10px;padding:12px 12px 18px}
+.dw-preview-greeting strong{font-size:17px!important}
+.dw-preview-greeting small{font-size:12px!important}
+.dw-greeting-editor .dw-greeting-categories{border-bottom:1px solid var(--approved-line,var(--mc-line,var(--rp-line,#355e72)));gap:12px;margin-bottom:14px!important}
+.dw-greeting-editor .dw-greeting-category{border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;background:transparent!important;color:inherit!important;font-size:13px!important;min-height:44px!important}
+.dw-greeting-editor .dw-greeting-category[aria-pressed=true]{border-bottom-color:var(--approved-link,var(--mc-link,var(--rp-link,#a8d4f5)))!important;color:var(--approved-link,var(--mc-link,var(--rp-link,#a8d4f5)))!important;font-weight:650!important}
+.dw-greeting-editor .dw-greeting-palette{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px 9px!important}
+.dw-greeting-editor .dw-greeting-palette[data-category=Colors]{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.dw-greeting-editor .dw-greeting-tile{display:flex!important;flex-direction:column!important;align-items:center!important;gap:6px!important;border:0!important;box-shadow:none!important;padding:0!important;background:transparent!important;font-size:11px!important;min-height:0!important;text-align:center!important;line-height:1.25!important}
+.dw-greeting-editor .dw-greeting-swatch{position:relative;width:100%;height:58px!important;border-radius:7px!important;box-shadow:inset 0 0 0 1px #8884}
+.dw-greeting-editor .dw-greeting-palette[data-category=Colors] .dw-greeting-swatch{width:42px!important;height:42px!important;border-radius:50%!important}
+.dw-greeting-editor .dw-greeting-tile[aria-pressed=true] .dw-greeting-swatch{outline:2px solid var(--approved-link,var(--mc-link,var(--rp-link,#a8d4f5)))!important;outline-offset:2px!important}
+.dw-greeting-editor .dw-greeting-tile[aria-pressed=true] .dw-greeting-swatch:after{content:"✓";position:absolute;right:4px;bottom:4px;background:#102b40;color:white;border-radius:50%;width:17px;height:17px;display:grid;place-items:center;font-size:11px}
+.dw-greeting-editor .dw-greeting-footer{margin-top:16px;padding-top:10px;border-top:1px solid var(--approved-line,var(--mc-line,var(--rp-line,#355e72)))}
+.dw-greeting-editor .dw-greeting-footer :is(.dw-greeting-upload-label,.dw-greeting-reset){border:0!important;background:transparent!important;color:var(--approved-link,var(--mc-link,var(--rp-link,#a8d4f5)))!important;font-size:13px!important;font-weight:600!important;padding:6px 0!important}
+.dw-greeting-editor .dw-greeting-status{font-size:11px!important;min-height:0!important;margin-top:3px!important}
+@media(max-width:600px){.dw-greeting-editor{position:fixed!important;inset:auto 0 0!important;margin:0!important;width:100%!important;max-width:none!important;border-radius:18px 18px 0 0!important;padding-bottom:env(safe-area-inset-bottom,0px)!important}}
 `;d.head.append(gs);
 function greetingUpload(file){return new Promise((resolve,reject)=>{
  if(!file||!file.type.startsWith('image/')||file.size>30*1024*1024){reject(new Error('Choose an image smaller than 30 MB.'));return}
@@ -149,6 +225,18 @@ function greetingUpload(file){return new Promise((resolve,reject)=>{
 
 function compactSettings(grid){
  if(!grid.classList.contains('dw-compact-customization'))grid.classList.add('dw-compact-customization');
+ // Inline only the layout properties that older high-specificity page rules override.
+ for(const [p,v] of Object.entries({'display':'grid','grid-template-columns':'minmax(0,1fr)','gap':'0','background':'transparent','border':'0','box-shadow':'none'}))inline(grid,p,v);
+ for(const panel of grid.children){if(!panel.matches('.settings-panel,.r-card,.r-as-panel'))continue;
+  for(const [p,v] of Object.entries({'grid-column':'1 / -1','padding':'10px 0','margin':'0','min-height':'0','height':'auto','border':'0','border-bottom':'1px solid var(--approved-line,var(--mc-line,var(--rp-line)))','border-radius':'0','background':'transparent','box-shadow':'none','width':'100%','box-sizing':'border-box'}))inline(panel,p,v);
+ }
+ const tabs=robot()?grid.closest('main')?.querySelector('.r-settings-tabs'):$('settings-page')?.querySelector('.settings-tabs');
+ if(tabs){
+  for(const [p,v] of Object.entries({'background':'transparent','border':'0','border-bottom':'1px solid var(--approved-line,var(--mc-line,var(--rp-line)))','border-radius':'0','padding':'0','gap':'8px','box-shadow':'none','margin':'0 0 12px','overflow-x':'auto'}))inline(tabs,p,v);
+  for(const tab of tabs.querySelectorAll('button')){const active=tab.getAttribute('aria-selected')==='true';for(const [p,v] of Object.entries({'background':'transparent','border':'0','border-bottom':active?'2px solid var(--approved-link,var(--mc-link,var(--rp-link)))':'2px solid transparent','border-radius':'0','color':active?'var(--approved-link,var(--mc-link,var(--rp-link)))':'var(--approved-muted,var(--mc-muted,var(--rp-muted)))','font-size':'12px','min-width':'0','width':'auto','flex':'0 0 auto','min-height':'44px','padding':'6px 2px','box-shadow':'none','white-space':'nowrap'}))inline(tab,p,v)}
+ }
+ const settingsPage=robot()?grid.closest('main'):$('settings-page');
+ if(settingsPage&&matchMedia('(max-width:900px)').matches){inline(settingsPage,'padding-inline','16px')}
  const heading=robot()?grid.closest('main')?.querySelector('.r-as-heading'):$('settings-page')?.querySelector('.settings-heading-area');
  if(heading){inline(heading,'background','transparent');inline(heading,'background-image','none');inline(heading,'color','var(--approved-ink,var(--mc-ink,var(--rp-ink)))');inline(heading,'min-height','0');inline(heading,'box-shadow','none');for(const child of heading.querySelectorAll('h1,h2,p')){inline(child,'color',child.tagName==='P'?'var(--approved-muted,var(--mc-muted,var(--rp-muted)))':'var(--approved-ink,var(--mc-ink,var(--rp-ink)))');inline(child,'-webkit-text-fill-color','currentColor')}}
  function collapse(panel,title,description){
@@ -172,21 +260,23 @@ function mountGreeting(user){
  if(!grid||!user)return;
  compactSettings(grid);const old=grid.querySelector('.dw-greeting-settings');if(old?.dataset.owner===user)return;if(old)old.remove();
  const section=create('section',(robot()?'r-as-panel r-card':'settings-panel')+' dw-greeting-settings');section.dataset.owner=user;
- const fold=create('details','dw-compact-fold'),summary=create('summary','dw-compact-summary'),copy=create('span','dw-compact-copy'),thumb=create('span','dw-compact-thumb');thumb.setAttribute('aria-hidden','true');copy.append(create('strong','','Greeting background'),create('small','','Home greeting and date'));summary.append(copy,thumb,create('span','dw-compact-chevron','›'));fold.append(summary);section.append(fold);const controls=create('div','dw-compact-content');fold.append(controls);
- const preview=create('div','dw-greeting-preview');preview.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 17h20M4 21h16M6 14a6 6 0 0 1 12 0M12 2v3M4 6l2 2M20 6l-2 2"/></svg><div><strong>Good afternoon!</strong><small>Your dashboard greeting</small></div>';controls.append(preview);
+ const fold=create('details','dw-compact-fold'),summary=create('summary','dw-compact-summary'),copy=create('span','dw-compact-copy'),thumb=create('span','dw-compact-thumb');thumb.setAttribute('aria-hidden','true');copy.append(create('strong','','Home background'),create('small','','Header and greeting'));summary.append(copy,thumb,create('span','dw-compact-chevron','›'));fold.append(summary);section.append(fold);
+ const editor=create('dialog','dw-greeting-editor');editor.setAttribute('aria-label','Home background');const editorHead=create('div','dw-editor-head'),done=btn('Done',()=>editor.close());done.className='dw-editor-done';editorHead.append(create('h2','','Home background'),done);const controls=create('div','dw-compact-content');editor.append(editorHead,controls);fold.append(editor);
+ fold.addEventListener('toggle',()=>{if(fold.open&&!editor.open&&section.isConnected)editor.showModal();else if(!fold.open&&editor.open)editor.close()});editor.addEventListener('close',()=>{fold.open=false;summary.focus()});editor.addEventListener('click',ev=>{if(ev.target===editor){const r=editor.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)editor.close()}});
+ const preview=create('div','dw-greeting-preview');preview.innerHTML='<div class="dw-preview-top"><img src="/images/logo.png" alt="">DoWeo<span class="dw-preview-tools" aria-hidden="true">⌕ ♧</span></div><div class="dw-preview-greeting"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 17h20M4 21h16M6 14a6 6 0 0 1 12 0M12 2v3M4 6l2 2M20 6l-2 2"/></svg><div><strong>Good afternoon!</strong><small>Wednesday, December 16</small></div></div>';controls.append(preview);preview.querySelector('.dw-preview-greeting small').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
  const status=create('small','dw-greeting-status');status.setAttribute('role','status');const tiles=[];
  const color=create('input','dw-greeting-color');color.type='color';color.setAttribute('aria-label','Custom greeting color');
  function redraw(){const v=greetingChoice(),a=greetingAppearance(v);paintGreeting(preview,a);paintGreeting(thumb,a);color.value=v.kind==='solid'&&greetingHex.test(v.value)?v.value:greetingDefault;for(const x of tiles)x.node.setAttribute('aria-pressed',String(x.kind===v.kind&&x.value===v.value));}
  function choose(kind,value){if(owner()!==user)return;if(!save('greeting-banner',{kind,value})){status.textContent='Could not save. Your device storage may be full.';redraw();return}applyGreeting();redraw();status.textContent='Saved on this device.'}
  const categories=create('div','dw-greeting-categories'),groups=create('div','dw-greeting-groups');controls.append(categories,groups);let activeCategory=null;
- function group(label,items){const row=create('div','dw-greeting-palette');row.hidden=true;const n=btn(label,()=>{activeCategory=label;for(const x of categories.children)x.setAttribute('aria-pressed',String(x===n));for(const x of groups.children)x.hidden=x!==row});n.className='dw-greeting-category';n.setAttribute('aria-pressed','false');categories.append(n);groups.append(row);for(const [name,kind,value] of items){const tile=btn(name,()=>choose(kind,value));tile.className='dw-greeting-tile';tile.dataset.greetingKind=kind;tile.dataset.greetingValue=value;const sw=create('span','dw-greeting-swatch'),a=greetingAppearance({kind,value});sw.style.backgroundColor=a.bg;sw.style.backgroundImage=a.image;tile.prepend(sw);tiles.push({node:tile,kind,value});row.append(tile)}return row}
+ function group(label,items){const row=create('div','dw-greeting-palette');row.dataset.category=label;row.hidden=true;const n=btn(label,()=>{activeCategory=label;for(const x of categories.children)x.setAttribute('aria-pressed',String(x===n));for(const x of groups.children)x.hidden=x!==row});n.className='dw-greeting-category';n.setAttribute('aria-pressed','false');categories.append(n);groups.append(row);for(const [name,kind,value] of items){const tile=btn(name,()=>choose(kind,value));tile.className='dw-greeting-tile';tile.dataset.greetingKind=kind;tile.dataset.greetingValue=value;const sw=create('span','dw-greeting-swatch'),a=greetingAppearance({kind,value});sw.style.backgroundColor=a.bg;sw.style.backgroundImage=a.image;tile.prepend(sw);tiles.push({node:tile,kind,value});row.append(tile)}return row}
  const colors=group('Colors',[['Default','solid',greetingDefault],['Navy','solid','#102B40'],['Blue','solid','#2D5E88'],['Teal','solid','#246A69'],['Forest','solid','#355D4A'],['Slate','solid','#546478'],['Ice','solid','#C9DFEE']]);
  const actions=create('div','dw-greeting-actions'),label=create('label','','Custom color');label.append(color);color.oninput=()=>paintGreeting(preview,greetingAppearance({kind:'solid',value:color.value}));color.onchange=()=>choose('solid',color.value);actions.append(label);colors.append(actions);
  group('Gradients',[['Ocean','gradient','ocean'],['Slate','gradient','slate'],['Forest','gradient','forest']]);
  group('Photos',greetingPhotos.map(id=>[window.DoWeoBackdropCatalog?.[id]?.label||id,'photo',id]));
  const selected=greetingChoice().kind;categories.children[selected==='gradient'?1:selected==='photo'?2:0].click();
  const upload=create('input','dw-greeting-file');upload.type='file';upload.accept='image/*';upload.setAttribute('aria-label','Upload greeting background photo');upload.onchange=async()=>{const file=upload.files?.[0];if(!file)return;upload.disabled=true;status.textContent='Preparing photo…';try{const data=await greetingUpload(file);if(section.isConnected&&owner()===user)choose('upload',data)}catch(err){status.textContent=err.message}finally{upload.disabled=false;upload.value=''}};
- const reset=btn('Reset to default',()=>choose('solid',greetingDefault));reset.className='dw-greeting-reset';const footer=create('div','dw-greeting-footer'),uploadLabel=create('label','dw-greeting-upload-label','Upload photo');uploadLabel.append(upload);footer.append(uploadLabel,reset);controls.append(footer,status);grid.prepend(section);redraw();
+ const reset=btn('Reset to default',()=>choose('solid',greetingDefault));reset.className='dw-greeting-reset';const footer=create('div','dw-greeting-footer'),uploadLabel=create('label','dw-greeting-upload-label','Upload photo');uploadLabel.append(upload);footer.append(uploadLabel,reset);controls.append(footer,status);grid.prepend(section);compactSettings(grid);redraw();
 }
 
 function mount(){
