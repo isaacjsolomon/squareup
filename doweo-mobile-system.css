@@ -440,3 +440,25 @@ html body.dw-robotics #r-app main.r-page .r-more-tiles>.r-more-tile strong{flex:
 html body.dw-robotics #r-app main.r-page .r-more-tiles>.r-more-tile::after{content:"";width:7px;height:7px;border-top:2px solid var(--rp-muted);border-inline-end:2px solid var(--rp-muted);transform:rotate(45deg);flex:none;margin-inline-end:4px}
 }
 }
+
+
+/* Fill mobile overview with existing account information, not filler or fake data. */
+@layer dwApprovedMobileComposition {
+@media(max-width:900px){
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-mobile-home-layered>.dw-mh-intro{order:-2!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-mobile-home-layered>.dw-mh-finance-panel{order:0!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-mobile-home-layered>.dw-mh-activity{order:1!important;min-height:0!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-mobile-home-layered>.dw-mh-upcoming-section{order:2!important;display:block!important;min-height:0!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-mobile-home-layered>.dw-mh-smart{order:3!important;display:flex!important;min-height:62px!important;padding:10px!important;background:var(--approved-panel)!important;color:var(--approved-ink)!important;border:1px solid var(--approved-line)!important;border-radius:11px!important;box-shadow:none!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-mobile-home-layered>.dw-mh-snapshot{order:4!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-mobile-home-layered>.dw-mh-member-section{order:5!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-mobile-home-layered .dw-mh-activity #dw-mh-activity-list{min-height:0!important}
+}
+@media(max-width:760px){
+html body.dw-robotics #r-app main[data-page=overview] .r-wide-home-grid>.r-wide-recent{order:0!important}
+html body.dw-robotics #r-app main[data-page=overview] .r-wide-home-grid>.r-wide-upcoming{order:1!important}
+html body.dw-robotics #r-app main[data-page=overview] .r-wide-home-grid>.r-wide-season-chart{order:2!important}
+html body.dw-robotics #r-app main[data-page=overview]>.r-approved-activity-history{order:4!important;min-height:0!important;height:auto!important}
+html body.dw-robotics #r-app main[data-page=overview] .r-wide-home-grid>.r-card{flex:none!important;height:auto!important;min-height:0!important}
+}
+}
