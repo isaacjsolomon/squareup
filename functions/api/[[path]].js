@@ -5158,7 +5158,7 @@ if (
       if (method === 'POST' && !parts[3]) {
         const operation=request.headers.get('Idempotency-Key');
         if(!uuid.test(operation||''))return fail('Refresh DoWeo before saving. A save ID is required.',428);
-        const inputs=Array.isArray(body.entries)?body.entries:[body];
+        const inputs=Array.isArray(body?.entries)?body.entries:[body];
         if(!inputs.length||inputs.length>100)return fail('Choose between 1 and 100 entries.',400);
         const validated=inputs.map(validate);
         if(validated.some(e=>!e))return fail('Check the names and amount.',400);

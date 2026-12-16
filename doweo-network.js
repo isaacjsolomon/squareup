@@ -9,7 +9,7 @@ function show(message,action,label='Retry'){
  if(!banner){
   banner=document.createElement('aside');banner.id='dw-network-status';banner.setAttribute('role','status');banner.setAttribute('aria-live','polite');
   bannerText=document.createElement('span');bannerAction=document.createElement('button');bannerAction.type='button';
-  banner.append(bannerText,bannerAction);document.body.append(banner);
+  banner.append(bannerText,bannerAction);(document.body||document.documentElement).append(banner);
  }
  bannerText.textContent=message;bannerAction.textContent=label;bannerAction.hidden=!action;bannerAction.onclick=action||null;banner.hidden=false;
 }
@@ -18,7 +18,7 @@ function error(message,status=0,uncertain=false){return Object.assign(new Error(
 function canonical(value){if(Array.isArray(value))return value.map(canonical);if(value&&typeof value==='object')return Object.fromEntries(Object.keys(value).sort().map(k=>[k,canonical(value[k])]));return value}
 function fingerprint(body){const rows=Array.isArray(body?.entries)?body.entries:[body];return JSON.stringify(rows.map(row=>{const {id,date,...rest}=row||{};return canonical(rest)}))}
 function read(key){if(pending.has(key))return pending.get(key);try{const v=JSON.parse(sessionStorage.getItem(key)||'null');if(v)pending.set(key,v);return v}catch{return null}}
-function write(key,value){pending.set(key,value);try{sessionStorage.setItem(key,JSON.stringify(value))}catch{}}
+function write(key,value){try{sessionStorage.setItem(key,JSON.stringify(value))}catch{throw error('Browser storage is unavailable. Enable it before saving financial entries.',400)}pending.set(key,value)}
 function clear(key){pending.delete(key);try{sessionStorage.removeItem(key)}catch{}}
 async function deadline(work,ms=30000){const c=new AbortController();let timer;try{return await Promise.race([Promise.resolve().then(()=>work(c.signal)),new Promise((_,reject)=>{timer=setTimeout(()=>{c.abort();reject(error('Request timed out.',0,true))},ms)})])}finally{clearTimeout(timer)}}
 async function session(client,refresh=false){
@@ -31,7 +31,7 @@ async function request(client,path,method='GET',body,opts={}){
  const readOnly=method==='GET'||method==='HEAD';
  const expected=opts.userId;
  const ticket=++generation;
- let key,op,slow;
+ let key,op,slow,wasPending=false;
  try{
   if(root.navigator?.onLine===false)throw error(messages.offline);
   let auth=await session(client);
@@ -44,7 +44,7 @@ async function request(client,path,method='GET',body,opts={}){
    key='dw-pending-entry:'+owner+':'+path;
    if(active.has(key))throw error('This operation is already saving.',409);
    const signature=fingerprint(body);
-   op=read(key);
+   op=read(key);wasPending=!!op;
    if(op&&op.signature!==signature)throw error('A previous save is unresolved. Restore its original details and retry before creating another entry.',409,true);
    if(!op){op={id:crypto.randomUUID(),signature,body:JSON.parse(JSON.stringify(body))};write(key,op)}
    active.add(key);
@@ -77,14 +77,33 @@ async function request(client,path,method='GET',body,opts={}){
   else if(ledger&&op){
    // A 4xx validation failure from the server before any commit can be corrected.
    // A 409 is deliberately retained: it could represent a conflicting operation.
-   if([400,403,404,422,428].includes(err.status)&&!err.uncertain){clear(key);show(err.message)}
-   else {err.uncertain=true;show(messages.unknown)}
+   if(!wasPending&&[400,403,404,422,428].includes(err.status)&&!err.uncertain){clear(key);show(err.message)}
+   else {err.uncertain=true;show(messages.unknown,()=>offerPending(client,path,opts),'Review save')}
   }else if(readOnly){show(err.status&&err.status<500?err.message:messages.unavailable,opts.retry)}
   else show(err.status&&err.status<500?err.message:'Action not confirmed. Review before retrying.');
   throw err;
  }finally{clearTimeout(slow);if(key&&op)active.delete(key)}
 }
-root.DoWeoNetwork={request,deadline,show,hide,fingerprint};
+function draftKey(scope,name){return 'dw-network-draft:'+scope+':'+name}
+function saveDraft(scope,name,value){if(!scope)return;try{sessionStorage.setItem(draftKey(scope,name),JSON.stringify(value))}catch{}}
+function loadDraft(scope,name){if(!scope)return null;try{return JSON.parse(sessionStorage.getItem(draftKey(scope,name))||'null')}catch{return null}}
+function clearDraft(scope,name){if(!scope)return;try{sessionStorage.removeItem(draftKey(scope,name))}catch{}}
+function offerPending(client,path,opts={}){
+ const owner=opts.userId;if(!owner)return;
+ const key='dw-pending-entry:'+owner+':'+path,op=read(key);
+ if(!op||active.has(key))return;
+ show(messages.unknown,async()=>{
+  const rows=Array.isArray(op.body.entries)?op.body.entries:[op.body];
+  const summary=rows.map(x=>x.type+' · '+x.from+' → '+x.to+' · '+x.amount+' '+(x.currency||'')).join('\n');
+  if(!root.confirm('Retry this exact pending save? DoWeo will reuse its original save ID.\n\n'+summary))return;
+  try{
+   await request(client,path,'POST',op.body,opts);
+   opts.onRecovered?.();
+   show('Save confirmed. Refresh to see the latest balances.',()=>location.reload(),'Refresh');
+  }catch{}
+ },'Review and retry');
+}
+root.DoWeoNetwork={request,deadline,show,hide,fingerprint,offerPending,saveDraft,loadDraft,clearDraft};
 if(root.addEventListener&&root.document){
  root.addEventListener('offline',()=>show(messages.offline));
  root.addEventListener('online',()=>show('Connection restored. Refresh to check your balances.',()=>location.reload(),'Refresh'));

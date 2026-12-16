@@ -4655,6 +4655,7 @@ document.getElementById("form").addEventListener("submit", async function (e) {
     // A failed request must not erase the user's amount, payee, or notes.
     if (saved === false) {sqEntryError("Entry was not saved. Check the error and try again.");return;}
     window.dwNotify?.(mode === 'payment' ? 'Payment recorded.' : 'Expense saved.','success');
+    window.dwClearNetworkDraft?.('expense');
     form.reset();
     sqFillCurrencies();document.getElementById("expense-currency").value=sqCurrency();
     render();
@@ -4995,6 +4996,7 @@ document.getElementById("settle-form").addEventListener("submit", async function
       document.getElementById("settle-msg").textContent = "Payment not saved. Check the error and try again.";
       return;
     }
+    window.dwClearNetworkDraft?.('settlement');
     closeSettle();
   } catch (err) {
     document.getElementById("settle-msg").textContent = "Payment not saved: " + (err.message || err);
@@ -5331,6 +5333,11 @@ function showUser(user) {
     try { localStorage.setItem("doweo-last-provider", user.authProvider); } catch (_) {}
   }
   if(currentUser?.id!==user?.id){if(testerPreview||testerDialog?.open)exitTesterPreview();testerCheckSequence=(testerCheckSequence||0)+1;testerPermissionOwner=null;if(testerOpen)testerOpen.hidden=true;}
+  if(currentUser?.id&&currentUser.id!==user?.id){
+    if(document.getElementById('entry-card')?.classList.contains('entry-open'))dwSaveEntryDraft();
+    if(settling)dwSaveSettleDraft();
+    document.getElementById('form')?.reset();document.getElementById('entry-card')?.classList.remove('entry-open');closeSettle();
+  }
   currentUser = user || null;
   applyPersonalTheme(currentUser);
   if(user)$('settings-experience').value=user.experience;
@@ -5812,6 +5819,23 @@ async function api(path, method, body) {
   });
 }
 window.squareUpApi = api;
+function dwDraftScope(){return currentUser?.id&&current?.id?currentUser.id+':'+current.id:null}
+function dwDraftFields(ids){return Object.fromEntries(ids.map(id=>[id,document.getElementById(id)?.value||'']))}
+function dwApplyDraftFields(values){for(const [id,value] of Object.entries(values||{})){const el=document.getElementById(id);if(el&&(el.tagName!=='SELECT'||[...el.options].some(o=>o.value===value)))el.value=value}}
+const dwEntryFields=['person1','person2','amount','note','expense-recurring','expense-due-date','expense-currency','sq-category'];
+const dwDraftNetwork=()=>window.DoWeoNetwork;
+function dwSaveEntryDraft(){const scope=dwDraftScope();if(scope)dwDraftNetwork().saveDraft(scope,'expense',{mode,fields:dwDraftFields(dwEntryFields)})}
+function dwSaveSettleDraft(){const scope=dwDraftScope();if(scope&&settling)dwDraftNetwork().saveDraft(scope,'settlement',{payment:{...settling},amount:document.getElementById('settle-amount').value})}
+function dwAddDraftButton(formId,restore){const form=document.getElementById(formId);if(!form)return;const button=document.createElement('button');button.type='button';button.className='settings-action';button.textContent='Restore unsaved draft';button.addEventListener('click',restore);form.prepend(button)}
+document.getElementById('form')?.addEventListener('input',dwSaveEntryDraft);
+document.getElementById('form')?.addEventListener('change',dwSaveEntryDraft);
+document.getElementById('settle-form')?.addEventListener('input',dwSaveSettleDraft);
+document.getElementById('settle-form')?.addEventListener('change',dwSaveSettleDraft);
+dwAddDraftButton('form',()=>{const draft=dwDraftNetwork().loadDraft(dwDraftScope(),'expense');if(!draft){alert('No unsaved expense draft for this tracker.');return}setMode(draft.mode);dwApplyDraftFields(draft.fields)});
+dwAddDraftButton('settle-form',()=>{const draft=dwDraftNetwork().loadDraft(dwDraftScope(),'settlement');if(!draft||!settling||draft.payment.from!==settling.from||draft.payment.to!==settling.to){alert('No matching payment draft for these members.');return}document.getElementById('settle-amount').value=draft.amount;updateSettleLeft()});
+window.dwClearNetworkDraft=(name)=>dwDraftNetwork().clearDraft(dwDraftScope(),name);
+function dwOfferPendingEntry(){const scope=dwDraftScope();if(!scope)return;dwDraftNetwork().offerPending(supabase,'trackers/'+current.id+'/entries',{userId:currentUser.id,signIn:()=>openAuth('login'),onRecovered:()=>{for(const name of ['expense','settlement'])dwDraftNetwork().clearDraft(scope,name);location.reload()}})}
+
 // Search accesses only information this authenticated user can already read.
 // Keep Supabase and the application's private module state inside this module.
 window.dwSearchAccess = {
@@ -6068,10 +6092,10 @@ window.squareUpPayNow = async function (targetMemberId) {
       type:'payment', from:from, to:to, amount:paidCents/100,
       note:'Paid via '+chosen.provider+' (self-reported)', date:new Date().toLocaleDateString()
     });
-    if (current && current.id === trackerId) applyDetail(detail);
+    if (current && current.id === trackerId)try{applyDetail(detail)}catch(err){console.error('Payment recorded; display refresh failed',err);}
     sqShowPaymentReceipt({amount:paidCents/100,from:from,to:to,provider:chosen.provider,remaining:(cents-paidCents)/100,date:new Date().toLocaleString()});
   } catch (err) {
-    alert('The payment was NOT recorded in DoWeo: '+(err.message||'Save failed')+'. If you paid externally, use Log Payment to record it.');
+    alert('Payment recording was not confirmed. Do not pay again. Review the pending save in DoWeo before logging another payment. '+(err.message||''));
   }
 };
 // Compose a reminder in the user's email app. Nothing is sent automatically.
@@ -6125,7 +6149,7 @@ window.squareUpSplitSave = async function (entry) {
   if (!current || !current.id) throw new Error("Open a shared tracker first.");
   var trackerId = current.id;
   var detail = await api("trackers/" + trackerId + "/entries", "POST", Array.isArray(entry)?{entries:entry}:entry);
-  if (current && current.id === trackerId) applyDetail(detail);
+  if (current && current.id === trackerId)try{applyDetail(detail)}catch(err){console.error("Split saved; display refresh failed",err);}
 };
 function avatarHtml(name, i, member) {
   var photo = member && member.photo ? ' data-uid="' + esc(member.id) + '" data-v="' + esc(member.photo) + '"' : "";
@@ -7647,7 +7671,7 @@ async function mutate(path, method, body) {
   if (status) status.textContent = "Saving…";
   try {
     var savedDetail = await api(path, method, body);
-    applyDetail(savedDetail);
+    try{applyDetail(savedDetail)}catch(renderError){console.error('Save confirmed; refresh failed',renderError);window.DoWeoNetwork.show('Save confirmed. Refresh to update the display.',()=>location.reload(),'Refresh');}
     // Open the existing expense-details dialog only after a successful new expense save.
     if (method === "POST" && /\/entries$/.test(path) && body && body.type === "debt") {
       window.dispatchEvent(new CustomEvent('squareup:expense-saved', {detail: {entry: body, tracker: savedDetail}}));
@@ -7668,6 +7692,7 @@ function applyDetail(detail,rememberSelection=false) {
   var snapshot = JSON.stringify(detail);
   current = detail;
   window.sqLastOpenedTrackerDetail = detail;
+  dwOfferPendingEntry();
   sqWriteStartupDetail(detail,rememberSelection);
   if (snapshot !== lastSnapshot || (detail.backdrop?.preset==="photo"&&!$("backdrop").classList.contains("photo"))) backdropReady=applyBackdrop().catch(function(error){console.warn("Wallpaper refresh failed",error);});
   window.dwSyncTemplateHome?.();
@@ -8889,7 +8914,7 @@ document.getElementById('receipt-save').onclick=async function(){
   }));
   const detail=await api('trackers/'+encodeURIComponent(trackerId)+'/entries','POST',{entries:batch});
   saved=batch.length;
-  if(current?.id===trackerId)applyDetail(detail);
+  if(current?.id===trackerId)try{applyDetail(detail)}catch(err){console.error('Receipt saved; display refresh failed',err);}
   // Keep the scanned receipt and allocations visible after saving.
   receiptSavedSignature=signature;
   document.getElementById('receipt-status').textContent='✓ Saved '+saved+' expense entr'+(saved===1?'y':'ies')+'. The breakdown remains below for review. Clear receipt when you are ready for a new one.';
