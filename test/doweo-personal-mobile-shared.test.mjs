@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-const css=html.match(/<style id="dw-personal-mobile-shared-20261211">([\s\S]*?)<\/style>/)?.[1];
+const css=readFileSync(new URL('../doweo-mobile-personal.css',import.meta.url),'utf8');
 const js=html.match(/<script id="dw-personal-mobile-shared-dock-runtime">([\s\S]*?)<\/script>/)?.[1];
 test('shared mobile palette and shell are scoped to signed-in Personal',()=>{
  assert.ok(css&&js);

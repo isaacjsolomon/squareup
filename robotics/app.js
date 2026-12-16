@@ -256,8 +256,8 @@ function shell(){paintBackground();app.replaceChildren();document.documentElemen
 function positionWorkspaceControls(){
  const sideHead=app.querySelector('.r-side-head'),sidePicker=app.querySelector('.r-side-picker'),tools=app.querySelector('.r-top-tools');
  if(!sideHead||!sidePicker||!tools)return;
- const switcher=app.querySelector('.r-team-switch'),account=app.querySelector('.r-account-tool');
- if(!switcher||!account)return;
+ const switcher=app.querySelector('.r-team-switch');
+ if(!switcher)return;
  const moreSlot=app.querySelector('.r-more-team-slot');
  if(matchMedia('(max-width:760px)').matches&&moreSlot)moreSlot.append(switcher);else sidePicker.append(switcher);
 }
@@ -1305,7 +1305,7 @@ function kanbanSponsors(main,rows){
   col.ondragleave=ev=>{if(!col.contains(ev.relatedTarget))clearMarks()};
   col.ondrop=ev=>{if(!validDrop())return;ev.preventDefault();const r=dragged,recordId=ev.dataTransfer.getData('text/plain'),index=insertion(col,ev).index;clearDrag();if(r.id!==recordId)return;if(r.status===stage)void reorderSponsor(r,items,index);else moveSponsor(r,stage)};
   for(const r of items){const tile=e('button',undefined,'r-kanban-tile');tile.type='button';const identity=e('div',undefined,'r-sponsor-identity');identity.append(sponsorLogo(r),e('strong',sponsorName(r)));tile.append(identity,e('span',sponsorAmountLabel(r)),sponsorTeamTags(r));const tierBadge=sponsorTierBadge(r);if(tierBadge)tile.append(tierBadge);if(fundMeta(r).followUp)tile.append(e('small',t('Follow-up date')+' · '+fundMeta(r).followUp));tile.onclick=()=>showSponsor(r);tile.draggable=editableSponsor(r);tile.dataset.record=r.id;
-   if(tile.draggable){tile.title=t('Drag to reorder or move sponsorship. Alt + Up/Down to reorder. Click for details.');tile.setAttribute('aria-keyshortcuts','Alt+ArrowUp Alt+ArrowDown');const grip=e('span','⠿','r-kanban-grip');grip.setAttribute('aria-hidden','true');tile.append(grip);tile.ondragstart=ev=>{if(sponsorOrderSaving||sponsorMovesPending.size){ev.preventDefault();return}dragged=r;ev.dataTransfer.setData('text/plain',r.id);ev.dataTransfer.effectAllowed='move';tile.classList.add('r-kanban-dragging')};tile.ondragend=clearDrag;tile.onkeydown=ev=>{if(!ev.altKey||!['ArrowUp','ArrowDown'].includes(ev.key))return;ev.preventDefault();const i=items.findIndex(x=>x.id===r.id),next=i+(ev.key==='ArrowUp'?-1:1);if(next>=0&&next<items.length)void reorderSponsor(r,items,next)}}
+   if(tile.draggable){tile.title=t('Drag to reorder or move sponsorship. On mobile, open the card to change position. Alt + Up/Down to reorder.');tile.setAttribute('aria-keyshortcuts','Alt+ArrowUp Alt+ArrowDown');const grip=e('span','⠿','r-kanban-grip');grip.setAttribute('aria-hidden','true');tile.append(grip);tile.ondragstart=ev=>{if(sponsorOrderSaving||sponsorMovesPending.size){ev.preventDefault();return}dragged=r;ev.dataTransfer.setData('text/plain',r.id);ev.dataTransfer.effectAllowed='move';tile.classList.add('r-kanban-dragging')};tile.ondragend=clearDrag;tile.onkeydown=ev=>{if(!ev.altKey||!['ArrowUp','ArrowDown'].includes(ev.key))return;ev.preventDefault();const i=items.findIndex(x=>x.id===r.id),next=i+(ev.key==='ArrowUp'?-1:1);if(next>=0&&next<items.length)void reorderSponsor(r,items,next)}}
    col.append(tile)}
   if(canCreateSponsor())col.append(b('+ '+t('Add'),()=>sponsorForm(null,stage)));board.append(col);
  }main.append(board,sponsorArchive(rows));
