@@ -1868,10 +1868,15 @@ function upcomingCompetitionCountdown(rows){
  draw();tick();if(candidates.length){timer=setInterval(()=>{if(!card.isConnected){clearInterval(timer);return}tick()},1000)}return card;
 }
 function upcomingCard(){
- const c=homeSection('Upcoming Events','View all',()=>{eventsSection='team';go('events')}),upcoming=(scheduleTeam===team?.id?scheduleRows:[]).filter(r=>Date.parse(r.ends_at)>=Date.now()).sort((a,b)=>Date.parse(a.starts_at)-Date.parse(b.starts_at)),events=[...upcoming.filter(r=>r.robotics_options?.ftc_key),...upcoming.filter(r=>!r.robotics_options?.ftc_key).slice(0,3)].sort((a,b)=>Date.parse(a.starts_at)-Date.parse(b.starts_at));
- if(scheduleTeam===team?.id&&scheduleLoaded&&!scheduleError)c.append(upcomingCompetitionCountdown(upcoming));
- if(!events.length){const empty=e('div',undefined,'r-wide-empty-event');const symbol=e('span',undefined,'r-wide-empty-icon');symbol.append(icon('events'));empty.append(symbol,e('p',scheduleError?t('Unable to load events'):t('No upcoming events')));if(add())empty.append(b('Create Event',()=>scheduleForm(false)));c.append(empty);return c}
- for(const r of events){const n=scheduleRow(r,!!eventType(r)),d=new Date(r.starts_at),art=n.querySelector('.r-schedule-art'),copy=n.querySelector(':scope > div');if(copy){const details=[...copy.querySelectorAll('small')].slice(1);const labels=details.map(x=>x.textContent).filter(x=>x!=='FIRST FTC · Added to dashboard');details.forEach(x=>x.remove());if(labels.length)copy.append(e('small',labels.join(' · '),'r-overview-event-meta'))}art.replaceChildren(e('small',new Intl.DateTimeFormat(loc(),{month:'short',...(r.robotics_options?.ftc_key&&r.robotics_options?.all_day?{timeZone:'UTC'}:{})}).format(d)),e('strong',String(r.robotics_options?.ftc_key&&r.robotics_options?.all_day?d.getUTCDate():d.getDate())));art.classList.add('r-wide-date-tile');c.append(n)}return c
+ const c=homeSection('Competition Countdown','View all',()=>{eventsSection='team';go('events')});
+ c.classList.add('r-overview-countdown-only');
+ if(scheduleTeam===team?.id&&scheduleLoaded&&!scheduleError){
+  c.append(upcomingCompetitionCountdown(scheduleRows));return c;
+ }
+ const state=e('div',undefined,'r-wide-empty-event');state.setAttribute('role','status');
+ state.append(e('p',scheduleError?t('Unable to load competitions'):t('Loading competition countdown…')));
+ if(scheduleError)state.append(b('Retry',()=>task(loadSchedule)));
+ c.append(state);return c;
 }
 function scheduleRow(r,outreach){const n=e('button',undefined,'r-schedule-row');n.type='button';const art=e('span',undefined,'r-schedule-art'+(outreach?' r-outreach-art':''));art.append(icon(outreach?'outreach':'events'));const copy=e('div');copy.append(e('strong',r.title),e('small',scheduleDate(r)+(r.location?' · '+r.location:'')));if(outreach)copy.append(e('small',t(outreachTypes.find(x=>x[0]===eventType(r))?.[1]||'Programs')));n.append(art,copy,e('span','›','r-schedule-chevron'));const o=r.robotics_options||{};if(o.ftc_key)copy.append(e('small','FIRST FTC · Added to dashboard'));if(o.color&&o.color!=='default')n.dataset.eventColor=o.color;if(o.series_id)copy.append(e('small','Repeats · '+o.repeat));if(o.all_day)copy.append(e('small','All day'));if(o.require_rsvp)copy.append(e('small','RSVP requested'));if(!outreach&&o.category)copy.append(e('small',teamEventTypes.find(x=>x[0]===o.category)?.[1]||o.category));n.onclick=()=>scheduleDetails(r,outreach);return n}
 function renderSchedule(main,outreach){
