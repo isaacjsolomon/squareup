@@ -253,7 +253,7 @@ html body.dw-robotics #r-app main.dw-ref-root .dw-ref-list .dw-ref-row:last-chil
   box-sizing:border-box!important;width:100%!important;max-width:none!important;min-width:0!important;
   flex:0 0 auto!important;min-height:0!important;height:auto!important;max-height:none!important;margin:0!important;
   padding:16px 0 12px!important;gap:10px!important;
-  background:linear-gradient(var(--approved-bg),var(--approved-bg))!important;
+  background:transparent!important;background-image:none!important;
   color:var(--approved-ink)!important;border:0!important;border-bottom:1px solid color-mix(in srgb,var(--approved-line) 60%,transparent)!important;border-radius:0!important;box-shadow:none!important;
  }
  html body.dw-robotics #r-app main.r-page.dw-ref-root:not([data-page=overview])>.r-approved-page-heading>.r-approved-heading-line{
@@ -311,6 +311,9 @@ html body.dw-robotics #r-app main.dw-ref-root .dw-ref-list .dw-ref-row:last-chil
  html body.dw-robotics #r-app main.dw-ref-root:is([data-page=members],[data-page=events],[data-page=notifications]) :is(.r-members-workspace,.r-roster-list,.r-event-workspace,.r-notice-section){padding:12px!important;min-width:0!important;border:0!important;border-radius:12px!important;box-shadow:none!important;background:var(--approved-panel)!important}
  html body.dw-robotics #r-app main[data-page=members].dw-ref-root :is(.r-roster-line,.r-roster-card){border:0!important;border-bottom:1px solid color-mix(in srgb,var(--approved-line) 65%,transparent)!important;border-radius:0!important;box-shadow:none!important}
  html body.dw-robotics #r-app main[data-page=members].dw-ref-root :is(.r-roster-stat,.r-members-stat){border:0!important;border-radius:10px!important;background:var(--approved-panel)!important}
+ /* The embedded chat iframe has its own scrolling region; reserve the parent
+    iOS safe inset once, not inside both the host and the iframe. */
+ html body.dw-robotics #r-app .r-native-chat-shell>.r-content{box-sizing:border-box!important;padding-top:env(safe-area-inset-top,0px)!important}
  /* Dialogs stay below the status bar and above the bottom edge, with native scrolling. */
  html body.dw-robotics dialog.r-document-editor[open]{box-sizing:border-box!important;width:calc(100% - 24px)!important;max-width:460px!important;max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 24px)!important;margin:auto!important;inset:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)!important;padding:16px!important;border-radius:16px!important;border:0!important;background:var(--rp-panel)!important;overflow:auto!important;overscroll-behavior:contain}
  html body.dw-robotics dialog.r-document-editor>h2{font-size:21px!important;line-height:1.2!important;margin:0 0 14px!important}
