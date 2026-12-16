@@ -1040,6 +1040,16 @@ function paintRoboticsOverview(main=app.querySelector('main[data-page=overview]'
   const greeting=banner.querySelector('.r-overview-greeting');
   set(greeting,'background-color','transparent');set(greeting,'background-image','none');
  }
+ if(desktop){
+  const grid=main.querySelector('.r-wide-home-grid'),chart=main.querySelector('.r-wide-chart-svg');
+  set(grid,'grid-auto-rows','auto');set(grid,'grid-template-rows','none');set(grid,'align-content','start');set(grid,'height','auto');set(grid,'min-height','0');
+  for(const panel of main.querySelectorAll('.r-wide-home-grid>:is(.r-wide-upcoming,.r-wide-season-chart)')){
+   set(panel,'box-sizing','border-box');set(panel,'min-height','212px');set(panel,'height','auto');set(panel,'align-self','stretch');set(panel,'padding','16px 18px');set(panel,'gap','10px');
+  }
+  set(chart,'height','104px');set(chart,'min-height','104px');set(chart,'max-height','116px');set(chart,'flex','0 0 104px');set(chart,'margin-top','auto');
+  const countdown=main.querySelector('.r-overview-countdown-only>.r-overview-comp-countdown');
+  set(countdown,'min-height','0');set(countdown,'height','auto');set(countdown,'padding','4px 0');set(countdown,'background','transparent');set(countdown,'border','0');
+ }
  const gradient=desktop?'linear-gradient(150deg,color-mix(in srgb,var(--rp-panel,#1b3248) 96%,var(--rp-link,#79d9c8)),var(--rp-panel,#1b3248) 85%)':'linear-gradient(150deg,color-mix(in srgb,var(--rp-panel,#1b3248) 84%,var(--rp-link,#79d9c8)),var(--rp-panel,#1b3248) 78%)';
  const cards=desktop?'.r-wide-metric,.r-wide-home-grid>.r-card,.r-approved-activity-history':'.r-approved-phone-balance,.r-approved-phone-tile,.r-approved-phone-activity>.r-note,.r-approved-phone-activity>.dw-ref-list,.r-approved-phone-countdown>.r-overview-comp-countdown,.r-approved-phone-finance-activity>.r-home-activity,.r-wide-season-chart';
  for(const card of main.querySelectorAll(cards)){

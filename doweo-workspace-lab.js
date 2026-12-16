@@ -366,6 +366,20 @@ function compactSettings(grid){
 }
 
 
+function alignMobileSettings(){
+ if(robot())return;
+ const page=$('settings-page'),signed=$('settings-signed-in');
+ if(!page||!signed||!page.getClientRects().length||signed.hidden)return;
+ const mobile=matchMedia('(max-width:900px)').matches;
+ if(!mobile){if(signed.dataset.dwMobileGutter){delete signed.dataset.dwMobileGutter;for(const prop of ['padding-inline','width','max-width','margin-inline'])inline(signed,prop,null);inline(page,'padding-inline',null);for(const el of signed.querySelectorAll(':scope > .settings-heading-area,:scope > .settings-tab-content'))for(const prop of ['width','max-width','margin-inline','padding-inline'])inline(el,prop,null)}return}
+ signed.dataset.dwMobileGutter='true';
+ prefStyle(page,{'padding-inline':'0','box-sizing':'border-box'});
+ prefStyle(signed,{'padding-inline':'16px','width':'100%','max-width':'100%','margin-inline':'0','box-sizing':'border-box'});
+ for(const el of signed.querySelectorAll(':scope > .settings-heading-area,:scope > .settings-tab-content')){
+  prefStyle(el,{'width':'100%','max-width':'100%','margin-inline':'0','padding-inline':'0','box-sizing':'border-box'});
+ }
+ const note=signed.querySelector('.dw-pref-note');if(note)prefStyle(note,{'margin-inline':'0','padding-inline':'0'});
+}
 function mountGreeting(user){
  applyGreeting();
  const heading=robot()?d.querySelector('#r-app main[data-page=settings] .r-as-heading'):$('settings-page')?.querySelector('.settings-heading-area');
@@ -455,7 +469,7 @@ function updateSettingsRail(){
 
 function mount(){
  const user=owner();if(user!==lastUser){if(host){host.remove();host=null}lastUser=user;lastLayout='';lastAccent=''}
- applyAccent();applyLayout();mountGreeting(user);updateSettingsRail();if(!user)return;
+ applyAccent();applyLayout();mountGreeting(user);alignMobileSettings();updateSettingsRail();if(!user)return;
  // Remove legacy navigation favorites without modifying saved preferences.
  for(const node of d.querySelectorAll('.dw-lab-robot-favorites,.dw-lab-favorites-mobile,.dw-lab-favorites'))node.remove();
  if(robot()){

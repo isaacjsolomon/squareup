@@ -59,6 +59,7 @@ test('Personal mobile customization has aligned, symmetric margins',{timeout:240
   await page.locator('#settings-tab-customization').click();
   const prefGroup=page.locator('.dw-compact-customization');await prefGroup.locator('.dw-pref-icon').nth(3).waitFor({state:'visible'});
 
+      await page.waitForFunction(()=>document.querySelector('#settings-signed-in')?.dataset.dwMobileGutter==='true');
       const margins=await prefGroup.evaluate(el=>{const p=el.closest('#settings-page'),rect=n=>n.getBoundingClientRect(),g=rect(el),h=rect(p.querySelector('.settings-heading-area')),rail=rect(p.querySelector('.settings-tabs')),note=rect(p.querySelector('.dw-pref-note'));return {left:g.left,right:innerWidth-g.right,heading:h.left,rail:rail.left,note:note.left,railRight:innerWidth-rail.right,overflow:document.documentElement.scrollWidth>innerWidth+2}});
       console.log('Customization margins',theme,viewport.width,JSON.stringify(margins));
       assert.ok(margins.left>=12&&margins.right>=12,'panel has side gutters');
