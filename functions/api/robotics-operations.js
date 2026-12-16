@@ -85,7 +85,7 @@ export async function onRequest({request,env}){
  const removeFile=async(id,file)=>{if(!validResourcePath(id,file?.path))return;try{await fetch(BASE+'/storage/v1/object/'+RESOURCE_BUCKET,{method:'DELETE',headers:{...storageHeaders,'Content-Type':'application/json'},body:JSON.stringify({prefixes:[file.path]})})}catch{}};
  const rowsFor=(id,kind)=>db(TABLE,{tracker_id:'eq.'+id,kind:'eq.'+kind,order:'created_at.desc',limit:500});
  const membersFor=id=>db('tracker_members',{tracker_id:'eq.'+id,select:'user_id',limit:1000});
- const deptsFor=id=>db('doweo_robotics_records',{tracker_id:'eq.'+id,kind:'eq.department',select:'title,funding_meta',limit:500});
+ const deptsFor=id=>db('doweo_robotics_records',{tracker_id:'eq.'+id,kind:'eq.department',select:'id,title,funding_meta',limit:500});
  try{
  if(m==='GET'&&u.searchParams.has('feed')){
   const token=u.searchParams.get('feed')||'';if(!/^[0-9a-f]{64}$/.test(token))return response({error:'Invalid feed'},404);
@@ -174,23 +174,33 @@ export async function onRequest({request,env}){
  }
  if(!kinds.has(kind))return response({error:'Unknown section'},400);
  const depts=await deptsFor(id),deptNames=new Set(depts.map(x=>x.title)),myDepts=new Set(depts.filter(x=>(x.funding_meta?.member_ids||[]).includes(me.id)).map(x=>x.title));
+ const myDeptIds=new Set(depts.filter(x=>(x.funding_meta?.member_ids||[]).includes(me.id)).map(x=>x.id));
+ const restrictedFolders=async()=>{const folders=await db(TABLE,{tracker_id:'eq.'+id,kind:'eq.resource','data->>is_folder':'eq.true','data->>access_department':'not.is.null',limit:1000});if(folders.length>=1000)throw Error('Folder permissions unavailable');return folders.filter(r=>uuid(r.data?.access_department));};
+ const resourceVisible=(row,restrictions)=>access.manage||!restrictions.some(r=>folderContains(String(row.data?.folder||''),String(r.data.folder||''))&&!myDeptIds.has(r.data.access_department));
  if(m==='GET'){
   if(kind==='resource'&&u.searchParams.has('download')){
    const rowId=u.searchParams.get('download');if(!uuid(rowId))return response({error:'Invalid resource'},400);
    const row=(await db(TABLE,{id:'eq.'+rowId,tracker_id:'eq.'+id,kind:'eq.resource',limit:1}))[0],version=u.searchParams.get('version'),file=version?(row?.data?.versions||[]).find(x=>x.path===id+'/'+version):row?.data?.file;
-   if(!validResourcePath(id,file?.path))return response({error:'File not found'},404);
+   if(!row||!validResourcePath(id,file?.path)||!access.manage&&!resourceVisible(row,await restrictedFolders()))return response({error:'File not found'},404);
    const download=await fetch(BASE+'/storage/v1/object/authenticated/'+RESOURCE_BUCKET+'/'+file.path,{headers:storageHeaders});
    if(!download.ok)return response({error:'File unavailable'},404);
    return new Response(download.body,{headers:{'Content-Type':'application/octet-stream','Content-Disposition':'attachment','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
   }
   if(kind==='correspondence'&&!access.edit)return response({error:'Correspondence requires editor access'},403);
   if(kind==='archive'&&!access.manage)return response({error:'Archives require manager access'},403);
-  const rows=await rowsFor(id,kind);return response(rows.filter(r=>visibleOperation(r,access.manage,myDepts)));
+  const rows=await rowsFor(id,kind);const restrictions=kind==='resource'&&!access.manage?await restrictedFolders():[];return response(rows.filter(r=>visibleOperation(r,access.manage,myDepts)&&(kind!=='resource'||resourceVisible(r,restrictions))&&(kind!=='activity'||access.manage||r.data?.entity!=='resource')));
  }
  if(kind==='activity')return response({error:'Activity is read only'},405);
  const audit=async(action,row)=>{if(!row||!['task','resource','inventory','campaign'].includes(kind))return;try{await db(TABLE,{},'POST',{tracker_id:id,created_by:me.id,kind:'activity',title:text(row.title,160),data:{action,entity:kind,entity_id:row.id}})}catch(err){console.error('Activity write failed',err.message)}};
  const canWrite=kind==='task'||kind==='correspondence'?access.edit:access.manage;
  if(!canWrite)return response({error:'Permission denied'},403);
+ if(kind==='resource'&&body.folder_action==='permissions'){
+  if(m!=='PATCH'||!validFolderPath(body.source))return response({error:'Invalid folder permission request'},400);
+  const dept=body.department_id||'';if(dept&&!depts.some(x=>x.id===dept))return response({error:'Choose a current team department'},400);
+  const rows=await rowsFor(id,'resource');if(rows.length>=500)return response({error:'Too many documents to safely change permissions'},409);
+  const folder=rows.find(r=>r.data?.is_folder===true&&r.data.folder===body.source);if(!folder)return response({error:'Create this folder explicitly before restricting it'},400);
+  const updated=await db(TABLE,{id:'eq.'+folder.id,tracker_id:'eq.'+id,kind:'eq.resource',updated_at:'eq.'+folder.updated_at},'PATCH',{data:{...folder.data,access_department:dept||null},updated_at:new Date().toISOString()});if(!updated.length)return response({error:'Folder changed. Refresh and retry.'},409);await audit('changed folder permissions',folder);return response({ok:true});
+ }
  if(kind==='resource'&&body.folder_action!==undefined){
   if(m!=='PATCH')return response({error:'Method not allowed'},405);
   const rows=await rowsFor(id,'resource');if(rows.length>=500)return response({error:'Too many documents to safely change this folder.'},409);
@@ -237,7 +247,7 @@ export async function onRequest({request,env}){
  }
  let priorFile=null,newFile=null,priorVersions=[];
  if(kind==='resource'){
-  if(m==='PATCH'){if(!uuid(rowId))return response({error:'Invalid record'},400);const prior=(await db(TABLE,{...filter,limit:1}))[0];if(!prior)return response({error:'Record not found'},404);if(body.expected_updated_at&&body.expected_updated_at!==prior.updated_at)return response({error:'Resource changed. Refresh and try again.'},409);filter.updated_at='eq.'+prior.updated_at;if(!!prior.data?.is_folder!==!!data.is_folder)return response({error:'Cannot change a file into a folder or vice versa'},400);if(data.is_folder&&(prior.data.folder!==data.folder||prior.title!==title))return response({error:'Folder renaming is not supported yet'},400);priorFile=prior.data?.file||null;priorVersions=(prior.data?.versions||[]).filter(v=>validResourcePath(id,v.path))}
+  if(m==='PATCH'){if(!uuid(rowId))return response({error:'Invalid record'},400);const prior=(await db(TABLE,{...filter,limit:1}))[0];if(!prior)return response({error:'Record not found'},404);if(body.expected_updated_at&&body.expected_updated_at!==prior.updated_at)return response({error:'Resource changed. Refresh and try again.'},409);filter.updated_at='eq.'+prior.updated_at;if(!!prior.data?.is_folder!==!!data.is_folder)return response({error:'Cannot change a file into a folder or vice versa'},400);if(data.is_folder&&(prior.data.folder!==data.folder||prior.title!==title))return response({error:'Folder renaming is not supported yet'},400);if(prior.data?.access_department)data.access_department=prior.data.access_department;priorFile=prior.data?.file||null;priorVersions=(prior.data?.versions||[]).filter(v=>validResourcePath(id,v.path))}
   if(data.is_folder){const parts=data.folder.split('/');if(!data.folder||parts.some(p=>!p.trim()||p!==p.trim()||p==='.'||p==='..'||/[\x00-\x1f]/.test(p))||parts.at(-1)!==title||body.attachment||data.url)return response({error:'Invalid folder details'},400);if(m==='POST'){const priorRows=await rowsFor(id,'resource');if(priorRows.some(r=>String(r.data?.folder||'').toLowerCase()===data.folder.toLowerCase()||String(r.data?.folder||'').toLowerCase().startsWith(data.folder.toLowerCase()+'/')))return response({error:'Folder already exists'},409);}}
   if(body.attachment){
    let file;try{file=decodeResourceFile(body.attachment)}catch(err){return response({error:err.message},400)}
