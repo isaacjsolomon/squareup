@@ -95,6 +95,16 @@ test('Robotics overview renders selected artwork across the content column and r
    assert.equal(v.main,'rgba(0, 0, 0, 0)','main must not obscure wallpaper');
    if(!desktop)assert.equal(v.inner,'rgba(0, 0, 0, 0)','mobile inner content must not obscure wallpaper');
    assert.doesNotMatch(v.sidebar,/url\(/,'sidebar stays solid');
+   if(desktop){
+    const header=await page.evaluate(()=>{
+     const el=document.querySelector('.r-content>.r-top'),nav=el.querySelector('.r-reel-top-tabs'),style=getComputedStyle(el),navStyle=getComputedStyle(nav);
+     return {background:style.backgroundColor,image:style.backgroundImage,border:style.borderBottomWidth,shadow:style.boxShadow,nav:navStyle.backgroundColor,controls:[...el.querySelectorAll('.r-reel-top-tabs>button,.r-header-search,.r-reel-notifications,.r-account-tool')].map(control=>{const r=control.getBoundingClientRect();return r.width>0&&r.height>0&&control.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))})};
+    });
+    assert.equal(header.background,'rgba(0, 0, 0, 0)','desktop top bar exposes the continuous wallpaper');
+    assert.equal(header.image,'none');assert.equal(header.border,'0px');assert.equal(header.shadow,'none');
+    assert.equal(header.nav,'rgba(0, 0, 0, 0)','navigation is not a separate surface');
+    assert.equal(header.controls.length,6);assert.ok(header.controls.every(Boolean),'desktop navigation remains visible and usable');
+   }
    assert.match(v.gradient,/linear-gradient/,'cards retain their gradient');assert.equal(v.radius,desktop?14:17,'consistent card radius');
    if(desktop){assert.doesNotMatch(v.banner,/url\(/,'greeting shares continuous wallpaper');const geometry=await page.evaluate(()=>{const m=document.querySelector('main[data-page=overview]'),a=m.querySelector('.r-wide-upcoming').getBoundingClientRect(),b=m.querySelector('.r-wide-season-chart').getBoundingClientRect(),chart=m.querySelector('.r-wide-chart-svg').getBoundingClientRect();return {a:a.height,b:b.height,chart:chart.height,wash:getComputedStyle(m.parentElement).getPropertyValue('--dw-overview-wash-top')}});console.log('Desktop overview geometry',JSON.stringify(geometry));assert.ok(Math.abs(geometry.a-geometry.b)<=2,'equal panel heights');assert.ok(geometry.a<=270,'overview panels stay compact');assert.ok(geometry.chart<=116,'chart is compact');assert.match(geometry.wash,/60%|72%/,'wallpaper subdued');}
    assert.deepEqual(errors,[]);
