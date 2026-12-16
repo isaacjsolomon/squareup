@@ -32,7 +32,7 @@ test('Approved Personal mobile home renders in light and dark themes',{timeout:2
   await ctx.route('https://esm.sh/**',route=>route.fulfill({contentType:'text/javascript',body:'export function createClient(){const user={id:"'+uid+'",email:"alex@example.test",email_confirmed_at:"2025-01-01",created_at:"2025-01-01",user_metadata:{full_name:"Alex"},app_metadata:{provider:"email"}};return {auth:{getUser:async()=>({data:{user}}),getSession:async()=>({data:{session:{user,access_token:"test"}}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},rpc:async()=>({data:[]})}}'}));
   await ctx.route(origin+'/api/**',async route=>{
    let path=new URL(route.request().url()).pathname.slice(5),data=[];
-   if(path==='trackers')data=[tracker];
+   if(path==='trackers')data=[tracker,{...tracker,id:'44444444-4444-4444-8444-444444444444',name:'FTC #18657 · Example Robotics Team · 2026–27'},{...tracker,id:'55555555-5555-4555-8555-555555555555',name:'An exceptionally long shared workspace title for layout verification'}];
    else if(path==='trackers/'+tid)data=tracker;
    else if(path==='profile')data={id:uid,username:'alex_test',displayName:'Alex'};
    await route.fulfill({json:data});
@@ -60,7 +60,9 @@ test('Approved Personal mobile home renders in light and dark themes',{timeout:2
   assert.match(await home.locator('.dw-mh-intro').evaluate(el=>getComputedStyle(el).backgroundImage),/linear-gradient/);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
   assert.ok(await home.locator('.dw-approved-home-buttons').isVisible(),'real tracker actions must be present');assert.equal(await home.locator('.dw-mh-actions').isVisible(),false,'old payment grid must not compete with approved home');assert.ok(await page.locator('.sq-mobile-nav [data-dw-mobile-section=expenses]').isVisible());
-  mkdirSync('mobile-preview-screenshots',{recursive:true});const shot=async(key)=>page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-'+viewport.width+'-'+key+'.png'});await shot('overview');
+  mkdirSync('mobile-preview-screenshots',{recursive:true});const shot=async(key)=>page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-'+viewport.width+'-'+key+'.png'});await home.locator('.dw-mh-tracker-tile').nth(2).waitFor({state:'visible'});
+  const geometry=await page.evaluate(()=>{const r=e=>e.getBoundingClientRect();const header=r(document.querySelector('.sq-mobile-top')),banner=r(document.querySelector('.dw-mh-intro'));const cards=[...document.querySelectorAll('.dw-mh-tracker-tile:not(.dw-mh-tracker-empty)')].map(c=>{const x=r(c),m=r(c.querySelector('small')),i=r(c.querySelector('.dw-approved-tracker-icon'));return m.bottom<=x.bottom+1&&m.top>=x.top&&i.top>=x.top-1});return {header:Math.abs(header.left)<2&&Math.abs(header.right-innerWidth)<2,banner:Math.abs(banner.left)<2&&Math.abs(banner.right-innerWidth)<2,cards,activity:r(document.querySelector('.dw-mh-activity')).height}});
+  assert.ok(geometry.header,'header spans viewport');assert.ok(geometry.banner,'greeting spans viewport');assert.ok(geometry.cards.every(Boolean),'long titles never clip metadata/icons');assert.ok(geometry.activity<160,'empty recent activity stays compact');await shot('overview');
   for(const [id,selector] of [['nav-trackers','#trackers-page'],['nav-analytics','#analytics-page'],['nav-profile','#settings-page']]){
     await page.evaluate(id=>document.getElementById(id)?.click(),id);
     const section=page.locator(selector);await section.waitFor({state:'visible',timeout:15000});
