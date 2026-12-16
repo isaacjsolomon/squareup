@@ -107,6 +107,20 @@ test('Approved Robotics mobile routes render with correct light and dark theme',
      if(key==='tasks'){
       await page.locator('.r-task-board .r-task-column').first().waitFor({state:'visible'});
       assert.ok(await page.locator('.r-task-board').evaluate(el=>el.getBoundingClientRect().height<350),'empty task board does not reserve viewport height');
+      const board=await page.locator('.r-task-board').evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth,lanes:[...el.querySelectorAll(':scope>.r-task-column')].map(x=>x.getBoundingClientRect().width)}));
+      assert.ok(board.lanes.length>=3&&board.scroll>board.width&&board.lanes.every(w=>w>=board.width*.75),'wide independently scrolling task lanes');
+
+     }
+     if(key==='more'){
+      const rail=page.locator('.r-more-tabs');const tabs=await rail.evaluate(el=>{const r=el.getBoundingClientRect();return [...el.querySelectorAll('[role=tab]')].map(b=>{const q=b.getBoundingClientRect();return q.width>45&&q.left>=r.left-1&&q.right<=r.right+1})});
+      assert.equal(tabs.length,4);assert.ok(tabs.every(Boolean),'all four categories are visible simultaneously');
+      const routes={Workspace:['overview','tasks','members','resources','events'],Finance:['budgets','sponsors'],Community:['directory','chat'],Support:['privacy','terms']};
+      for(const [name,keys] of Object.entries(routes)){await rail.getByRole('tab',{name,exact:true}).click();for(const dest of keys)assert.ok(await page.locator('.r-more-tiles [data-more-destination="'+dest+'"]').isVisible(),name+' contains '+dest);}
+     }
+     if(key==='members'){
+      await page.locator('.r-roster-line').first().waitFor({state:'visible'});
+      assert.equal(await page.locator('.r-roster-line .r-roster-role-cell select').count(),0,'mobile role management uses the overflow menu');
+      assert.ok(await page.locator('.r-roster-line').evaluateAll(rows=>rows.every(row=>{const a=row.querySelector('.r-roster-head').getBoundingClientRect(),b=row.querySelector('.r-roster-row-actions').getBoundingClientRect();return a.right<=b.left+1})),'member names never overlap actions');
      }
      if(key==='settings'&&viewport.width===390){
 

@@ -134,6 +134,17 @@ test('Robotics overview renders selected artwork across the content column and r
    }
    await page.evaluate(()=>{location.hash='settings'});await page.locator('main[data-page=settings]').waitFor();
    assert.equal(await page.locator('.dw-robotics-overview-canvas').count(),0,'overview art does not leak to other pages');
+   if(!desktop){
+    await page.evaluate(()=>{location.hash='tasks'});await page.locator('.r-task-board .r-task-column').first().waitFor({state:'visible'});
+    const board=await page.locator('.r-task-board').evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth,lanes:[...el.querySelectorAll(':scope>.r-task-column')].map(x=>x.getBoundingClientRect().width)}));
+    assert.ok(board.width>0&&board.scroll>board.width&&board.lanes.length>=3&&board.lanes.every(w=>w>=board.width*.75),'task columns retain swipeable width');
+    await page.evaluate(()=>{location.hash='more'});const rail=page.locator('.r-more-tabs');await rail.waitFor({state:'visible'});
+    const tabs=await rail.evaluate(el=>{const r=el.getBoundingClientRect();return [...el.querySelectorAll('[role=tab]')].map(b=>{const q=b.getBoundingClientRect();return q.width>45&&q.left>=r.left-1&&q.right<=r.right+1})});
+    assert.equal(tabs.length,4);assert.ok(tabs.every(Boolean),'all menu categories fit before deployment');
+    await rail.getByRole('tab',{name:'Finance',exact:true}).click();assert.ok(await page.locator('.r-more-tiles [data-more-destination=sponsors]').isVisible());
+    await rail.getByRole('tab',{name:'Community',exact:true}).click();assert.ok(await page.locator('.r-more-tiles [data-more-destination=directory]').isVisible());
+   }
+
    await ctx.close();
   }
  }finally{await browser.close();await new Promise(r=>server.close(r))}
