@@ -236,6 +236,13 @@ html body #settings-page#settings-page#settings-page:has(#settings-content-custo
  html body #settings-page#settings-page#settings-page:has(#settings-content-customization:not([hidden])) #settings-signed-in{gap:0!important}
  html body.settings-view:has(#settings-content-customization:not([hidden])) .sq-legal-footer{display:none!important}
 }
+
+/* Settings rail has no individual button containers or native scrollbars. */
+.dw-settings-scroll-rail::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+.dw-settings-scroll-rail>button[role=tab]::before,.dw-settings-scroll-rail>button[role=tab]::after{content:none!important;display:none!important}
+.dw-settings-scroll-rail>button[role=tab]:focus-visible{outline:2px solid currentColor!important;outline-offset:-4px!important;border-radius:4px!important}
+.dw-settings-scroll-rail>.dw-settings-underline{display:block!important;position:absolute!important;left:0!important;bottom:0!important;height:2px!important;border-radius:2px 2px 0 0!important;pointer-events:none!important;z-index:1!important;transition:transform .22s ease,width .22s ease!important}
+@media(prefers-reduced-motion:reduce){.dw-settings-scroll-rail>.dw-settings-underline{transition:none!important}}
 `;d.head.append(gs);
 function greetingUpload(file){return new Promise((resolve,reject)=>{
  if(!file||!file.type.startsWith('image/')||file.size>30*1024*1024){reject(new Error('Choose an image smaller than 30 MB.'));return}
@@ -331,9 +338,63 @@ function mountGreeting(user){
  const reset=btn('Reset to default',()=>choose('solid',greetingDefault));reset.className='dw-greeting-reset';const footer=create('div','dw-greeting-footer'),uploadLabel=create('label','dw-greeting-upload-label','Upload photo');uploadLabel.append(upload);footer.append(uploadLabel,reset);controls.append(footer,status);grid.prepend(section);compactSettings(grid);redraw();
 }
 
+
+/* One shared, touch-scrollable tab rail for every settings section. */
+let settingsRail=null;
+function updateSettingsRail(){
+ const bar=robot()?d.querySelector('#r-app main[data-page=settings] .r-settings-tabs'):$('settings-page')?.querySelector('.settings-tabs');
+ if(!bar||!bar.getClientRects().length||bar.clientWidth===0){
+  if(settingsRail){settingsRail.observer?.disconnect();settingsRail.bar.removeEventListener('scroll',settingsRail.fade);settingsRail=null}
+  return;
+ }
+ const tabs=[...bar.querySelectorAll(':scope > button[role=tab]')];if(!tabs.length)return;
+ const accent=accents[read('accent','default')]||accents.default;
+ const ink='var(--approved-ink,var(--mc-ink,var(--rp-ink,#f3f8fc)))',muted='var(--approved-muted,var(--mc-muted,var(--rp-muted,#abc6d7)))';
+ const link=accent[1]?(robot()?'var(--rp-link)':'var(--mc-link)'):'var(--approved-link,var(--mc-link,var(--rp-link,#a8d4f5)))';
+ const mobile=matchMedia(robot()?'(max-width:760px)':'(max-width:900px)').matches;
+ const fresh=settingsRail?.bar!==bar;
+ let previous=null;
+ if(fresh){
+  previous=settingsRail;
+  if(previous){previous.observer?.disconnect();previous.bar.removeEventListener('scroll',previous.fade)}
+  let line=bar.querySelector(':scope > .dw-settings-underline');
+  if(!line){line=create('span','dw-settings-underline');line.setAttribute('aria-hidden','true');bar.append(line)}
+  if(!bar.classList.contains('dw-settings-scroll-rail'))bar.classList.add('dw-settings-scroll-rail');
+  const fade=()=>{
+   const max=Math.max(0,bar.scrollWidth-bar.clientWidth),left=bar.scrollLeft>2,right=bar.scrollLeft<max-2;
+   const mask=left||right?'linear-gradient(to right,'+(left?'transparent 0px,#000 12px':'#000 0px')+','+(right?'#000 calc(100% - 12px),transparent 100%':'#000 100%')+')':'none';
+   inline(bar,'mask-image',mask);inline(bar,'-webkit-mask-image',mask);
+  };
+  settingsRail={bar,line,fade,active:null,width:0,observer:null};
+  bar.addEventListener('scroll',fade,{passive:true});
+  if(typeof ResizeObserver==='function'){settingsRail.observer=new ResizeObserver(schedule);settingsRail.observer.observe(bar)}
+ }
+ const state=settingsRail;
+ prefStyle(bar,{'display':'flex','flex-wrap':'nowrap','align-items':'stretch','justify-content':'flex-start','gap':mobile?'6px':'12px','width':'100%','max-width':'100%','min-width':'0','min-height':'44px','height':'auto','box-sizing':'border-box','position':'relative','inset':'auto','transform':'none','padding':'0','margin':'0 0 16px','background':'transparent','background-image':'none','border':'0','border-bottom':'1px solid color-mix(in srgb, '+muted+' 22%, transparent)','border-radius':'0','box-shadow':'none','overflow-x':'auto','overflow-y':'hidden','scrollbar-width':'none','-webkit-overflow-scrolling':'touch','overscroll-behavior-x':'contain','scroll-snap-type':'none'});
+ const active=tabs.find(t=>t.getAttribute('aria-selected')==='true')||tabs[0];
+ for(const tab of tabs){
+  const selected=tab===active;
+  prefStyle(tab,{'display':'flex','flex':'0 0 auto','align-items':'center','justify-content':'center','position':'relative','inset':'auto','transform':'none','width':'auto','min-width':'max-content','max-width':'none','min-height':'44px','height':'44px','box-sizing':'border-box','margin':'0','padding':mobile?'0 12px':'0 15px','border':'0','border-radius':'0','background':'transparent','background-image':'none','box-shadow':'none','color':selected?link:muted,'-webkit-text-fill-color':'currentColor','font-size':'14px','font-weight':selected?'650':'500','line-height':'1.25','white-space':'nowrap','overflow-wrap':'normal','text-overflow':'clip','visibility':'visible','opacity':'1','cursor':'pointer'});
+ }
+ const width=bar.clientWidth,changed=state.active!==active.id||state.width!==width;
+ const rect=active.getBoundingClientRect(),outer=bar.getBoundingClientRect(),x=rect.left-outer.left+bar.scrollLeft+10,lineWidth=Math.max(0,rect.width-20);
+ if(fresh&&previous?.bar!==bar&&previous?.active&&previous.bar.isConnected===false){
+  bar.scrollLeft=previous.scroll||0;
+ }
+ prefStyle(state.line,{'background':link,'width':lineWidth+'px','transform':'translateX('+x+'px)'});
+ if(changed){
+  const target=Math.max(0,Math.min(bar.scrollWidth-width,x+lineWidth/2-width/2));
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  bar.scrollTo({left:target,behavior:fresh||reduced?'instant':'smooth'});
+  state.active=active.id;state.width=width;
+ }
+ state.scroll=bar.scrollLeft;
+ state.fade();
+}
+
 function mount(){
  const user=owner();if(user!==lastUser){if(host){host.remove();host=null}lastUser=user;lastLayout='';lastAccent=''}
- applyAccent();applyLayout();mountGreeting(user);if(!user)return;
+ applyAccent();applyLayout();mountGreeting(user);updateSettingsRail();if(!user)return;
  // Remove legacy navigation favorites without modifying saved preferences.
  for(const node of d.querySelectorAll('.dw-lab-robot-favorites,.dw-lab-favorites-mobile,.dw-lab-favorites'))node.remove();
  if(robot()){
