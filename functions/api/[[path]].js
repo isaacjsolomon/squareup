@@ -3644,7 +3644,11 @@ if (sub === 'robotics') {
       if(body.notes!==undefined)patch.notes=clean(body.notes,1000)||'';
       if(body.amount!==undefined){const amount=Number(body.amount);if(body.amount===''||body.amount===null||!Number.isFinite(amount)||amount<0||amount>1e10)return fail('Invalid department budget.',400);patch.amount=Math.round(amount*100)/100;}
       if(!Object.keys(patch).length)return fail('Nothing to update.',400);
-      const updated=await db(table,{method:'PATCH',filters:writeFilters,body:patch});return updated.length?json(publicRecord(updated[0])):fail('Record not found.',404);
+      if(body.expected_amount!==undefined&&(typeof body.expected_amount!=='number'||!Number.isFinite(body.expected_amount)||body.amount===undefined||Math.round(body.expected_amount*100)!==Math.round(Number(row.amount)*100)))return fail('Allocation changed. Refresh and try again.',409);
+      const updated=await db(table,{method:'PATCH',filters:{...writeFilters,...(body.amount!==undefined?{amount:'eq.'+row.amount}:{})},body:patch});
+      if(!updated.length)return fail('Allocation changed. Refresh and try again.',409);
+      if(body.amount!==undefined&&Math.round(Number(updated[0].amount)*100)!==Math.round(Number(row.amount)*100))await auditFinance('allocation updated',updated[0]);
+      return json(publicRecord(updated[0]));
     }
     if(row.kind==='funding'){
       // Ordering is presentation metadata only. Keep finance, tiers and task automation untouched.
