@@ -95,8 +95,8 @@ test('Robotics overview renders selected artwork across the content column and r
    assert.equal(v.main,'rgba(0, 0, 0, 0)','main must not obscure wallpaper');
    if(!desktop)assert.equal(v.inner,'rgba(0, 0, 0, 0)','mobile inner content must not obscure wallpaper');
    assert.doesNotMatch(v.sidebar,/url\(/,'sidebar stays solid');
-   assert.match(v.gradient,/linear-gradient/,'cards retain their gradient');assert.ok(v.radius>=17,'rounded card');
-   if(desktop){assert.doesNotMatch(v.banner,/url\(/,'greeting shares continuous wallpaper');assert.ok(v.radius>=22);}
+   assert.match(v.gradient,/linear-gradient/,'cards retain their gradient');assert.equal(v.radius,desktop?14:17,'consistent card radius');
+   if(desktop){assert.doesNotMatch(v.banner,/url\(/,'greeting shares continuous wallpaper');const geometry=await page.evaluate(()=>{const m=document.querySelector('main[data-page=overview]'),a=m.querySelector('.r-wide-upcoming').getBoundingClientRect(),b=m.querySelector('.r-wide-season-chart').getBoundingClientRect(),chart=m.querySelector('.r-wide-chart-svg').getBoundingClientRect();return {a:a.height,b:b.height,chart:chart.height,wash:getComputedStyle(m.parentElement).getPropertyValue('--dw-overview-wash-top')}});assert.ok(Math.abs(geometry.a-geometry.b)<=2,'equal panel heights');assert.ok(geometry.a<=270,'overview panels stay compact');assert.ok(geometry.chart<=116,'chart is compact');assert.match(geometry.wash,/60%|72%/,'wallpaper subdued');}
    assert.deepEqual(errors,[]);
    mkdirSync('mobile-preview-screenshots',{recursive:true});await page.screenshot({path:'mobile-preview-screenshots/overview-art-'+theme+'-'+viewport.width+'.png'});
    // The independent Home background preference must also reach the content column.

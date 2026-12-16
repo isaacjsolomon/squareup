@@ -246,6 +246,25 @@ html body #settings-page#settings-page#settings-page:has(#settings-content-custo
  html body.settings-view:has(#settings-content-customization:not([hidden])) .sq-legal-footer{display:none!important}
 }
 
+
+/* One mobile settings gutter for heading, tab rail, content and footnote. */
+@media(max-width:900px){
+ html body.settings-view:not(.dw-robotics) #settings-page#settings-page#settings-page#settings-page{
+  box-sizing:border-box!important;width:100%!important;max-width:100%!important;margin:0!important;padding:14px 0 28px!important;
+ }
+ html body.settings-view:not(.dw-robotics) #settings-page#settings-page#settings-page #settings-signed-in{
+  box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))!important;
+ }
+ html body.settings-view:not(.dw-robotics) #settings-page#settings-page#settings-page #settings-signed-in>.settings-heading-area{
+  box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-height:0!important;justify-content:flex-start!important;margin:0 0 12px!important;padding:0!important;
+ }
+ html body.settings-view:not(.dw-robotics) #settings-page#settings-page#settings-page #settings-signed-in>.settings-tab-content{
+  box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;padding:0!important;
+ }
+ html body.settings-view:not(.dw-robotics) #settings-page#settings-page#settings-page #settings-content-customization>.dw-pref-note{margin:12px 0 0!important;padding:0!important}
+ html body.dw-robotics #r-app main.r-customization-page{box-sizing:border-box!important;padding-inline:16px!important}
+ html body.dw-robotics #r-app main.r-customization-page .dw-pref-note{margin-inline:0!important}
+}
 /* Settings rail has no individual button containers or native scrollbars. */
 .dw-settings-scroll-rail::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
 .dw-settings-scroll-rail>button[role=tab]::before,.dw-settings-scroll-rail>button[role=tab]::after{content:none!important;display:none!important}
