@@ -1,5 +1,59 @@
 <!doctype html>
 <html lang="en"><head>
+<style id="r-team-dashboard-20261216">
+@layer rTeamDashboard {
+html body.dw-robotics #r-app main[data-page=members] .r-team-dashboard-metrics{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 2px;min-width:0}
+html body.dw-robotics #r-app main[data-page=members] .r-team-dashboard-stat{display:flex!important;align-items:center!important;gap:15px!important;min-width:0!important;min-height:92px!important;padding:16px!important;border:1px solid var(--rp-line)!important;border-radius:12px!important;background:var(--rp-panel)!important;color:var(--rp-ink)!important;box-shadow:none!important;text-align:start!important}
+html body.dw-robotics #r-app main[data-page=members] .r-team-stat-icon{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border-radius:10px;background:var(--rp-soft);color:var(--rp-link)}
+html body.dw-robotics #r-app main[data-page=members] .r-team-stat-icon svg{width:25px;height:25px}
+html body.dw-robotics #r-app main[data-page=members] .r-team-stat-copy{display:grid;gap:4px;min-width:0}
+html body.dw-robotics #r-app main[data-page=members] .r-team-stat-copy strong{font-size:28px!important;line-height:1.1;font-weight:750;color:var(--rp-ink)!important}
+html body.dw-robotics #r-app main[data-page=members] .r-team-stat-copy small,html body.dw-robotics #r-app main[data-page=members] .r-team-dashboard-stat>small{font-size:12px;color:var(--rp-muted)!important;white-space:normal}
+html body.dw-robotics #r-app main[data-page=members] .r-team-dashboard-stat>small{margin-inline-start:auto;text-align:end}
+html body.dw-robotics #r-app main[data-page=members] .r-team-dashboard:not([hidden]){display:grid!important;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:start;gap:16px}
+html body.dw-robotics #r-app main[data-page=members] .r-team-dashboard[hidden]{display:none!important}
+html body.dw-robotics #r-app main[data-page=members] .r-team-dashboard-side{display:grid;gap:14px;min-width:0}
+html body.dw-robotics #r-app main[data-page=members] :is(.r-team-dashboard-panel,.r-team-request-preview){min-width:0!important;margin:0!important;padding:16px!important;border:1px solid var(--rp-line)!important;border-radius:12px!important;background:var(--rp-panel)!important;color:var(--rp-ink)!important;box-shadow:none!important}
+html body.dw-robotics #r-app main[data-page=members] .r-team-dashboard-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:14px}
+html body.dw-robotics #r-app main[data-page=members] .r-team-dashboard-head h2{font-size:18px!important;line-height:1.2!important;margin:0!important;color:var(--rp-ink)!important}
+html body.dw-robotics #r-app main[data-page=members] .r-team-dashboard-head p{margin:5px 0 0;color:var(--rp-muted);font-size:12px;line-height:1.4}
+html body.dw-robotics #r-app main[data-page=members] .r-team-dashboard-head>.r-button{flex:none;min-height:32px!important;padding:6px 10px!important;font-size:12px!important;white-space:nowrap}
+html body.dw-robotics #r-app main[data-page=members] .r-team-dashboard-widget .r-team-dashboard-head>.r-button{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--rp-link)!important;padding:2px 0!important}
+html body.dw-robotics #r-app main[data-page=members] .r-team-department-list{display:grid;gap:10px}
+html body.dw-robotics #r-app main[data-page=members] .r-team-department-item{border:1px solid var(--rp-line);border-radius:10px;background:color-mix(in srgb,var(--rp-panel) 94%,var(--rp-link));overflow:hidden;min-width:0}
+html body.dw-robotics #r-app main[data-page=members] .r-team-department-summary{list-style:none;display:grid;grid-template-columns:30px minmax(86px,1fr) minmax(70px,.9fr) minmax(90px,.95fr) 16px;align-items:center;gap:10px;min-height:76px;padding:12px;cursor:pointer;box-sizing:border-box}
+html body.dw-robotics #r-app main[data-page=members] .r-team-department-summary::-webkit-details-marker{display:none}
+html body.dw-robotics #r-app main[data-page=members] .r-team-department-summary:hover{background:var(--rp-hover,var(--rp-soft))}
+html body.dw-robotics #r-app main[data-page=members] .r-team-department-icon{color:var(--rp-link);display:grid;place-items:center}
+html body.dw-robotics #r-app main[data-page=members] .r-team-department-icon svg{width:28px;height:28px}
+html body.dw-robotics #r-app main[data-page=members] :is(.r-team-department-copy,.r-team-department-lead,.r-team-person-copy){display:grid;gap:3px;min-width:0}
+html body.dw-robotics #r-app main[data-page=members] :is(.r-team-department-copy,.r-team-department-lead,.r-team-person-copy) strong{font-size:14px;color:var(--rp-ink);overflow-wrap:anywhere}
+html body.dw-robotics #r-app main[data-page=members] :is(.r-team-department-copy,.r-team-department-lead,.r-team-person-copy,.r-team-avatar-stack) small{font-size:11px;color:var(--rp-muted)}
+html body.dw-robotics #r-app main[data-page=members] .r-team-department-lead{border-inline-start:1px solid var(--rp-line);padding-inline-start:10px}
+html body.dw-robotics #r-app main[data-page=members] .r-team-department-lead strong{font-size:12px;font-weight:500}
+html body.dw-robotics #r-app main[data-page=members] .r-team-avatar-stack{display:flex;align-items:center;min-width:0;flex-wrap:wrap}
+html body.dw-robotics #r-app main[data-page=members] .r-team-avatar-stack :is(.r-person-avatar,.r-team-avatar-overflow){display:grid;place-items:center;width:32px!important;height:32px!important;flex:0 0 32px!important;min-width:0!important;border:1px solid var(--rp-line);border-radius:50%;background:var(--rp-soft);font-size:11px;overflow:hidden}
+html body.dw-robotics #r-app main[data-page=members] .r-team-avatar-stack>*+*{margin-inline-start:-6px}
+html body.dw-robotics #r-app main[data-page=members] .r-team-department-item[open] .r-team-department-chevron{transform:rotate(180deg)}
+html body.dw-robotics #r-app main[data-page=members] .r-team-department-details{border-top:1px solid var(--rp-line);padding:10px 12px;display:grid;gap:7px}
+html body.dw-robotics #r-app main[data-page=members] .r-team-department-details>.r-button{justify-self:start}
+html body.dw-robotics #r-app main[data-page=members] .r-team-widget-title{display:flex;align-items:center;gap:8px;min-width:0}
+html body.dw-robotics #r-app main[data-page=members] .r-team-widget-count{font-size:11px;font-weight:650;background:var(--rp-soft);border-radius:99px;padding:3px 8px;color:var(--rp-ink)}
+html body.dw-robotics #r-app main[data-page=members] .r-team-dashboard-person{display:flex!important;align-items:center!important;gap:9px!important;min-width:0;padding:8px 0!important;border:0!important;border-bottom:1px solid var(--rp-line)!important;background:transparent!important;text-align:start!important;color:var(--rp-ink)!important;width:100%;box-shadow:none!important}
+html body.dw-robotics #r-app main[data-page=members] .r-team-dashboard-person:last-child{border-bottom:0!important}
+html body.dw-robotics #r-app main[data-page=members] .r-team-person-identity{display:flex!important;align-items:center!important;gap:9px!important;flex:1;min-width:0;padding:0!important;border:0!important;background:transparent!important;color:inherit!important;box-shadow:none!important;text-align:start!important}
+html body.dw-robotics #r-app main[data-page=members] .r-team-dashboard-person .r-person-avatar{width:34px!important;height:34px!important;flex:0 0 34px!important}
+html body.dw-robotics #r-app main[data-page=members] .r-team-dashboard-person .r-team-person-copy{flex:1}
+html body.dw-robotics #r-app main[data-page=members] .r-team-joined-time{white-space:nowrap;color:var(--rp-muted);font-size:11px}
+html body.dw-robotics #r-app main[data-page=members] .r-team-dashboard-person>.r-button{min-height:30px!important;padding:5px 10px!important;font-size:12px!important}
+html body.dw-robotics #r-app main[data-page=members] .r-team-request-preview .r-members-request-list{max-height:220px;overflow:auto}
+html body.dw-robotics #r-app main[data-page=members] .r-team-request-preview .r-members-requests-heading h2{font-size:18px!important}
+html body.dw-robotics #r-app main[data-page=members] .r-team-request-preview .r-members-request{flex-wrap:wrap;gap:8px}
+@media(max-width:1150px){html body.dw-robotics #r-app main[data-page=members] .r-team-dashboard:not([hidden]){grid-template-columns:minmax(0,1fr)}html body.dw-robotics #r-app main[data-page=members] .r-team-dashboard-side{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}}
+@media(max-width:760px){html body.dw-robotics #r-app main[data-page=members] .r-team-dashboard-metrics{gap:6px}html body.dw-robotics #r-app main[data-page=members] .r-team-dashboard-stat{min-height:64px!important;padding:9px!important;gap:6px!important}html body.dw-robotics #r-app main[data-page=members] .r-team-stat-icon{display:none}html body.dw-robotics #r-app main[data-page=members] .r-team-stat-copy strong{font-size:23px!important}html body.dw-robotics #r-app main[data-page=members] .r-team-dashboard-stat>small{display:none}html body.dw-robotics #r-app main[data-page=members] .r-team-department-summary{grid-template-columns:26px minmax(0,1fr) auto 14px;gap:8px;padding:10px}html body.dw-robotics #r-app main[data-page=members] .r-team-department-lead{display:none}html body.dw-robotics #r-app main[data-page=members] .r-team-dashboard-panel{padding:12px!important}html body.dw-robotics #r-app main[data-page=members] .r-team-dashboard-head h2{font-size:16px!important}}
+}
+</style>
+
 <style id="r-invite-departments-20261215">
 .ra26.r-invite-department-page .r-invite-department-main{display:grid;place-items:center;min-height:calc(100dvh - 90px);padding:24px 16px 48px;box-sizing:border-box}
 .ra26 .r-invite-department-card{width:min(100%,500px);max-width:500px;box-sizing:border-box;margin:0 auto}
@@ -1401,7 +1455,7 @@ body.dw-robotics:has(.r-app-shell) :focus-visible{outline-color:var(--rp-link)!i
 }
 @media(max-width:760px){body.dw-robotics #r-app .r-parity-add{display:none!important;}body.dw-robotics #r-app .r-page .r-greeting-title{font-size:22px!important;}body.dw-robotics #r-app .r-page .r-wide-hero{min-height:0!important;padding:6px 0!important;}body.dw-robotics #r-app .r-page .r-wide-hero h1{font-size:23px!important;}}
 }
-</style><link rel="stylesheet" href="/doweo-editorial-cleanup.css?v=20261208-visible-v3"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f5f2eb"><meta name="description" content="DoWeo Robotics: shared team finance, budgets and purchases."><title>DoWeo Robotics</title><link rel="icon" href="/robotics/brand.svg?v=2"><link rel="manifest" href="/robotics/manifest.webmanifest"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="/robotics/theme.css?v=6"><link rel="stylesheet" href="/robotics/app.css?v=70-event-calendar-repair"><link id="r-dark-theme-stylesheet" rel="stylesheet" href="/robotics/dark-theme.css?v=63-sponsor-drag" media="not all"><script defer src="/doweo-i18n.js"></script><script defer src="/doweo-translations.js"></script><script defer src="/doweo-backdrop-catalog.js?v=20261124-60-presets-v2"></script><script defer src="/robotics/locales.js?v=35-account-your-teams"></script><script type="module" src="/robotics/app.js?v=20261215-invite-departments"></script><style id="r-minimal-startup-v1">
+</style><link rel="stylesheet" href="/doweo-editorial-cleanup.css?v=20261208-visible-v3"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f5f2eb"><meta name="description" content="DoWeo Robotics: shared team finance, budgets and purchases."><title>DoWeo Robotics</title><link rel="icon" href="/robotics/brand.svg?v=2"><link rel="manifest" href="/robotics/manifest.webmanifest"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="/robotics/theme.css?v=6"><link rel="stylesheet" href="/robotics/app.css?v=70-event-calendar-repair"><link id="r-dark-theme-stylesheet" rel="stylesheet" href="/robotics/dark-theme.css?v=63-sponsor-drag" media="not all"><script defer src="/doweo-i18n.js"></script><script defer src="/doweo-translations.js"></script><script defer src="/doweo-backdrop-catalog.js?v=20261124-60-presets-v2"></script><script defer src="/robotics/locales.js?v=35-account-your-teams"></script><script type="module" src="/robotics/app.js?v=20261216-team-dashboard"></script><style id="r-minimal-startup-v1">
 html body.dw-robotics #r-loading.r-loading-startup:not([hidden]){position:fixed!important;inset:0!important;display:grid!important;place-items:center!important;background:#0A1B2E!important;z-index:2147483647!important;pointer-events:auto!important;}
 html body.dw-robotics #r-loading.r-loading-startup .r-loading-content{display:flex!important;align-items:center!important;flex-direction:column!important;gap:24px!important;background:transparent!important;box-shadow:none!important;padding:0!important;border:0!important;}
 html body.dw-robotics #r-loading.r-loading-startup img{width:88px!important;height:88px!important;object-fit:contain!important;animation:none!important;}
