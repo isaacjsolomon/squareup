@@ -121,7 +121,7 @@ test('Approved Personal mobile home renders in light and dark themes',{timeout:2
   await page.locator('.sq-mobile-nav [data-dw-mobile-section=expenses]').click();await page.locator('#tracker-dashboard.sq-tab-expenses').waitFor({state:'visible'});await shot('expenses');
   await page.locator('.sq-mobile-nav [data-dw-mobile-section=bills]').click();await page.locator('#sq-bills-page').waitFor({state:'visible'});await shot('bills');
   await page.locator('#sq-mobile-more').click();await page.locator('#sq-mobile-more-sheet').waitFor({state:'visible'});await shot('more');await page.locator('#sq-mobile-more-sheet [data-sq-close]').first().click();
-  for(const [id,selector,key] of [['nav-cashflow','#sq-nextgen','wallet'],['sqev-nav','#sqev-view','events'],['nav-friends','#friends-page','friends']]){
+  for(const [id,selector,key] of [['nav-cashflow','#sq-nextgen','wallet'],['sqev-nav','#sqev-view','events'],['nav-friends','#friends-page','friends'],['nav-about','#about-page','about'],['nav-help-center','#sq-help-page','help']]){
     const target=page.locator('#'+id);await target.evaluate(el=>el.click());await page.locator(selector).waitFor({state:'visible',timeout:15000});await shot(key);
   }
   for(const [name,selector,key] of [['Trips','#sq-nextgen','trips'],['Households','#sq-nextgen','households']]){
