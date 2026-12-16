@@ -1035,18 +1035,31 @@ function paintRoboticsOverview(main=app.querySelector('main[data-page=overview]'
  const banner=main.querySelector('.r-editorial-banner');
  if(banner){
   set(banner,'background-color',hasArt?'transparent':'#142c3e');
-  set(banner,'background-image',hasArt?'linear-gradient(110deg,rgba(8,22,33,.74),rgba(8,22,33,.35))':'linear-gradient(120deg,#24465e,#142c3e)');
-  set(banner,'border-radius','22px');set(banner,'border-color','rgba(255,255,255,.15)');
+  set(banner,'background-image',hasArt?'linear-gradient(110deg,rgba(15,37,53,.93),rgba(20,44,62,.84))':'linear-gradient(120deg,#24465e,#142c3e)');
+  set(banner,'border-radius','14px');set(banner,'border-color','rgba(255,255,255,.12)');
   const greeting=banner.querySelector('.r-overview-greeting');
   set(greeting,'background-color','transparent');set(greeting,'background-image','none');
  }
- const gradient='linear-gradient(150deg,color-mix(in srgb,var(--rp-panel,#1b3248) 84%,var(--rp-link,#79d9c8)),var(--rp-panel,#1b3248) 78%)';
+ if(desktop){
+  const grid=main.querySelector('.r-wide-home-grid'),chart=main.querySelector('.r-wide-chart-svg');
+  set(grid,'grid-auto-rows','auto');set(grid,'grid-template-rows','none');set(grid,'align-content','start');set(grid,'height','auto');set(grid,'min-height','0');
+  for(const panel of main.querySelectorAll('.r-wide-home-grid>:is(.r-wide-upcoming,.r-wide-season-chart)')){
+   set(panel,'box-sizing','border-box');set(panel,'min-height','212px');set(panel,'height','auto');set(panel,'align-self','stretch');set(panel,'padding','16px 18px');set(panel,'gap','6px');set(panel,'display','flex');set(panel,'flex-direction','column');set(panel,'justify-content','flex-start');
+   const head=panel.querySelector('.r-home-section-head');set(head,'margin','0');set(head,'padding','0');set(head,'min-height','0');
+   for(const child of panel.querySelectorAll(':scope > strong,:scope > small')){set(child,'margin','0');set(child,'line-height','1.2')}
+   if(panel.classList.contains('r-wide-season-chart')){set(panel,'row-gap','5px');set(panel,'align-items','stretch')}
+  }
+  set(chart,'height','104px');set(chart,'min-height','104px');set(chart,'max-height','116px');set(chart,'flex','0 0 104px');set(chart,'margin-top','auto');
+  const countdown=main.querySelector('.r-overview-countdown-only>.r-overview-comp-countdown');
+  set(countdown,'min-height','0');set(countdown,'height','auto');set(countdown,'padding','4px 0');set(countdown,'background','transparent');set(countdown,'border','0');
+ }
+ const gradient=desktop?'linear-gradient(150deg,color-mix(in srgb,var(--rp-panel,#1b3248) 96%,var(--rp-link,#79d9c8)),var(--rp-panel,#1b3248) 85%)':'linear-gradient(150deg,color-mix(in srgb,var(--rp-panel,#1b3248) 84%,var(--rp-link,#79d9c8)),var(--rp-panel,#1b3248) 78%)';
  const cards=desktop?'.r-wide-metric,.r-wide-home-grid>.r-card,.r-approved-activity-history':'.r-approved-phone-balance,.r-approved-phone-tile,.r-approved-phone-activity>.r-note,.r-approved-phone-activity>.dw-ref-list,.r-approved-phone-countdown>.r-overview-comp-countdown,.r-approved-phone-finance-activity>.r-home-activity,.r-wide-season-chart';
  for(const card of main.querySelectorAll(cards)){
   set(card,'background-color','var(--rp-panel,#1b3248)');set(card,'background-image',gradient);
-  set(card,'border-radius',desktop?'22px':'17px');set(card,'border-color','color-mix(in srgb,var(--rp-line,#30465b) 78%,var(--rp-link,#79d9c8))');
+  set(card,'border-radius',desktop?'14px':'17px');set(card,'border-color',desktop?'var(--rp-line,#30465b)':'color-mix(in srgb,var(--rp-line,#30465b) 78%,var(--rp-link,#79d9c8))');
  }
- for(const unit of main.querySelectorAll('.r-overview-comp-unit')){set(unit,'border-radius','12px');set(unit,'background-image','linear-gradient(145deg,color-mix(in srgb,var(--rp-soft,#233b50) 87%,var(--rp-link,#79d9c8)),var(--rp-soft,#233b50))')}
+ for(const unit of main.querySelectorAll('.r-overview-comp-unit')){set(unit,'border-radius',desktop?'8px':'12px');set(unit,'background-image',desktop?'none':'linear-gradient(145deg,color-mix(in srgb,var(--rp-soft,#233b50) 87%,var(--rp-link,#79d9c8)),var(--rp-soft,#233b50))')}
 }
 function renderOverview(main){
  if(team&&matchMedia('(max-width:760px)').matches){renderApprovedPhoneOverview(main);paintRoboticsOverview(main);return}

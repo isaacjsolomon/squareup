@@ -68,6 +68,11 @@ function clearHomeBand(){
  header.classList.remove('dw-home-band-header');greeting.classList.remove('dw-home-band-greeting');
  if(homeBand.border.value)header.style.setProperty('border-bottom',homeBand.border.value,homeBand.border.priority);else header.style.removeProperty('border-bottom');
  headerArt.remove();greetingArt.remove();strip.remove();
+ if(homeBand.robotics){
+  for(const [p,old] of Object.entries(homeBand.headerPaint)){if(old.value)header.style.setProperty(p,old.value,old.priority);else header.style.removeProperty(p)}
+  const meta=d.querySelector('meta[name="theme-color"]');
+  if(meta&&meta.content===homeBand.themeColor)meta.content=body.classList.contains('r-theme-dark')?'#181923':'#f6f6f9';
+ }
  for(const p of ['--dw-home-band-ink','--dw-home-band-muted'])inline(header,p,null);
  homeBand=null;
 }
@@ -82,14 +87,35 @@ function syncHomeBand(a){
  if(!homeBand){
   const strip=create('div','dw-home-band-safe');strip.setAttribute('aria-hidden','true');body.append(strip);
   homeBand={header,greeting,strip,headerArt:bandArt(header),greetingArt:bandArt(greeting),safeArt:bandArt(strip),border:{value:header.style.getPropertyValue('border-bottom'),priority:header.style.getPropertyPriority('border-bottom')}};
+  if(robot()){
+   homeBand.robotics=true;
+   homeBand.headerPaint=Object.fromEntries(['background-color','background-image'].map(p=>[p,{value:header.style.getPropertyValue(p),priority:header.style.getPropertyPriority(p)}]));
+  }
   header.classList.add('dw-home-band-header');greeting.classList.add('dw-home-band-greeting');
  }
  const {strip,headerArt,greetingArt,safeArt}=homeBand;
  const h=header.getBoundingClientRect(),g=greeting.getBoundingClientRect(),safe=strip.getBoundingClientRect().height;
+ if(homeBand.robotics){
+  // The sticky header already reserves the safe-area inset. Use the natural
+  // content origin rather than its moving sticky rectangle, so scrolling never
+  // shifts the artwork or leaves a separate strip behind the iPhone clock.
+  const content=header.parentElement.getBoundingClientRect();
+  const offset=Math.max(h.height,g.top-content.top),total=Math.max(1,Math.ceil(offset+g.height)),width=Math.max(1,Math.ceil(h.width));
+  inline(header,'border-bottom','0');inline(header,'--dw-home-band-ink',a.ink);inline(header,'--dw-home-band-muted',a.ink);
+  inline(header,'background-color',a.bg);inline(header,'background-image','none');
+  for(const [art,top,left,clip] of [[headerArt,0,0,'inset(0 0 '+Math.max(0,total-h.height)+'px 0)'],[greetingArt,-offset,h.left-g.left,'inset('+offset+'px 0 0 0)'],[safeArt,0,h.left,'none']]){
+   for(const [p,v] of Object.entries({'top':top+'px','left':left+'px','width':width+'px','height':total+'px','background-color':a.bg,'background-image':a.image,'clip-path':clip}))inline(art,p,v);
+  }
+  // Safari's browser chrome only accepts a solid color; the standalone status
+  // area is translucent and receives the same actual image as the header.
+  const meta=d.querySelector('meta[name="theme-color"]');
+  homeBand.themeColor=a.bg;if(meta&&meta.content!==a.bg)meta.content=a.bg;
+ }else{
  const offset=Math.max(h.height,g.top-h.top)+safe,total=Math.max(1,Math.ceil(offset+g.height)),width=Math.max(1,Math.round(g.width));
  inline(header,'border-bottom','0');inline(header,'--dw-home-band-ink',a.ink);inline(header,'--dw-home-band-muted',a.ink);
  for(const [art,top,clip,left] of [[headerArt,-safe,'inset('+safe+'px 0 '+Math.max(0,total-offset)+'px 0)',g.left-h.left],[greetingArt,-offset,'inset('+offset+'px 0 0 0)',0],[safeArt,0,'none',g.left]]){
   for(const [p,v] of Object.entries({'top':top+'px','left':left+'px','width':width+'px','height':total+'px','background-color':a.bg,'background-image':a.image,'clip-path':clip}))inline(art,p,v);
+ }
  }
  if(a.ink==='#071b2e'){if(!strip.classList.contains('dw-home-band-light'))strip.classList.add('dw-home-band-light')}else if(strip.classList.contains('dw-home-band-light'))strip.classList.remove('dw-home-band-light');
 }
@@ -246,6 +272,25 @@ html body #settings-page#settings-page#settings-page:has(#settings-content-custo
  html body.settings-view:has(#settings-content-customization:not([hidden])) .sq-legal-footer{display:none!important}
 }
 
+
+/* One mobile settings gutter for heading, tab rail, content and footnote. */
+@media(max-width:900px){
+ html body.settings-view:not(.dw-robotics) #settings-page#settings-page#settings-page#settings-page{
+  box-sizing:border-box!important;width:100%!important;max-width:100%!important;margin:0!important;padding:14px 0 28px!important;
+ }
+ html body.settings-view:not(.dw-robotics) #settings-page#settings-page#settings-page #settings-signed-in{
+  box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))!important;
+ }
+ html body.settings-view:not(.dw-robotics) #settings-page#settings-page#settings-page #settings-signed-in>.settings-heading-area{
+  box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-height:0!important;justify-content:flex-start!important;margin:0 0 12px!important;padding:0!important;
+ }
+ html body.settings-view:not(.dw-robotics) #settings-page#settings-page#settings-page #settings-signed-in>.settings-tab-content{
+  box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;padding:0!important;
+ }
+ html body.settings-view:not(.dw-robotics) #settings-page#settings-page#settings-page #settings-content-customization>.dw-pref-note{margin:12px 0 0!important;padding:0!important}
+ html body.dw-robotics #r-app main.r-customization-page{box-sizing:border-box!important;padding-inline:16px!important}
+ html body.dw-robotics #r-app main.r-customization-page .dw-pref-note{margin-inline:0!important}
+}
 /* Settings rail has no individual button containers or native scrollbars. */
 .dw-settings-scroll-rail::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
 .dw-settings-scroll-rail>button[role=tab]::before,.dw-settings-scroll-rail>button[role=tab]::after{content:none!important;display:none!important}
@@ -321,6 +366,20 @@ function compactSettings(grid){
 }
 
 
+function alignMobileSettings(){
+ if(robot())return;
+ const page=$('settings-page'),signed=$('settings-signed-in');
+ if(!page||!signed||!page.getClientRects().length||signed.hidden)return;
+ const mobile=matchMedia('(max-width:900px)').matches;
+ if(!mobile){if(signed.dataset.dwMobileGutter){delete signed.dataset.dwMobileGutter;for(const prop of ['padding-inline','width','max-width','margin-inline'])inline(signed,prop,null);inline(page,'padding-inline',null);for(const el of signed.querySelectorAll(':scope > .settings-heading-area,:scope > .settings-tab-content'))for(const prop of ['width','max-width','margin-inline','padding-inline'])inline(el,prop,null)}return}
+ signed.dataset.dwMobileGutter='true';
+ prefStyle(page,{'padding-inline':'0','box-sizing':'border-box'});
+ prefStyle(signed,{'padding-inline':'16px','width':'100%','max-width':'100%','margin-inline':'0','box-sizing':'border-box'});
+ for(const el of signed.querySelectorAll(':scope > .settings-heading-area,:scope > .settings-tab-content')){
+  prefStyle(el,{'width':'100%','max-width':'100%','margin-inline':'0','padding-inline':'0','box-sizing':'border-box'});
+ }
+ const note=signed.querySelector('.dw-pref-note');if(note)prefStyle(note,{'margin-inline':'0','padding-inline':'0'});
+}
 function mountGreeting(user){
  applyGreeting();
  const heading=robot()?d.querySelector('#r-app main[data-page=settings] .r-as-heading'):$('settings-page')?.querySelector('.settings-heading-area');
@@ -410,7 +469,7 @@ function updateSettingsRail(){
 
 function mount(){
  const user=owner();if(user!==lastUser){if(host){host.remove();host=null}lastUser=user;lastLayout='';lastAccent=''}
- applyAccent();applyLayout();mountGreeting(user);updateSettingsRail();if(!user)return;
+ applyAccent();applyLayout();mountGreeting(user);alignMobileSettings();updateSettingsRail();if(!user)return;
  // Remove legacy navigation favorites without modifying saved preferences.
  for(const node of d.querySelectorAll('.dw-lab-robot-favorites,.dw-lab-favorites-mobile,.dw-lab-favorites'))node.remove();
  if(robot()){

@@ -90,6 +90,13 @@ test('Approved Personal mobile home renders in light and dark themes',{timeout:2
       assert.equal(await prefGroup.locator('.dw-pref-icon').count(),4,'four consistent appearance rows');
       const prefGeometry=await prefGroup.evaluate(el=>{const rows=[...el.children].filter(x=>x.matches('.dw-compact-theme,.dw-greeting-settings,.dw-compact-collapsed'));const boxes=rows.map(x=>x.getBoundingClientRect());return {count:rows.length,height:el.getBoundingClientRect().height,overflow:el.scrollWidth>el.clientWidth+2,themeFirst:el.querySelector('.dw-compact-theme').getBoundingClientRect().top===Math.min(...boxes.map(x=>x.top))}});
       assert.equal(prefGeometry.count,4);assert.ok(prefGeometry.height<340,'closed preferences fit in a compact group');assert.ok(!prefGeometry.overflow,'no horizontal overflow');assert.ok(prefGeometry.themeFirst,'appearance first');
+
+      const margins=await prefGroup.evaluate(el=>{const p=el.closest('#settings-page'),rect=n=>n.getBoundingClientRect(),g=rect(el),h=rect(p.querySelector('.settings-heading-area')),rail=rect(p.querySelector('.settings-tabs')),note=rect(p.querySelector('.dw-pref-note'));return {left:g.left,right:innerWidth-g.right,heading:h.left,rail:rail.left,note:note.left,railRight:innerWidth-rail.right,overflow:document.documentElement.scrollWidth>innerWidth+2}});
+      console.log('Customization margins',theme,viewport.width,JSON.stringify(margins));
+      assert.ok(margins.left>=12&&margins.right>=12,'panel has side gutters');
+      assert.ok(Math.abs(margins.left-margins.right)<=2,'symmetric gutters');
+      assert.ok([margins.heading,margins.rail,margins.note].every(x=>Math.abs(x-margins.left)<=2),'heading, tabs, card and note share the same edge');
+      assert.ok(Math.abs(margins.railRight-margins.right)<=2&&!margins.overflow,'rail stays within viewport');
       await shot('customization');
       assert.equal(await settings.locator('details').getAttribute('open'),null,'greeting choices initially collapsed');
       await settings.locator('summary').click();

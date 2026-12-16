@@ -170,7 +170,7 @@ jobs:
         if: github.ref_name == 'main' && steps.release.outputs.skip != 'true'
         env:
           DOWEO_BUILD_ROOT: .pages-output
-        run: node --test test/robotics-overview-art-browser.test.mjs
+        run: node --test test/robotics-overview-art-browser.test.mjs test/personal-customization-gutters-browser.test.mjs
       - name: Promote tested nightly release to main
         if: github.event_name == 'schedule' && steps.release.outputs.skip != 'true'
         run: |
@@ -287,7 +287,9 @@ jobs:
         if: github.ref_name == 'main' && steps.release.outputs.skip != 'true'
         env:
           DOWEO_LIVE_ORIGIN: https://doweo.app
-        run: node --test test/robotics-overview-art-browser.test.mjs test/approved-personal-mobile-browser.test.mjs test/approved-robotics-mobile-browser.test.mjs
+        run: |
+          npm install --no-save --package-lock=false playwright@1.65.0
+          node --test test/robotics-overview-art-browser.test.mjs test/personal-customization-gutters-browser.test.mjs test/approved-personal-mobile-browser.test.mjs test/approved-robotics-mobile-browser.test.mjs
       - name: Upload live mobile screenshots
         if: always() && github.ref_name == 'main'
         uses: actions/upload-artifact@v4

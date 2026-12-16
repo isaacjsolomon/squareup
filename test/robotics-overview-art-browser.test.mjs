@@ -95,8 +95,18 @@ test('Robotics overview renders selected artwork across the content column and r
    assert.equal(v.main,'rgba(0, 0, 0, 0)','main must not obscure wallpaper');
    if(!desktop)assert.equal(v.inner,'rgba(0, 0, 0, 0)','mobile inner content must not obscure wallpaper');
    assert.doesNotMatch(v.sidebar,/url\(/,'sidebar stays solid');
-   assert.match(v.gradient,/linear-gradient/,'cards retain their gradient');assert.ok(v.radius>=17,'rounded card');
-   if(desktop){assert.doesNotMatch(v.banner,/url\(/,'greeting shares continuous wallpaper');assert.ok(v.radius>=22);}
+   if(desktop){
+    const header=await page.evaluate(()=>{
+     const el=document.querySelector('.r-content>.r-top'),nav=el.querySelector('.r-reel-top-tabs'),style=getComputedStyle(el),navStyle=getComputedStyle(nav);
+     return {background:style.backgroundColor,image:style.backgroundImage,border:style.borderBottomWidth,shadow:style.boxShadow,nav:navStyle.backgroundColor,controls:[...el.querySelectorAll('.r-reel-top-tabs>button,.r-header-search,.r-reel-notifications,.r-account-tool')].map(control=>{const r=control.getBoundingClientRect();return r.width>0&&r.height>0&&control.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))})};
+    });
+    assert.equal(header.background,'rgba(0, 0, 0, 0)','desktop top bar exposes the continuous wallpaper');
+    assert.equal(header.image,'none');assert.equal(header.border,'0px');assert.equal(header.shadow,'none');
+    assert.equal(header.nav,'rgba(0, 0, 0, 0)','navigation is not a separate surface');
+    assert.equal(header.controls.length,6);assert.ok(header.controls.every(Boolean),'desktop navigation remains visible and usable');
+   }
+   assert.match(v.gradient,/linear-gradient/,'cards retain their gradient');assert.equal(v.radius,desktop?14:17,'consistent card radius');
+   if(desktop){assert.doesNotMatch(v.banner,/url\(/,'greeting shares continuous wallpaper');const geometry=await page.evaluate(()=>{const m=document.querySelector('main[data-page=overview]'),a=m.querySelector('.r-wide-upcoming').getBoundingClientRect(),b=m.querySelector('.r-wide-season-chart').getBoundingClientRect(),chart=m.querySelector('.r-wide-chart-svg').getBoundingClientRect();return {a:a.height,b:b.height,chart:chart.height,overflow:[...m.querySelectorAll('.r-wide-upcoming,.r-wide-season-chart')].map(e=>e.scrollHeight-e.clientHeight),wash:getComputedStyle(m.parentElement).getPropertyValue('--dw-overview-wash-top')}});console.log('Desktop overview geometry',JSON.stringify(geometry));assert.ok(Math.abs(geometry.a-geometry.b)<=2,'equal panel heights');assert.ok(geometry.a<=280,'overview panels stay compact');assert.ok(geometry.overflow.every(x=>x<=2),'panel content fits without clipping');assert.ok(geometry.chart<=116,'chart is compact');assert.match(geometry.wash,/60%|72%/,'wallpaper subdued');}
    assert.deepEqual(errors,[]);
    mkdirSync('mobile-preview-screenshots',{recursive:true});await page.screenshot({path:'mobile-preview-screenshots/overview-art-'+theme+'-'+viewport.width+'.png'});
    // The independent Home background preference must also reach the content column.
@@ -104,6 +114,24 @@ test('Robotics overview renders selected artwork across the content column and r
    await page.reload({waitUntil:'domcontentloaded'});await page.locator(card).first().waitFor();
    await page.waitForFunction(()=>getComputedStyle(document.querySelector('.r-content')).backgroundImage.includes('url('));
    assert.match((await read()).image,/url\(/,'Home photo also extends beyond the greeting');
+   if(!desktop){
+    await page.waitForFunction(()=>document.querySelector('.r-top .dw-home-band-art')?.style.backgroundImage.includes('url('));
+    const readBand=()=>page.evaluate(()=>{
+     const header=document.querySelector('.r-top'),greeting=document.querySelector('.r-overview-greeting');
+     const parts=[header.querySelector('.dw-home-band-art'),greeting.querySelector('.dw-home-band-art'),document.querySelector('.dw-home-band-safe .dw-home-band-art')].map(el=>{const s=getComputedStyle(el);return {image:s.backgroundImage,top:parseFloat(s.top),width:parseFloat(s.width),height:parseFloat(s.height)}});
+     return {parts,headerWidth:header.getBoundingClientRect().width,theme:document.querySelector('meta[name="theme-color"]').content,status:document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')?.content};
+    });
+    const band=await readBand();
+    assert.equal(band.status,'black-translucent','standalone status bar allows artwork underneath');
+    assert.equal(band.theme,'#23465E','Safari toolbar uses matching fallback color');
+    assert.ok(band.parts.every(p=>p.image===band.parts[0].image&&p.width===band.parts[0].width&&p.height===band.parts[0].height),'status bar, header and greeting share one image canvas');
+    assert.ok(Math.abs(band.parts[0].width-band.headerWidth)<=1,'art covers the full header width');
+    assert.equal(band.parts[0].top,0,'art starts at the top of the header');
+    await page.evaluate(()=>window.scrollTo(0,200));await page.waitForFunction(()=>window.scrollY>0);
+    await page.evaluate(()=>window.dispatchEvent(new Event('resize')));await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+    assert.deepEqual((await readBand()).parts,band.parts,'scrolling and repainting do not move the shared image origin');
+    await page.evaluate(()=>window.scrollTo(0,0));
+   }
    await page.evaluate(()=>{location.hash='settings'});await page.locator('main[data-page=settings]').waitFor();
    assert.equal(await page.locator('.dw-robotics-overview-canvas').count(),0,'overview art does not leak to other pages');
    await ctx.close();
