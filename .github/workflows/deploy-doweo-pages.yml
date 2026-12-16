@@ -166,11 +166,11 @@ jobs:
         run: |
           npm install --no-save --package-lock=false playwright@1.65.0
           npx playwright install --with-deps chromium
-      - name: Verify overview artwork on packaged desktop and mobile
+      - name: Verify existing desktop workspace on desktop and phone browsers
         if: github.ref_name == 'main' && steps.release.outputs.skip != 'true'
         env:
           DOWEO_BUILD_ROOT: .pages-output
-        run: node --test test/robotics-overview-art-browser.test.mjs test/personal-customization-gutters-browser.test.mjs
+        run: node --test test/desktop-fallback-robotics-browser.test.mjs test/desktop-fallback-personal-browser.test.mjs
       - name: Promote tested nightly release to main
         if: github.event_name == 'schedule' && steps.release.outputs.skip != 'true'
         run: |
@@ -283,13 +283,13 @@ jobs:
           done
           test "$failures" = 0
 
-      - name: Verify published mobile application with isolated browser fixtures
+      - name: Verify published desktop fallback with isolated browser fixtures
         if: github.ref_name == 'main' && steps.release.outputs.skip != 'true'
         env:
           DOWEO_LIVE_ORIGIN: https://doweo.app
         run: |
           npm install --no-save --package-lock=false playwright@1.65.0
-          node --test test/robotics-overview-art-browser.test.mjs test/personal-customization-gutters-browser.test.mjs test/approved-personal-mobile-browser.test.mjs test/approved-robotics-mobile-browser.test.mjs
+          node --test test/desktop-fallback-robotics-browser.test.mjs test/desktop-fallback-personal-browser.test.mjs
       - name: Upload live mobile screenshots
         if: always() && github.ref_name == 'main'
         uses: actions/upload-artifact@v4
