@@ -3638,6 +3638,16 @@ if (sub === 'robotics') {
       await db(table,{method:'DELETE',filters:writeFilters});await auditFinance('deleted',row);if(row.kind==='funding'){try{await syncSponsorTasks({...row,status:'rejected'},row)}catch{}}return json({ok:true});
     }
     if(row.kind==='department'){
+      if(body.allocation_delta!==undefined){
+        const delta=body.allocation_delta,expected=body.expected_amount,reason=typeof body.reason==='string'?body.reason.trim():'';
+        if(typeof delta!=='number'||!Number.isFinite(delta)||!delta||Math.abs(delta)>1e10||Math.abs(delta*100-Math.round(delta*100))>0.0001||typeof expected!=='number'||!Number.isFinite(expected)||!reason||reason.length>500)return fail('Enter a valid amount and reason.',400);
+        const response=await fetch(URL_BASE+'/rest/v1/rpc/doweo_allocate_department',{method:'POST',headers:{...baseHeaders,'Content-Type':'application/json'},body:JSON.stringify({p_tracker:id,p_department:row.id,p_actor:me.id,p_delta:Math.round(delta*100)/100,p_expected:expected,p_reason:reason})});
+        const result=await response.json().catch(()=>null);
+        if(!response.ok||!result)return fail('Could not save allocation. Try again.',502);
+        if(result.error)return fail(result.error,[400,403,404,409].includes(result.status)?result.status:400);
+        if(!result.record)return fail('Could not confirm allocation.',502);
+        return json(publicRecord(result.record));
+      }
       const patch={};
       if(body.member_ids!==undefined){const meta=await departmentMeta(body.member_ids);if(!meta)return fail('Select current team members only.',400);patch.funding_meta={...(row.funding_meta||{}),...meta};}
       if(body.department_icon!==undefined){if(!departmentIcons.has(body.department_icon))return fail('Invalid department icon.',400);patch.funding_meta={...(patch.funding_meta||row.funding_meta||{}),department_icon:body.department_icon};}
