@@ -3613,6 +3613,7 @@ html body #dw-household-create-dialog #dw-household-back{flex:0 0 90px;min-heigh
 html body #dw-household-create-dialog .dw-household-nav .dw-trip-create-feedback{flex:0 0 100%;order:-1}
 @media(max-width:600px){html body #dw-household-create-dialog .dw-household-step:not([hidden]){gap:15px}html body #dw-household-create-dialog .dw-household-step[data-household-step="1"] .dw-trip-form-row{grid-template-columns:minmax(0,1fr)!important;gap:15px!important}}
 </style>
+<link rel="stylesheet" href="/doweo-network.css?v=1"><script src="/doweo-network.js?v=1" defer></script>
 </head>
 <body>
 <div id="sq-startup-overlay" role="status" aria-live="polite" aria-label="Loading DoWeo">
@@ -4888,16 +4889,10 @@ document.getElementById("split-save").addEventListener("click",async function(){
   var saved=0;
   var sharedAtStart=!!cloud;
   try {
-    for (var i=0;i<debts.length;i++) {
-      var p=debts[i];
-      var entry={id:Date.now()+Math.random(),type:"debt",from:p.name,to:payer,amount:p.cents/100,note:"Split bill: "+description,date:new Date().toLocaleDateString(),currency:document.getElementById("split-currency").value};
-      if (sharedAtStart && typeof window.squareUpSplitSave === "function") {
-        await window.squareUpSplitSave(entry);
-      } else {
-        entries.push(entry);saveEntries();
-      }
-      saved++;
-    }
+    var batch=debts.map(p=>({id:Date.now()+Math.random(),type:"debt",from:p.name,to:payer,amount:p.cents/100,note:"Split bill: "+description,date:new Date().toLocaleDateString(),currency:document.getElementById("split-currency").value}));
+    if(sharedAtStart){if(typeof window.squareUpSplitSave!=='function')throw Error('Shared tracker unavailable.');await window.squareUpSplitSave(batch)}
+    else{entries.push(...batch);saveEntries()}
+    saved=batch.length;
     if (!sharedAtStart) render();
     msg.textContent="Saved "+saved+" expense"+(saved===1?"":"s")+"! Balances are updated.";
     document.getElementById("split-description").value="";
@@ -4906,7 +4901,7 @@ document.getElementById("split-save").addEventListener("click",async function(){
     setTimeout(closeSplitPage,900);
   } catch(err) {
     if (!sharedAtStart) render();
-    msg.textContent="Only "+saved+" of "+debts.length+" entries saved. "+(err.message||"Please try again.")+" Check Recent Activity before retrying to avoid duplicates.";
+    msg.textContent="Save not confirmed. Retry the same split without changing the details. "+(err.message||"Please try again.");
   } finally { splitState.saving=false;renderSplitSummary(); }
 });
 
@@ -5811,20 +5806,10 @@ $('dw-guest-invite-login').addEventListener('click',function(){setAuthMode('logi
 })();
 
 async function api(path, method, body) {
-  try { await refreshSession(); } catch (e) {}
-  var res = await fetch("/api/" + path, {
-    method: method || "GET",
-    headers: await authHeaders(body ? { "Content-Type": "application/json" } : {}),
-    body: body ? JSON.stringify(body) : undefined,
-    credentials: "same-origin"
+  return window.DoWeoNetwork.request(supabase,path,method,body,{
+    userId:currentUser?.id,signIn:()=>openAuth('login'),
+    retry:()=>{if(current?.id)window.squareUpReloadCurrentTracker();else loadTrackers();}
   });
-  var data = await res.json().catch(function () { return {}; });
-  if (!res.ok) {
-    var err = new Error(data.error || "Something went wrong. Please try again.");
-    err.status = res.status;
-    throw err;
-  }
-  return data;
 }
 window.squareUpApi = api;
 // Search accesses only information this authenticated user can already read.
@@ -6139,7 +6124,7 @@ window.squareUpSplitMembers = function () {
 window.squareUpSplitSave = async function (entry) {
   if (!current || !current.id) throw new Error("Open a shared tracker first.");
   var trackerId = current.id;
-  var detail = await api("trackers/" + trackerId + "/entries", "POST", entry);
+  var detail = await api("trackers/" + trackerId + "/entries", "POST", Array.isArray(entry)?{entries:entry}:entry);
   if (current && current.id === trackerId) applyDetail(detail);
 };
 function avatarHtml(name, i, member) {
@@ -6154,7 +6139,7 @@ function avatarUrl(userId, v) {
   if (!avatarCache[key]) {
     avatarCache[key] = (async function () {
       try { await refreshSession(); } catch (e) {}
-      var res = await fetch("/api/profile/photo/" + encodeURIComponent(userId) + "?v=" + encodeURIComponent(v), { credentials: "same-origin", headers: await authHeaders() });
+      var res = await window.DoWeoNetwork.deadline(async signal=>fetch("/api/profile/photo/" + encodeURIComponent(userId) + "?v=" + encodeURIComponent(v), { signal,credentials: "same-origin", headers: await authHeaders() }),10000);
       return res.ok ? URL.createObjectURL(await res.blob()) : null;
     })().catch(function () { return null; });
   }
@@ -7669,7 +7654,7 @@ async function mutate(path, method, body) {
     }
     return true;
   } catch (err) {
-    if (status) status.textContent = "Not saved";
+    if (status) status.textContent = err.uncertain ? "Save not confirmed" : "Not saved";
     alert(err.message);
     if (err.status === 404) loadTrackers();
     return false;
@@ -8896,15 +8881,15 @@ document.getElementById('receipt-save').onclick=async function(){
  receiptSaving=true;receiptPreview();
  var saved=0,btn=this;
  try{
-  for(var [p,c] of debts){
-   await api('trackers/'+encodeURIComponent(trackerId)+'/entries','POST',{
+  const batch=debts.map(([p,c])=>({
     type:'debt',from:p,to:result.payer,amount:c/100,
     currency:document.getElementById('receipt-currency').value,
     note:'Itemized receipt: '+receiptLines.filter(l=>l.people.includes(p)).map(l=>l.name).join(', ').slice(0,190),
     date:new Date().toLocaleDateString(),dueDate:document.getElementById('receipt-due').value||null
-   });
-   saved++;
-  }
+  }));
+  const detail=await api('trackers/'+encodeURIComponent(trackerId)+'/entries','POST',{entries:batch});
+  saved=batch.length;
+  if(current?.id===trackerId)applyDetail(detail);
   // Keep the scanned receipt and allocations visible after saving.
   receiptSavedSignature=signature;
   document.getElementById('receipt-status').textContent='✓ Saved '+saved+' expense entr'+(saved===1?'y':'ies')+'. The breakdown remains below for review. Clear receipt when you are ready for a new one.';
@@ -8912,9 +8897,7 @@ document.getElementById('receipt-save').onclick=async function(){
   try{await refreshInbox();}catch(_){}
  }catch(err){
   // Preserve the breakdown to let the user inspect what was saved.
-  if(saved>0){receiptSavedSignature=signature;}
-  document.getElementById('receipt-status').textContent='⚠️ '+saved+' of '+debts.length+' entries saved. Review tracker activity before trying again to avoid duplicates.';
-  alert('Saved '+saved+' of '+debts.length+' entries. '+err.message+' Check tracker activity before retrying.');
+  document.getElementById('receipt-status').textContent='Save not confirmed. Retry the same receipt without changing its allocations. '+err.message;
  }finally{receiptSaving=false;receiptPreview();}
 };
 

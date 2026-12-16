@@ -1,7 +1,8 @@
 
 // DoWeo PWA: cache public app assets only. Never cache API/auth/user data.
-const CACHE = 'doweo-public-assets-v3';
+const CACHE = 'doweo-public-assets-v4';
 const ASSETS = [
+  '/offline.html',
   '/manifest.webmanifest',
   '/images/logo.png',
   '/icons/icon-192.png',
@@ -36,6 +37,9 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
 
+  if(event.request.mode==='navigate'&&url.origin===self.location.origin&&['/','/robotics','/robotics/'].includes(url.pathname)){
+    event.respondWith(fetch(event.request).catch(()=>caches.match('/offline.html')));return;
+  }
   if (
     event.request.method !== 'GET' ||
     url.origin !== self.location.origin ||

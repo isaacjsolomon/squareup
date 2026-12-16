@@ -2,7 +2,7 @@
 // Cloudflare Pages Functions: server-side Supabase access.
 // SUPABASE_SERVICE_ROLE_KEY must be configured as an encrypted Cloudflare secret.
 const URL_BASE = 'https://pajrdqarszbnrlstoyly.supabase.co';
-const json = (v, status = 200) => Response.json(v, { status });
+const json = (v, status = 200) => Response.json(v, { status, headers:{'Cache-Control':'no-store'} });
 const fail = (message, status = 400) => json({ error: message }, status);
 const clean = (v, n) => typeof v === 'string' ? v.trim().slice(0, n) : '';
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -23,7 +23,7 @@ async function exchangeRate(from, to) {
 
   const response = await fetch(
     'https://open.er-api.com/v6/latest/' +
-    encodeURIComponent(from)
+    encodeURIComponent(from),{signal:AbortSignal.timeout(10000)}
   );
 
   if (!response.ok) {
@@ -359,11 +359,11 @@ export async function onRequest({ request, env, params, waitUntil }) {
   if (!bearer.startsWith('Bearer '))
     return fail('Please log in first.', 401);
 
-  const userRes = await fetch(URL_BASE + '/auth/v1/user', {
-    headers: { apikey: key, Authorization: bearer }
-  });
-
-  if (!userRes.ok) return fail('Session expired. Please log in.', 401);
+  let userRes;
+  try{userRes=await fetch(URL_BASE+'/auth/v1/user',{headers:{apikey:key,Authorization:bearer},signal:AbortSignal.timeout(12000)})}
+  catch{return fail('Authentication service unavailable. Try again.',503)}
+  if(userRes.status===401||userRes.status===403)return fail('Session expired. Please log in.',401);
+  if(!userRes.ok)return fail('Authentication service unavailable. Try again.',503);
 
   const user = await userRes.json();
   const me = {
@@ -397,7 +397,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
     if (limit) u.searchParams.set('limit', limit);
 
     const r = await fetch(u, {
-      method,
+      method,signal:AbortSignal.timeout(18000),
      
 headers: {
   ...baseHeaders,
@@ -5156,207 +5156,57 @@ if (
     // ADD OR DELETE EXPENSES
     if (sub === 'entries') {
       if (method === 'POST' && !parts[3]) {
-        const e = validate(body);
-
-        if (!e)
-          return fail(
-            'Check the names and amount.',
-            400
-          );
-
-          const requiredPermission =
-    e.type === 'payment'
-      ? 'log_payments'
-      : 'add_expenses';
-
-  if (!can(requiredPermission)) {
-    return fail(
-      e.type === 'payment'
-        ? 'You do not have permission to log payments.'
-        : 'You do not have permission to add expenses.',
-      403
-    );
-  }
-        
-// CONVERT EXPENSES INTO TRACKER CURRENCY
-
-const tracker = (await db('trackers', {
-  filters: { id: 'eq.' + id },
-  limit: 1
-}))[0];
-
-const baseCurrency = tracker.currency || 'USD';
-
-const originalCurrency = String(
-  body.currency || baseCurrency
-).toUpperCase();
-
-if (!validCurrency(originalCurrency)) {
-  return fail('Unsupported currency.', 400);
-}
-
-if (
-  e.type === 'payment' &&
-  originalCurrency !== baseCurrency
-) {
-  return fail(
-    'Record payments in the tracker currency.',
-    400
-  );
-}
-
-const originalAmount = e.amount;
-
-const rate = await exchangeRate(
-  originalCurrency,
-  baseCurrency
-);
-
-e.amount = Math.round(
-  originalAmount * rate * 100
-) / 100;
-
-if (!(e.amount > 0)) {
-  return fail('Converted amount is too small.', 400);
-}
-        const members = await db('tracker_members', {
-          filters: { tracker_id: 'eq.' + id }
-        });
-
-        const findName = n => members.find(
-          x => x.name.toLowerCase() ===
-            n.toLowerCase()
-        );
-
-        const debtor = findName(e.from_name);
-        const creditor = findName(e.to_name);
-
-        if (!debtor || !creditor)
-          return fail(
-            'Select tracker members.',
-            400
-          );
-
-        if (e.type === 'payment' &&
-            debtor.user_id !== me.id)
-          return fail(
-            'You can only report payments made by you.',
-            403
-          );
-
-
-
-const pending =
-  e.type === 'payment' ||
-  (
-    e.type === 'debt' &&
-    debtor.user_id !== me.id &&
-    await requiresExpenseApproval()
-  );
-
-
-        // Validate recurrence before writing any financial record.
-        // Previously invalid recurrence was rejected only after the entry was inserted.
-        if (
-          e.type === 'debt' &&
-          body.recurring &&
-          body.recurring !== 'none' &&
-          !['daily', 'weekly', 'biweekly', 'monthly'].includes(body.recurring)
-        ) {
-          return fail('Invalid recurrence', 400);
+        const operation=request.headers.get('Idempotency-Key');
+        if(!uuid.test(operation||''))return fail('Refresh DoWeo before saving. A save ID is required.',428);
+        const inputs=Array.isArray(body.entries)?body.entries:[body];
+        if(!inputs.length||inputs.length>100)return fail('Choose between 1 and 100 entries.',400);
+        const validated=inputs.map(validate);
+        if(validated.some(e=>!e))return fail('Check the names and amount.',400);
+        for(const e of validated){
+          if(!can(e.type==='payment'?'log_payments':'add_expenses'))return fail('You do not have permission to save this entry.',403);
         }
-
-        const created = (await db('tracker_entries', {
-          method: 'POST',
-          body: {
-            ...e,
-            original_amount: originalAmount,
-original_currency: originalCurrency,
-exchange_rate: rate,
-            tracker_id: id,
-            created_by: me.id,
-            payment_status: pending
-              ? 'pending' : 'confirmed'
+        const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(body))))).map(b=>b.toString(16).padStart(2,'0')).join('');
+        const previous=(await db('doweo_entry_operations',{filters:{actor_id:'eq.'+me.id,tracker_id:'eq.'+id,operation_id:'eq.'+operation},limit:1}))[0];
+        if(previous){
+          if(previous.request_hash!==hash)return fail('Save ID already used with different details.',409);
+          return json(await detail(id));
+        }
+        const tracker=(await db('trackers',{filters:{id:'eq.'+id},limit:1}))[0];
+        const baseCurrency=tracker.currency||'USD';
+        const members=await db('tracker_members',{filters:{tracker_id:'eq.'+id}});
+        const rows=[],notifications=[],rates=new Map();
+        for(let i=0;i<inputs.length;i++){
+          const input=inputs[i],e=validated[i];
+          const originalCurrency=String(input.currency||baseCurrency).toUpperCase();
+          if(!validCurrency(originalCurrency))return fail('Unsupported currency.',400);
+          if(e.type==='payment'&&originalCurrency!==baseCurrency)return fail('Record payments in the tracker currency.',400);
+          const originalAmount=e.amount;
+          if(!rates.has(originalCurrency))rates.set(originalCurrency,await exchangeRate(originalCurrency,baseCurrency));
+          const rate=rates.get(originalCurrency);
+          e.amount=Math.round(originalAmount*rate*100)/100;
+          if(!(e.amount>0))return fail('Converted amount is too small.',400);
+          const debtor=members.find(x=>x.name.toLowerCase()===e.from_name.toLowerCase());
+          const creditor=members.find(x=>x.name.toLowerCase()===e.to_name.toLowerCase());
+          if(!debtor||!creditor)return fail('Select tracker members.',400);
+          if(e.type==='payment'&&debtor.user_id!==me.id)return fail('You can only report payments made by you.',403);
+          const pending=e.type==='payment'||(e.type==='debt'&&debtor.user_id!==me.id&&await requiresExpenseApproval());
+          let recurring=null;
+          if(e.type==='debt'&&input.recurring&&input.recurring!=='none'){
+            if(!['daily','weekly','biweekly','monthly'].includes(input.recurring))return fail('Invalid recurrence',400);
+            recurring={frequency:input.recurring,next_date:advanceDate(new Date().toISOString().slice(0,10),input.recurring)};
           }
-        }))[0];
-
-        if (e.type === 'debt' &&
-            body.recurring &&
-            body.recurring !== 'none') {
-
-          const freq = body.recurring;
-
-          const start = new Date()
-            .toISOString().slice(0, 10);
-
-          const next = advanceDate(start, freq);
-
-          await db('squareup_recurring_expenses', {
-            method: 'POST',
-            body: {
-              tracker_id: id,
-              created_by: me.id,
-              from_name: e.from_name,
-              to_name: e.to_name,
-              amount: e.amount,
-              note: e.note,
-              frequency: freq,
-              next_date: next,
-              active: true
-            }
-          });
+          rows.push({entry:{...e,original_amount:originalAmount,original_currency:originalCurrency,exchange_rate:rate,payment_status:pending?'pending':'confirmed'},recurring});
+          const notify=e.type==='payment'?creditor:debtor;
+          notifications.push(notify.user_id!==me.id?{recipient_id:notify.user_id,tracker_id:id,kind:e.type==='payment'?'payment_pending':'expense',title:e.type==='payment'?'Payment awaiting confirmation':pending?'Expense awaiting approval':'New expense',message:'A new '+(e.type==='payment'?'payment':'expense')+' was recorded. Open DoWeo to review.'}:null);
         }
-
-       const notify =
-  e.type === 'payment'
-    ? creditor
-    : debtor;
-
-
-if (notify.user_id !== me.id) {
-  const isPayment = e.type === 'payment';
-  const needsApproval = e.type === 'debt' && pending;
-
-  try {
-    await db('squareup_notifications', {
-    method: 'POST',
-    body: {
-      recipient_id: notify.user_id,
-      tracker_id: id,
-      entry_id: created.id,
-      kind: isPayment
-        ? 'payment_pending'
-        : 'expense',
-      title: isPayment
-        ? 'Payment awaiting confirmation'
-        : needsApproval
-          ? 'Expense awaiting approval'
-          : 'New expense',
-      message: isPayment
-        ? me.name +
-          ' reported paying you $' +
-          e.amount.toFixed(2) +
-          '. Confirm or dispute it.'
-        : needsApproval
-          ? e.from_name +
-            ' was charged $' +
-            e.amount.toFixed(2) +
-            ' by ' + e.to_name +
-            '. Review this expense.'
-          : e.from_name +
-            ' owes ' + e.to_name +
-            ' $' + e.amount.toFixed(2) + '.'
-    }
-    });
-  } catch (notificationError) {
-    // The expense or payment is already saved. Notification delivery is best-effort.
-    // Do not turn a successful financial write into a retry-inducing API error.
-    console.error('Entry notification failed:', notificationError);
-  }
-}
-
-
-        return json(await detail(id), 201);
+        const rpc=await fetch(URL_BASE+'/rest/v1/rpc/doweo_commit_entries',{method:'POST',signal:AbortSignal.timeout(25000),headers:{...baseHeaders,'Content-Type':'application/json'},body:JSON.stringify({p_actor:me.id,p_tracker:id,p_operation:operation,p_hash:hash,p_rows:rows})});
+        const result=await rpc.json().catch(()=>null);
+        if(!rpc.ok)return fail(result?.code==='23505'?'Save ID conflict. Review your previous operation.':'Save not confirmed. Retry the same operation.',result?.code==='23505'?409:503);
+        if(!result?.replayed){
+          const notices=notifications.flatMap((n,i)=>n?[{...n,entry_id:result.entry_ids[i]}]:[]);
+          if(notices.length)try{await db('squareup_notifications',{method:'POST',body:notices})}catch(err){console.error('Entry notification failed:',err)}
+        }
+        return json(await detail(id),201);
       }
 
 if (
