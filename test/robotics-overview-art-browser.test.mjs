@@ -70,6 +70,26 @@ test('Robotics overview renders selected artwork across the content column and r
     const main=document.querySelector('main[data-page=overview]'),content=main.parentElement,sidebar=document.querySelector('.r-side'),style=getComputedStyle(main.querySelector(card)),banner=main.querySelector('.r-editorial-banner');
     return {image:getComputedStyle(content).backgroundImage,main:getComputedStyle(main).backgroundColor,inner:desktop?null:getComputedStyle(main.querySelector('.dw-ref-content')).backgroundColor,sidebar:getComputedStyle(sidebar).backgroundImage,gradient:style.backgroundImage,radius:parseFloat(style.borderRadius),banner:banner?getComputedStyle(banner).backgroundImage:null};
    },{card,desktop});
+   if(!desktop){
+    await page.locator('.r-content>.r-top .r-approved-brand').waitFor({state:'visible'});
+    await page.locator('#r-loading').waitFor({state:'hidden'});
+    const headerState=()=>page.evaluate(()=>{
+     const header=document.querySelector('.r-content>.r-top'),r=header.getBoundingClientRect(),style=getComputedStyle(header);
+     const controls=[...header.querySelectorAll('.r-approved-brand,.r-header-search,.r-reel-notifications,.r-account-tool')];
+     return {top:r.top,bottom:r.bottom,position:style.position,scroll:window.scrollY,viewportHeight:innerHeight,controls:controls.map(el=>{
+      const b=el.getBoundingClientRect(),hit=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);
+      return b.width>0&&b.height>0&&b.top>=-1&&b.bottom<=innerHeight&&!!hit&&el.contains(hit);
+     })};
+    });
+    const initial=await headerState();
+    assert.equal(initial.position,'sticky');
+    assert.ok(initial.top>=-1&&initial.bottom<initial.viewportHeight&&initial.controls.length===4&&initial.controls.every(Boolean),'header must be visible before scrolling');
+    await page.evaluate(()=>window.scrollTo(0,Math.min(250,document.documentElement.scrollHeight-innerHeight)));
+    await page.waitForFunction(()=>window.scrollY>0);
+    const scrolled=await headerState();
+    assert.ok(scrolled.top>=-1&&scrolled.bottom<scrolled.viewportHeight&&scrolled.controls.every(Boolean),'header must stay visible and tappable after scrolling');
+    await page.evaluate(()=>window.scrollTo(0,0));
+   }
    const v=await read();console.log(theme,viewport.width,JSON.stringify(v));
    assert.match(v.image,/url\(/,'selected photo is on the entire content column');
    assert.equal(v.main,'rgba(0, 0, 0, 0)','main must not obscure wallpaper');
