@@ -156,6 +156,12 @@ jobs:
           test "$(git ls-remote --exit-code origin refs/heads/main | cut -f1)" = "$MAIN_BASE"
           test "$(git ls-remote --exit-code origin refs/heads/personal-ui-rebuild | cut -f1)" = "$TESTER_BASE"
           git push origin HEAD:refs/heads/main
+      - name: Resolve Cloudflare production branch and prevent competing unbuilt source releases
+        if: steps.release.outputs.skip != 'true'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: python3 scripts/pages-release-preflight.py
       - name: Deploy to DoWeo production
         if: github.ref_name == 'main' && steps.release.outputs.skip != 'true'
         id: production
@@ -163,7 +169,7 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy .pages-output --project-name=doweo --branch=main --commit-hash=${{ env.RELEASE_SHA }}
+          command: pages deploy .pages-output --project-name=doweo --branch=${{ env.PAGES_PRODUCTION_BRANCH }} --commit-hash=${{ env.RELEASE_SHA }}
       - name: Deploy identical build to DoWeo tester
         if: steps.release.outputs.skip != 'true'
         id: tester
