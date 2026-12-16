@@ -232,3 +232,110 @@ html body.dw-robotics #r-app main.dw-ref-root .dw-ref-list .dw-ref-row{border-bo
 html body.dw-robotics #r-app main.dw-ref-root .dw-ref-list .dw-ref-row:last-child{border-bottom-color:transparent!important}
 }
 }
+
+
+/* Mobile workspace layout: consistent page rhythm, compact controls and real safe areas.
+   Home artwork and desktop are deliberately excluded. */
+@layer dwReferencePhone {
+@media(max-width:760px){
+ html body.dw-robotics #r-app .r-app-shell:not(.r-native-chat-shell)>.r-content:has(>main.r-page:not([data-page=overview])){
+  --r-mobile-gutter:16px;min-width:0!important;max-width:100%!important;
+  padding-top:env(safe-area-inset-top,0px)!important;overflow-x:clip!important;
+ }
+ html body.dw-robotics #r-app .r-content>main.r-page.dw-ref-root:not([data-page=overview],.r-native-chat-host){
+  display:flex!important;flex-direction:column!important;justify-content:flex-start!important;align-items:stretch!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;min-height:0!important;height:auto!important;
+  margin:0!important;padding:0 var(--r-mobile-gutter,16px) calc(84px + env(safe-area-inset-bottom,0px))!important;
+  gap:14px!important;box-sizing:border-box!important;
+ }
+ html body.dw-robotics #r-app .r-content:has(>main.r-page:not([data-page=overview]))>.r-top{display:none!important}
+ html body.dw-robotics #r-app main.r-page.dw-ref-root:not([data-page=overview])>:is(.r-approved-page-heading,.r-task-hero,.r-members-balanced-hero,.r-roster-hero,.r-notice-header,.r-more-launcher-header){
+  box-sizing:border-box!important;width:100%!important;max-width:none!important;min-width:0!important;
+  flex:0 0 auto!important;min-height:0!important;height:auto!important;max-height:none!important;margin:0!important;
+  padding:16px 0 12px!important;gap:10px!important;
+  background:transparent!important;background-image:none!important;
+  color:var(--approved-ink)!important;border:0!important;border-bottom:1px solid color-mix(in srgb,var(--approved-line) 60%,transparent)!important;border-radius:0!important;box-shadow:none!important;
+ }
+ html body.dw-robotics #r-app main.r-page.dw-ref-root:not([data-page=overview])>.r-approved-page-heading>.r-approved-heading-line{
+  width:100%!important;max-width:100%!important;min-height:0!important;padding:0!important;gap:10px!important;background:transparent!important;color:var(--approved-ink)!important;
+ }
+ html body.dw-robotics #r-app main.r-page.dw-ref-root:not([data-page=overview])>:is(.r-approved-page-heading,.r-task-hero,.r-members-balanced-hero,.r-roster-hero,.r-notice-header,.r-more-launcher-header) :is(h1,h2,.r-approved-heading-symbol,.r-task-eyebrow,.r-eyebrow){
+  color:var(--approved-ink)!important;-webkit-text-fill-color:currentColor!important;
+ }
+ html body.dw-robotics #r-app main.r-page.dw-ref-root:not([data-page=overview])>:is(.r-approved-page-heading,.r-task-hero,.r-members-balanced-hero,.r-roster-hero,.r-notice-header) :is(small,p){
+  color:var(--approved-muted)!important;-webkit-text-fill-color:currentColor!important;
+ }
+ html body.dw-robotics #r-app main.r-page.dw-ref-root:not([data-page=overview])>:is(.r-approved-page-heading,.r-task-hero,.r-members-balanced-hero,.r-roster-hero,.r-notice-header,.r-more-launcher-header) h1{font-size:25px!important;line-height:1.15!important;font-weight:700!important;letter-spacing:-.025em!important;margin:0!important}
+ html body.dw-robotics #r-app main.r-page.dw-ref-root .r-approved-heading-tools{padding:8px 0 0!important;width:100%!important;background:transparent!important}
+ html body.dw-robotics #r-app main.r-page.dw-ref-root .r-approved-heading-tools>.r-actions{display:flex!important;flex-wrap:wrap!important;gap:6px!important;overflow:visible!important;padding:0!important}
+ html body.dw-robotics #r-app main.r-page.dw-ref-root .r-approved-heading-tools>.r-actions>.r-button{flex:1 1 auto!important;min-width:0!important;min-height:42px!important;white-space:normal!important;font-size:12px!important;padding:8px 9px!important}
+ html body.dw-robotics #r-app main.r-page.dw-ref-root:not([data-page=overview]) :is(.r-task-tabs,.r-members-tabs,.r-notice-tabs,.r-more-tabs,.r-event-subtabs,.r-doc-browser>.dw-ref-tabs){
+  display:flex!important;align-items:stretch!important;gap:4px!important;padding:3px!important;width:100%!important;max-width:100%!important;min-width:0!important;
+  overflow-x:auto!important;scrollbar-width:none!important;background:var(--approved-panel)!important;border:0!important;border-radius:10px!important;box-shadow:none!important;
+ }
+ html body.dw-robotics #r-app main.r-page.dw-ref-root:not([data-page=overview]) :is(.r-task-tabs,.r-members-tabs,.r-notice-tabs,.r-more-tabs,.r-event-subtabs,.r-doc-browser>.dw-ref-tabs)>button{
+  flex:1 0 auto!important;min-width:0!important;min-height:42px!important;padding:6px 9px!important;font-size:12px!important;white-space:nowrap!important;border:0!important;border-radius:7px!important;box-shadow:none!important;
+ }
+ /* More: one continuous list, no floating outlines around each row. */
+ html body.dw-robotics #r-app main[data-page=more].dw-ref-root .r-more-launcher{gap:12px!important}
+ html body.dw-robotics #r-app main[data-page=more].dw-ref-root .r-more-team-slot>.r-team-switch{min-height:58px!important;border:0!important;border-radius:10px!important;padding:10px 12px!important}
+ html body.dw-robotics #r-app main[data-page=more].dw-ref-root .r-more-tiles{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:0!important;background:var(--approved-panel)!important;border-radius:12px!important;padding:0 12px!important}
+ html body.dw-robotics #r-app main[data-page=more].dw-ref-root :is(.r-more-tiles>.r-more-tile,.r-more-footer>.r-more-footer-row,.r-more-switch,.r-more-logout){
+  min-height:49px!important;height:auto!important;margin:0!important;padding:8px 0!important;gap:11px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;text-align:start!important
+ }
+ html body.dw-robotics #r-app main[data-page=more].dw-ref-root .r-more-tiles>.r-more-tile:not(:last-child),html body.dw-robotics #r-app main[data-page=more].dw-ref-root .r-more-footer>.r-more-footer-row:not(:last-child){border-bottom:1px solid color-mix(in srgb,var(--approved-line) 55%,transparent)!important}
+ html body.dw-robotics #r-app main[data-page=more].dw-ref-root .r-more-footer{background:var(--approved-panel)!important;border:0!important;border-radius:12px!important;padding:0 12px!important;gap:0!important}
+ html body.dw-robotics #r-app main[data-page=more].dw-ref-root .r-more-icon{width:25px!important;height:25px!important;min-width:25px!important;background:transparent!important}
+ html body.dw-robotics #r-app main[data-page=more].dw-ref-root :is(.r-more-tile,.r-more-footer-row) strong{font-size:14px!important;font-weight:600!important}
+ html body.dw-robotics #r-app main[data-page=more].dw-ref-root .r-more-theme:not([hidden]){min-height:0!important;padding:12px!important;border:0!important;border-radius:10px!important}
+ html body.dw-robotics #r-app main[data-page=more].dw-ref-root .r-more-footer-row[hidden]{display:none!important}
+ html body.dw-robotics:has(main[data-page=more]) #dw-global-back{display:none!important}
+ /* Documents: put folders above files, keep search icon separate from text. */
+ html body.dw-robotics #r-app main[data-page=resources].dw-ref-root .r-doc-browser{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:12px!important;background:transparent!important;border:0!important;padding:0!important;min-height:0!important;height:auto!important}
+ html body.dw-robotics #r-app main[data-page=resources].dw-ref-root .r-doc-search{position:relative!important;width:100%!important;flex:0 0 auto!important}
+ html body.dw-robotics #r-app main[data-page=resources].dw-ref-root .r-doc-search>input{height:44px!important;min-height:44px!important;padding-inline-start:40px!important;font-size:16px!important;background:var(--approved-panel)!important;border-radius:9px!important}
+ html body.dw-robotics #r-app main[data-page=resources].dw-ref-root .r-doc-search>svg{position:absolute!important;top:50%!important;inset-inline-start:12px!important;transform:translateY(-50%)!important;width:18px!important;height:18px!important;pointer-events:none!important}
+ html body.dw-robotics #r-app main[data-page=resources].dw-ref-root .r-doc-empty{padding:20px 8px!important;gap:7px!important;min-height:0!important;height:auto!important}
+ html body.dw-robotics #r-app main[data-page=resources].dw-ref-root .r-doc-folder-grid{grid-template-columns:minmax(0,1fr)!important;gap:7px!important}
+ html body.dw-robotics #r-app main[data-page=resources].dw-ref-root .r-doc-folder-tile{min-height:54px!important;border-radius:10px!important;border:0!important;background:var(--approved-panel)!important}
+ html body.dw-robotics #r-app main[data-page=resources].dw-ref-root .r-doc-status{margin:0!important;padding:0!important;min-height:0!important;font-size:12px!important}
+ /* Tasks: compact horizontal lanes, controls above the board, no viewport-height spacer. */
+ html body.dw-robotics #r-app main[data-page=tasks].dw-ref-root>.r-task-board[data-view=board]{display:grid!important;flex:0 0 auto!important;grid-auto-flow:column!important;grid-template-columns:none!important;grid-template-rows:auto!important;grid-auto-columns:minmax(0,82%)!important;align-items:start!important;gap:10px!important;width:100%!important;min-height:0!important;height:auto!important;max-height:none!important;overflow-x:auto!important;overflow-y:hidden!important;scroll-snap-type:x proximity!important;padding:0 0 8px!important}
+ html body.dw-robotics #r-app main[data-page=tasks].dw-ref-root .r-task-column{min-height:0!important;height:auto!important;align-self:start!important;gap:8px!important;padding:12px!important;background:var(--approved-panel)!important;border:0!important;border-radius:11px!important;scroll-snap-align:start!important}
+ html body.dw-robotics #r-app main[data-page=tasks].dw-ref-root .r-task-column-body{min-height:0!important;height:auto!important;flex:0 0 auto!important;gap:8px!important}
+ html body.dw-robotics #r-app main[data-page=tasks].dw-ref-root .r-task-empty{margin:0!important;padding:12px 0!important;min-height:0!important}
+ html body.dw-robotics #r-app main[data-page=tasks].dw-ref-root .r-task-lane-quick{display:none!important}
+ html body.dw-robotics #r-app main[data-page=tasks].dw-ref-root .r-simple-task-actions{flex:0 0 auto!important;margin:0!important;min-height:0!important}
+ html body.dw-robotics #r-app main[data-page=tasks].dw-ref-root .r-task-status{flex:0 0 auto!important;margin:0!important;min-height:0!important}
+ /* Team, events, notifications: soften nested card outlines without losing groups. */
+ html body.dw-robotics #r-app main.dw-ref-root:is([data-page=members],[data-page=events],[data-page=notifications]) :is(.r-members-workspace,.r-roster-list,.r-event-workspace,.r-notice-section){padding:12px!important;min-width:0!important;border:0!important;border-radius:12px!important;box-shadow:none!important;background:var(--approved-panel)!important}
+ html body.dw-robotics #r-app main[data-page=members].dw-ref-root :is(.r-roster-line,.r-roster-card){border:0!important;border-bottom:1px solid color-mix(in srgb,var(--approved-line) 65%,transparent)!important;border-radius:0!important;box-shadow:none!important}
+ html body.dw-robotics #r-app main[data-page=members].dw-ref-root :is(.r-roster-stat,.r-members-stat){border:0!important;border-radius:10px!important;background:var(--approved-panel)!important}
+ /* The embedded chat iframe has its own scrolling region; reserve the parent
+    iOS safe inset once, not inside both the host and the iframe. */
+ html body.dw-robotics #r-app .r-native-chat-shell>.r-content{box-sizing:border-box!important;padding-top:env(safe-area-inset-top,0px)!important}
+ /* Dialogs stay below the status bar and above the bottom edge, with native scrolling. */
+ html body.dw-robotics dialog.r-document-editor[open]{box-sizing:border-box!important;width:calc(100% - 24px)!important;max-width:460px!important;max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 24px)!important;margin:auto!important;inset:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)!important;padding:16px!important;border-radius:16px!important;border:0!important;background:var(--rp-panel)!important;overflow:auto!important;overscroll-behavior:contain}
+ html body.dw-robotics dialog.r-document-editor>h2{font-size:21px!important;line-height:1.2!important;margin:0 0 14px!important}
+ html body.dw-robotics dialog.r-document-editor>.r-form{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+ html body.dw-robotics dialog.r-document-editor>.r-form label{font-size:13px!important;gap:5px!important}
+ html body.dw-robotics dialog.r-document-editor>.r-form :is(input,select,textarea){font-size:16px!important;min-height:44px!important;padding:9px 10px!important;border-radius:9px!important;max-width:100%!important;min-width:0!important}
+ html body.dw-robotics dialog.r-document-editor input[type=file]::file-selector-button{border:0;border-radius:6px;padding:7px 9px;background:var(--rp-link);color:var(--rp-on);font:600 13px Inter,system-ui,sans-serif;margin-inline-end:8px}
+ html body.dw-robotics dialog.r-document-editor textarea{min-height:66px!important}
+ html body.dw-robotics dialog.r-document-editor .r-actions.r-wide{position:sticky!important;bottom:-16px!important;z-index:3!important;background:var(--rp-panel)!important;display:flex!important;justify-content:flex-end!important;gap:8px!important;padding:10px 0!important;margin:0!important;border-top:1px solid var(--rp-line)!important}
+}
+@media(max-width:900px){
+ html.dw-robotics-chat-embedded #dw-chats #tracker-chat-form:has(#sq-chat-plus-wrap) #dw-robotics-chat-attach{display:none!important}
+ html.dw-robotics-chat-embedded #dw-chats #dw-chat-list:not([hidden]){padding:16px 14px 8px!important;gap:10px!important}
+ html.dw-robotics-chat-embedded #dw-chats #dw-chat-rows{background:transparent!important;border:0!important;box-shadow:none!important;gap:0!important}
+ html.dw-robotics-chat-embedded #dw-chats #dw-chat-rows>button:not(.dw-chat-more){border-radius:0!important;min-height:66px!important}
+ html.dw-robotics-chat-embedded #dw-chats #dw-chat-rows>button span b{font-size:14px!important;line-height:1.3!important;font-weight:650!important}
+ html.dw-robotics-chat-embedded #dw-chats #dw-chat-rows>button span small{font-size:12px!important;color:var(--cp-muted)!important}
+ html.dw-robotics-chat-embedded #dw-chats #dw-chat-thread>header{padding:10px 12px!important;gap:8px!important}
+ html.dw-robotics-chat-embedded #dw-chats #dw-chat-name{font-size:14px!important;line-height:1.2!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important}
+ html.dw-robotics-chat-embedded #dw-chats :is(#dw-chat-host,#chat-card,.tracker-collapsible-body,#dw-dm-panel){border:0!important;border-radius:0!important;box-shadow:none!important}
+ html.dw-robotics-chat-embedded #dw-chats :is(#tracker-chat-form,#dw-dm-form){border:0!important;border-top:1px solid var(--cp-line)!important;border-radius:0!important;padding:8px 10px!important;gap:8px!important}
+ html.dw-robotics-chat-embedded #dw-chats #sq-chat-plus-wrap{flex:0 0 44px!important;min-width:44px!important}
+ html.dw-robotics-chat-embedded #dw-chats #sq-chat-plus-button{width:44px!important;height:44px!important;margin:0!important}
+}
+}
