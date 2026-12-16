@@ -948,7 +948,7 @@ function refreshRoboticsGreeting(now=new Date()){
  const banner=app.querySelector('.r-overview-greeting');if(!banner)return;
  const phase=roboticsGreetingPhase(now.getHours()),raw=loc(),lang=raw==='he-script'?'he':raw,words=roboticsGreetingWords[lang]||roboticsGreetingWords[String(lang).split('-')[0]]||roboticsGreetingWords.en;
  const meta=session?.user?.user_metadata||{},member=team?.members?.find(m=>m.id===session?.user?.id),name=String(profile?.displayName||meta.display_name||meta.full_name||meta.name||member?.name||'').trim().split(/\s+/)[0];
- const safeName=(matchMedia('(max-width:760px)').matches||banner.closest('.r-desktop-approved'))&&team?parse(team.name)?.name||name:name.includes('@')?'':name;
+ const safeName=matchMedia('(max-width:760px)').matches&&team?parse(team.name)?.name||name:name.includes('@')?'':name;
  banner.querySelector('.r-greeting-title').textContent=words[{morning:0,afternoon:1,evening:2,night:3}[phase]]+(safeName?', '+safeName:'')+'!';
  const icon=banner.querySelector('.r-greeting-icon');if(banner.dataset.phase!==phase){icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+roboticsGreetingIcons[phase]+'</svg>';banner.dataset.phase=phase}
  const date=banner.querySelector('time');try{date.textContent=new Intl.DateTimeFormat(lang,{weekday:'long',month:'long',day:'numeric'}).format(now)}catch{date.textContent=new Intl.DateTimeFormat('en',{weekday:'long',month:'long',day:'numeric'}).format(now)}date.dateTime=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
@@ -1011,35 +1011,16 @@ function renderApprovedPhoneOverview(main){
  const countdown=upcomingCard();countdown.classList.add('r-approved-phone-countdown','dw-ref-overview-activity');countdown.querySelector('.r-home-section-head')?.classList.add('dw-ref-head');content.append(countdown);
  const details=homeRecent();details.classList.add('r-approved-phone-finance-activity');content.append(details,seasonChart(s));
 }
-// Desktop mockup trial: hostname-scoped so nightly promotion cannot activate it on production.
-function renderApprovedDesktopOverview(main){
- main.classList.add('r-desktop-approved','r-overview-has-team');
- overviewGreeting(main);
- const s=stats(),top=e('div',undefined,'rda-top'),balance=refBalance('Remaining budget',money(s.remaining),'budgets');
- balance.classList.add('rda-balance');if(s.remaining<0)balance.classList.add('rda-negative');
- const quick=e('section',undefined,'rda-quick'),tiles=e('div',undefined,'rda-tiles'),actions=e('div',undefined,'rda-actions');
- quick.append(refHead('Quick Actions'));
- const active=records.filter(r=>r.kind==='funding'&&['received','pledged'].includes(r.status)&&fundMeta(r).type!=='grant').length;
- for(const [route,label,meta] of [['tasks','Tasks',t('Open board')],['budgets','Budget',money(s.available)+' '+t('left')],['sponsors','Sponsors',String(active)+' '+t('active')]])tiles.append(refTile(route,label,meta));
- const key=workspaceKey(),taskMeta=tiles.firstElementChild.querySelector('small');
- void fetchWorkspace().then(data=>{if(taskMeta.isConnected&&workspaceKey()===key&&Array.isArray(data?.tasks))taskMeta.textContent=data.tasks.filter(row=>row.data?.status!=='done').length+' '+t('open')}).catch(()=>{});
- actions.append(refAction(operationWrite('task')?'New task':'View tasks',()=>{go('tasks');if(operationWrite('task'))queueMicrotask(()=>app.querySelector('main[data-page=tasks] .r-simple-task-actions .r-primary,main[data-page=tasks] .r-task-hero .r-primary')?.click())},true,'tasks'),refAction(operationWrite('resource')?'Upload file':'Documents',()=>{go('resources');if(operationWrite('resource'))queueMicrotask(()=>app.querySelector('main[data-page=resources] .r-doc-browser .dw-ref-upload')?.click())},false,'sidebar-directory'));
- const quickBody=e('div',undefined,'rda-quick-body');quickBody.append(tiles,actions);quick.append(quickBody);top.append(balance,quick);main.append(top);
- const grid=e('div',undefined,'rda-grid'),activity=workspaceActivityPanel(false,true,true),countdown=upcomingCard(),spending=seasonChart(s),upcoming=homeSection('Upcoming Events','View all',()=>{eventsSection='team';go('events')});
- activity.classList.add('rda-activity');countdown.classList.add('rda-countdown');spending.classList.add('rda-spending');upcoming.classList.add('rda-events');
- const list=e('div',undefined,'rda-event-list');upcoming.append(list);
- if(scheduleTeam===team.id&&scheduleLoaded&&!scheduleError){
-  const rows=scheduleRows.filter(r=>!eventType(r)&&Date.parse(r.ends_at||r.starts_at)>=Date.now()&&!r.robotics_options?.ftc_key&&r.robotics_options?.category!=='competition').sort((a,b)=>Date.parse(a.starts_at)-Date.parse(b.starts_at));
-  for(const r of rows.slice(0,3))list.append(refRow('events',r.title,scheduleDate(r),'',()=>scheduleDetails(r,false)));
-  if(!rows.length)list.append(e('p',t('No upcoming events.'),'r-note'));
- }else list.append(e('p',scheduleError?t('Unable to load events'):t('Loading events…'),'r-note'));
- grid.append(activity,countdown,spending,upcoming);main.append(grid);
- const extra=e('div',undefined,'rda-extra');extra.append(wideMetric('Funding received',money(s.funding),'budgets','budget'),wideSection(homeRecent(),'overview'));main.append(extra);
-}
 function renderOverview(main){
- if(team&&location.hostname==='personal-ui-rebuild.doweo.pages.dev'&&matchMedia('(min-width:761px)').matches){renderApprovedDesktopOverview(main);return}
  if(team&&matchMedia('(max-width:760px)').matches){renderApprovedPhoneOverview(main);return}
  overviewGreeting(main);homeHero(main);main.classList.toggle('r-overview-has-team',!!team);const s=stats();
+ if(team&&matchMedia('(min-width:761px)').matches){
+  main.classList.add('r-editorial-desktop');
+  const greeting=main.querySelector('.r-overview-greeting'),hero=main.querySelector('.r-wide-hero'),banner=e('section',undefined,'r-editorial-banner');
+  const chosen=roboticsBg()||window.DoWeoBackdropCatalog?.[team?.backdrop?.preset];
+  if(chosen?.css)banner.style.setProperty('--r-editorial-banner-image','linear-gradient(90deg,rgba(8,22,33,.86),rgba(8,22,33,.55)), '+chosen.css);
+  greeting.before(banner);banner.append(greeting,hero);
+ }
  if(!team){const budget=homeSection('budget','View all',createTeam);budget.classList.add('r-budget-focus');budget.append(e('div','—','r-hero-metric'),e('small',t('remaining')));main.append(budget,homeTeamRail());return}
  const compactMobile=matchMedia('(max-width:760px)').matches;
  const top=e('div',undefined,'r-reference-metrics r-wide-metrics'),use=e('button',undefined,'r-card r-wide-metric r-wide-use'),copy=e('div',undefined,'r-wide-metric-copy');use.type='button';copy.append(e('small',t('Budget Used')),e('strong',s.budget>0?Math.round(s.spent/s.budget*100)+'%':'—','r-value'));use.append(budgetRing(s),copy);use.onclick=()=>go('budgets');
