@@ -17,13 +17,13 @@ All items below require verification of populated and empty states, long text, u
 | Personal | Overview, tracker carousel, quick add | Preserve approved visual; existing fixture |
 | Personal | Trackers, create/rename/share/delete, templates | Existing fixture for list; actions pending |
 | Personal | Expenses, payments, settle-up, receipt scan, disputes | Existing expenses fixture; dialogs pending |
-| Personal | Split Bill and receipt review | Inventory; pending |
+| Personal | Split Bill and receipt review | Split Bill browser case added; receipt review pending |
 | Personal | Bills, subscriptions, calendar | Existing fixture; actions pending |
 | Personal | Wallet/cash flow, income/expense, analytics | Existing fixture; actions pending |
 | Personal | Trips, households, plans/budget, invitations | Existing fixture; actions pending |
 | Personal | Friends, polls, events | Existing fixture; actions pending |
 | Personal | Chat list/thread, attachments, keyboard | Existing fixture; native device pending |
-| Personal | Notifications | Pending |
+| Personal | Notifications | Browser case added |
 | Personal | Settings, account, appearance, security | Existing customization fixture; others pending |
 | Personal | More, add sheet, about, help, privacy/terms | More/add existing; about/help browser cases added; legal pending |
 | Shared | Login, signup, onboarding, invite, auth recovery | Pending |
@@ -43,3 +43,6 @@ All items below require verification of populated and empty states, long text, u
 
 ## Release rule
 Run isolated browser tests and inspect screenshots before merging into the tester. Test tester deployment and verify its release marker. Only then promote to main and confirm the production marker. Do not bypass existing release gates. Chromium fixtures are not equivalent to physical iOS/Android testing; actual Safari and installed PWA checks remain separate.
+
+## Source cleanup pass
+Removed 34 repeated declarations only when selector, named layer, media condition, property, value and priority match exactly. The last declaration stays; unlike a global reset this preserves cascade semantics. Differing declarations remain migration candidates pending visual checks. The cleanup does not claim a complete design rewrite.
