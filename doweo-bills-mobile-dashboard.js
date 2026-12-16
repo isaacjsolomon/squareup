@@ -99,7 +99,7 @@
  function measure(){
   frame=0;
   if(!media.matches){restore();return;}
-  if(!dashboard.getClientRects().length||!header.getClientRects().length||document.body.classList.contains('sq-bills-open'))return;
+  if(dashboard.classList.contains('sq-tab-overview')&&dashboard.querySelector('#dw-mobile-home-layered.dw-ref-root')){restore();return;}if(!dashboard.getClientRects().length||!header.getClientRects().length||document.body.classList.contains('sq-bills-open'))return;
   if(!dashboard.classList.contains('dw-mobile-tabs-ready'))dashboard.classList.add('dw-mobile-tabs-ready');
   const edge=header.getBoundingClientRect();
   const top=Math.ceil(edge.bottom)+10;

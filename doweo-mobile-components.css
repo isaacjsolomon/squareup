@@ -1,6 +1,21 @@
 /* Approved preview component source, namespace-scoped. No sample records are included. */
 @layer dwReferencePhone {
 @media(max-width:900px){
+/* The reference also declares these base element rules, essential when its
+   components are hosted in an application with larger legacy SVG defaults. */
+.dw-ref-root :is(.dw-ref-balance,.dw-ref-primary,.dw-ref-secondary,.dw-ref-row,.dw-ref-tile,.dw-ref-metric)>svg,
+.dw-ref-root .dw-ref-mark>svg{width:22px!important;height:22px!important;min-width:22px!important;max-width:22px!important;min-height:22px!important;max-height:22px!important;flex:0 0 22px!important;vertical-align:middle!important;color:inherit!important}
+.dw-ref-root .dw-ref-balance{width:100%!important;max-width:100%!important;height:auto!important;max-height:none!important;min-height:89px!important}
+.dw-ref-root .dw-ref-balance>div{flex:1 1 auto!important;min-width:0!important}
+.dw-ref-root .dw-ref-balance strong{white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;font-variant-numeric:tabular-nums}
+.dw-ref-root .dw-ref-primary,.dw-ref-root .dw-ref-secondary{height:auto!important;max-height:none!important;min-height:45px!important;box-sizing:border-box!important}
+.dw-ref-root button.dw-ref-row{background:transparent!important;border-top:0!important;border-left:0!important;border-right:0!important;color:var(--ink)!important;box-shadow:none!important}
+.dw-ref-root .dw-ref-metric .r-fund-metric-icon{height:22px!important;min-height:22px!important;width:22px!important;max-width:22px!important;background:none!important;padding:0!important}
+.dw-ref-root .dw-ref-metric .r-fund-metric-icon svg{width:22px!important;height:22px!important}
+.dw-ref-root .dw-ref-balance small{font-size:13px!important;line-height:1.2!important}
+.dw-ref-root .dw-ref-tile strong{font-size:12px!important;line-height:15px!important}
+.dw-ref-root .dw-ref-tile small{font-size:11px!important}
+
 .dw-ref-root .dw-ref-brand{display:flex!important;align-items:center!important;gap:8px!important;text-align:left!important;padding:0!important}
 .dw-ref-root .dw-ref-brand img{width:35px!important;height:35px!important;object-fit:contain!important}
 .dw-ref-root .dw-ref-brand strong{font-size:20px!important;line-height:1!important;display:block!important}
@@ -169,5 +184,15 @@ html body.dw-robotics #r-app main.dw-ref-root .dw-ref-doc-file>.r-doc-meta{grid-
 html body.dw-robotics #r-app main.dw-ref-root .dw-ref-doc-file>:last-child{grid-column:2!important;grid-row:1!important}
 html body.dw-robotics #r-app main.dw-ref-root .dw-ref-doc-file-head{display:none!important}
 html body.dw-robotics #r-app main.dw-ref-root .dw-ref-content>.dw-ref-overview-activity>.r-note:empty{display:none!important}
+html body.dw-robotics #r-app main.dw-ref-root .r-task-hero.dw-ref-banner{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;min-height:72px!important;max-height:none!important;height:auto!important;padding:12px 14px!important;margin:0 -12px!important;gap:10px!important}
+html body.dw-robotics #r-app main.dw-ref-root .r-task-hero.dw-ref-banner>svg{width:31px!important;height:31px!important;flex:0 0 31px!important}
+html body.dw-robotics #r-app main.dw-ref-root .r-task-hero.dw-ref-banner>div:not(.r-actions){flex:1!important;min-width:0!important}
+html body.dw-robotics #r-app main.dw-ref-root .r-simple-task-actions>.dw-ref-primary{width:100%!important}
+html body.dw-robotics #r-app main.dw-ref-root .dw-ref-doc-panel{display:flex!important;flex-direction:column!important;gap:12px!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+html body.dw-robotics #r-app main.dw-ref-root .dw-ref-doc-panel .r-doc-search{display:flex!important;min-width:0!important;width:100%!important;background:var(--panel)!important;border:1px solid var(--line)!important;border-radius:9px!important;padding:0 8px!important}
+html body.dw-robotics #r-app main.dw-ref-root .dw-ref-doc-panel .r-doc-search>svg{width:20px!important;height:20px!important;flex:none!important}
+html body.dw-robotics #r-app main.dw-ref-root .dw-ref-doc-panel .dw-ref-search{flex:1!important;min-width:0!important;border:0!important;background:transparent!important}
+html body.dw-robotics #r-app main.dw-ref-root .dw-ref-doc-panel .dw-ref-upload{width:100%!important}
+
 }
 }
