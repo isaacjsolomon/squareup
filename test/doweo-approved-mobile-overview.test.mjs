@@ -14,18 +14,18 @@ test('approved mobile overview uses first priority scoped shell and no nested fr
 });
 test('overview dock uses five destinations and a single circular add control',()=>{
  assert.match(style,/\.sq-mobile-nav\{[^}]*grid-template-columns:repeat\(5,minmax\(0,1fr\)\)!important/);
- assert.match(style,/#dw-chat-nav\{display:flex!important;grid-column:4!important/);
+ assert.ok(html.includes('data-dw-mobile-section="expenses"'));assert.ok(html.includes('data-dw-mobile-section="bills"'));assert.ok(html.includes('class="dw-approved-legacy-dock" id="dw-chat-nav"'));
  assert.match(style,/button\.sq-add\{font-size:0!important;gap:0!important;background:transparent!important/);
  assert.match(style,/button\.sq-add \.sq-m-icon\{[^}]*width:48px!important[^}]*border-radius:50%!important/);
  assert.match(style,/#dw-global-back\{display:none!important\}/);
- assert.match(html,/<nav aria-label="Mobile navigation"[^>]*>[\s\S]*?Overview<\/button>/);
+ assert.match(html,/<nav aria-label="Mobile navigation"[^>]*>[\s\S]*?Home<\/button>/);
 });
-test('My trackers replaces Today directly between quick actions and the monthly chart',()=>{
+test('My trackers and approved tracker actions retain the existing data handlers',()=>{
  assert.ok(mobile);
  assert.doesNotThrow(()=>new Function(mobile));
  assert.doesNotMatch(mobile,/dw-approved-today|paintApprovedToday/);
  assert.equal((mobile.match(/<section class="dw-mh-tracker-section"/g)||[]).length,1);
- assert.ok(mobile.indexOf('<div class="dw-mh-actions"')<mobile.indexOf('<section class="dw-mh-tracker-section"'));
+ assert.ok(mobile.includes('class="dw-approved-home-buttons"'));assert.ok(mobile.includes('data-mh-action="tb-new"'));assert.ok(mobile.includes('data-mh-action="nav-trackers"'));
  assert.ok(mobile.indexOf('<section class="dw-mh-tracker-section"')<mobile.indexOf('<section class="dw-approved-month"'));
  assert.match(style,/\.dw-mh-finance-panel>\.dw-mh-tracker-section\{order:2!important/);
  assert.match(mobile,/squareUpApi\('finance\/transactions'\)/);

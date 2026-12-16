@@ -71,13 +71,14 @@ test('Approved Robotics mobile routes render with correct light and dark theme',
    const expected=theme==='light'?'rgb(245, 247, 250)':'rgb(10, 27, 46)';
    const visual=async(key,header)=>{
      const main=page.locator('main[data-page="'+key+'"]');await main.waitFor({state:'visible'});
-     const actual=await main.evaluate(el=>getComputedStyle(el).backgroundColor);assert.equal(actual,expected,key+' background in '+theme);
+     // Profile and notifications re-render asynchronously. Wait for the current, connected page, not a detached main.
+     await page.waitForFunction(({key,expected})=>{const el=document.querySelector('main[data-page="'+key+'"]');return !!el&&el.isConnected&&el.getBoundingClientRect().width>0&&getComputedStyle(el).backgroundColor===expected},{key,expected},{timeout:15000});
      if(header){const h=main.locator(header).first();await h.waitFor({state:'visible'});const height=await h.evaluate(el=>el.getBoundingClientRect().height);if(height>=155){mkdirSync('mobile-preview-screenshots',{recursive:true});await page.screenshot({path:'mobile-preview-screenshots/failure-'+theme+'-'+viewport.width+'-'+key+'.png'})}assert.match(await h.evaluate(el=>getComputedStyle(el).backgroundImage),/linear-gradient/,key+' banner');assert.ok(height<155,key+' compact header, measured '+height);}
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),key+' no horizontal page overflow');
      mkdirSync('mobile-preview-screenshots',{recursive:true});await page.screenshot({path:'mobile-preview-screenshots/robotics-'+theme+'-'+viewport.width+'-'+key+'.png'});
    };
    await visual('overview','.r-overview-greeting');assert.ok(await page.locator('.r-approved-brand strong').isVisible(),'brand wordmark visible');
-   for(const [key,header] of [['budgets','.r-approved-page-heading'],['sponsors','.r-approved-page-heading'],['tasks','.r-task-hero'],['resources','.r-approved-page-heading'],['events','.r-approved-page-heading'],['more','.r-more-launcher-header'],['members',null],['allocations','.r-approved-page-heading'],['purchases','.r-approved-page-heading'],['approvals','.r-approved-page-heading'],['settings',null],['notifications',null]]){
+   for(const [key,header] of [['budgets','.r-approved-page-heading'],['sponsors','.r-approved-page-heading'],['tasks','.r-task-hero'],['resources','.r-approved-page-heading'],['events','.r-approved-page-heading'],['more','.r-more-launcher-header'],['members',null],['allocations','.r-approved-page-heading'],['purchases','.r-approved-page-heading'],['approvals','.r-approved-page-heading'],['settings','.r-as-heading'],['notifications',null]]){
      const u=new URL(page.url());u.hash=key;await page.goto(u.href,{waitUntil:'domcontentloaded'});
      await visual(key,header);
    }

@@ -624,3 +624,13 @@ html body.dw-robotics #r-app .r-native-chat-shell .r-native-chat-host iframe{dis
 html body.dw-robotics #r-app .r-native-chat-shell.r-chat-keyboard>.r-mobile-nav{display:none!important}
 }
 }
+
+/* Stable route canvas for independently rendered mobile account and alert pages. */
+@layer dwApprovedMobileComposition {
+@media(max-width:760px){
+html body.dw-robotics #r-app .r-content>main[data-page]:not(.r-native-chat-host){background:var(--approved-bg)!important;background-image:none!important;color:var(--approved-ink)!important;min-width:0!important}
+html body.dw-robotics #r-app main[data-page=settings] .r-as-heading{background:var(--approved-banner)!important;color:#fff!important;padding:12px!important;margin:0 -12px!important;min-height:64px!important;border:0!important;border-radius:0!important}
+html body.dw-robotics #r-app main[data-page=settings] .r-as-heading :is(h1,p){color:#fff!important;-webkit-text-fill-color:currentColor!important}
+html body.dw-robotics #r-app main[data-page=settings] .r-as-heading h1{font-size:22px!important;line-height:1.2!important;margin:0 0 5px!important}
+html body.dw-robotics #r-app main[data-page=settings] .r-as-heading p{font-size:12px!important;line-height:1.4!important;margin:0!important}
+}}

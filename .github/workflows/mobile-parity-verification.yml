@@ -4,7 +4,8 @@ on:
     branches: [mobile-parity-verification]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
+  actions: write
 jobs:
   browser:
     runs-on: ubuntu-latest
@@ -23,3 +24,37 @@ jobs:
           name: mobile-parity-screenshots
           path: mobile-preview-screenshots/
           if-no-files-found: error
+
+  release:
+    # One explicitly marked release only; future ordinary pushes remain test-only.
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release-mobile]')
+    needs: browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: mobile-parity-promotion
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify production regression suite
+        run: |
+          set -euo pipefail
+          node --input-type=module --check < robotics/app.js
+          node --check doweo-approved-mobile-home.js
+          node --test test/doweo-release-html.test.mjs test/approved-mobile-composition.test.mjs test/doweo-approved-mobile-overview.test.mjs test/doweo-personal-mobile-shared.test.mjs test/doweo-mobile-system.test.mjs
+          node --test test/doweo-robotics-operations.test.mjs test/doweo-robotics-graphic-ai.test.mjs test/doweo-ftc-geography.test.mjs test/polls-api.test.mjs test/recent-expense-api.test.mjs test/tracker-loading-performance.test.mjs test/doweo-universal-search-quality.test.mjs test/doweo-account-layout-translation.test.mjs test/settings-language-location.test.mjs
+      - name: Promote only the tested commit and start production deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin main personal-ui-rebuild mobile-parity-verification
+          test "$(git rev-parse origin/main)" = "7feaea3e6a97ab288319770a07db56bbe0c01870"
+          test "$(git rev-parse origin/personal-ui-rebuild)" = "7feaea3e6a97ab288319770a07db56bbe0c01870"
+          test "$(git rev-parse origin/mobile-parity-verification)" = "$GITHUB_SHA"
+          git merge-base --is-ancestor origin/main "$GITHUB_SHA"
+          git push origin "$GITHUB_SHA:refs/heads/main"
+          gh workflow run deploy-doweo-pages.yml --ref main
+          echo "Promoted tested commit $GITHUB_SHA and dispatched production deployment." >> "$GITHUB_STEP_SUMMARY"
