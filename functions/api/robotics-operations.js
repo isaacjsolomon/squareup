@@ -53,7 +53,7 @@ export function cleanOperation(kind,raw,memberIds,deptNames){
  case 'campaign':return {notes:desc,goal:number(d.goal),raised:number(d.raised),due:day(d.due),status:choice(d.status,['active','completed','paused'],'active'),url:https(d.url)};
  case 'correspondence':return {notes:desc,organization:text(d.organization,160),assignee,status:choice(d.status,['open','waiting','closed'],'open'),due:day(d.due),category:choice(d.category,['sponsor','supplier','outreach','other'],'other')};
  case 'announcement':return {notes:desc,department,pinned:d.pinned===true,publish_at:iso(d.publish_at)};
- case 'resource':if(d.folder!==undefined&&!validFolderPath(d.folder,true))throw Error('Invalid folder path');return {notes:desc,url:https(d.url),category:choice(d.category,['sponsorship','finance','engineering','receipts','outreach','policies','other'],'other'),folder:text(d.folder,80),department,...(d.is_folder===true?{is_folder:true}:{})};
+ case 'resource':if(d.folder!==undefined&&!(typeof d.folder==='string'&&validFolderPath(d.folder.trim(),true)))throw Error('Invalid folder path');return {notes:desc,url:https(d.url),category:choice(d.category,['sponsorship','finance','engineering','receipts','outreach','policies','other'],'other'),folder:text(d.folder,80),department,...(d.is_folder===true?{is_folder:true}:{})};
  default:throw Error('Unsupported record');
  }
 }
