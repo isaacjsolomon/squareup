@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+test('approved source components are first and isolated on mobile',()=>{const css=read('doweo-mobile-components.css');assert.match(css,/@layer dwReferencePhone/);for(const name of ['index.html','robotics/index.html']){const h=read(name);assert.ok(h.indexOf('/doweo-mobile-components.css')<h.indexOf('/doweo-mobile-system.css'))}assert.doesNotMatch(css,/RoboTech Industries|Miami Trip|Sample data/);});
+test('real mobile home components preserve live handlers',()=>{const h=read('index.html'),r=read('robotics/app.js');assert.match(h,/content.append\(trackers,actions\)/);assert.match(h,/sqOpenTrackerForWeo/);assert.match(r,/refBalance\('Remaining budget',money\(s.remaining\)/);assert.match(r,/workspaceActivityPanel\(false,true,true\)/);assert.match(r,/operationWrite\('resource'\)/)});

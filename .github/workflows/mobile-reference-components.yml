@@ -1,0 +1,28 @@
+name: Approved component parity check
+on:
+  push:
+    branches: [mobile-reference-components]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate sources
+        run: |
+          node --input-type=module --check < robotics/app.js
+          node --test test/doweo-approved-mobile-overview.test.mjs test/approved-mobile-composition.test.mjs test/approved-mobile-component-source.test.mjs
+      - name: Install browser
+        run: |
+          npm install --no-save --package-lock=false playwright@1.65.0
+          npx playwright install --with-deps chromium
+      - name: Capture application and reference pages
+        run: node --test test/approved-personal-mobile-browser.test.mjs test/approved-robotics-mobile-browser.test.mjs test/approved-reference-screenshots.test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: component-parity-screenshots
+          path: mobile-preview-screenshots/
+          if-no-files-found: warn
