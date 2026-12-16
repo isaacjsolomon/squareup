@@ -161,6 +161,7 @@ function decorateTeamSwitcher(switcher){const info=team?parse(team.name):null,co
 
 window.dwRobotPreferences={
  owner:()=>session?.user?.id||null,
+ paintOverview:appearance=>paintRoboticsOverview(undefined,appearance),
  pages:()=>[['overview','Overview'],['teams','My teams'],['budgets','Finance & Budgeting'],['purchases','Expenses'],['sponsors','Sponsorships'],['tasks','Tasks'],['members','Team'],['resources','Documents'],['events','Events'],['chat','Chat'],['reports','Reports'],['notifications','Notifications'],['settings','Settings']].map(([id,label])=>[id,label,()=>go(id)])
 };
 
@@ -1011,8 +1012,44 @@ function renderApprovedPhoneOverview(main){
  const countdown=upcomingCard();countdown.classList.add('r-approved-phone-countdown','dw-ref-overview-activity');countdown.querySelector('.r-home-section-head')?.classList.add('dw-ref-head');content.append(countdown);
  const details=homeRecent();details.classList.add('r-approved-phone-finance-activity');content.append(details,seasonChart(s));
 }
+/* Overview art belongs to the content column, not the greeting or sidebar.
+   Apply at render time so legacy theme rules cannot flatten the surfaces. */
+function paintRoboticsOverview(main=app.querySelector('main[data-page=overview]'),custom=null){
+ if(!main||!main.matches('[data-page=overview]')||!team)return;
+ const content=main.parentElement,desktop=main.classList.contains('r-editorial-desktop');
+ if(!content?.classList.contains('r-content'))return;
+ const set=(el,key,value)=>{if(!el)return;if(value===null){if(el.style.getPropertyValue(key))el.style.removeProperty(key)}else if(el.style.getPropertyValue(key)!==value||el.style.getPropertyPriority(key)!=='important')el.style.setProperty(key,value,'important')};
+ const chosen=roboticsBg(),selected=chosen?.id!==DEFAULT_ROBOTICS_BACKGROUND&&!!chosen?.css;
+ const art=custom?(custom.image==='none'?'linear-gradient('+custom.bg+','+custom.bg+')':custom.image):(selected?chosen.css:null);
+ const hasArt=!!art;
+ if(!content.classList.contains('dw-robotics-overview-canvas'))content.classList.add('dw-robotics-overview-canvas');
+ if(content.classList.contains('dw-robotics-overview-artwork')!==hasArt)content.classList.toggle('dw-robotics-overview-artwork',hasArt);
+ const wash='linear-gradient(180deg,var(--dw-overview-wash-top),var(--dw-overview-wash-bottom))';
+ set(content,'background-color','var(--rp-bg)');
+ set(content,'background-image',hasArt?wash+', '+art:'none');
+ set(content,'background-size','cover');set(content,'background-position','center top');set(content,'background-repeat','no-repeat');set(content,'background-attachment','scroll');
+ set(main,'background-color',desktop||hasArt?'transparent':null);
+ set(main,'background-image',desktop||hasArt?'none':null);
+ const inner=main.querySelector(':scope>.dw-ref-content');
+ set(inner,'background-color',hasArt?'transparent':null);set(inner,'background-image',hasArt?'none':null);
+ const banner=main.querySelector('.r-editorial-banner');
+ if(banner){
+  set(banner,'background-color',hasArt?'transparent':'#142c3e');
+  set(banner,'background-image',hasArt?'linear-gradient(110deg,rgba(8,22,33,.74),rgba(8,22,33,.35))':'linear-gradient(120deg,#24465e,#142c3e)');
+  set(banner,'border-radius','22px');set(banner,'border-color','rgba(255,255,255,.15)');
+  const greeting=banner.querySelector('.r-overview-greeting');
+  set(greeting,'background-color','transparent');set(greeting,'background-image','none');
+ }
+ const gradient='linear-gradient(150deg,color-mix(in srgb,var(--rp-panel,#1b3248) 84%,var(--rp-link,#79d9c8)),var(--rp-panel,#1b3248) 78%)';
+ const cards=desktop?'.r-wide-metric,.r-wide-home-grid>.r-card,.r-approved-activity-history':'.r-approved-phone-balance,.r-approved-phone-tile,.r-approved-phone-activity>.r-note,.r-approved-phone-activity>.dw-ref-list,.r-approved-phone-countdown>.r-overview-comp-countdown,.r-approved-phone-finance-activity>.r-home-activity,.r-wide-season-chart';
+ for(const card of main.querySelectorAll(cards)){
+  set(card,'background-color','var(--rp-panel,#1b3248)');set(card,'background-image',gradient);
+  set(card,'border-radius',desktop?'22px':'17px');set(card,'border-color','color-mix(in srgb,var(--rp-line,#30465b) 78%,var(--rp-link,#79d9c8))');
+ }
+ for(const unit of main.querySelectorAll('.r-overview-comp-unit')){set(unit,'border-radius','12px');set(unit,'background-image','linear-gradient(145deg,color-mix(in srgb,var(--rp-soft,#233b50) 87%,var(--rp-link,#79d9c8)),var(--rp-soft,#233b50))')}
+}
 function renderOverview(main){
- if(team&&matchMedia('(max-width:760px)').matches){renderApprovedPhoneOverview(main);return}
+ if(team&&matchMedia('(max-width:760px)').matches){renderApprovedPhoneOverview(main);paintRoboticsOverview(main);return}
  overviewGreeting(main);homeHero(main);main.classList.toggle('r-overview-has-team',!!team);const s=stats();
  if(team&&matchMedia('(min-width:761px)').matches){
   main.classList.add('r-editorial-desktop');
@@ -1026,7 +1063,7 @@ function renderOverview(main){
  const top=e('div',undefined,'r-reference-metrics r-wide-metrics'),use=e('button',undefined,'r-card r-wide-metric r-wide-use'),copy=e('div',undefined,'r-wide-metric-copy');use.type='button';copy.append(e('small',t('Budget Used')),e('strong',s.budget>0?Math.round(s.spent/s.budget*100)+'%':'—','r-value'));use.append(budgetRing(s),copy);use.onclick=()=>go('budgets');
  top.append(wideMetric('remaining',money(s.remaining),'budgets','remaining'));if(!compactMobile)top.append(wideMetric('Funding received',money(s.funding),'budgets','budget'),wideMetric('spent',money(s.spent),'purchases','spent'));main.append(top);
  const shortcuts=e('section',undefined,'r-approved-quick'),shortcutGrid=e('div',undefined,'r-approved-shortcuts');shortcuts.append(e('h2',t('Quick Actions')));for(const [key,label,meta] of [['tasks','Tasks','Open board'],['budgets','Budget',money(s.available)+' '+t('left')],['sponsors','Sponsors',String(records.filter(r=>r.kind==='funding'&&['received','pledged'].includes(r.status)).length)+' '+t('active')]]){const n=b(label,()=>go(key));n.replaceChildren(icon(key),e('strong',t(label)),e('small',meta));shortcutGrid.append(n)}shortcuts.append(shortcutGrid);if(compactMobile){const taskText=shortcutGrid.firstElementChild?.querySelector('small'),key=workspaceKey();void fetchWorkspace().then(data=>{if(taskText?.isConnected&&workspaceKey()===key&&Array.isArray(data?.tasks))taskText.textContent=data.tasks.filter(r=>r.data?.status!=='done').length+' '+t('open')}).catch(()=>{})}const quickButtons=e('div',undefined,'r-approved-quick-buttons');quickButtons.append(b('+ '+t('New task'),()=>{go('tasks');queueMicrotask(()=>app.querySelector('main[data-page=tasks] .r-task-hero .r-primary')?.click())},true),b(t('Documents'),()=>go('resources')));shortcuts.append(quickButtons);main.append(shortcuts);
- const grid=e('div',undefined,'r-wide-home-grid r-compact-overview-grid'),events=wideSection(upcomingCard(),'events'),season=seasonChart(s),recent=wideSection(homeRecent(),'overview');events.classList.add('r-wide-upcoming');recent.classList.add('r-wide-recent');grid.append(events,season,recent);main.append(grid);const history=workspaceActivityPanel(false,true);history.classList.add('r-approved-activity-history');main.append(history);
+ const grid=e('div',undefined,'r-wide-home-grid r-compact-overview-grid'),events=wideSection(upcomingCard(),'events'),season=seasonChart(s),recent=wideSection(homeRecent(),'overview');events.classList.add('r-wide-upcoming');recent.classList.add('r-wide-recent');grid.append(events,season,recent);main.append(grid);const history=workspaceActivityPanel(false,true);history.classList.add('r-approved-activity-history');main.append(history);paintRoboticsOverview(main);
 }
 let sponsorTab='summary',sponsorScope=[],sponsorSnapshot=null,sponsorTicket=0,sponsorPending=false,sponsorError='';
 const stages=[['potential','Potential'],['contacted','Contacted'],['pledged','Pledged'],['received','Confirmed']];
