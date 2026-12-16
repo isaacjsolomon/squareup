@@ -7738,18 +7738,18 @@ async function openTracker(id, silent=false) {
   if(!silent)sqSetTrackerLoading(true);
   lastSnapshot = "";
   if (window.sqLastOpenedTrackerDetail && window.sqLastOpenedTrackerDetail.id !== id) window.sqLastOpenedTrackerDetail = null;
-  if (id === "local" || !trackers.some(function (t) { return t.id === id; })) {
-    current = null;
-    renderPicker();
-    renderMembers();
-    if(id==="local")sqRememberTracker("local",null);
-    await applyBackdrop();
-    useEntries(null, null);
-    if(!silent)sqSetTrackerLoading(false);
-    return;
-  }
-  $("tb-members").textContent = "Loading…";
   try {
+    if (id === "local" || !trackers.some(function (t) { return t.id === id; })) {
+      current = null;
+      renderPicker();
+      renderMembers();
+      if(id==="local")sqRememberTracker("local",null);
+      await applyBackdrop();
+      if (sequence !== trackerOpenSequence || account !== sessionUserId) return;
+      useEntries(null, null);
+      return;
+    }
+    $("tb-members").textContent = "Loading…";
     var openedDetail = await api("trackers/" + id);
     if (sequence !== trackerOpenSequence || account !== sessionUserId) return;
     window.sqLastOpenedTrackerDetail = openedDetail;
@@ -7765,7 +7765,8 @@ async function openTracker(id, silent=false) {
     console.error('DoWeo tracker load failed:', id, err);
     alert('Could not load your tracker. Your saved expenses have NOT been deleted. Error: ' + err.message);
   } finally {
-    if(!silent && sequence === trackerOpenSequence && account === sessionUserId)sqSetTrackerLoading(false);
+    // The latest request owns cleanup even when it was opened silently by Chat.
+    if(sequence === trackerOpenSequence && account === sessionUserId)sqSetTrackerLoading(false);
   }
 }
 
@@ -9379,6 +9380,9 @@ function initMobileChatInbox(){
    if(seq!==version)return;
    if(String(current?.id)!==String(x.id))throw Error('Could not open this tracker.');
    host.removeAttribute('data-opening');
+   // Authenticated tracker selection and conversation fetch both succeeded.
+   // Clear a superseded startup loader before enabling the chat composer.
+   sqSetTrackerLoading(false);
    x.history=messages;x.historyTime=Date.now();await loadTrackerChat(messages);if(seq!==version)return;
    const newest=squareUpChatRows.at(-1);if(newest?.createdAt&&box.querySelector('[data-chat-id]'))markSeen(x.id,newest.createdAt);
    x.unread=0;if(desktop())renderDetails(x);
