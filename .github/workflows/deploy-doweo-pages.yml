@@ -103,6 +103,7 @@ jobs:
               asset=Path('.pages-output')/name
               fingerprint=asset.stem+'.'+release+asset.suffix
               asset.with_name(fingerprint).write_bytes(asset.read_bytes())
+              with Path('.pages-output/_headers').open('a') as headers: headers.write('\n/'+fingerprint+'\n  Cache-Control: no-store, no-transform\n')
               pattern=r'(/?)'+re.escape(name)+r'(?:[?]v=[^"\']+)?(?=["\'])'
               h=re.sub(pattern,lambda m:m[1]+fingerprint,h)
               rh=re.sub(pattern,lambda m:m[1]+fingerprint,rh)
@@ -245,7 +246,12 @@ jobs:
             cmp -s /tmp/release-body .pages-output/release.json || { echo "::error::Release manifest mismatch at $url"; failures=1; }
             node scripts/verify-release-html.mjs /tmp/prod.html .pages-output/index.html || { echo "::error::Published HTML differs from tested release at $url"; failures=1; }
             for asset in doweo-approved-mobile-home.$RELEASE_SHA.js doweo-mobile-system.$RELEASE_SHA.css doweo-mobile-accent-trial.$RELEASE_SHA.css doweo-mobile-personal.$RELEASE_SHA.css doweo-mobile-more-pages.$RELEASE_SHA.css doweo-mobile-more-pages.$RELEASE_SHA.js doweo-i18n.js doweo-personal-design.css doweo-editorial-cleanup.css doweo-interactions.js doweo-reference-home.js doweo-localize-ui.js doweo-unified-shell.js doweo-workspace-lab.js styles.css robotics/app.$RELEASE_SHA.js robotics/app.css robotics/dark-theme.css; do
-              if ! curl -fsSL --max-time 20 "$url/$asset?v=$RELEASE_SHA" -o /tmp/prod.asset || ! cmp -s /tmp/prod.asset ".pages-output/$asset"; then echo "::error::Asset mismatch: $url/$asset"; failures=1; fi
+              matched=0
+              for asset_attempt in 1 2 3 4 5; do
+                if curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "$url/$asset?v=$RELEASE_SHA&check=$asset_attempt" -o /tmp/prod.asset && cmp -s /tmp/prod.asset ".pages-output/$asset"; then matched=1; break; fi
+                sleep 2
+              done
+              if [ "$matched" != 1 ]; then echo "::error::Asset mismatch: $url/$asset"; sha256sum /tmp/prod.asset ".pages-output/$asset" || true; failures=1; fi
             done
             if ! curl -fsSL --max-time 20 "$url/robotics/?v=$RELEASE_SHA" -o /tmp/robotics.html || ! node scripts/verify-release-html.mjs /tmp/robotics.html .pages-output/robotics/index.html; then echo "::error::Robotics HTML mismatch at $url"; failures=1; fi
             status=000

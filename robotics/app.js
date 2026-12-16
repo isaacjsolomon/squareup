@@ -978,7 +978,28 @@ function overviewActionCenter(){
  const progressRows=Array.isArray(data.departmentProgress)?data.departmentProgress:[];if(progressRows.length){const details=e('details',undefined,'r-overview-department-progress'),summary=e('summary',t('Department progress'));details.append(summary);for(const r of progressRows){const line=e('div',undefined,'r-overview-progress-row'),label=e('div');label.append(e('strong',r.name),e('small',r.done+' / '+r.total+' '+t('tasks completed')));line.append(label);const track=e('div',undefined,'r-track'),fill=e('div',undefined,'r-fill');fill.style.width=(r.total?Math.round(r.done/r.total*100):0)+'%';track.append(fill);line.append(track);details.append(line)}panel.append(details)}
  }).catch(()=>{if(valid())status.textContent=t('Activity unavailable. Open Notifications to retry.')});return panel;
 }
+function renderApprovedPhoneOverview(main){
+ main.classList.add('r-approved-phone-home','r-overview-has-team');
+ overviewGreeting(main);
+ const info=parse(team.name),s=stats(),budget=e('button',undefined,'r-approved-phone-balance');budget.type='button';budget.onclick=()=>go('budgets');const balanceCopy=e('div');balanceCopy.append(e('small',t('Remaining budget')),e('strong',money(s.remaining)));const chevron=e('span','›','r-approved-balance-chevron');budget.append(balanceCopy,chevron);main.append(budget);
+ const shortcuts=e('section',undefined,'r-approved-phone-section'),heading=e('h2',t('Quick Actions')),grid=e('div',undefined,'r-approved-phone-tiles');shortcuts.append(heading,grid);
+ const active=records.filter(r=>r.kind==='funding'&&['received','pledged'].includes(r.status)&&fundMeta(r).type!=='grant').length;
+ const items=[['tasks','Tasks','Open board'],['budgets','Budget',money(s.available)+' '+t('left')],['sponsors','Sponsors',String(active)+' '+t('active')]];
+ for(const [route,label,meta] of items){const button=e('button',undefined,'r-approved-phone-tile');button.type='button';button.append(icon(route),e('strong',t(label)),e('small',t(meta)));button.onclick=()=>go(route);grid.append(button)}
+ const key=workspaceKey(),taskMeta=grid.firstElementChild.querySelector('small');void fetchWorkspace().then(data=>{if(taskMeta.isConnected&&workspaceKey()===key&&Array.isArray(data?.tasks))taskMeta.textContent=data.tasks.filter(row=>row.data?.status!=='done').length+' '+t('open')}).catch(()=>{});
+ main.append(shortcuts);
+ const actions=e('div',undefined,'r-approved-phone-actions');
+ const taskButton=b('+ '+t('New task'),()=>{go('tasks');if(operationWrite('task'))queueMicrotask(()=>app.querySelector('main[data-page=tasks] .r-task-hero .r-primary')?.click())},true);
+ if(!operationWrite('task'))taskButton.textContent=t('View tasks');
+ const docsButton=b(operationWrite('resource')?t('Upload file'):t('Documents'),()=>{go('resources');if(operationWrite('resource'))queueMicrotask(()=>app.querySelector('main[data-page=resources] .r-approved-heading-tools .r-primary')?.click())});
+ actions.append(taskButton,docsButton);main.append(actions);
+ const activity=workspaceActivityPanel(false,true);activity.classList.add('r-approved-phone-activity');const title=activity.querySelector('.r-home-section-head h2');if(title)title.textContent=t('Team Activity');main.append(activity);
+ const countdown=upcomingCard();countdown.classList.add('r-approved-phone-countdown');main.append(countdown);
+ // Retain useful real financial activity and detailed season spending below the approved first screen.
+ const details=homeRecent();details.classList.add('r-approved-phone-finance-activity');main.append(details,seasonChart(s));
+}
 function renderOverview(main){
+ if(team&&matchMedia('(max-width:760px)').matches){renderApprovedPhoneOverview(main);return}
  overviewGreeting(main);homeHero(main);main.classList.toggle('r-overview-has-team',!!team);const s=stats();
  if(!team){const budget=homeSection('budget','View all',createTeam);budget.classList.add('r-budget-focus');budget.append(e('div','—','r-hero-metric'),e('small',t('remaining')));main.append(budget,homeTeamRail());return}
  const compactMobile=matchMedia('(max-width:760px)').matches;

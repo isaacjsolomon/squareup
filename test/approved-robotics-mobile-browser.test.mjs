@@ -70,7 +70,7 @@ test('Approved Robotics mobile routes render with correct light and dark theme',
     await page.locator('#r-loading').waitFor({state:'visible'});
     await page.waitForFunction(()=>document.querySelector('#r-loading img')?.naturalWidth>0);
    }finally{releaseStartup()}
-   await page.getByRole('heading',{name:'Test Team',exact:true}).waitFor();
+   await page.locator('.r-greeting-title').filter({hasText:'Test Team'}).waitFor({state:'visible'});
    await page.locator('#r-loading').waitFor({state:'hidden'});
    assert.deepEqual(runtimeErrors,[],'Robotics startup must not throw');
 
@@ -79,11 +79,11 @@ test('Approved Robotics mobile routes render with correct light and dark theme',
      const main=page.locator('main[data-page="'+key+'"]');await main.waitFor({state:'visible'});
      // Profile and notifications re-render asynchronously. Wait for the current, connected page, not a detached main.
      await page.waitForFunction(({key,expected})=>{const el=document.querySelector('main[data-page="'+key+'"]');return !!el&&el.isConnected&&el.getBoundingClientRect().width>0&&getComputedStyle(el).backgroundColor===expected},{key,expected},{timeout:15000});
-     if(header){const h=main.locator(header).first();await h.waitFor({state:'visible'});const height=await h.evaluate(el=>el.getBoundingClientRect().height);if(height>=155){mkdirSync('mobile-preview-screenshots',{recursive:true});await page.screenshot({path:'mobile-preview-screenshots/failure-'+theme+'-'+viewport.width+'-'+key+'.png'})}assert.match(await h.evaluate(el=>getComputedStyle(el.querySelector('.r-approved-heading-line')||el).backgroundImage),/linear-gradient/,key+' banner');assert.ok(height<155,key+' compact header, measured '+height);}
+     if(header){const h=main.locator(header).first();await h.waitFor({state:'visible'});const height=await h.evaluate(el=>(el.querySelector('.r-approved-heading-line')||el).getBoundingClientRect().height);if(height>=155){mkdirSync('mobile-preview-screenshots',{recursive:true});await page.screenshot({path:'mobile-preview-screenshots/failure-'+theme+'-'+viewport.width+'-'+key+'.png'})}assert.match(await h.evaluate(el=>getComputedStyle(el.querySelector('.r-approved-heading-line')||el).backgroundImage),/linear-gradient/,key+' banner');assert.ok(height<155,key+' compact header, measured '+height);}
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),key+' no horizontal page overflow');
      mkdirSync('mobile-preview-screenshots',{recursive:true});await page.screenshot({path:'mobile-preview-screenshots/robotics-'+theme+'-'+viewport.width+'-'+key+'.png'});
    };
-   await visual('overview','.r-overview-greeting');assert.ok(await page.locator('.r-approved-brand strong').isVisible(),'brand wordmark visible');
+   await page.locator('.r-approved-phone-home .r-approved-phone-balance').waitFor({state:'visible'});assert.equal(await page.locator('.r-approved-phone-tile').count(),3);await visual('overview','.r-overview-greeting');assert.ok(await page.locator('.r-approved-brand strong').isVisible(),'brand wordmark visible');
    for(const [key,header] of [['budgets','.r-approved-page-heading'],['sponsors','.r-approved-page-heading'],['tasks','.r-task-hero'],['resources','.r-approved-page-heading'],['events','.r-approved-page-heading'],['more','.r-more-launcher-header'],['members',null],['allocations','.r-approved-page-heading'],['purchases','.r-approved-page-heading'],['approvals','.r-approved-page-heading'],['settings','.r-as-heading'],['notifications',null]]){
      const u=new URL(page.url());u.hash=key;await page.goto(u.href,{waitUntil:'domcontentloaded'});
      await visual(key,header);
