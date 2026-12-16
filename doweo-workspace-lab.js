@@ -267,7 +267,7 @@ function greetingName(){const {kind,value}=greetingChoice();if(kind==='photo')re
 function compactSettings(grid){
  if(!grid.classList.contains('dw-compact-customization'))grid.classList.add('dw-compact-customization');
  const surface='var(--approved-panel,var(--mc-panel,var(--rp-panel,#102b40)))',ink='var(--approved-ink,var(--mc-ink,var(--rp-ink)))',muted='var(--approved-muted,var(--mc-muted,var(--rp-muted)))',link='var(--approved-link,var(--mc-link,var(--rp-link)))';
- prefStyle(grid,{'display':'grid','grid-template-columns':'minmax(0,1fr)','gap':'0','background':surface,'border':'0','border-radius':'12px','box-shadow':'none','padding':'0','max-width':'720px','width':'100%','box-sizing':'border-box','align-items':'start','margin':'0'});
+ prefStyle(grid,{'display':'grid','grid-template-columns':'minmax(0,1fr)','grid-template-rows':'none','grid-auto-rows':'max-content','align-content':'start','min-height':'0','height':'auto','gap':'0','background':surface,'border':'0','border-radius':'12px','box-shadow':'none','padding':'0','max-width':'720px','width':'100%','box-sizing':'border-box','align-items':'start','margin':'0'});
  const theme=grid.querySelector(robot()?'.r-customization-theme':'#settings-personal-theme'),accent=grid.querySelector(robot()?'.r-customization-colors':'.dw-personal-accent'),wall=grid.querySelector(robot()?'.r-customization-background':'#dw-workspace-background-panel'),home=grid.querySelector('.dw-greeting-settings');
  const rows=[theme,accent,home,wall];
  for(const [i,panel] of rows.entries()){if(!panel)continue;
@@ -300,10 +300,10 @@ function compactSettings(grid){
  }
  if(theme){
   if(!theme.classList.contains('dw-compact-theme'))theme.classList.add('dw-compact-theme');
-  prefStyle(theme,{'display':'flex','align-items':'center','justify-content':'space-between','gap':'8px','min-height':'64px','padding':'8px 12px'});
+  prefStyle(theme,{'display':'flex','flex-direction':'row','flex-wrap':'nowrap','align-items':'center','justify-content':'space-between','gap':'8px','min-height':'64px','padding':'8px 12px'});
   const heading=theme.querySelector('.dw-sp-section-head,.r-as-section-head'),copy=heading?.querySelector('div'),label=heading?.querySelector('h2,h3');
   if(heading){if(!heading.querySelector('.dw-pref-icon'))heading.prepend(appearanceIcon('theme'));prefStyle(heading,{'display':'flex','align-items':'center','gap':'10px','flex':'1 1 0','min-width':'0','margin':'0','padding':'0','background':'transparent','border':'0'});prefStyle(heading.querySelector('.dw-sp-icon,.r-as-icon'),{'display':'none'});prefStyle(copy,{'min-width':'0','margin':'0'});prefText(label,'Appearance');prefStyle(label,{'font-size':'14px','font-weight':'600','line-height':'1.3','margin':'0','color':ink});prefStyle(heading.querySelector('p,small'),{'display':'none'})}
-  const wrapper=theme.querySelector('.r-theme-setting');if(wrapper){prefStyle(wrapper,{'display':'contents'});for(const node of wrapper.querySelectorAll(':scope > h3,:scope > p'))prefStyle(node,{'display':'none'})}
+  const wrapper=theme.querySelector('.r-theme-setting');if(wrapper){prefStyle(wrapper,{'display':'contents','margin':'0','padding':'0'});for(const node of wrapper.querySelectorAll(':scope > h3,:scope > p'))prefStyle(node,{'display':'none'})}
   const options=theme.querySelector('.dw-personal-theme-options,.r-theme-options');prefStyle(options,{'display':'grid','grid-template-columns':'repeat(2,minmax(0,1fr))','gap':'2px','flex':'0 0 124px','width':'124px','max-width':'48%','min-width':'0','margin':'0','padding':'3px','border':'0','border-radius':'8px','background':'var(--approved-bg,var(--mc-bg,var(--rp-bg)))','box-shadow':'none','box-sizing':'border-box'});
   for(const button of options?.querySelectorAll('button')||[]){const mode=button.dataset.personalTheme||button.dataset.roboticsTheme;if(!mode)continue;const label=mode==='light'?'Light':'Dark';if(button.dataset.dwPrefLabel!==label){button.textContent=label;button.dataset.dwPrefLabel=label;button.setAttribute('aria-label',label+' theme')}const active=button.getAttribute('aria-pressed')==='true';prefStyle(button,{'display':'flex','align-items':'center','justify-content':'center','gap':'0','width':'100%','min-width':'0','height':'36px','min-height':'36px','margin':'0','padding':'0 3px','border':'0','border-radius':'6px','background':active?'var(--approved-raised,var(--mc-raised,var(--rp-raised)))':'transparent','color':active?ink:muted,'font-size':'12px','font-weight':active?'650':'500','box-shadow':'none','white-space':'nowrap','text-align':'center'})}
  }
@@ -361,6 +361,7 @@ function updateSettingsRail(){
   if(!line){line=create('span','dw-settings-underline');line.setAttribute('aria-hidden','true');bar.append(line)}
   if(!bar.classList.contains('dw-settings-scroll-rail'))bar.classList.add('dw-settings-scroll-rail');
   const fade=()=>{
+   if(settingsRail?.bar===bar)settingsRail.scroll=bar.scrollLeft;
    const max=Math.max(0,bar.scrollWidth-bar.clientWidth),left=bar.scrollLeft>2,right=bar.scrollLeft<max-2;
    const mask=left||right?'linear-gradient(to right,'+(left?'transparent 0px,#000 12px':'#000 0px')+','+(right?'#000 calc(100% - 12px),transparent 100%':'#000 100%')+')':'none';
    inline(bar,'mask-image',mask);inline(bar,'-webkit-mask-image',mask);
@@ -378,14 +379,19 @@ function updateSettingsRail(){
  }
  const width=bar.clientWidth,changed=state.active!==active.id||state.width!==width;
  const rect=active.getBoundingClientRect(),outer=bar.getBoundingClientRect(),x=rect.left-outer.left+bar.scrollLeft+10,lineWidth=Math.max(0,rect.width-20);
- if(fresh&&previous?.bar!==bar&&previous?.active&&previous.bar.isConnected===false){
+ const replacing=fresh&&previous?.active&&previous.bar.isConnected===false;
+ if(replacing){
   bar.scrollLeft=previous.scroll||0;
+  if(previous.active!==active.id&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   prefStyle(state.line,{'background':link,'width':previous.line.style.width,'transform':previous.line.style.transform});
+   state.line.getBoundingClientRect();
+  }
  }
  prefStyle(state.line,{'background':link,'width':lineWidth+'px','transform':'translateX('+x+'px)'});
  if(changed){
   const target=Math.max(0,Math.min(bar.scrollWidth-width,x+lineWidth/2-width/2));
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  bar.scrollTo({left:target,behavior:fresh||reduced?'instant':'smooth'});
+  bar.scrollTo({left:target,behavior:(fresh&&!replacing)||reduced?'instant':'smooth'});
   state.active=active.id;state.width=width;
  }
  state.scroll=bar.scrollLeft;
