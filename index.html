@@ -10113,8 +10113,8 @@ if ('serviceWorker' in navigator) {
   const tabs = Array.from(document.querySelectorAll('[data-settings-tab]'));
   function selectTab(name, focus = false) {
     const heading=document.querySelector('#settings-signed-in .settings-heading'),subtitle=document.querySelector('#settings-signed-in .dw-as-subtitle');
-    if(heading)heading.textContent=name==='customization'?'Customize Workspace':'Account Settings';
-    if(subtitle)subtitle.textContent=name==='customization'?'Make DoWeo feel like yours. Choose a theme, accent color, and background for your workspace.':'Manage your profile, payments, privacy, and account preferences.';
+    if(heading)heading.textContent=name==='customization'?'Customization':'Account Settings';
+    if(subtitle)subtitle.textContent=name==='customization'?'Theme, colors and backgrounds.':'Manage your profile, payments, privacy, and account preferences.';
     tabs.forEach(tab => {
       const active = tab.dataset.settingsTab === name;
       tab.classList.toggle('active', active);
@@ -20078,7 +20078,7 @@ html body.analytics-view #analytics-page#analytics-page [hidden]{display:none!im
  window.addEventListener('resize',schedule);window.addEventListener('hashchange',schedule);window.addEventListener('pageshow',schedule);document.addEventListener('DOMContentLoaded',schedule);mq.addEventListener('change',schedule);schedule();
 })();
 </script>
-<script defer src="/doweo-workspace-lab.js?v=20261216-home-band-v3"></script>
+<script defer src="/doweo-workspace-lab.js?v=20261216-settings-group-v4"></script>
 <script id="dw-personal-mobile-shared-dock-runtime">
 (function(){
  const dock=document.querySelector('.sq-mobile-nav'),dashboard=document.getElementById('tracker-dashboard'),media=matchMedia('(max-width:900px)');

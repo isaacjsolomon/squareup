@@ -2028,7 +2028,7 @@ function settingsPrivacy(){
  c.append(b('Notification preferences',()=>selectSettingsTab('notifications')));return settingsFold('Privacy','Review how your information is used and shared.','privacy-lock',c)
 }
 function renderSettings(main){
- const title=e('div',undefined,'r-as-heading');if(settingsTab==='customization'){main.classList.add('r-customization-page');const mark=e('span',undefined,'r-customization-heading-icon'),copy=e('div');mark.append(icon('settings'));copy.append(e('h1',t('Customize Workspace')),e('p',t('Make DoWeo Robotics feel like yours. Choose a theme, accent color, and background for your workspace.')));title.append(mark,copy)}else title.append(e('h1',t('Account Settings')),e('p',t('Manage your profile, payments, privacy, and account preferences.')));main.append(title);settingsTabs(main);
+ const title=e('div',undefined,'r-as-heading');if(settingsTab==='customization'){main.classList.add('r-customization-page');const mark=e('span',undefined,'r-customization-heading-icon'),copy=e('div');mark.append(icon('settings'));copy.append(e('h1',t('Customization')),e('p',t('Theme, colors and backgrounds.')));title.append(mark,copy)}else title.append(e('h1',t('Account Settings')),e('p',t('Manage your profile, payments, privacy, and account preferences.')));main.append(title);settingsTabs(main);
  const panel=e('div',undefined,'r-as-content');panel.id='r-settings-content';panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby','r-settings-tab-'+settingsTab);main.append(panel);
  const p=profile||{};
  if(settingsTab==='profile'){
