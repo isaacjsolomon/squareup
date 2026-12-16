@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="en" class="sq-auth-loading">
 <head>
+<style id="dw-onboarding-tester-css">@layer dwOnboardingTester {
+#settings-page .settings-heading-area{position:relative!important}#settings-page #dw-tester-open:not([hidden]){position:absolute!important;right:4px!important;top:4px!important;display:grid!important;place-items:center!important;width:30px!important;height:30px!important;min-width:0!important;min-height:0!important;border:0!important;border-radius:8px!important;background:transparent!important;color:inherit!important;opacity:.7;font-size:16px!important;padding:0!important;cursor:pointer}#dw-tester-open[hidden],#dw-tester-dialog [hidden]{display:none!important}
+#dw-tester-dialog{box-sizing:border-box!important;position:fixed!important;inset:0!important;width:min(92vw,420px)!important;max-width:100vw!important;max-height:90dvh!important;margin:auto!important;padding:0!important;border:1px solid #53677d!important;border-radius:16px!important;background:#102b40!important;color:#f3f8fc!important;overflow:auto!important}#dw-tester-dialog::backdrop{background:#071321c9}#dw-tester-dialog[open]{display:block!important}#dw-tester-dialog:not([open]){display:none!important}#dw-tester-toolbar{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:10000;padding:12px 16px;background:#102b40;color:#f3f8fc;border-bottom:1px solid #355e72;font-size:12px}#dw-tester-caption{flex:1;opacity:.75}#dw-tester-toolbar button{min-height:30px;padding:4px 10px;border:1px solid #53677d;border-radius:7px;background:transparent;color:inherit;cursor:pointer}#dw-tester-exit{font-size:20px;line-height:1}#dw-tester-unlock{padding:22px;display:grid;gap:12px}#dw-tester-unlock input{padding:12px;border:1px solid #53677d;border-radius:8px;color:#f3f8fc;background:#173750;letter-spacing:.3em}#dw-tester-unlock button{padding:12px;border-radius:8px}#dw-tester-message{min-height:1em;font-size:13px;color:#ffc2c2}#dw-tester-dialog.dw-tester-active{width:100vw!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important;border:0!important}#dw-tester-dialog #onboarding-page:not([hidden]){display:block!important;position:relative!important;inset:auto!important;width:100%!important;height:auto!important;min-height:calc(100dvh - 54px)!important;margin:0!important;overflow:visible!important;z-index:auto!important}#dw-tester-dialog .dw-language-modal{z-index:10001!important}
+}</style>
 <style id="dw-overview-activity-first-20261215">
 @layer dwOverviewActivityFirst {
 @media(min-width:901px){
@@ -4195,7 +4199,7 @@ html body #dw-household-create-dialog .dw-household-nav .dw-trip-create-feedback
   <div id="settings-signed-in" class="settings-tab-layout" hidden>
     <div class="settings-heading-area">
       <button type="button" class="split-back" id="settings-back">← Back to Dashboard</button>
-      <h2 class="settings-heading">Account Settings</h2><p class="dw-as-subtitle">Manage your profile, payments, privacy, and account preferences.</p>
+      <h2 class="settings-heading">Account Settings</h2><p class="dw-as-subtitle">Manage your profile, payments, privacy, and account preferences.</p><button type="button" id="dw-tester-open" hidden title="Onboarding tester" aria-label="Open onboarding tester">⚗</button>
       
     </div>
     <div class="settings-tabs" role="tablist" aria-label="Account settings sections">
@@ -4283,6 +4287,15 @@ html body #dw-household-create-dialog .dw-household-nav .dw-trip-create-feedback
 
 
 <!-- Only shown after a NEW account is created and signed in -->
+<dialog id="dw-tester-dialog" aria-label="Onboarding tester">
+  <div id="dw-tester-toolbar"><strong>Tester mode</strong><span id="dw-tester-caption">No account data is saved.</span><button type="button" id="dw-tester-reset" hidden>Restart</button><button type="button" id="dw-tester-exit" aria-label="Exit tester mode">×</button></div>
+  <form id="dw-tester-unlock">
+    <h2>Onboarding preview</h2><p>Enter your tester code.</p>
+    <label for="dw-tester-code">Code</label><input id="dw-tester-code" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off">
+    <button type="submit" class="primary" id="dw-tester-submit">Unlock</button><div id="dw-tester-message" role="status" aria-live="polite"></div>
+  </form>
+  <div id="dw-tester-preview" hidden></div>
+</dialog>
 <section id="onboarding-page" aria-label="Set up your new DoWeo account" hidden>
   <div class="onboard-wrap">
     <h1>Welcome to DoWeo!</h1>
@@ -5573,6 +5586,7 @@ function showUser(user) {
   if (user?.authProvider) {
     try { localStorage.setItem("doweo-last-provider", user.authProvider); } catch (_) {}
   }
+  if(currentUser?.id!==user?.id){if(testerPreview||testerDialog?.open)exitTesterPreview();testerCheckSequence=(testerCheckSequence||0)+1;testerPermissionOwner=null;if(testerOpen)testerOpen.hidden=true;}
   currentUser = user || null;
   applyPersonalTheme(currentUser);
   if(user)$('settings-experience').value=user.experience;
@@ -5722,8 +5736,81 @@ onAuthChange(function (event, user) { if(event==="PASSWORD_RECOVERY")openAuth("r
 // New-signup-only onboarding: existing logins never trigger this page.
 var onboardPhotoBlob = null;
 var onboardingUserId = null;
+
+var testerPreview=null, testerPermissionOwner=null, testerCheckSequence=0;
+var testerDialog=$('dw-tester-dialog'), testerOpen=$('dw-tester-open');
+async function refreshTesterPermission(){
+  const seq=++testerCheckSequence, owner=currentUser?.id;
+  testerOpen.hidden=true;testerPermissionOwner=null;
+  if(!owner||roboticsChatRoute)return;
+  try{
+    const result=await api('tester/onboarding');
+    if(seq!==testerCheckSequence||currentUser?.id!==owner)return;
+    if(result.allowed===true){testerPermissionOwner=owner;testerOpen.hidden=false;}
+  }catch(_){}
+}
+function clearTesterPhoto(){
+  const av=$('onboard-avatar');
+  if(av.dataset.previewUrl){URL.revokeObjectURL(av.dataset.previewUrl);delete av.dataset.previewUrl;}
+  av.style.backgroundImage='';av.textContent='?';onboardPhotoBlob=null;
+}
+function resetTesterPreview(){
+  if(!testerPreview)return;
+  testerPreview.generation++;
+  $('onboard-form').reset();clearTesterPhoto();
+  $('onboard-display').value='';$('onboard-username').value='';$('onboard-venmo').value='';$('onboard-cashapp').value='';
+  $('onboard-message').textContent='';$('onboard-continue').disabled=false;setOnboardExperience('personal');
+  testerDialog.scrollTop=0;
+}
+function startTesterPreview(owner){
+  const page=$('onboarding-page');
+  if(currentUser?.id!==owner||!page.hidden||onboardingUserId||testerPreview)throw Error('Finish any active onboarding first.');
+  if(!window.DoWeoI18n?.beginPreview||!window.DoWeoI18n?.endPreview)throw Error('Reload the page before starting the preview.');
+  const modal=$('onboard-language-preference-modal');
+  testerPreview={owner,parent:page.parentNode,next:page.nextSibling,languageModal:modal,languageParent:modal?.parentNode,languageNext:modal?.nextSibling,generation:0};
+  window.DoWeoI18n.beginPreview(window);
+  $('dw-tester-preview').append(page);if(modal)$('dw-tester-preview').append(modal);
+  $('dw-tester-unlock').hidden=true;$('dw-tester-preview').hidden=false;$('dw-tester-reset').hidden=false;
+  testerDialog.classList.add('dw-tester-active');resetTesterPreview();page.hidden=false;
+}
+function exitTesterPreview(){
+  const state=testerPreview;
+  if(state){
+    testerPreview=null;const page=$('onboarding-page');page.hidden=true;
+    $('onboard-form').reset();clearTesterPhoto();$('onboard-message').textContent='';
+    state.parent.insertBefore(page,state.next?.parentNode===state.parent?state.next:null);
+    if(state.languageModal&&state.languageParent){
+      state.languageModal.hidden=true;
+      document.querySelector('[aria-controls="onboard-language-preference-modal"]')?.setAttribute('aria-expanded','false');
+      state.languageParent.insertBefore(state.languageModal,state.languageNext?.parentNode===state.languageParent?state.languageNext:null);
+    }
+    window.DoWeoI18n?.endPreview?.(window);
+  }
+  $('dw-tester-unlock').hidden=false;$('dw-tester-preview').hidden=true;$('dw-tester-reset').hidden=true;
+  testerDialog.classList.remove('dw-tester-active');$('dw-tester-code').value='';$('dw-tester-message').textContent='';
+  if(testerDialog.open)testerDialog.close();
+}
+testerOpen.onclick=()=>{if(!currentUser||testerPermissionOwner!==currentUser.id)return;$('dw-tester-code').value='';$('dw-tester-message').textContent='';testerDialog.showModal();$('dw-tester-code').focus();};
+$('dw-tester-exit').onclick=exitTesterPreview;
+$('dw-tester-reset').onclick=resetTesterPreview;
+testerDialog.addEventListener('cancel',event=>{event.preventDefault();exitTesterPreview();});
+testerDialog.addEventListener('close',()=>{if(testerPreview)exitTesterPreview();});
+$('dw-tester-unlock').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const owner=currentUser?.id,code=$('dw-tester-code').value,btn=$('dw-tester-submit');
+  if(!owner||testerPermissionOwner!==owner)return;
+  btn.disabled=true;$('dw-tester-code').value='';$('dw-tester-message').textContent='Checking…';
+  try{
+    const result=await api('tester/onboarding','POST',{code});
+    if(!testerDialog.open||currentUser?.id!==owner)return;
+    if(result.allowed!==true)throw Error('Tester access unavailable.');
+    startTesterPreview(owner);$('dw-tester-message').textContent='';
+  }catch(err){if(testerDialog.open)$('dw-tester-message').textContent=err.message||'Unable to unlock tester.';}
+  finally{btn.disabled=false;}
+});
+
 async function maybeShowOnboarding(user) {
-  if (!user || !user.id || onboardingUserId === user.id) return;
+  if (testerPreview || !user || !user.id || onboardingUserId === user.id) return;
   var params = new URLSearchParams(location.search);
   var emailLink = params.get('setup') === '1';
   var pendingEmail = read('squareup-pending-new-signup');
@@ -5771,7 +5858,10 @@ $('onboard-photo-file').onchange = async function(e) {
     $('onboard-message').textContent='Choose a JPG, PNG or WebP photo under 10 MB.'; return;
   }
   try {
-    onboardPhotoBlob = await squarePhoto(file);
+    const state=testerPreview,generation=state?.generation;
+    const photo=await squarePhoto(file);
+    if(state!==testerPreview||state&&state.generation!==generation)return;
+    onboardPhotoBlob = photo;
     var url = URL.createObjectURL(onboardPhotoBlob);
     var av = $('onboard-avatar');
     if (av.dataset.previewUrl) URL.revokeObjectURL(av.dataset.previewUrl);
@@ -5781,6 +5871,12 @@ $('onboard-photo-file').onchange = async function(e) {
 };
 $('onboard-form').addEventListener('submit',async function(e) {
   e.preventDefault();
+  if(testerPreview){
+    if(!currentUser||currentUser.id!==testerPreview.owner){exitTesterPreview();return;}
+    if(!selectedOnboardExperience()){$('onboard-message').textContent='Select at least one experience.';$('onboard-experience-personal').focus();return;}
+    $('onboard-message').textContent='Preview complete — no profile, photo, or account changes were saved. Restart to test again, or exit to Settings.';
+    return;
+  }
   if (!currentUser || currentUser.id !== onboardingUserId) return;
   const selectedExperience=selectedOnboardExperience();
   if(!selectedExperience){$('onboard-message').textContent=window.DoWeoRoboticsText?.('selectExperience')||'Select at least one experience.';$('onboard-experience-personal').focus();return;}
@@ -6040,6 +6136,7 @@ async function openSettingsPage() {
   $("settings-guest").hidden=!!currentUser;
   $("settings-signed-in").hidden=!currentUser;
   if (!currentUser) return;
+  void refreshTesterPermission();
   await loadProfileSettings();
   showFriendPayments();
 }
@@ -14510,7 +14607,7 @@ document.getElementById('ac-log').addEventListener('click',async function(){
 
 
 
-<script src="/doweo-i18n.js?v=20261211-settings-v5" defer></script>
+<script src="/doweo-i18n.js?v=20261215-tester-preview-v1" defer></script>
 <script src="/doweo-translations.js?v=20261122-backdrop-colors-v1" defer></script>
 <script src="/doweo-localize-ui.js?v=20261214-scroll-performance-v2" defer></script>
 
