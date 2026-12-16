@@ -74,6 +74,12 @@ test('Approved Personal mobile home renders in light and dark themes',{timeout:2
     if(id==='nav-profile'&&viewport.width===390){
       await page.locator('#settings-tab-customization').click();
       const settings=page.locator('.dw-greeting-settings');await settings.waitFor({state:'visible'});
+      const prefGroup=page.locator('.dw-compact-customization');
+      await prefGroup.locator('.dw-pref-icon').first().waitFor({state:'visible'});
+      assert.equal(await prefGroup.locator('.dw-pref-icon').count(),4,'four consistent appearance rows');
+      const prefGeometry=await prefGroup.evaluate(el=>{const rows=[...el.children].filter(x=>x.matches('.dw-compact-theme,.dw-greeting-settings,.dw-compact-collapsed'));const boxes=rows.map(x=>x.getBoundingClientRect());return {count:rows.length,height:el.getBoundingClientRect().height,overflow:el.scrollWidth>el.clientWidth+2,themeFirst:el.querySelector('.dw-compact-theme').getBoundingClientRect().top===Math.min(...boxes.map(x=>x.top))}});
+      assert.equal(prefGeometry.count,4);assert.ok(prefGeometry.height<340,'closed preferences fit in a compact group');assert.ok(!prefGeometry.overflow,'no horizontal overflow');assert.ok(prefGeometry.themeFirst,'appearance first');
+      await shot('customization');
       assert.equal(await settings.locator('details').getAttribute('open'),null,'greeting choices initially collapsed');
       await settings.locator('summary').click();
       await settings.locator('[data-greeting-kind=solid][data-greeting-value="#246A69"]').click();await settings.getByRole('button',{name:'Done',exact:true}).click();
