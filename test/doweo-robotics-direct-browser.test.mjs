@@ -535,10 +535,11 @@ test('Robotics opens directly, preserves team data, and manages purchase approva
    assert.ok(await page.locator('body').evaluate(el=>el.classList.contains('r-bg-selected')));
    await page.goto(origin+'/robotics/?team='+id+'#overview');
    await page.locator('.r-wide-home-grid').waitFor();
-   const wallpaper=await page.locator('.r-content').evaluate(el=>({image:getComputedStyle(el).backgroundImage,main:getComputedStyle(el.querySelector('main')).backgroundColor,card:getComputedStyle(el.querySelector('.r-wide-metric')).backgroundColor,sidebar:getComputedStyle(document.querySelector('.r-side')).backgroundImage}));
+   await page.locator('.dw-robotics-overview-artwork').waitFor();
+   const wallpaper=await page.locator('.r-content').evaluate(el=>{const card=getComputedStyle(el.querySelector('.r-wide-metric'));return {image:getComputedStyle(el).backgroundImage,main:getComputedStyle(el.querySelector('main')).backgroundColor,card:card.backgroundImage,radius:parseFloat(card.borderRadius),sidebar:getComputedStyle(document.querySelector('.r-side')).backgroundImage}});
    assert.match(wallpaper.image,/Crescendo_Playing_Field/);
    assert.equal(wallpaper.main,'rgba(0, 0, 0, 0)');
-   assert.match(wallpaper.card,/rgba\(/,'Overview cards allow the selected background to show subtly');
+   assert.match(wallpaper.card,/linear-gradient/,'Overview cards use a readable surface gradient');assert.doesNotMatch(wallpaper.card,/url\(/);assert.ok(wallpaper.radius>=18,'Overview cards have softer corners');
    assert.doesNotMatch(wallpaper.sidebar,/Crescendo_Playing_Field/);
    await page.goto(origin+'/robotics/?team='+id+'#settings');
    await page.getByRole('heading',{name:'Account Settings',exact:true}).waitFor();

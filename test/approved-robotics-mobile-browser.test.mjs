@@ -84,6 +84,10 @@ test('Approved Robotics mobile routes render with correct light and dark theme',
      mkdirSync('mobile-preview-screenshots',{recursive:true});await page.screenshot({path:'mobile-preview-screenshots/robotics-'+theme+'-'+viewport.width+'-'+key+'.png'});
    };
    await page.locator('.r-approved-phone-home .r-approved-phone-balance').waitFor({state:'visible'});assert.equal(await page.locator('.r-approved-phone-tile').count(),3);assert.equal(await page.locator('.r-approved-phone-home > .dw-ref-content > .dw-ref-balance').count(),1);const balance=page.locator('.r-approved-phone-balance');assert.ok(await balance.evaluate(el=>el.getBoundingClientRect().height<125),'approved balance stays compact');assert.ok(await balance.locator('svg').evaluate(el=>el.getBoundingClientRect().width<=32),'balance icon never inherits giant SVG size');assert.ok(['left','start'].includes(await page.locator('.r-approved-phone-tile strong').first().evaluate(el=>getComputedStyle(el).textAlign)),'shortcut labels aligned');await visual('overview','.r-overview-greeting');
+   await page.locator('.dw-robotics-overview-canvas').waitFor();
+   const surface=await balance.evaluate(el=>({image:getComputedStyle(el).backgroundImage,radius:parseFloat(getComputedStyle(el).borderRadius)}));
+   assert.match(surface.image,/linear-gradient/,'rounded balance surface has a subtle gradient');assert.ok(surface.radius>=15);
+
   const bandHeader=page.locator('.r-content>.r-top');await bandHeader.locator('.dw-home-band-art').waitFor({state:'attached'});
   assert.equal(await bandHeader.locator('.dw-home-band-art').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(35, 70, 94)','header shares default greeting color');
   assert.equal(await page.locator('.r-overview-greeting').locator('.dw-home-band-art').evaluate(el=>getComputedStyle(el).height),await bandHeader.locator('.dw-home-band-art').evaluate(el=>getComputedStyle(el).height),'same virtual canvas height');assert.ok(await page.locator('.r-approved-brand strong').isVisible(),'brand wordmark visible');

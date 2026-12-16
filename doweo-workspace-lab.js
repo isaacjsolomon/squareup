@@ -93,7 +93,37 @@ function syncHomeBand(a){
  }
  if(a.ink==='#071b2e'){if(!strip.classList.contains('dw-home-band-light'))strip.classList.add('dw-home-band-light')}else if(strip.classList.contains('dw-home-band-light'))strip.classList.remove('dw-home-band-light');
 }
-function applyGreeting(){const a=greetingAppearance(greetingChoice());for(const el of d.querySelectorAll(greetingSelector))paintGreeting(el,a);syncHomeBand(a)}
+/* Keep the selected overview artwork on the content column only. The sidebar
+   and other pages keep their own existing surfaces. */
+let roboticsCanvas=null;
+function clearRoboticsCanvas(){
+ if(!roboticsCanvas)return;
+ roboticsCanvas.classList.remove('dw-robotics-overview-canvas');
+ roboticsCanvas.classList.remove('dw-robotics-overview-artwork');
+ inline(roboticsCanvas,'--dw-robotics-overview-art',null);
+ roboticsCanvas=null;
+}
+function syncRoboticsCanvas(a,choice,workspaceSelected){
+ const main=robot()&&owner()?d.querySelector('#r-app .r-content>main[data-page=overview]'):null;
+ const content=main?.parentElement;
+ if(roboticsCanvas!==content)clearRoboticsCanvas();
+ if(!content)return;
+ roboticsCanvas=content;
+ const selected=!!choice||workspaceSelected;
+ const art=a.image==='none'?'linear-gradient('+a.bg+','+a.bg+')':a.image;
+ if(!content.classList.contains('dw-robotics-overview-canvas'))content.classList.add('dw-robotics-overview-canvas');
+ if(content.classList.contains('dw-robotics-overview-artwork')!==selected)content.classList.toggle('dw-robotics-overview-artwork',selected);
+ inline(content,'--dw-robotics-overview-art',selected?art:null);
+}
+function applyGreeting(){
+ const choice=read('greeting-banner',null),workspaceSelected=robot()&&body.classList.contains('r-bg-selected');
+ const a=!choice&&workspaceSelected?{bg:greetingDefault,ink:'#ffffff',image:'var(--r-workspace-bg)'}:greetingAppearance(greetingChoice());
+ for(const el of d.querySelectorAll(greetingSelector)){
+  const desktop=robot()&&el.closest('.r-editorial-desktop');
+  paintGreeting(el,desktop?{bg:'transparent',ink:'#ffffff',image:'none'}:a);
+ }
+ syncHomeBand(a);syncRoboticsCanvas(a,choice,workspaceSelected);
+}
 const gs=create('style');gs.id='dw-greeting-customization-style';gs.textContent=String.raw`
 html body #tracker-dashboard #dw-mobile-home-layered .dw-mh-intro.dw-greeting-customized :is(#dw-mh-greeting,#dw-mh-date,.dw-mh-time-icon),html body #dw-ref-home .dw-ref-greeting.dw-greeting-customized :is(h1,.dw-ref-greeting-date,.dw-ref-time-icon,.dw-ref-balance-line,.dw-lab-personal-customize),html body.dw-robotics #r-app main[data-page=overview] .r-overview-greeting.dw-greeting-customized :is(.r-greeting-title,.r-greeting-date,.r-greeting-icon,.r-greeting-context){color:var(--dw-greeting-ink)!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important}
 html body #tracker-dashboard #dw-mobile-home-layered .dw-mh-intro.dw-greeting-customized::before,html body #tracker-dashboard #dw-mobile-home-layered .dw-mh-intro.dw-greeting-customized::after{content:none!important;display:none!important}
@@ -243,6 +273,63 @@ html body #settings-page#settings-page#settings-page:has(#settings-content-custo
 .dw-settings-scroll-rail>button[role=tab]:focus-visible{outline:2px solid currentColor!important;outline-offset:-4px!important;border-radius:4px!important}
 .dw-settings-scroll-rail>.dw-settings-underline{display:block!important;position:absolute!important;left:0!important;bottom:0!important;height:2px!important;border-radius:2px 2px 0 0!important;pointer-events:none!important;z-index:1!important;transition:transform .22s ease,width .22s ease!important}
 @media(prefers-reduced-motion:reduce){.dw-settings-scroll-rail>.dw-settings-underline{transition:none!important}}
+
+/* Robotics overview: a single backdrop behind readable, softly rounded cards. */
+html body.dw-robotics #r-app .r-app-shell>.r-content.dw-robotics-overview-canvas.dw-robotics-overview-artwork{
+ --dw-overview-wash-top:color-mix(in srgb,var(--rp-bg) 70%,transparent);
+ --dw-overview-wash-bottom:color-mix(in srgb,var(--rp-bg) 83%,transparent);
+ background-color:var(--rp-bg)!important;
+ background-image:linear-gradient(180deg,var(--dw-overview-wash-top),var(--dw-overview-wash-bottom)),var(--dw-robotics-overview-art)!important;
+ background-size:cover!important;background-position:center top!important;background-repeat:no-repeat!important;
+ background-attachment:scroll!important;
+}
+html body.dw-robotics.r-theme-dark #r-app .r-app-shell>.r-content.dw-robotics-overview-canvas.dw-robotics-overview-artwork{
+ --dw-overview-wash-top:color-mix(in srgb,var(--rp-bg) 25%,transparent);
+ --dw-overview-wash-bottom:color-mix(in srgb,var(--rp-bg) 54%,transparent);
+}
+html body.dw-robotics #r-app .r-content.dw-robotics-overview-canvas>main.r-page[data-page=overview]{
+ background:transparent!important;background-image:none!important;
+}
+html body.dw-robotics #r-app .r-content.dw-robotics-overview-canvas>main[data-page=overview]{
+ --dw-overview-card-top:color-mix(in srgb,var(--rp-panel) 92%,var(--rp-link));
+ --dw-overview-card-bottom:var(--rp-panel);
+ --dw-overview-card-edge:color-mix(in srgb,var(--rp-line) 84%,var(--rp-link));
+ --dw-overview-card-gradient:linear-gradient(155deg,var(--dw-overview-card-top),var(--dw-overview-card-bottom) 72%);
+}
+@media(min-width:761px){
+ html body.dw-robotics #r-app .r-content.dw-robotics-overview-canvas>main.r-editorial-desktop[data-page=overview] .r-editorial-banner{
+  border-radius:20px!important;
+  background-color:#142c3e!important;
+  background-image:linear-gradient(120deg,#1d4055,#142c3e)!important;
+  border-color:#ffffff24!important;
+ }
+ html body.dw-robotics #r-app .r-content.dw-robotics-overview-canvas.dw-robotics-overview-artwork>main.r-editorial-desktop[data-page=overview] .r-editorial-banner{
+  background-color:transparent!important;
+  background-image:linear-gradient(105deg,rgba(8,22,33,.79),rgba(8,22,33,.43))!important;
+ }
+ html body.dw-robotics #r-app .r-content.dw-robotics-overview-canvas>main.r-editorial-desktop[data-page=overview] .r-editorial-banner .r-overview-greeting{
+  background:transparent!important;background-image:none!important;
+ }
+ html body.dw-robotics #r-app .r-content.dw-robotics-overview-canvas>main.r-editorial-desktop[data-page=overview] :is(.r-wide-metric,.r-wide-home-grid>.r-card,.r-approved-activity-history){
+  border-radius:19px!important;
+  background-color:var(--rp-panel)!important;
+  background-image:var(--dw-overview-card-gradient)!important;
+  border:1px solid var(--dw-overview-card-edge)!important;
+  box-shadow:0 3px 10px rgba(0,0,0,.06)!important;
+ }
+ html body.dw-robotics #r-app .r-content.dw-robotics-overview-canvas>main.r-editorial-desktop[data-page=overview] .r-overview-comp-unit{
+  border-radius:11px!important;
+  background-image:linear-gradient(145deg,color-mix(in srgb,var(--rp-soft) 94%,var(--rp-link)),var(--rp-soft))!important;
+ }
+}
+@media(max-width:760px){
+ html body.dw-robotics #r-app .r-content.dw-robotics-overview-canvas>main.r-approved-phone-home[data-page=overview]>.dw-ref-content{
+  background:transparent!important;background-image:none!important;
+ }
+ html body.dw-robotics #r-app .r-content.dw-robotics-overview-canvas>main.r-approved-phone-home[data-page=overview] :is(.r-approved-phone-balance,.r-approved-phone-tile,.r-approved-phone-activity>.r-note:not(:empty),.r-approved-phone-countdown>.r-overview-comp-countdown,.r-approved-phone-finance-activity>.r-home-activity,.r-wide-season-chart){
+  border-radius:16px!important;background-color:var(--rp-panel)!important;background-image:var(--dw-overview-card-gradient)!important;border-color:var(--dw-overview-card-edge)!important;
+ }
+}
 `;d.head.append(gs);
 function greetingUpload(file){return new Promise((resolve,reject)=>{
  if(!file||!file.type.startsWith('image/')||file.size>30*1024*1024){reject(new Error('Choose an image smaller than 30 MB.'));return}
