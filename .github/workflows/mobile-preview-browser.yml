@@ -1,0 +1,24 @@
+name: Mobile preview browser screenshots
+on:
+  push:
+    branches: [mobile-approved-preview]
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install browser
+        run: |
+          npm install --no-save --package-lock=false playwright@1.65.0
+          npx playwright install --with-deps chromium
+      - name: Inspect actual app with isolated fixture accounts
+        run: node --test test/approved-personal-mobile-browser.test.mjs test/approved-robotics-mobile-browser.test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-light-dark-screenshots
+          path: mobile-preview-screenshots/
+          if-no-files-found: warn
