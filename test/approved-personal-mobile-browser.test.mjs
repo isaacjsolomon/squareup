@@ -4,7 +4,7 @@ import {createServer} from 'node:http';
 import {readFileSync,existsSync,mkdirSync} from 'node:fs';
 import {resolve,extname} from 'node:path';
 import {chromium} from 'playwright';
-test('Approved Personal mobile home renders in light and dark themes',{timeout:120000},async()=>{
+test('Approved Personal mobile home renders in light and dark themes',{timeout:240000},async()=>{
  const root=resolve(new URL('..',import.meta.url).pathname);
  const server=createServer((req,res)=>{
   const path=resolve(root,'.'+new URL(req.url,'http://localhost').pathname.replace(/\/$/,'/index.html'));
@@ -15,7 +15,7 @@ test('Approved Personal mobile home renders in light and dark themes',{timeout:1
   if(path.endsWith('/index.html')){
     const html=bytes.toString('utf8')
       .replace('</head>','<link rel="stylesheet" href="/doweo-mobile-more-pages.css"></head>')
-      .replace('</body>','<script defer src="/doweo-mobile-more-pages.js"></script></body>');
+      .replace('</body>','<script defer src="/doweo-mobile-more-pages.js"></script><script defer src="/doweo-approved-mobile-home.js"></script></body>');
     res.end(html);
   }else res.end(bytes);
  });
@@ -25,7 +25,7 @@ test('Approved Personal mobile home renders in light and dark themes',{timeout:1
  const uid='22222222-2222-4222-8222-222222222222',tid='11111111-1111-4111-8111-111111111111';
  const tracker={id:tid,name:'Test expenses',role:'owner',memberCount:2,members:[{id:uid,name:'Alex',isYou:true},{id:'33333333-3333-4333-8333-333333333333',name:'Jordan'}],entries:[],currency:'USD'};
  try{
-  for(const theme of ['light','dark']){const ctx=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
+  for(const theme of ['light','dark'])for(const viewport of [{width:375,height:667},{width:390,height:844},{width:430,height:932}]){const ctx=await browser.newContext({viewport,serviceWorkers:'block',isMobile:true,hasTouch:true,deviceScaleFactor:1});
   await ctx.addInitScript(({uid,theme})=>{localStorage.setItem('doweo-theme:'+uid,theme);localStorage.setItem('doweo-theme-device',theme)},{uid,theme});
   await ctx.addInitScript(()=>sessionStorage.setItem('squareup_instagram_invite_shown_session_v2','yes'));
   await ctx.route('https://esm.sh/**',route=>route.fulfill({contentType:'text/javascript',body:'export function createClient(){const user={id:"'+uid+'",email:"alex@example.test",email_confirmed_at:"2025-01-01",created_at:"2025-01-01",user_metadata:{full_name:"Alex"},app_metadata:{provider:"email"}};return {auth:{getUser:async()=>({data:{user}}),getSession:async()=>({data:{session:{user,access_token:"test"}}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},rpc:async()=>({data:[]})}}'}));
@@ -52,13 +52,21 @@ test('Approved Personal mobile home renders in light and dark themes',{timeout:1
   assert.equal(await home.evaluate(el=>getComputedStyle(el).backgroundColor),expected);
   assert.match(await home.locator('.dw-mh-intro').evaluate(el=>getComputedStyle(el).backgroundImage),/linear-gradient/);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
-  mkdirSync('mobile-preview-screenshots',{recursive:true});await page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-overview.png'});
+  assert.ok(await home.locator('.dw-approved-home-buttons').isVisible(),'real tracker actions must be present');assert.equal(await home.locator('.dw-mh-actions').isVisible(),false,'old payment grid must not compete with approved home');assert.ok(await page.locator('.sq-mobile-nav [data-dw-mobile-section=expenses]').isVisible());
+  mkdirSync('mobile-preview-screenshots',{recursive:true});const shot=async(key)=>page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-'+viewport.width+'-'+key+'.png'});await shot('overview');
   for(const [id,selector] of [['nav-trackers','#trackers-page'],['nav-analytics','#analytics-page'],['nav-profile','#settings-page']]){
     await page.evaluate(id=>document.getElementById(id)?.click(),id);
     const section=page.locator(selector);await section.waitFor({state:'visible',timeout:15000});
     assert.equal(await section.evaluate(el=>getComputedStyle(el).backgroundColor),expected);
-    await page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-'+id+'.png'});
+    await shot(id);
   }
+  await page.locator('.sq-mobile-nav [data-dw-mobile-section=expenses]').click();await page.locator('#tracker-dashboard.sq-tab-expenses').waitFor({state:'visible'});await shot('expenses');
+  await page.locator('.sq-mobile-nav [data-dw-mobile-section=bills]').click();await page.locator('#sq-bills-page').waitFor({state:'visible'});await shot('bills');
+  await page.locator('#sq-mobile-more').click();await page.locator('#sq-mobile-more-sheet').waitFor({state:'visible'});await shot('more');await page.locator('#sq-mobile-more-sheet [data-sq-close]').first().click();
+  for(const [id,selector,key] of [['nav-cashflow','#sq-nextgen','wallet'],['sqev-nav','#sqev-view','events'],['nav-friends','#friends-page','friends'],['dw-mobile-trips','#sq-nextgen','trips'],['dw-mobile-households','#sq-nextgen','households']]){
+    const target=page.locator('#'+id);if(await target.count()){await target.evaluate(el=>el.click());await page.locator(selector).waitFor({state:'visible',timeout:15000});await shot(key);}
+  }
+  await page.evaluate(()=>document.getElementById('nav-home')?.click());await page.locator('.sq-mobile-nav .sq-add').click();await page.locator('#sq-balanced-add-sheet').waitFor({state:'visible'});await shot('add');await page.locator('#sq-balanced-add-sheet [data-sq-close]').click();
   await ctx.close();}
  }finally{await browser.close();await new Promise(r=>server.close(r))}
 });

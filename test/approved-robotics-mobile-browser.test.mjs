@@ -4,7 +4,7 @@ import {createServer} from 'node:http';
 import {readFileSync,existsSync,mkdirSync} from 'node:fs';
 import {resolve,extname} from 'node:path';
 import {chromium} from 'playwright';
-test('Approved Robotics mobile routes render with correct light and dark theme',{timeout:90000},async()=>{
+test('Approved Robotics mobile routes render with correct light and dark theme',{timeout:240000},async()=>{
  const root=resolve(new URL('..',import.meta.url).pathname);
  const server=createServer((req,res)=>{
   const pathname=new URL(req.url,'http://localhost').pathname;
@@ -18,10 +18,10 @@ test('Approved Robotics mobile routes render with correct light and dark theme',
  const browser=await chromium.launch({headless:true});
  const uid='22222222-2222-4222-8222-222222222222',id='11111111-1111-4111-8111-111111111111';
  try{
-  for(const theme of ['light','dark']){const viewport={width:390,height:844};
+  for(const theme of ['light','dark'])for(const viewport of [{width:375,height:667},{width:390,height:844},{width:430,height:932}]){
    const tracker={id,name:'FTC #1234 · Test Team · 2026–27',currency:'USD',budget:3000,role:'owner',members:[{id:uid,name:'Test',role:'owner'}],memberCount:1};
    const records=[{id:'department-mechanics',tracker_id:id,kind:'department',title:'Mechanics',amount:0,status:'recorded',member_ids:[],date:'2026-12-01'}];let empty=false,multi=false;const events=[],taskRows=[],taskColumns=[],duesData={fees:[{id:'season',name:'Season participation fee',cents:55000}],payments:[],waivers:[]};let duesRevision=0;const joinRequests=[{id:'request-one',direction:'incoming',status:'pending',team_name:tracker.name,applicant_name:'Example applicant',unread:true},{id:'request-other',direction:'incoming',status:'pending',team_name:'FTC #5678 · Second Team · 2026–27',applicant_name:'Other applicant',unread:true}];const second={...tracker,id:'33333333-3333-4333-8333-333333333333',name:'FTC #5678 · Second Team · 2026–27',budget:2000};
-   const ctx=await browser.newContext({viewport,locale:'en-US',serviceWorkers:'block'});
+   const ctx=await browser.newContext({viewport,locale:'en-US',serviceWorkers:'block',isMobile:true,hasTouch:true,deviceScaleFactor:1});
    await ctx.addInitScript(({uid,theme})=>{localStorage.setItem('doweo-theme:'+uid,theme);localStorage.setItem('doweo-theme-device',theme)},{uid,theme});
    let releaseStartup;const startupGate=new Promise(resolve=>{releaseStartup=resolve});let firstTrackers=true;
    await ctx.route('https://esm.sh/**',r=>r.fulfill({contentType:'text/javascript',body:'export function createClient(){return {auth:{getSession:async()=>({data:{session:{user:{id:"'+uid+'",email:"test@example.test",user_metadata:{doweo_experience:"'+(viewport.width<760?'both':'robotics')+'"}},access_token:"test"}}}),onAuthStateChange:()=>({}),signOut:async()=>({})}}}'}));
@@ -72,16 +72,16 @@ test('Approved Robotics mobile routes render with correct light and dark theme',
    const visual=async(key,header)=>{
      const main=page.locator('main[data-page="'+key+'"]');await main.waitFor({state:'visible'});
      const actual=await main.evaluate(el=>getComputedStyle(el).backgroundColor);assert.equal(actual,expected,key+' background in '+theme);
-     if(header){const h=main.locator(header).first();await h.waitFor({state:'visible'});assert.match(await h.evaluate(el=>getComputedStyle(el).backgroundImage),/linear-gradient/,key+' banner');}
+     if(header){const h=main.locator(header).first();await h.waitFor({state:'visible'});assert.match(await h.evaluate(el=>getComputedStyle(el).backgroundImage),/linear-gradient/,key+' banner');assert.ok(await h.evaluate(el=>el.getBoundingClientRect().height<155),key+' compact header');}
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),key+' no horizontal page overflow');
-     mkdirSync('mobile-preview-screenshots',{recursive:true});await page.screenshot({path:'mobile-preview-screenshots/robotics-'+theme+'-'+key+'.png'});
+     mkdirSync('mobile-preview-screenshots',{recursive:true});await page.screenshot({path:'mobile-preview-screenshots/robotics-'+theme+'-'+viewport.width+'-'+key+'.png'});
    };
-   await visual('overview','.r-overview-greeting');
-   for(const [key,header] of [['budgets','.r-titlebar'],['sponsors','.r-titlebar'],['tasks','.r-task-hero'],['resources','.r-titlebar'],['events','.r-titlebar'],['more','.r-more-launcher-header']]){
+   await visual('overview','.r-overview-greeting');assert.ok(await page.locator('.r-approved-brand strong').isVisible(),'brand wordmark visible');
+   for(const [key,header] of [['budgets','.r-titlebar'],['sponsors','.r-titlebar'],['tasks','.r-task-hero'],['resources','.r-titlebar'],['events','.r-titlebar'],['more','.r-more-launcher-header'],['members',null],['allocations','.r-titlebar'],['purchases','.r-titlebar'],['approvals','.r-titlebar'],['settings',null],['notifications',null]]){
      const u=new URL(page.url());u.hash=key;await page.goto(u.href,{waitUntil:'domcontentloaded'});
      await visual(key,header);
    }
-   await ctx.close();
+   const u=new URL(page.url());u.hash='chat';await page.goto(u.href,{waitUntil:'domcontentloaded'});await page.locator('main[data-page=chat] iframe').waitFor({state:'visible'});await page.screenshot({path:'mobile-preview-screenshots/robotics-'+theme+'-'+viewport.width+'-chat.png'});await ctx.close();
   }
  }finally{await browser.close();await new Promise(r=>server.close(r))}
 });
