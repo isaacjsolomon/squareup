@@ -732,3 +732,36 @@ html body.dw-robotics #r-app main.r-approved-phone-home .r-overview-comp-countdo
 html body.dw-robotics #r-app main.r-approved-phone-home .r-approved-phone-finance-activity>.r-home-activity{background:var(--approved-panel)!important;border:1px solid var(--approved-line)!important;border-radius:9px!important}
 }
 }
+
+/* Shared secondary-page finish: preserve home composition, desktop and chat.
+   Both modes use intrinsic widths and readable controls instead of clipping
+   long names or forcing a full page to scroll horizontally. */
+@layer dwApprovedMobileComposition {
+@media(max-width:760px){
+ html body.dw-robotics #r-app main.r-page.dw-ref-root:not([data-page=overview],[data-page=chat]) :is(.r-finance-panel,.r-finance-toolbar,.r-finance-records,.r-fund-tabs,.r-sponsor-compact-toolbar,.r-as-panel,.r-pp-card,.r-pp-body,.r-pp-editor,.r-pp-preview){min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+ html body.dw-robotics #r-app main.r-page.dw-ref-root.r-finance-organized :is(.r-finance-panel,.r-allocation-table-panel){padding:12px!important;border-radius:12px!important;box-shadow:none!important}
+ html body.dw-robotics #r-app main.r-page.dw-ref-root.r-finance-organized .r-finance-toolbar{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px!important}
+ html body.dw-robotics #r-app main.r-page.dw-ref-root.r-finance-organized .r-finance-search{flex:1 0 100%!important;max-width:100%!important}
+ html body.dw-robotics #r-app main.r-page.dw-ref-root.r-finance-organized .r-finance-toolbar>select{flex:1 1 112px!important;min-width:0!important;max-width:100%!important}
+ html body.dw-robotics #r-app main.r-page.dw-ref-root.r-finance-organized .r-finance-search input{min-width:0!important;width:100%!important;box-sizing:border-box!important}
+ html body.dw-robotics #r-app main.r-page.dw-ref-root :is(.r-finance-toolbar,.r-sponsor-compact-toolbar,.r-pp-editor,.r-as-fields) :is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden]),select,textarea){font-size:16px!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;min-height:44px!important}
+ html body.dw-robotics #r-app main.r-page.dw-ref-root .r-sponsor-compact-toolbar{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px!important}
+ html body.dw-robotics #r-app main.r-page.dw-ref-root .r-sponsor-compact-toolbar>.r-sponsor-scope-compact{flex:1 1 160px!important;min-width:0!important}
+ html body.dw-robotics #r-app main.r-page.dw-ref-root .r-fund-picker-toggle{min-width:0!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;min-height:44px!important}
+ html body.dw-robotics #r-app main.r-page.dw-ref-root .r-sponsor-toolbar-panel{max-width:calc(100vw - 32px)!important;box-sizing:border-box!important}
+ html body.dw-robotics #r-app main.r-main.r-page.dw-ref-root[data-page="public-profile"].r-public-profile-page :is(.r-pp-layout,.r-pp-editor-grid,.r-pp-social-grid,.r-pp-fields){grid-template-columns:minmax(0,1fr)!important;min-width:0!important;max-width:100%!important;gap:12px!important}
+ html body.dw-robotics #r-app main.r-main.r-page.dw-ref-root[data-page="public-profile"].r-public-profile-page :is(.r-pp-heading,.r-pp-card-head,.r-pp-hero,.r-pp-actions,.r-pp-footer){flex-wrap:wrap!important;min-width:0!important;gap:8px!important}
+ html body.dw-robotics #r-app main.r-main.r-page.dw-ref-root[data-page="public-profile"].r-public-profile-page :is(.r-pp-social-field,.r-pp-social-prefix,.r-pp-team,.r-pp-tile){min-width:0!important;max-width:100%!important;overflow-wrap:anywhere!important}
+ html body.dw-robotics #r-app main.r-page.dw-ref-root[data-page=settings] :is(.r-as-fields,.r-as-two,.r-as-profile-grid,.r-profile-layout-v){grid-template-columns:minmax(0,1fr)!important;min-width:0!important;max-width:100%!important}
+ html body.dw-robotics #r-app main.r-page.dw-ref-root[data-page=settings] :is(.r-as-photo-actions,.r-as-mode,.r-as-save){flex-wrap:wrap!important;gap:8px!important;min-width:0!important}
+}
+@media(max-width:900px){
+ html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) :is(#trackers-page,#analytics-page,#settings-page,#notifications-page,#friends-page,#dw-polls-page,#sq-bills-page,#sq-nextgen,#sqev-view,#about-page,#sq-help-page,#dw-mobile-legal-page,#dw-mobile-social-page) :is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden],[type=color],[type=button],[type=submit]),select,textarea){min-width:0!important;max-width:100%!important;box-sizing:border-box!important;font-size:16px!important}
+ html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) :is(#trackers-page,#analytics-page,#settings-page,#notifications-page,#friends-page,#dw-polls-page,#sq-bills-page,#sq-nextgen,#sqev-view) :is(fieldset,form,.settings-panel,.sq-analytics-panel,.sq-bills-row,.tracker-tile,.sqev-event-card,.sq-poll-card){min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+ html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) :is(#trackers-page,#settings-page,#friends-page,#dw-polls-page,#sq-bills-page,#sq-nextgen,#sqev-view) :is(.tracker-tile,.settings-panel,.friend-card,.sq-poll-card,.sq-bills-row,.sq-ng-workspace-card,.sqev-event-card) :is(h2,h3,h4,p,a){overflow-wrap:anywhere!important;min-width:0!important}
+ html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #analytics-page :is(.sq-analytics-panel,.dw-analytics-layout,.sq-analytics-charts){min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+ html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #analytics-page .sq-analytics-panel :is(canvas,svg){max-width:100%!important}
+ html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sq-nextgen :is(.sq-ng-shell,.sq-ng-workspace-card,.sq-ng-workspace-card-meta){min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+ html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sq-nextgen .sq-ng-workspace-card-meta{flex-wrap:wrap!important}
+}
+}
