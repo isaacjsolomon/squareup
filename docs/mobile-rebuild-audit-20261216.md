@@ -46,3 +46,6 @@ Run isolated browser tests and inspect screenshots before merging into the teste
 
 ## Source cleanup pass
 Removed 34 repeated declarations only when selector, named layer, media condition, property, value and priority match exactly. The last declaration stays; unlike a global reset this preserves cascade semantics. Differing declarations remain migration candidates pending visual checks. The cleanup does not claim a complete design rewrite.
+
+### Visual-review iteration
+Reviewed rendered 390px light/dark screenshots from isolated run 49922427270 (82 captures). Remaining issues found despite passing geometry checks: light-mode Bills and More contrast, inconsistent Personal page gutters, duplicate Analytics heading, Robotics finance metric wrapping, and chat screenshots obscured by navigation/loading. Replaced hard-coded form/Bills paint values with existing approved theme tokens, corrected original page-gutter and dock rules, removed duplicate heading, improved finance metric sizing, and strengthened chat tests to require actual clickable composer and hidden loading overlays. This is still an incremental migration, not a completed blank-slate rewrite. No production or tester promotion is authorized until visual and interaction checks pass.

@@ -1508,7 +1508,7 @@ function renderDues(main){
  body.dw-robotics #r-app main[data-page="dues"] .r-dues-progress-summary{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;margin-bottom:10px!important}
  body.dw-robotics #r-app main[data-page="dues"] .r-dues-progress-amount{display:flex!important;align-items:baseline!important;gap:5px!important;margin:0 0 5px!important}
  body.dw-robotics #r-app main[data-page="dues"] .r-dues-progress-amount strong{font-size:23px!important}
- body.dw-robotics #r-app main[data-page="dues"] .r-dues-progress-percent{font-size:24px!important}
+ body.dw-robotics #r-app main[data-page="dues"] .r-dues-progress-percent{font-size:24px!important;white-space:nowrap!important;flex:0 0 auto!important;min-width:max-content!important;overflow-wrap:normal!important;word-break:normal!important}
  body.dw-robotics #r-app main[data-page="dues"] .r-dues-fee-row{display:flex!important;align-items:center!important;gap:12px!important;padding-bottom:12px!important;border-bottom:1px solid var(--r-border)}
  body.dw-robotics #r-app main[data-page="dues"] .r-dues-fee-label{font-size:12px!important;font-weight:600}
  body.dw-robotics #r-app main[data-page="dues"] .r-dues-fee-tabs .r-button{display:inline-flex!important;gap:8px!important;min-height:34px!important;padding:6px 10px!important;font-size:12px!important}
