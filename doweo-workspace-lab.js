@@ -148,7 +148,7 @@ function greetingUpload(file){return new Promise((resolve,reject)=>{
 })}
 
 function compactSettings(grid){
- grid.classList.add('dw-compact-customization');
+ if(!grid.classList.contains('dw-compact-customization'))grid.classList.add('dw-compact-customization');
  const heading=robot()?grid.closest('main')?.querySelector('.r-as-heading'):$('settings-page')?.querySelector('.settings-heading-area');
  if(heading){inline(heading,'background','transparent');inline(heading,'background-image','none');inline(heading,'color','var(--approved-ink,var(--mc-ink,var(--rp-ink)))');inline(heading,'min-height','0');inline(heading,'box-shadow','none');for(const child of heading.querySelectorAll('h1,h2,p')){inline(child,'color',child.tagName==='P'?'var(--approved-muted,var(--mc-muted,var(--rp-muted)))':'var(--approved-ink,var(--mc-ink,var(--rp-ink)))');inline(child,'-webkit-text-fill-color','currentColor')}}
  function collapse(panel,title,description){
@@ -160,7 +160,7 @@ function compactSettings(grid){
  }
  collapse(grid.querySelector(robot()?'.r-customization-colors':'.dw-personal-accent'),'Accent color','Buttons and highlights');
  collapse(grid.querySelector(robot()?'.r-customization-background':'#dw-workspace-background-panel'),'Workspace background','Behind cards and lists');
- const theme=grid.querySelector(robot()?'.r-customization-theme':'#settings-personal-theme');if(theme)theme.classList.add('dw-compact-theme');
+ const theme=grid.querySelector(robot()?'.r-customization-theme':'#settings-personal-theme');if(theme&&!theme.classList.contains('dw-compact-theme'))theme.classList.add('dw-compact-theme');
 }
 
 
