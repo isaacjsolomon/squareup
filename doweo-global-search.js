@@ -83,6 +83,7 @@
    ensureIndex();
    returnFocus=document.activeElement;
    overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');
+   window.dwMicro?.searchOpen(overlay.querySelector('.sq-search-panel'),returnFocus);
    selectedFilter='all';syncFilters();results.scrollTop=0;input.value='';profile={query:'',rows:[],loading:false,error:false};ftc={query:'',rows:[],loading:false,error:false};
    render();input.focus();
    // Populate authenticated sources immediately instead of waiting for the first keystroke.

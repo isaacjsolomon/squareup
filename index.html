@@ -4911,7 +4911,7 @@ document.getElementById("split-save").addEventListener("click",async function(){
 });
 
 // Settle up + delete buttons (event delegation)
-document.addEventListener("click", function (e) {
+document.addEventListener("click", async function (e) {
   var t = e.target;
   if (t.dataset && t.dataset.remindFrom) {
     if (typeof window.squareUpSendReminder === 'function') window.squareUpSendReminder(t.dataset.remindFrom, t.dataset.remindTo, Number(t.dataset.remindAmount));
@@ -4925,7 +4925,9 @@ document.addEventListener("click", function (e) {
   var deleteButton = e.target.closest('[data-del]');
   if (deleteButton) {
     var entryId = deleteButton.dataset.del;
-    if (!confirm('Delete this activity entry? This cannot be undone.')) return;
+    var ownerBefore=typeof currentUser!=='undefined'?currentUser?.id:null,trackerBefore=typeof current!=='undefined'?current?.id:null,cloudBefore=cloud;
+    if (!(window.dwMicro ? await window.dwMicro.confirm('Delete this activity entry? This cannot be undone.') : confirm('Delete this activity entry? This cannot be undone.'))) return;
+    if(cloud!==cloudBefore||(typeof currentUser!=='undefined'?currentUser?.id:null)!==ownerBefore||(typeof current!=='undefined'?current?.id:null)!==trackerBefore)return;
     if (cloud) {
       // Shared entries must have server-generated UUIDs. Numeric IDs belong to
       // old local entries and must never be sent to the shared-tracker API.
@@ -4994,17 +4996,20 @@ document.getElementById("settle-form").addEventListener("submit", async function
   sqSettlementSaveInFlight = true;
   if (saveButton) { saveButton.disabled = true; saveButton.setAttribute('aria-busy','true'); }
   document.getElementById("settle-msg").textContent = "Saving payment…";
+  window.dwMicro?.paymentStart(saveButton);
   try {
     var saved = await addEntry("payment", payment.from, payment.to, amt, full ? "Settled up" : "Partial payment");
     if (saved === false) {
       document.getElementById("settle-msg").textContent = "Payment not saved. Check the error and try again.";
       return;
     }
-    closeSettle();
+    if(window.dwMicro)await window.dwMicro.paymentSuccess(saveButton);
+    if(settling===payment)closeSettle();
   } catch (err) {
     document.getElementById("settle-msg").textContent = "Payment not saved: " + (err.message || err);
   } finally {
     sqSettlementSaveInFlight = false;
+    window.dwMicro?.paymentEnd(saveButton);
     if (saveButton) { saveButton.disabled = false; saveButton.removeAttribute('aria-busy'); }
   }
 });
@@ -7723,6 +7728,7 @@ function sqSetTrackerLoading(loading) {
     else startup.hidden=!loading;
   }
   indicator.setAttribute('aria-busy', loading?'true':'false');
+  window.dwMicro?.trackerLoading(loading);
 }
 
 var trackerOpenSequence = 0;
@@ -8099,7 +8105,9 @@ async function removeTracker(t) {
   var q = t.role === "owner"
     ? "Delete \"" + t.name + "\" for everyone? All its entries will be gone. This can't be undone."
     : "Leave \"" + t.name + "\"? You'll need a new invite link to rejoin.";
-  if (!confirm(q)) return false;
+  var ownerBefore=currentUser?.id;
+  if (!(t.role==="owner"&&window.dwMicro ? await window.dwMicro.confirm(q) : confirm(q))) return false;
+  if(currentUser?.id!==ownerBefore||!trackers.some(x=>x.id===t.id&&x.role===t.role))return false;
   await api("trackers/" + t.id, "DELETE");
   trackers = trackers.filter(function (x) { return x.id !== t.id; });
   if (current && current.id === t.id) {
