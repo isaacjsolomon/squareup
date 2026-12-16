@@ -68,6 +68,11 @@ function clearHomeBand(){
  header.classList.remove('dw-home-band-header');greeting.classList.remove('dw-home-band-greeting');
  if(homeBand.border.value)header.style.setProperty('border-bottom',homeBand.border.value,homeBand.border.priority);else header.style.removeProperty('border-bottom');
  headerArt.remove();greetingArt.remove();strip.remove();
+ if(homeBand.robotics){
+  for(const [p,old] of Object.entries(homeBand.headerPaint)){if(old.value)header.style.setProperty(p,old.value,old.priority);else header.style.removeProperty(p)}
+  const meta=d.querySelector('meta[name="theme-color"]');
+  if(meta&&meta.content===homeBand.themeColor)meta.content=body.classList.contains('r-theme-dark')?'#181923':'#f6f6f9';
+ }
  for(const p of ['--dw-home-band-ink','--dw-home-band-muted'])inline(header,p,null);
  homeBand=null;
 }
@@ -82,14 +87,35 @@ function syncHomeBand(a){
  if(!homeBand){
   const strip=create('div','dw-home-band-safe');strip.setAttribute('aria-hidden','true');body.append(strip);
   homeBand={header,greeting,strip,headerArt:bandArt(header),greetingArt:bandArt(greeting),safeArt:bandArt(strip),border:{value:header.style.getPropertyValue('border-bottom'),priority:header.style.getPropertyPriority('border-bottom')}};
+  if(robot()){
+   homeBand.robotics=true;
+   homeBand.headerPaint=Object.fromEntries(['background-color','background-image'].map(p=>[p,{value:header.style.getPropertyValue(p),priority:header.style.getPropertyPriority(p)}]));
+  }
   header.classList.add('dw-home-band-header');greeting.classList.add('dw-home-band-greeting');
  }
  const {strip,headerArt,greetingArt,safeArt}=homeBand;
  const h=header.getBoundingClientRect(),g=greeting.getBoundingClientRect(),safe=strip.getBoundingClientRect().height;
+ if(homeBand.robotics){
+  // The sticky header already reserves the safe-area inset. Use the natural
+  // content origin rather than its moving sticky rectangle, so scrolling never
+  // shifts the artwork or leaves a separate strip behind the iPhone clock.
+  const content=header.parentElement.getBoundingClientRect();
+  const offset=Math.max(h.height,g.top-content.top),total=Math.max(1,Math.ceil(offset+g.height)),width=Math.max(1,Math.ceil(h.width));
+  inline(header,'border-bottom','0');inline(header,'--dw-home-band-ink',a.ink);inline(header,'--dw-home-band-muted',a.ink);
+  inline(header,'background-color',a.bg);inline(header,'background-image','none');
+  for(const [art,top,left,clip] of [[headerArt,0,0,'inset(0 0 '+Math.max(0,total-h.height)+'px 0)'],[greetingArt,-offset,h.left-g.left,'inset('+offset+'px 0 0 0)'],[safeArt,0,h.left,'none']]){
+   for(const [p,v] of Object.entries({'top':top+'px','left':left+'px','width':width+'px','height':total+'px','background-color':a.bg,'background-image':a.image,'clip-path':clip}))inline(art,p,v);
+  }
+  // Safari's browser chrome only accepts a solid color; the standalone status
+  // area is translucent and receives the same actual image as the header.
+  const meta=d.querySelector('meta[name="theme-color"]');
+  homeBand.themeColor=a.bg;if(meta&&meta.content!==a.bg)meta.content=a.bg;
+ }else{
  const offset=Math.max(h.height,g.top-h.top)+safe,total=Math.max(1,Math.ceil(offset+g.height)),width=Math.max(1,Math.round(g.width));
  inline(header,'border-bottom','0');inline(header,'--dw-home-band-ink',a.ink);inline(header,'--dw-home-band-muted',a.ink);
  for(const [art,top,clip,left] of [[headerArt,-safe,'inset('+safe+'px 0 '+Math.max(0,total-offset)+'px 0)',g.left-h.left],[greetingArt,-offset,'inset('+offset+'px 0 0 0)',0],[safeArt,0,'none',g.left]]){
   for(const [p,v] of Object.entries({'top':top+'px','left':left+'px','width':width+'px','height':total+'px','background-color':a.bg,'background-image':a.image,'clip-path':clip}))inline(art,p,v);
+ }
  }
  if(a.ink==='#071b2e'){if(!strip.classList.contains('dw-home-band-light'))strip.classList.add('dw-home-band-light')}else if(strip.classList.contains('dw-home-band-light'))strip.classList.remove('dw-home-band-light');
 }
