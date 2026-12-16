@@ -3643,6 +3643,14 @@ if (sub === 'robotics') {
       const updated=await db(table,{method:'PATCH',filters:writeFilters,body:patch});return updated.length?json(publicRecord(updated[0])):fail('Record not found.',404);
     }
     if(row.kind==='funding'){
+      // Ordering is presentation metadata only. Keep finance, tiers and task automation untouched.
+      if(body.board_rank!==undefined){
+        if(Object.keys(body).some(k=>!['board_rank','expected_status'].includes(k))||typeof body.board_rank!=='number'||!Number.isFinite(body.board_rank)||Math.abs(body.board_rank)>1e12)return fail('Invalid board position.',400);
+        if(!['potential','contacted','pledged','received'].includes(row.status)||body.expected_status!==row.status)return fail('Record changed. Refresh and try again.',409);
+        const old=row.funding_meta,meta={...(old||{}),board_rank:body.board_rank};
+        const updated=await db(table,{method:'PATCH',filters:{...writeFilters,status:'eq.'+row.status,funding_meta:old==null?'is.null':'eq.'+JSON.stringify(old)},body:{funding_meta:meta}});
+        return updated.length?json(publicRecord(updated[0])):fail('Record changed. Refresh and try again.',409);
+      }
       const status=body.status===undefined?row.status:String(body.status);
       if(!fundingStages.includes(status))return fail('Invalid sponsorship stage.',400);
       if(body.expected_status!==undefined&&body.expected_status!==row.status)return fail('Record changed. Refresh and try again.',409);
@@ -3659,7 +3667,7 @@ if (sub === 'robotics') {
           if(contacts.length){contacts[0]={...contacts[0],name:meta.contact,email:meta.email};}else if(meta.contact||meta.email){contacts.push({name:meta.contact,email:meta.email,role:'',phone:''});}
           meta.contacts=contacts.filter(c=>c.name||c.email||c.role||c.phone);meta.contact=meta.contacts[0]?.name||'';meta.email=meta.contacts[0]?.email||'';
         }
-        if(!meta.closure&&row.funding_meta?.closure)meta.closure={...row.funding_meta.closure};if(meta.automation===undefined&&row.funding_meta?.automation)meta.automation=row.funding_meta.automation;patch.funding_meta=meta;}
+        if(!meta.closure&&row.funding_meta?.closure)meta.closure={...row.funding_meta.closure};if(meta.automation===undefined&&row.funding_meta?.automation)meta.automation=row.funding_meta.automation;if(typeof row.funding_meta?.board_rank==='number')meta.board_rank=row.funding_meta.board_rank;patch.funding_meta=meta;}
       if(status==='rejected'){
         const meta={...(patch.funding_meta||row.funding_meta||{})};const closure=meta.closure;
         if(!closure||!closureReasons.includes(closure.reason))return fail('Choose a closure reason.',400);
