@@ -27,26 +27,26 @@ iframe{position:absolute;top:0;left:0;display:block;border:0;background:white;tr
 </head>
 <body>
 <header class="toolbar">
-<div class="identity"><strong>DoWeo Mobile Preview</strong><small>Interactive test build · not production</small></div>
+<div class="identity"><strong>DoWeo Mobile Preview</strong><small>Design review · not production</small></div>
 <div class="controls">
 <div class="switch" role="group" aria-label="Workspace"><button type="button" id="personal" aria-pressed="false">Personal</button><button type="button" id="robotics" aria-pressed="false">Robotics</button></div>
-<label><select id="device" aria-label="Phone viewport size"><option value="390,844">390 × 844</option><option value="375,667">375 × 667</option><option value="430,932">430 × 932</option></select></label>
+<label><select id="data-mode" aria-label="Preview data"><option value="sample">Design preview · sample data</option><option value="live">Real account · test backend</option></select></label><label><select id="theme" aria-label="Design theme"><option value="light">Light</option><option value="dark">Dark</option></select></label><label><select id="device" aria-label="Phone viewport size"><option value="390,844">390 × 844</option><option value="375,667">375 × 667</option><option value="430,932">430 × 932</option></select></label>
 </div>
 </header>
 <main class="stage" id="stage"><div class="phone" id="phone"><iframe id="app" title="Interactive DoWeo mobile app" width="390" height="844" allow="clipboard-read; clipboard-write"></iframe></div></main>
-<footer class="foot">Real responsive app in a phone-sized viewport. <a id="full" href="/" target="_blank" rel="noopener">Open full-size test site</a></footer>
+<footer class="foot">Sample screens are illustrative; real account mode uses the test backend. <a id="full" href="/" target="_blank" rel="noopener">Open full-size test site</a></footer>
 <script>
 (()=>{
 const frame=document.getElementById('app'),stage=document.getElementById('stage'),phone=document.getElementById('phone'),device=document.getElementById('device'),full=document.getElementById('full');
 const buttons={personal:document.getElementById('personal'),robotics:document.getElementById('robotics')};
-const routes={personal:'/',robotics:'/robotics/'};
+const routes={personal:'/',robotics:'/robotics/'};const dataMode=document.getElementById('data-mode'),theme=document.getElementById('theme');const q=new URLSearchParams(location.search);dataMode.value=q.get('data')==='live'?'live':'sample';theme.value=q.get('theme')==='dark'?'dark':'light';
 let mode=new URLSearchParams(location.search).get('mode')==='robotics'?'robotics':'personal';
 function updateMode(next,navigate){
  mode=next;
  for(const key of Object.keys(buttons))buttons[key].setAttribute('aria-pressed',String(key===mode));
  full.href=routes[mode];
- const url=new URL(location.href);url.searchParams.set('mode',mode);history.replaceState(null,'',url);
- if(navigate)frame.src=routes[mode];
+ const url=new URL(location.href);url.searchParams.set('mode',mode);url.searchParams.set('data',dataMode.value);url.searchParams.set('theme',theme.value);history.replaceState(null,'',url);
+ if(navigate)frame.src=dataMode.value==='live'?routes[mode]:'/mobile-preview/design.html?mode='+mode+'&theme='+theme.value;
 }
 function fit(){
  const [w,h]=device.value.split(',').map(Number);
@@ -62,7 +62,7 @@ function fit(){
  phone.style.height=(height*scale+parseFloat(outer.borderTopWidth)+parseFloat(outer.borderBottomWidth))+'px';
 }
 for(const key of Object.keys(buttons))buttons[key].addEventListener('click',()=>{if(key!==mode)updateMode(key,true)});
-device.addEventListener('change',fit);
+device.addEventListener('change',fit);dataMode.addEventListener('change',()=>updateMode(mode,true));theme.addEventListener('change',()=>{if(dataMode.value==='sample')updateMode(mode,true);else{dataMode.value='sample';updateMode(mode,true)}});
 frame.addEventListener('load',()=>{try{const path=frame.contentWindow.location.pathname;if(path==='/robotics/'||path==='/robotics')updateMode('robotics',false);else if(path==='/'||path==='/index.html')updateMode('personal',false)}catch{}});
 window.addEventListener('resize',fit,{passive:true});
 new ResizeObserver(fit).observe(stage);
