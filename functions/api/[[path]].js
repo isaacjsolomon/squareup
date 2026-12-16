@@ -3545,6 +3545,7 @@ if (sub === 'robotics') {
       result.closure={reason:c.reason,note:clean(c.note||'',500),revisit:c.revisit||''};
     }
     if(raw.automation!==undefined){const x=raw.automation;if(!x||typeof x!=='object'||Array.isArray(x)||typeof x.followup!=='boolean'||!Array.isArray(x.benefits)||x.benefits.some(k=>!['logo','social','event','thanks'].includes(k))||x.assignee&& !uuid.test(x.assignee))return null;result.automation={followup:x.followup,assignee:x.assignee||'',benefits:[...new Set(x.benefits)]};}
+    if(raw.amount_unknown!==undefined){if(typeof raw.amount_unknown!=='boolean')return null;result.amount_unknown=raw.amount_unknown;}
     result.type=raw.type==='grant'?'grant':'sponsor';
     if(typeof raw.tier_id==='string'&&/^[a-z0-9_-]{1,64}$/.test(raw.tier_id))result.tier_id=raw.tier_id;
     if(raw.tier_mode==='auto'||raw.tier_mode==='manual')result.tier_mode=raw.tier_mode;
@@ -3577,6 +3578,7 @@ if (sub === 'robotics') {
   }
   async function sponsorTaskResult(record,previous=null){try{await syncSponsorTasks(record,previous);return publicRecord(record);}catch{return {...publicRecord(record),automation_warning:'Sponsorship saved, but linked tasks could not fully sync. Reopen the sponsorship and save again to retry.'};}}
   async function applySponsorTier(meta,amount,primaryId){
+    if(meta.amount_unknown===true){meta.tier='';meta.tier_id='';return meta;}
     const profile=primaryId===id?trackerOwnerRecord.robotics_profile:(await db('trackers',{select:'robotics_profile',filters:{id:'eq.'+primaryId},limit:1}))[0]?.robotics_profile;
     const cfg=sponsorTierConfig(profile);
     if(meta.tier_mode==='auto'){const tier=automaticSponsorTier(cfg,amount);meta.tier=tier?.name||'';meta.tier_id=tier?.id||'';}
@@ -3606,7 +3608,7 @@ if (sub === 'robotics') {
     const title=clean(body.title,120),department=clean(body.department||'',80)||'',notes=clean(body.notes||'',1000)||'',vendor=clean(body.vendor||'',120)||'';
     const amount=Number(body.amount);
     const date=String(body.date||new Date().toISOString().slice(0,10));
-    if(!title||body.amount==null||body.amount===''||!Number.isFinite(amount)||amount<0||amount>1e10||(!['department'].includes(kind)&&amount===0)||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date+'T00:00:00Z')))return fail('Invalid finance record.',400);
+    if(!title||body.amount==null||body.amount===''||!Number.isFinite(amount)||amount<0||amount>1e10||(!['department'].includes(kind)&&amount===0&&!(kind==='funding'&&body.funding_meta?.amount_unknown===true))||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date+'T00:00:00Z')))return fail('Invalid finance record.',400);
     let receipt=null;
     if(kind==='funding'&&body.sponsor_logo!=null){if(!validSponsorLogo(body.sponsor_logo))return fail('Invalid sponsor logo. Choose a PNG, JPEG or WebP image.',400);receipt=body.sponsor_logo;}
     if(kind!=='funding'&&body.receipt){
@@ -3619,6 +3621,7 @@ if (sub === 'robotics') {
     if(kind==='funding'){
       const ids=scopeOf(body.funding_team_ids,[id]),meta=fundingMeta(body.funding_meta);
       if(!ids||!ids.includes(id)||!meta)return fail('Invalid sponsorship details or teams.',400);
+      if(meta.amount_unknown===true&&(amount!==0||status==='received'))return fail('Enter an amount before confirming received funding.',400);
       if(status==='rejected'){if(!meta.closure)return fail('Choose a closure reason.',400);meta.closure.closedOn=new Date().toISOString().slice(0,10);meta.closure.previousStage='potential';}else delete meta.closure;
       if(ids.length>1&&!await canShare(ids))return fail('Shared funding requires teams you own in the same currency.',403);
       if(!meta.tier_mode&&sponsorTierConfig(trackerOwnerRecord.robotics_profile).automatic&&meta.type==='sponsor'&&!meta.tier)meta.tier_mode='auto';
@@ -3685,7 +3688,7 @@ if (sub === 'robotics') {
           if(contacts.length){contacts[0]={...contacts[0],name:meta.contact,email:meta.email};}else if(meta.contact||meta.email){contacts.push({name:meta.contact,email:meta.email,role:'',phone:''});}
           meta.contacts=contacts.filter(c=>c.name||c.email||c.role||c.phone);meta.contact=meta.contacts[0]?.name||'';meta.email=meta.contacts[0]?.email||'';
         }
-        if(!meta.closure&&row.funding_meta?.closure)meta.closure={...row.funding_meta.closure};if(meta.automation===undefined&&row.funding_meta?.automation)meta.automation=row.funding_meta.automation;if(typeof row.funding_meta?.board_rank==='number')meta.board_rank=row.funding_meta.board_rank;patch.funding_meta=meta;}
+        if(!meta.closure&&row.funding_meta?.closure)meta.closure={...row.funding_meta.closure};if(meta.automation===undefined&&row.funding_meta?.automation)meta.automation=row.funding_meta.automation;if(meta.amount_unknown===undefined&&row.funding_meta?.amount_unknown===true)meta.amount_unknown=body.amount!==undefined&&Number(body.amount)>0?false:true;if(typeof row.funding_meta?.board_rank==='number')meta.board_rank=row.funding_meta.board_rank;patch.funding_meta=meta;}
       if(status==='rejected'){
         const meta={...(patch.funding_meta||row.funding_meta||{})};const closure=meta.closure;
         if(!closure||!closureReasons.includes(closure.reason))return fail('Choose a closure reason.',400);
@@ -3693,7 +3696,9 @@ if (sub === 'robotics') {
         meta.closure={...closure,closedOn:row.status==='rejected'?(row.funding_meta?.closure?.closedOn||new Date().toISOString().slice(0,10)):new Date().toISOString().slice(0,10),previousStage:row.status==='rejected'?(row.funding_meta?.closure?.previousStage||'contacted'):row.status};patch.funding_meta=meta;
       }else if(row.funding_meta?.closure){patch.funding_meta={...(patch.funding_meta||row.funding_meta),closure:row.funding_meta.closure};}
       for(const [key,max] of [['title',120],['vendor',120],['notes',1000]])if(body[key]!==undefined){const value=clean(body[key],max)||'';if(key==='title'&&!value)return fail('Enter a sponsorship name.',400);patch[key]=value;}
-      if(body.amount!==undefined){const amount=Number(body.amount);if(body.amount===''||!Number.isFinite(amount)||amount<=0||amount>1e10)return fail('Invalid funding amount.',400);patch.amount=Math.round(amount*100)/100;}
+      if(body.amount!==undefined){const amount=Number(body.amount);if(body.amount===''||body.amount===null||!Number.isFinite(amount)||amount<0||amount>1e10)return fail('Invalid funding amount.',400);patch.amount=Math.round(amount*100)/100;if(amount>0&&body.funding_meta?.amount_unknown===undefined&&row.funding_meta?.amount_unknown===true)patch.funding_meta={...(patch.funding_meta||row.funding_meta),amount_unknown:false};}
+      const unknown=(patch.funding_meta||row.funding_meta)?.amount_unknown===true,finalAmount=Number(patch.amount??row.amount);
+      if(unknown?(finalAmount!==0||status==='received'):finalAmount<=0)return fail(unknown?'Enter an amount before confirming received funding.':'Invalid funding amount.',400);
       if(body.date!==undefined){if(!validDate(body.date))return fail('Invalid date.',400);patch.date=body.date;}
       if(patch.funding_meta||row.funding_meta?.tier_mode==='auto'||patch.tracker_id)patch.funding_meta=await applySponsorTier({... (patch.funding_meta||row.funding_meta||{})},patch.amount??row.amount,patch.tracker_id||row.tracker_id);
       const updated=await db(table,{method:'PATCH',filters:{...writeFilters,status:'eq.'+row.status},body:patch});
