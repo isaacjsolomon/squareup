@@ -5031,7 +5031,19 @@ async function login(email,password) { const data=await unwrap(supabase.auth.sig
 async function signup(email,password,metadata) { const data=await unwrap(supabase.auth.signUp({email,password,options:{data:metadata || {},emailRedirectTo:location.origin+"/?setup=1"}})); return mapUser(data.user); }
 async function resendSignupConfirmation(email) { await unwrap(supabase.auth.resend({type:"signup",email:email,options:{emailRedirectTo:location.origin+"/?setup=1"}})); }
 async function logout() { await unwrap(supabase.auth.signOut()); }
-async function getUser() { const {data,error}=await supabase.auth.getUser(); return error ? null : mapUser(data.user); }
+async function getUser() {
+  try{
+    const {data,error}=await window.DoWeoNetwork.deadline(()=>supabase.auth.getUser(),12000);
+    if(!error)return mapUser(data.user);
+    if(error.status===401||error.status===403||error.name==='AuthSessionMissingError')return null;
+    throw error;
+  }catch(err){
+    window.DoWeoNetwork.show('Cannot verify your session right now. Reconnect and refresh.',()=>location.reload(),'Refresh');
+    const cached=await window.DoWeoNetwork.deadline(()=>supabase.auth.getSession(),12000).catch(()=>null);
+    // Cached identity is only for rendering; every server request still verifies the token.
+    return mapUser(cached?.data?.session?.user);
+  }
+}
 function onAuthChange(cb) { return supabase.auth.onAuthStateChange((event,session)=>{ setTimeout(()=>cb(event,mapUser(session?.user)),0); }); }
 async function refreshSession() { return supabase.auth.getSession(); }
 async function requestPasswordRecovery(email) { await unwrap(supabase.auth.resetPasswordForEmail(email,{redirectTo:location.origin})); }
@@ -5813,9 +5825,11 @@ $('dw-guest-invite-login').addEventListener('click',function(){setAuthMode('logi
 })();
 
 async function api(path, method, body) {
+  const owner=currentUser?.id,trackerId=path.match(/^trackers\/([^/]+)\/entries$/)?.[1],scope=owner&&trackerId?owner+':'+trackerId:null;
   return window.DoWeoNetwork.request(supabase,path,method,body,{
-    userId:currentUser?.id,signIn:()=>openAuth('login'),
-    retry:()=>{if(current?.id)window.squareUpReloadCurrentTracker();else loadTrackers();}
+    userId:owner,signIn:()=>openAuth('login'),
+    retry:()=>{if(current?.id)window.squareUpReloadCurrentTracker();else loadTrackers();},
+    onRecovered:()=>{if(scope)for(const name of ['expense','settlement'])window.DoWeoNetwork.clearDraft(scope,name);location.reload()}
   });
 }
 window.squareUpApi = api;

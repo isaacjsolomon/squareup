@@ -52,8 +52,8 @@ async function request(client,path,method='GET',body,opts={}){
   slow=setTimeout(()=>{if(ticket===generation)show(messages.slow)},5000);
   const send=token=>deadline(async signal=>{
    const res=await fetch('/api/'+path,{method,signal,credentials:'same-origin',cache:'no-store',
-    headers:{Authorization:'Bearer '+token,...(body!==undefined?{'Content-Type':'application/json'}:{}),...(op?{'Idempotency-Key':op.id}:{})},
-    body:body===undefined?undefined:JSON.stringify(op?op.body:body)});
+    headers:{Authorization:'Bearer '+token,...(!readOnly&&body!=null?{'Content-Type':'application/json'}:{}),...(op?{'Idempotency-Key':op.id}:{})},
+    body:readOnly||body==null?undefined:JSON.stringify(op?op.body:body)});
    const data=await res.json().catch(()=>null);
    if(!res.ok)throw error(data?.error||'Server request failed.',res.status,res.status>=500||res.status===408||res.status===429);
    if(data===null)throw error('Invalid server response.',0,true);

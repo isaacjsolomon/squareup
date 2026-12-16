@@ -124,7 +124,7 @@ const date=()=>new Date().toISOString().slice(0,10);
 const brand=()=>{const n=e('a',undefined,'r-brand');n.href='/robotics/';n.setAttribute('aria-label','DoWeo Robotics');n.title='DoWeo Robotics';const img=e('img');img.src='/robotics/brand.svg?v=2';img.alt='';n.append(img,e('span','DoWeo Robotics'));return n};
 function lang(){const i=window.DoWeoI18n,s=e('select',undefined,'r-language');s.setAttribute('aria-label',i?.t(loc(),'language')||'Language');if(i){for(const code of ['auto',...i.SUPPORTED])s.add(new Option(code==='auto'?i.t(loc(),'auto'):i.NAMES[code],code));s.value=i.read(window)||'auto';s.onchange=()=>i.set(window,s.value)}return s}
 function msg(text,error=false){notice=text;const s=document.getElementById('r-status');if(s){s.textContent=text;s.classList.toggle('r-error',error)}}
-async function api(path,method='GET',body){const done=beginLoading();try{return await window.DoWeoNetwork.request(sb,path,method,body,{userId:session?.user?.id,retry:()=>location.reload()})}finally{done()}}
+async function api(path,method='GET',body){const done=beginLoading();try{return await window.DoWeoNetwork.request(sb,path,method,body,{userId:session?.user?.id,retry:()=>location.reload(),signIn:()=>renderAuth()})}finally{done()}}
 const endpoint=(tail='')=>'trackers/'+encodeURIComponent(team.id)+(tail?'/'+tail:'');
 async function task(fn){if(busy)return;busy=true;const done=beginLoading(),who=session?.user?.id;try{await fn()}catch(err){if(who===session?.user?.id)msg(err.message,true)}finally{busy=false;done()}}
 function total(kind,filter=()=>true){return records.filter(r=>r.kind===kind&&filter(r)).reduce((n,r)=>n+Math.round(Number(r.amount)*100),0)/100}
