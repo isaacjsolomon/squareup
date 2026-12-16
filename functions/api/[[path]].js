@@ -629,20 +629,19 @@ if (
   method: request.method
 });
   const method = request.method;
-  // The onboarding preview is read-only. Authorization is based on
-  // administrator-managed Auth app metadata, never editable user metadata.
+  // The read-only tester preview is disabled unless the deployment owner
+  // configures both an account allowlist and an encrypted PIN secret.
   if(parts[0]==='tester'&&parts[1]==='onboarding'&&parts.length===2){
     const noStore=(value,status=200)=>Response.json(value,{status,headers:{'Cache-Control':'no-store'}});
-    const verifier=user.app_metadata?.doweo_onboarding_tester_sha256;
-    const allowed=typeof verifier==='string'&&/^[a-f0-9]{64}$/.test(verifier);
+    const ownerEmail=String(env.DOWEO_TESTER_EMAIL||'').trim().toLowerCase();
+    const pin=String(env.DOWEO_TESTER_PIN||'');
+    const allowed=!!ownerEmail&&/^\d{4}$/.test(pin)&&user.email_confirmed_at!=null&&String(user.email||'').toLowerCase()===ownerEmail;
     if(method==='GET')return noStore({allowed});
     if(method!=='POST')return noStore({error:'Method not allowed.'},405);
     if(!allowed)return noStore({error:'Tester access unavailable.'},403);
     let body;try{body=await request.json()}catch(_){return noStore({error:'Invalid request.'},400)}
     if(typeof body?.code!=='string'||!/^\d{4}$/.test(body.code))return noStore({error:'Incorrect tester code.'},403);
-    const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(user.id+':'+body.code));
-    const actual=Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('');
-    let diff=0;for(let i=0;i<64;i++)diff|=actual.charCodeAt(i)^verifier.charCodeAt(i);
+    let diff=0;for(let i=0;i<4;i++)diff|=body.code.charCodeAt(i)^pin.charCodeAt(i);
     if(diff!==0)return noStore({error:'Incorrect tester code.'},403);
     return noStore({allowed:true});
   }
