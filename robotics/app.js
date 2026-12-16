@@ -1044,7 +1044,10 @@ function paintRoboticsOverview(main=app.querySelector('main[data-page=overview]'
   const grid=main.querySelector('.r-wide-home-grid'),chart=main.querySelector('.r-wide-chart-svg');
   set(grid,'grid-auto-rows','auto');set(grid,'grid-template-rows','none');set(grid,'align-content','start');set(grid,'height','auto');set(grid,'min-height','0');
   for(const panel of main.querySelectorAll('.r-wide-home-grid>:is(.r-wide-upcoming,.r-wide-season-chart)')){
-   set(panel,'box-sizing','border-box');set(panel,'min-height','212px');set(panel,'height','auto');set(panel,'align-self','stretch');set(panel,'padding','16px 18px');set(panel,'gap','10px');
+   set(panel,'box-sizing','border-box');set(panel,'min-height','212px');set(panel,'height','auto');set(panel,'align-self','stretch');set(panel,'padding','16px 18px');set(panel,'gap','6px');set(panel,'display','flex');set(panel,'flex-direction','column');set(panel,'justify-content','flex-start');
+   const head=panel.querySelector('.r-home-section-head');set(head,'margin','0');set(head,'padding','0');set(head,'min-height','0');
+   for(const child of panel.querySelectorAll(':scope > strong,:scope > small')){set(child,'margin','0');set(child,'line-height','1.2')}
+   if(panel.classList.contains('r-wide-season-chart')){set(panel,'row-gap','5px');set(panel,'align-items','stretch')}
   }
   set(chart,'height','104px');set(chart,'min-height','104px');set(chart,'max-height','116px');set(chart,'flex','0 0 104px');set(chart,'margin-top','auto');
   const countdown=main.querySelector('.r-overview-countdown-only>.r-overview-comp-countdown');
