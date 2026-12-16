@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>DoWeo · Mobile preview</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#10243b;background:#eaf0f6}
+body{margin:0;height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:12px max(16px,env(safe-area-inset-left));background:#fff;border-bottom:1px solid #dbe3ed}
+.identity{display:grid;gap:3px}.identity strong{font-size:16px}.identity small{font-size:11px;color:#52677c}
+.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.switch{display:flex;background:#edf2f7;border:1px solid #dce5ef;border-radius:9px;padding:3px;gap:3px}
+.switch button{font:inherit;font-weight:600;font-size:13px;border:0;border-radius:6px;background:transparent;color:#52677c;padding:9px 14px;cursor:pointer}
+.switch button[aria-pressed="true"]{background:#123d66;color:white}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #176bb0;outline-offset:3px}
+select{font:inherit;font-size:12px;padding:8px;border:1px solid #dce5ef;border-radius:8px;background:white;color:#10243b}
+.stage{flex:1;min-height:0;display:grid;place-items:center;padding:14px;overflow:auto}
+.phone{position:relative;background:#122335;border:7px solid #122335;border-radius:36px;box-shadow:0 10px 32px #10243b26;overflow:hidden}
+iframe{position:absolute;top:0;left:0;display:block;border:0;background:white;transform-origin:top left}
+.foot{padding:0 16px 12px;text-align:center;font-size:12px;color:#52677c}
+.foot a{color:#123d66}
+@media(max-width:600px){.toolbar{justify-content:center;padding:8px;gap:8px}.identity{display:none}.stage{padding:0}.phone{border:0;border-radius:0;box-shadow:none}.foot{display:none}.controls{justify-content:center}.switch button{padding:8px 12px}}
+</style>
+</head>
+<body>
+<header class="toolbar">
+<div class="identity"><strong>DoWeo Mobile Preview</strong><small>Interactive test build · not production</small></div>
+<div class="controls">
+<div class="switch" role="group" aria-label="Workspace"><button type="button" id="personal" aria-pressed="false">Personal</button><button type="button" id="robotics" aria-pressed="false">Robotics</button></div>
+<label><select id="device" aria-label="Phone viewport size"><option value="390,844">390 × 844</option><option value="375,667">375 × 667</option><option value="430,932">430 × 932</option></select></label>
+</div>
+</header>
+<main class="stage" id="stage"><div class="phone" id="phone"><iframe id="app" title="Interactive DoWeo mobile app" width="390" height="844" allow="clipboard-read; clipboard-write"></iframe></div></main>
+<footer class="foot">Real responsive app in a phone-sized viewport. <a id="full" href="/" target="_blank" rel="noopener">Open full-size test site</a></footer>
+<script>
+(()=>{
+const frame=document.getElementById('app'),stage=document.getElementById('stage'),phone=document.getElementById('phone'),device=document.getElementById('device'),full=document.getElementById('full');
+const buttons={personal:document.getElementById('personal'),robotics:document.getElementById('robotics')};
+const routes={personal:'/',robotics:'/robotics/'};
+let mode=new URLSearchParams(location.search).get('mode')==='robotics'?'robotics':'personal';
+function updateMode(next,navigate){
+ mode=next;
+ for(const key of Object.keys(buttons))buttons[key].setAttribute('aria-pressed',String(key===mode));
+ full.href=routes[mode];
+ const url=new URL(location.href);url.searchParams.set('mode',mode);history.replaceState(null,'',url);
+ if(navigate)frame.src=routes[mode];
+}
+function fit(){
+ const [w,h]=device.value.split(',').map(Number);
+ const small=matchMedia('(max-width:600px)').matches;
+ const css=getComputedStyle(stage),outer=getComputedStyle(phone);
+ const availableWidth=stage.clientWidth-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight)-parseFloat(outer.borderLeftWidth)-parseFloat(outer.borderRightWidth);
+ const availableHeight=stage.clientHeight-parseFloat(css.paddingTop)-parseFloat(css.paddingBottom)-parseFloat(outer.borderTopWidth)-parseFloat(outer.borderBottomWidth);
+ const width=small?Math.max(1,Math.min(w,availableWidth)):w;
+ const height=small?Math.max(1,availableHeight):h;
+ const scale=small?1:Math.max(0.1,Math.min(1,availableWidth/width,availableHeight/height));
+ frame.style.width=width+'px';frame.style.height=height+'px';frame.style.transform='scale('+scale+')';
+ phone.style.width=(width*scale+parseFloat(outer.borderLeftWidth)+parseFloat(outer.borderRightWidth))+'px';
+ phone.style.height=(height*scale+parseFloat(outer.borderTopWidth)+parseFloat(outer.borderBottomWidth))+'px';
+}
+for(const key of Object.keys(buttons))buttons[key].addEventListener('click',()=>{if(key!==mode)updateMode(key,true)});
+device.addEventListener('change',fit);
+frame.addEventListener('load',()=>{try{const path=frame.contentWindow.location.pathname;if(path==='/robotics/'||path==='/robotics')updateMode('robotics',false);else if(path==='/'||path==='/index.html')updateMode('personal',false)}catch{}});
+window.addEventListener('resize',fit,{passive:true});
+new ResizeObserver(fit).observe(stage);
+fit();updateMode(mode,true);
+})();
+</script>
+</body>
+</html>
