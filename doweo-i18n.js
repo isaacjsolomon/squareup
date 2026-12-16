@@ -296,7 +296,9 @@
     for(const lang of languages||[]){const value=normalize(lang);if(value)return value;}
     return 'en';
   }
+  const previewPreferences=new WeakMap();
   function read(win){
+    if(previewPreferences.has(win))return previewPreferences.get(win);
     try{const raw=win.localStorage.getItem(KEY);return raw==='auto'?'auto':normalize(raw);}
     catch(_){return null;}
   }
@@ -344,9 +346,12 @@
   }
   function set(win,choice){
     if(choice!=='auto'&&!SUPPORTED.includes(choice))throw new RangeError('Unsupported language');
-    try{win.localStorage.setItem(KEY,choice);}catch(_){}
+    if(previewPreferences.has(win))previewPreferences.set(win,choice);
+    else try{win.localStorage.setItem(KEY,choice);}catch(_){}
     return apply(win);
   }
+  function beginPreview(win){if(!previewPreferences.has(win))previewPreferences.set(win,read(win)||'auto');}
+  function endPreview(win){if(previewPreferences.delete(win))apply(win);}
   function init(win){
     if(!win.document)return;
     const start=()=>{
@@ -390,5 +395,5 @@
     if(win.document.readyState==='loading')win.document.addEventListener('DOMContentLoaded',start,{once:true});
     else start();
   }
-  return Object.freeze({SUPPORTED,NAMES,LANGUAGE_CHOICES,KEY,normalize,detect,resolve,formatNumber,formatCurrency,formatDate,reportTranslationLabel,t,read,apply,set,init});
+  return Object.freeze({SUPPORTED,NAMES,LANGUAGE_CHOICES,KEY,normalize,detect,resolve,formatNumber,formatCurrency,formatDate,reportTranslationLabel,t,read,apply,set,beginPreview,endPreview,init});
 });
