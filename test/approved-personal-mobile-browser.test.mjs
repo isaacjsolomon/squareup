@@ -63,9 +63,14 @@ test('Approved Personal mobile home renders in light and dark themes',{timeout:2
   await page.locator('.sq-mobile-nav [data-dw-mobile-section=expenses]').click();await page.locator('#tracker-dashboard.sq-tab-expenses').waitFor({state:'visible'});await shot('expenses');
   await page.locator('.sq-mobile-nav [data-dw-mobile-section=bills]').click();await page.locator('#sq-bills-page').waitFor({state:'visible'});await shot('bills');
   await page.locator('#sq-mobile-more').click();await page.locator('#sq-mobile-more-sheet').waitFor({state:'visible'});await shot('more');await page.locator('#sq-mobile-more-sheet [data-sq-close]').first().click();
-  for(const [id,selector,key] of [['nav-cashflow','#sq-nextgen','wallet'],['sqev-nav','#sqev-view','events'],['nav-friends','#friends-page','friends'],['dw-mobile-trips','#sq-nextgen','trips'],['dw-mobile-households','#sq-nextgen','households']]){
-    const target=page.locator('#'+id);if(await target.count()){await target.evaluate(el=>el.click());await page.locator(selector).waitFor({state:'visible',timeout:15000});await shot(key);}
+  for(const [id,selector,key] of [['nav-cashflow','#sq-nextgen','wallet'],['sqev-nav','#sqev-view','events'],['nav-friends','#friends-page','friends']]){
+    const target=page.locator('#'+id);await target.evaluate(el=>el.click());await page.locator(selector).waitFor({state:'visible',timeout:15000});await shot(key);
   }
+  for(const [name,selector,key] of [['Trips','#sq-nextgen','trips'],['Households','#sq-nextgen','households']]){
+    await page.evaluate(()=>document.getElementById('nav-home')?.click());await page.locator('#sq-mobile-more').click();await page.locator('#dw-more-tabbed-launcher .dw-launch-tile').filter({hasText:name}).click();await page.locator(selector).waitFor({state:'visible',timeout:15000});await shot(key);
+  }
+  await page.evaluate(()=>document.getElementById('nav-home')?.click());await page.locator('#sq-mobile-more').click();await page.locator('#dw-launch-tab-social').click();await page.locator('#dw-more-tabbed-launcher .dw-launch-tile').filter({hasText:'Polls'}).click();await page.locator('#dw-polls-page').waitFor({state:'visible',timeout:15000});await shot('polls');
+  await page.evaluate(()=>document.getElementById('nav-home')?.click());await page.locator('#sq-mobile-more').click();await page.locator('#dw-launch-tab-social').click();await page.locator('#dw-more-tabbed-launcher .dw-launch-tile').filter({hasText:'Chat'}).click();await page.locator('#dw-chats').waitFor({state:'visible',timeout:15000});await shot('chat');
   await page.evaluate(()=>document.getElementById('nav-home')?.click());await page.locator('.sq-mobile-nav .sq-add').click();await page.locator('#sq-balanced-add-sheet').waitFor({state:'visible'});await shot('add');await page.locator('#sq-balanced-add-sheet [data-sq-close]').click();
   await ctx.close();}
  }finally{await browser.close();await new Promise(r=>server.close(r))}
