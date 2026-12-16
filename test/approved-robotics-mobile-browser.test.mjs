@@ -94,7 +94,7 @@ test('Approved Robotics mobile routes render with correct light and dark theme',
       await page.locator('#r-settings-tab-customization').click();
       const settings=page.locator('.dw-greeting-settings');await settings.waitFor({state:'visible'});
       assert.equal(await settings.locator('details').getAttribute('open'),null);
-      await settings.locator('summary').click();await settings.locator('[data-greeting-value="#246A69"]').click();
+      await settings.locator('summary').click();await settings.locator('[data-greeting-value="#246A69"]').click();await settings.getByRole('button',{name:'Done',exact:true}).click();
       await page.evaluate(()=>{location.hash='overview'});await page.locator('.r-overview-greeting').waitFor({state:'visible'});
       await page.waitForFunction(()=>getComputedStyle(document.querySelector('.r-overview-greeting')).backgroundColor==='rgb(36, 106, 105)');
       await page.evaluate(()=>{location.hash='settings'});await page.locator('#r-settings-tab-customization').waitFor({state:'visible'});await page.locator('#r-settings-tab-customization').click();

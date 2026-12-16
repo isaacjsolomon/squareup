@@ -66,6 +66,7 @@ function clearHomeBand(){
  if(!homeBand)return;
  const {header,greeting,strip,headerArt,greetingArt}=homeBand;
  header.classList.remove('dw-home-band-header');greeting.classList.remove('dw-home-band-greeting');
+ if(homeBand.border.value)header.style.setProperty('border-bottom',homeBand.border.value,homeBand.border.priority);else header.style.removeProperty('border-bottom');
  headerArt.remove();greetingArt.remove();strip.remove();
  for(const p of ['--dw-home-band-ink','--dw-home-band-muted'])inline(header,p,null);
  homeBand=null;
@@ -77,16 +78,16 @@ function syncHomeBand(a){
  const greeting=robot()?d.querySelector('#r-app main[data-page=overview] .r-overview-greeting'):d.querySelector('#tracker-dashboard.dw-mobile-layered-home.sq-tab-overview #dw-mobile-home-layered .dw-mh-intro');
  const off=body.matches('.sq-auth-guest,.sq-auth-loading,.trackers-view,.analytics-view,.settings-view,.friends-view,.notifications-view,.about-view,.split-view,.sq-bills-open,.sq-finance-open,.dw-chats-open,.chat-view,.dw-polls-open,.sqev-page-open,.sq-help-view')||d.documentElement.classList.contains('dw-robotics-chat-embedded');
  if(!mobile||!owner()||!header||!greeting||(!robot()&&off)||!header.getClientRects().length||!greeting.getClientRects().length){clearHomeBand();return}
- if(homeBand&&(homeBand.header!==header||homeBand.greeting!==greeting))clearHomeBand();
+ if(homeBand&&(homeBand.header!==header||homeBand.greeting!==greeting||!homeBand.headerArt.isConnected||!homeBand.greetingArt.isConnected))clearHomeBand();
  if(!homeBand){
   const strip=create('div','dw-home-band-safe');strip.setAttribute('aria-hidden','true');body.append(strip);
-  homeBand={header,greeting,strip,headerArt:bandArt(header),greetingArt:bandArt(greeting),safeArt:bandArt(strip)};
+  homeBand={header,greeting,strip,headerArt:bandArt(header),greetingArt:bandArt(greeting),safeArt:bandArt(strip),border:{value:header.style.getPropertyValue('border-bottom'),priority:header.style.getPropertyPriority('border-bottom')}};
   header.classList.add('dw-home-band-header');greeting.classList.add('dw-home-band-greeting');
  }
  const {strip,headerArt,greetingArt,safeArt}=homeBand;
  const h=header.getBoundingClientRect(),g=greeting.getBoundingClientRect(),safe=strip.getBoundingClientRect().height;
  const offset=Math.max(h.height,g.top-h.top)+safe,total=Math.max(1,Math.ceil(offset+g.height)),width=Math.max(1,Math.round(g.width));
- inline(header,'--dw-home-band-ink',a.ink);inline(header,'--dw-home-band-muted',a.ink);
+ inline(header,'border-bottom','0');inline(header,'--dw-home-band-ink',a.ink);inline(header,'--dw-home-band-muted',a.ink);
  for(const [art,top,clip,left] of [[headerArt,-safe,'inset('+safe+'px 0 '+Math.max(0,total-offset)+'px 0)',g.left-h.left],[greetingArt,-offset,'inset('+offset+'px 0 0 0)',0],[safeArt,0,'none',g.left]]){
   for(const [p,v] of Object.entries({'top':top+'px','left':left+'px','width':width+'px','height':total+'px','background-color':a.bg,'background-image':a.image,'clip-path':clip}))inline(art,p,v);
  }
@@ -196,7 +197,7 @@ html body #settings-page .dw-compact-customization .dw-compact-summary,html body
 .dw-greeting-editor .dw-greeting-preview{display:block!important;min-height:0!important;padding:0!important;border-radius:10px!important;margin:0 0 16px!important}
 .dw-preview-top{display:flex;align-items:center;gap:7px;padding:14px 12px 8px;font-size:13px;font-weight:700}
 .dw-preview-top img{width:23px;height:23px;object-fit:contain}
-.dw-preview-top .dw-preview-tools{margin-inline-start:auto;font-size:17px;letter-spacing:5px}
+.dw-preview-top .dw-preview-tools{margin-inline-start:auto;display:flex;align-items:center;gap:12px}.dw-preview-top .dw-preview-tools svg{width:19px!important;height:19px!important}
 .dw-preview-greeting{display:flex;align-items:center;gap:10px;padding:12px 12px 18px}
 .dw-preview-greeting strong{font-size:17px!important}
 .dw-preview-greeting small{font-size:12px!important}
@@ -263,7 +264,7 @@ function mountGreeting(user){
  const fold=create('details','dw-compact-fold'),summary=create('summary','dw-compact-summary'),copy=create('span','dw-compact-copy'),thumb=create('span','dw-compact-thumb');thumb.setAttribute('aria-hidden','true');copy.append(create('strong','','Home background'),create('small','','Header and greeting'));summary.append(copy,thumb,create('span','dw-compact-chevron','›'));fold.append(summary);section.append(fold);
  const editor=create('dialog','dw-greeting-editor');editor.setAttribute('aria-label','Home background');const editorHead=create('div','dw-editor-head'),done=btn('Done',()=>editor.close());done.className='dw-editor-done';editorHead.append(create('h2','','Home background'),done);const controls=create('div','dw-compact-content');editor.append(editorHead,controls);fold.append(editor);
  fold.addEventListener('toggle',()=>{if(fold.open&&!editor.open&&section.isConnected)editor.showModal();else if(!fold.open&&editor.open)editor.close()});editor.addEventListener('close',()=>{fold.open=false;summary.focus()});editor.addEventListener('click',ev=>{if(ev.target===editor){const r=editor.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)editor.close()}});
- const preview=create('div','dw-greeting-preview');preview.innerHTML='<div class="dw-preview-top"><img src="/images/logo.png" alt="">DoWeo<span class="dw-preview-tools" aria-hidden="true">⌕ ♧</span></div><div class="dw-preview-greeting"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 17h20M4 21h16M6 14a6 6 0 0 1 12 0M12 2v3M4 6l2 2M20 6l-2 2"/></svg><div><strong>Good afternoon!</strong><small>Wednesday, December 16</small></div></div>';controls.append(preview);preview.querySelector('.dw-preview-greeting small').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+ const preview=create('div','dw-greeting-preview');preview.innerHTML='<div class="dw-preview-top"><img src="/images/logo.png" alt="">DoWeo<span class="dw-preview-tools" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M18 9a6 6 0 0 0-12 0c0 6-3 6-3 8h18c0-2-3-2-3-8M10 21h4"/></svg></span></div><div class="dw-preview-greeting"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 17h20M4 21h16M6 14a6 6 0 0 1 12 0M12 2v3M4 6l2 2M20 6l-2 2"/></svg><div><strong>Good afternoon!</strong><small>Wednesday, December 16</small></div></div>';controls.append(preview);const now=new Date(),hour=now.getHours();preview.querySelector('.dw-preview-greeting strong').textContent='Good '+(hour<12?'morning':hour<17?'afternoon':'evening')+'!';preview.querySelector('.dw-preview-greeting small').textContent=now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
  const status=create('small','dw-greeting-status');status.setAttribute('role','status');const tiles=[];
  const color=create('input','dw-greeting-color');color.type='color';color.setAttribute('aria-label','Custom greeting color');
  function redraw(){const v=greetingChoice(),a=greetingAppearance(v);paintGreeting(preview,a);paintGreeting(thumb,a);color.value=v.kind==='solid'&&greetingHex.test(v.value)?v.value:greetingDefault;for(const x of tiles)x.node.setAttribute('aria-pressed',String(x.kind===v.kind&&x.value===v.value));}
