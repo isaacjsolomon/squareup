@@ -20,12 +20,13 @@ test('Approved Personal mobile home renders in light and dark themes',{timeout:2
   }else res.end(bytes);
  });
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
- const origin='http://127.0.0.1:'+server.address().port;
+ const origin=process.env.DOWEO_LIVE_ORIGIN||'http://127.0.0.1:'+server.address().port;
+ const live=Boolean(process.env.DOWEO_LIVE_ORIGIN);
  const browser=await chromium.launch({headless:true});
  const uid='22222222-2222-4222-8222-222222222222',tid='11111111-1111-4111-8111-111111111111';
  const tracker={id:tid,name:'Test expenses',role:'owner',memberCount:2,members:[{id:uid,name:'Alex',isYou:true},{id:'33333333-3333-4333-8333-333333333333',name:'Jordan'}],entries:[],currency:'USD'};
  try{
-  for(const theme of ['light','dark'])for(const viewport of [{width:375,height:667},{width:390,height:844},{width:430,height:932}]){const ctx=await browser.newContext({viewport,serviceWorkers:'block',isMobile:true,hasTouch:true,deviceScaleFactor:1});
+  for(const theme of ['light','dark'])for(const viewport of [{width:375,height:667},{width:390,height:844},{width:430,height:932}]){const ctx=await browser.newContext({viewport,serviceWorkers:'block',isMobile:true,hasTouch:true,deviceScaleFactor:1,...(live?{userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'}:{})});
   await ctx.addInitScript(({uid,theme})=>{localStorage.setItem('doweo-theme:'+uid,theme);localStorage.setItem('doweo-theme-device',theme)},{uid,theme});
   await ctx.addInitScript(()=>sessionStorage.setItem('squareup_instagram_invite_shown_session_v2','yes'));
   await ctx.route('https://esm.sh/**',route=>route.fulfill({contentType:'text/javascript',body:'export function createClient(){const user={id:"'+uid+'",email:"alex@example.test",email_confirmed_at:"2025-01-01",created_at:"2025-01-01",user_metadata:{full_name:"Alex"},app_metadata:{provider:"email"}};return {auth:{getUser:async()=>({data:{user}}),getSession:async()=>({data:{session:{user,access_token:"test"}}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},rpc:async()=>({data:[]})}}'}));
@@ -40,8 +41,14 @@ test('Approved Personal mobile home renders in light and dark themes',{timeout:2
     const url=new URL(route.request().url());
     return url.origin===origin||url.hostname==='esm.sh'?route.fallback():route.abort();
   });
-  const page=await ctx.newPage();
+  if(live){
+    // All authentication and data requests are intercepted. No test records reach production.
+    await ctx.route('**/*',route=>{const url=new URL(route.request().url());return url.origin===origin||url.hostname==='esm.sh'?route.fallback():route.abort()});
+    if(viewport.width===430)await ctx.addInitScript(()=>Object.defineProperty(navigator,'standalone',{get:()=>true,configurable:true}));
+   }
+   const page=await ctx.newPage();
   await page.goto(origin,{waitUntil:'domcontentloaded'});
+  if(live)assert.ok(await page.locator('meta[name=doweo-release]').getAttribute('content'),'published release marker missing');
   await page.waitForFunction(()=>typeof window.squareUpApi==='function');
   await page.locator('#auth-modal.open').waitFor({state:'hidden',timeout:30000});
   await page.waitForFunction(()=>Boolean(document.getElementById('dw-mobile-legal-page')));

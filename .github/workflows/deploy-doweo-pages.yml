@@ -96,6 +96,17 @@ jobs:
           fingerprint='app.'+release+'.js'
           module.with_name(fingerprint).write_bytes(module.read_bytes())
           rh=re.sub(r'(/robotics/)app[.]js(?:[?]v=[^"\']+)?(?=["\'])',lambda m:m[1]+fingerprint,rh)
+          # Give mobile styles their own release-specific URLs. Keep original paths
+          # for old open tabs and backwards compatibility.
+          mobile_files=['doweo-mobile-system.css','doweo-mobile-accent-trial.css','doweo-mobile-personal.css','doweo-mobile-more-pages.css','doweo-mobile-more-pages.js','doweo-approved-mobile-home.js']
+          for name in mobile_files:
+              asset=Path('.pages-output')/name
+              fingerprint=asset.stem+'.'+release+asset.suffix
+              asset.with_name(fingerprint).write_bytes(asset.read_bytes())
+              pattern=r'(/?)'+re.escape(name)+r'(?:[?]v=[^"\']+)?(?=["\'])'
+              h=re.sub(pattern,lambda m:m[1]+fingerprint,h)
+              rh=re.sub(pattern,lambda m:m[1]+fingerprint,rh)
+          p.write_text(h.rstrip()+'\n')
           r.write_text(rh.rstrip()+'\n')
           PY
           node --check .pages-output/doweo-approved-mobile-home.js
@@ -233,7 +244,7 @@ jobs:
             curl -fsSL --max-time 20 "$url/release.json?v=$RELEASE_SHA" -o /tmp/release-body
             cmp -s /tmp/release-body .pages-output/release.json || { echo "::error::Release manifest mismatch at $url"; failures=1; }
             node scripts/verify-release-html.mjs /tmp/prod.html .pages-output/index.html || { echo "::error::Published HTML differs from tested release at $url"; failures=1; }
-            for asset in doweo-approved-mobile-home.js doweo-mobile-system.css doweo-mobile-accent-trial.css doweo-mobile-personal.css doweo-i18n.js doweo-personal-design.css doweo-editorial-cleanup.css doweo-interactions.js doweo-reference-home.js doweo-localize-ui.js doweo-unified-shell.js doweo-workspace-lab.js styles.css robotics/app.$RELEASE_SHA.js robotics/app.css robotics/dark-theme.css; do
+            for asset in doweo-approved-mobile-home.$RELEASE_SHA.js doweo-mobile-system.$RELEASE_SHA.css doweo-mobile-accent-trial.$RELEASE_SHA.css doweo-mobile-personal.$RELEASE_SHA.css doweo-mobile-more-pages.$RELEASE_SHA.css doweo-mobile-more-pages.$RELEASE_SHA.js doweo-i18n.js doweo-personal-design.css doweo-editorial-cleanup.css doweo-interactions.js doweo-reference-home.js doweo-localize-ui.js doweo-unified-shell.js doweo-workspace-lab.js styles.css robotics/app.$RELEASE_SHA.js robotics/app.css robotics/dark-theme.css; do
               if ! curl -fsSL --max-time 20 "$url/$asset?v=$RELEASE_SHA" -o /tmp/prod.asset || ! cmp -s /tmp/prod.asset ".pages-output/$asset"; then echo "::error::Asset mismatch: $url/$asset"; failures=1; fi
             done
             if ! curl -fsSL --max-time 20 "$url/robotics/?v=$RELEASE_SHA" -o /tmp/robotics.html || ! node scripts/verify-release-html.mjs /tmp/robotics.html .pages-output/robotics/index.html; then echo "::error::Robotics HTML mismatch at $url"; failures=1; fi
@@ -255,3 +266,21 @@ jobs:
             echo "Checked release marker, design assets and unauthenticated API: $url" >> "$GITHUB_STEP_SUMMARY"
           done
           test "$failures" = 0
+
+      - name: Install mobile browser verifier
+        if: github.ref_name == 'main' && steps.release.outputs.skip != 'true'
+        run: |
+          npm install --no-save --package-lock=false playwright@1.65.0
+          npx playwright install --with-deps chromium
+      - name: Verify published mobile application with isolated browser fixtures
+        if: github.ref_name == 'main' && steps.release.outputs.skip != 'true'
+        env:
+          DOWEO_LIVE_ORIGIN: https://doweo.app
+        run: node --test test/approved-personal-mobile-browser.test.mjs test/approved-robotics-mobile-browser.test.mjs
+      - name: Upload live mobile screenshots
+        if: always() && github.ref_name == 'main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-mobile-screenshots
+          path: mobile-preview-screenshots/
+          if-no-files-found: warn
