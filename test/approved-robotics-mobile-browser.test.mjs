@@ -79,7 +79,7 @@ test('Approved Robotics mobile routes render with correct light and dark theme',
      const main=page.locator('main[data-page="'+key+'"]');await main.waitFor({state:'visible'});
      // Profile and notifications re-render asynchronously. Wait for the current, connected page, not a detached main.
      await page.waitForFunction(({key,expected})=>{const el=document.querySelector('main[data-page="'+key+'"]');return !!el&&el.isConnected&&el.getBoundingClientRect().width>0&&getComputedStyle(el).backgroundColor===expected},{key,expected},{timeout:15000});
-     if(header){const h=main.locator(header).first();await h.waitFor({state:'visible'});const height=await h.evaluate(el=>(el.querySelector('.r-approved-heading-line')||el).getBoundingClientRect().height);if(height>=155){mkdirSync('mobile-preview-screenshots',{recursive:true});await page.screenshot({path:'mobile-preview-screenshots/failure-'+theme+'-'+viewport.width+'-'+key+'.png'})}if(key==='overview'){await page.waitForFunction(()=>getComputedStyle(document.querySelector('.r-overview-greeting')).backgroundColor==='rgb(35, 70, 94)');assert.equal(await h.evaluate(el=>getComputedStyle(el).backgroundImage),'none','default greeting is solid slate blue')}else if(key==='settings'){assert.equal(await h.evaluate(el=>getComputedStyle(el).backgroundImage),'none','settings header has no gradient')}else assert.match(await h.evaluate(el=>getComputedStyle(el.querySelector('.r-approved-heading-line')||el).backgroundImage),/linear-gradient/,key+' banner');assert.ok(height<155,key+' compact header, measured '+height);}
+     if(header){const h=main.locator(header).first();await h.waitFor({state:'visible'});const height=await h.evaluate(el=>(el.querySelector('.r-approved-heading-line')||el).getBoundingClientRect().height);if(height>=155){mkdirSync('mobile-preview-screenshots',{recursive:true});await page.screenshot({path:'mobile-preview-screenshots/failure-'+theme+'-'+viewport.width+'-'+key+'.png'})}if(key==='overview'){await page.waitForFunction(()=>getComputedStyle(document.querySelector('.r-overview-greeting')).backgroundColor==='rgb(35, 70, 94)');assert.equal(await h.evaluate(el=>getComputedStyle(el).backgroundImage),'none','default greeting is solid slate blue')}else if(key==='settings'){assert.equal(await h.evaluate(el=>getComputedStyle(el).backgroundImage),'none','settings header has no gradient')}else assert.equal(await h.evaluate(el=>getComputedStyle(el.querySelector('.r-approved-heading-line')||el).backgroundImage),'none',key+' uses a flat page header');assert.ok(height<155,key+' compact header, measured '+height);}
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),key+' no horizontal page overflow');
      mkdirSync('mobile-preview-screenshots',{recursive:true});await page.screenshot({path:'mobile-preview-screenshots/robotics-'+theme+'-'+viewport.width+'-'+key+'.png'});
    };
@@ -94,6 +94,20 @@ test('Approved Robotics mobile routes render with correct light and dark theme',
    for(const [key,header] of [['budgets','.r-approved-page-heading'],['sponsors','.r-approved-page-heading'],['tasks','.r-task-hero'],['resources','.r-approved-page-heading'],['events','.r-approved-page-heading'],['more','.r-more-launcher-header'],['members',null],['allocations','.r-approved-page-heading'],['purchases','.r-approved-page-heading'],['approvals','.r-approved-page-heading'],['settings','.r-as-heading'],['notifications',null]]){
      const u=new URL(page.url());u.hash=key;await page.goto(u.href,{waitUntil:'domcontentloaded'});
      await visual(key,header);
+     if(['resources','tasks','more','members','events','notifications'].includes(key)){
+      const bounds=await page.locator('main[data-page="'+key+'"]').evaluate(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return {left:r.left,right:innerWidth-r.right,padLeft:parseFloat(s.paddingLeft),padRight:parseFloat(s.paddingRight)}});
+      assert.ok(Math.abs(bounds.left-bounds.right)<=2&&Math.abs(bounds.padLeft-bounds.padRight)<=2,'balanced mobile page gutters');
+     }
+     if(key==='resources'){
+      const docs=mainFor(page,key);
+      function mainFor(p,k){return p.locator('main[data-page="'+k+'"]')}
+      const upload=docs.locator('.dw-ref-upload');await upload.waitFor({state:'visible'});
+      assert.ok(await docs.locator('.r-doc-browser').evaluate(el=>el.querySelector('.dw-ref-upload').compareDocumentPosition(el.querySelector('.r-doc-files'))&Node.DOCUMENT_POSITION_FOLLOWING),'upload precedes files');
+     }
+     if(key==='tasks'){
+      await page.locator('.r-task-board .r-task-column').first().waitFor({state:'visible'});
+      assert.ok(await page.locator('.r-task-board').evaluate(el=>el.getBoundingClientRect().height<350),'empty task board does not reserve viewport height');
+     }
      if(key==='settings'&&viewport.width===390){
 
       const rail=page.locator('.dw-settings-scroll-rail');
