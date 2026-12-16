@@ -1,0 +1,202 @@
+name: Deploy isolated mobile design preview
+on:
+  push:
+    branches: [mobile-approved-preview]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: doweo-mobile-approved-preview
+  cancel-in-progress: false
+jobs:
+  production:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Resolve release and skip redundant tester synchronization
+        id: release
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin main personal-ui-rebuild
+          main_sha="$(git rev-parse origin/main)"
+          tester_sha="$(git rev-parse origin/personal-ui-rebuild)"
+          echo "MAIN_BASE=$main_sha" >> "$GITHUB_ENV"
+          echo "TESTER_BASE=$tester_sha" >> "$GITHUB_ENV"
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            test "$GITHUB_REF_NAME" = main
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git checkout -B nightly-release "$main_sha"
+            # Merge, never reset or force-push either branch.
+            git merge --no-edit "$tester_sha"
+            release="$(git rev-parse HEAD)"
+            if [ "$release" = "$main_sha" ] && [ "$release" = "$tester_sha" ]; then
+              if curl -fsSL --max-time 20 "https://doweo.app/?nightly=$release" -o /tmp/nightly-live.html && grep -Fq '<meta name="doweo-release" content="'"$release"'">' /tmp/nightly-live.html; then
+                echo "No pending changes; production already serves this release." >> "$GITHUB_STEP_SUMMARY"
+                echo "skip=true" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+            fi
+          else
+            release="$(git rev-parse HEAD)"
+            if [ "$GITHUB_REF_NAME" = personal-ui-rebuild ] && [ "$(git rev-parse HEAD^{tree})" = "$(git rev-parse origin/main^{tree})" ]; then
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo "RELEASE_SHA=$release" >> "$GITHUB_ENV"
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+      - name: Package source without legacy production style injection
+        if: steps.release.outputs.skip != 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p .pages-output
+          cp index.html doweo-personal-design.css styles.css doweo-editorial-cleanup.css doweo-interactions.js doweo-mobile-overview.css doweo-mobile-app-theme.css doweo-page-repairs.css doweo-i18n.js doweo-translations.js manifest.webmanifest sw.js squareup-events.js beta-feedback.js weo-mascot.js weo-mascot.css weo-actions.js weo-actions.css weo-history.js doweo-localize-ui.js doweo-ui-catalog.mjs doweo-core-locales.mjs doweo-bills-mobile-dashboard.js doweo-bills-mobile-dashboard.css doweo-finance-planning.js doweo-trips-activity.js doweo-paylinks-currency.js doweo-trackers-tabs.css doweo-home-add-menu.js doweo-home-add-menu.css doweo-desktop-polish.css doweo-mobile-more-pages.js doweo-mobile-more-pages.css doweo-mobile-home-navy-cards.css doweo-mint-dashboard.css doweo-reference-home.css doweo-global-search.js doweo-reference-home.js doweo-desktop-standalone.css doweo-desktop-standalone.js doweo-cashflow-analytics.js doweo-polls-dashboard.js doweo-polls-dashboard.css doweo-unified-shell.css doweo-unified-shell.js doweo-unified-localize.js doweo-unified-locales.mjs doweo-beta-nudge.css doweo-beta-nudge.js doweo-first-run.js doweo-first-run.css doweo-split-bill-modal.css doweo-split-bill-modal.js doweo-backdrop-images.js doweo-backdrop-catalog.js doweo-backdrop-catalog.css doweo-web-chat.css doweo-ocean-welcome.css doweo-tracker-settings-hub.css .pages-output/
+          cp doweo-tracker-header.css doweo-tracker-header.js doweo-workspace-lab.js doweo-mobile-accent-trial.css doweo-mobile-system.css doweo-mobile-personal.css .pages-output/
+          cp -R icons images beta privacy terms robotics third_party .pages-output/
+          cp robots.txt sitemap.xml _headers .pages-output/
+          mkdir -p .pages-output/.well-known
+          cp .well-known/assetlinks.json .pages-output/.well-known/
+          cp beta/index.html .pages-output/beta.html
+          python3 - <<'PY'
+          from pathlib import Path
+          import os,re,json
+          p=Path('.pages-output/index.html')
+          h=p.read_text()
+          assert 'dw-personal-rebuild-foundation' in h
+          assert Path('.pages-output/doweo-personal-design.css').is_file()
+          h=h.replace('doweo-personal-design.css?v=20261208-stage3-v1','doweo-personal-design.css?v='+os.environ['RELEASE_SHA'])
+          h=re.sub(r'<meta name="doweo-release" content="[^"]+">','',h)
+          release=os.environ['RELEASE_SHA']
+          h=h.replace('<head>','<head>\n<meta name="doweo-release" content="'+release+'">',1)
+          assert h.count('<meta name="doweo-release"') == 1
+          h=re.sub(r'((?:src|href)=["\']/?(?:styles[.]css|doweo-i18n[.]js|doweo-personal-design[.]css|doweo-workspace-lab[.]js|doweo-localize-ui[.]js|doweo-unified-shell[.]js))([?]v=[^"\']+)?(?=["\'])',lambda m:m[1]+'?v='+release,h)
+          Path('.pages-output/release.json').write_text(json.dumps({'release':release}))
+          h=re.sub(r'doweo-interactions[.]js[?]v=[^" ]+', 'doweo-interactions.js?v='+os.environ['RELEASE_SHA'], h)
+          h=re.sub(r'beta-feedback[.]js[?]v=[^" ]+', 'beta-feedback.js?v='+os.environ['RELEASE_SHA'], h)
+          h=re.sub(r'doweo-reference-home[.]js[?]v=[^" ]+', 'doweo-reference-home.js?v='+os.environ['RELEASE_SHA'], h)
+          assert 'dw-selected-overview-v1' in h
+          p.write_text(h.rstrip()+'\n')
+          r=Path('.pages-output/robotics/index.html')
+          rh=r.read_text()
+          rh=re.sub(r'((?:src|href)=["\']/?(?:robotics/(?:app[.]js|app[.]css|dark-theme[.]css|theme[.]css)|doweo-workspace-lab[.]js|doweo-interactions[.]js))([?]v=[^"\']+)?(?=["\'])',lambda m:m[1]+'?v='+release,rh)
+          r.write_text(rh.rstrip()+'\n')
+          PY
+          node --check .pages-output/doweo-interactions.js
+          node --check .pages-output/doweo-reference-home.js
+          node --check .pages-output/doweo-workspace-lab.js
+          node --check .pages-output/doweo-localize-ui.js
+          node --check .pages-output/doweo-unified-shell.js
+          node --check .pages-output/doweo-i18n.js
+          node --check .pages-output/doweo-global-search.js
+          node scripts/verify-pages-assets.mjs .pages-output
+          node --test test/doweo-release-html.test.mjs
+      - name: Check shared design stylesheet
+        if: steps.release.outputs.skip != 'true'
+        run: |
+          test -s .pages-output/doweo-personal-design.css
+          test -s .pages-output/doweo-global-search.js
+          grep -Fq -- '--personal-panel:#102B40' .pages-output/doweo-personal-design.css
+          grep -Fq -- '--personal-panel:#f9fbfc' .pages-output/doweo-personal-design.css
+          grep -Fq '/doweo-personal-design.css?v=' .pages-output/index.html
+      - name: Upload preview build for inspection
+        if: steps.release.outputs.skip != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: approved-production-build
+          path: .pages-output/
+          include-hidden-files: true
+      - name: Verify API and unaffected application functionality
+        if: steps.release.outputs.skip != 'true'
+        run: |
+          set -euo pipefail
+          node --input-type=module --check < 'functions/api/[[path]].js'
+          node --input-type=module --check < functions/api/ftc-directory.js
+          node --input-type=module --check < functions/api/robotics-operations.js
+          node --input-type=module --check < .pages-output/robotics/app.js
+          node --test test/doweo-robotics-operations.test.mjs test/doweo-robotics-graphic-ai.test.mjs test/doweo-ftc-geography.test.mjs
+          node --test test/polls-api.test.mjs test/recent-expense-api.test.mjs test/tracker-loading-performance.test.mjs
+          node --test test/doweo-universal-search-quality.test.mjs
+          node --test test/doweo-account-layout-translation.test.mjs test/settings-language-location.test.mjs test/doweo-approved-mobile-overview.test.mjs test/doweo-personal-mobile-shared.test.mjs test/doweo-mobile-system.test.mjs
+          node scripts/verify-backdrop-presets.mjs .pages-output
+          grep -Fq 'dw-overview-grid-alignment' .pages-output/index.html
+          grep -Fq 'dw-fullscreen-loader-v2' .pages-output/index.html
+          grep -Fq 'dw-clean-personal-rail' .pages-output/doweo-interactions.js
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            # Stop if either branch moved since taking the release snapshot.
+            test "$(git ls-remote --exit-code origin refs/heads/main | cut -f1)" = "$MAIN_BASE"
+            test "$(git ls-remote --exit-code origin refs/heads/personal-ui-rebuild | cut -f1)" = "$TESTER_BASE"
+            test "$(curl -sS --max-time 20 -o /tmp/preflight-api.json -w '%{http_code}' https://doweo.app/api/trackers)" = 401
+          else
+            latest="$(git ls-remote --exit-code origin "refs/heads/$GITHUB_REF_NAME" | cut -f1)"
+            test "$latest" = "$RELEASE_SHA"
+          fi
+      - name: Deploy identical build to DoWeo tester
+        if: steps.release.outputs.skip != 'true'
+        id: tester
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy .pages-output --project-name=doweo --branch=mobile-approved-preview --commit-hash=${{ env.RELEASE_SHA }}
+      - name: Verify immutable deployment URLs
+        if: steps.release.outputs.skip != 'true'
+        env:
+          PROD_URL: ''
+          TEST_URL: ${{ steps.tester.outputs.deployment-url }}
+        run: |
+          set -euo pipefail
+          for url in "$PROD_URL" "$TEST_URL"; do
+            [ -n "$url" ] || continue
+            echo "Checking immutable deployment: $url"
+            curl -fsSL --retry 3 --max-time 20 "$url/release.json?v=$RELEASE_SHA" -o /tmp/immutable-release.json
+            cmp /tmp/immutable-release.json .pages-output/release.json
+            curl -fsSL --retry 3 --max-time 20 "$url/?v=$RELEASE_SHA" -o /tmp/immutable-index.html
+            node scripts/verify-release-html.mjs /tmp/immutable-index.html .pages-output/index.html
+          done
+      - name: Verify exact release and API on deployed sites
+        if: steps.release.outputs.skip != 'true'
+        run: |
+          set -euo pipefail
+          urls=(https://mobile-approved-preview.doweo.pages.dev)
+          if [ "$GITHUB_REF_NAME" = main ]; then
+            urls=(https://doweo.app https://doweo.pages.dev "${urls[@]}")
+          fi
+          failures=0
+          for url in "${urls[@]}"; do
+            verified=0
+            for attempt in {1..15}; do
+              if curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "$url/?release=$RELEASE_SHA&attempt=$attempt" -o /tmp/prod.html && grep -Fq '<meta name="doweo-release" content="'"$RELEASE_SHA"'">' /tmp/prod.html; then
+                verified=1
+                break
+              fi
+              sleep 5
+            done
+            if [ "$verified" != 1 ]; then
+              echo "::error::Release marker not served by $url"
+              curl -sS --max-time 20 -D /tmp/release-headers "$url/release.json?v=$RELEASE_SHA" -o /tmp/release-body || true
+              grep -Ei '^(HTTP/|content-type:|cache-control:|cf-cache-status:|location:)' /tmp/release-headers || true
+              python3 -c 'from pathlib import Path; import re; s=Path("/tmp/prod.html").read_text(errors="replace") if Path("/tmp/prod.html").exists() else ""; print("Served release marker:",re.findall(r"<meta[^>]*doweo-release[^>]*>",s)[:3],"settings v5:", "personal-settings-account-grid-20261211-v5" in s, "bytes:",len(s))'
+              failures=1
+              continue
+            fi
+            curl -fsSL --max-time 20 "$url/release.json?v=$RELEASE_SHA" -o /tmp/release-body
+            cmp -s /tmp/release-body .pages-output/release.json || { echo "::error::Release manifest mismatch at $url"; failures=1; }
+            node scripts/verify-release-html.mjs /tmp/prod.html .pages-output/index.html || { echo "::error::Published HTML differs from tested release at $url"; failures=1; }
+            for asset in doweo-mobile-system.css doweo-mobile-personal.css doweo-i18n.js doweo-personal-design.css doweo-editorial-cleanup.css doweo-interactions.js doweo-reference-home.js doweo-localize-ui.js doweo-unified-shell.js doweo-workspace-lab.js styles.css robotics/app.js robotics/app.css robotics/dark-theme.css; do
+              if ! curl -fsSL --max-time 20 "$url/$asset?v=$RELEASE_SHA" -o /tmp/prod.asset || ! cmp -s /tmp/prod.asset ".pages-output/$asset"; then echo "::error::Asset mismatch: $url/$asset"; failures=1; fi
+            done
+            if ! curl -fsSL --max-time 20 "$url/robotics/?v=$RELEASE_SHA" -o /tmp/robotics.html || ! node scripts/verify-release-html.mjs /tmp/robotics.html .pages-output/robotics/index.html; then echo "::error::Robotics HTML mismatch at $url"; failures=1; fi
+            status=000
+            for api_attempt in {1..5}; do
+              status=$(curl -sSL --max-time 20 -o /tmp/prod-api.json -w '%{http_code}' "$url/api/trackers") || status=000
+              [ "$status" = 401 ] && break
+              [ "$status" = 503 ] || [ "$status" = 502 ] || [ "$status" = 504 ] || [ "$status" = 000 ] || break
+              sleep 3
+            done
+            if [ "$status" != 401 ]; then echo "::error::Unexpected API status $status at $url"; failures=1; fi
+            echo "Checked release marker, design assets and unauthenticated API: $url" >> "$GITHUB_STEP_SUMMARY"
+          done
+          test "$failures" = 0

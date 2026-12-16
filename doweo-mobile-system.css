@@ -199,3 +199,48 @@ html body.dw-robotics:has(.r-native-chat-shell) #dw-global-back{display:none!imp
 html body.dw-robotics dialog.r-dialog:not(.r-sponsor-sidebar-editor){max-width:calc(100vw - 24px)!important;max-height:calc(100dvh - 24px)!important;box-sizing:border-box!important;overflow:auto!important}
 }
 }
+
+/* Approved December 15 mobile preview. Keep the existing route and event handlers.
+   The header band is the sole decorative gradient; opaque surfaces and safe-area
+   geometry are shared across both workspaces. */
+@layer dwMobileSystem {
+@media(max-width:900px){
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading){
+ --dm-banner:linear-gradient(145deg,#344e78 0%,#655c88 56%,#a77b89 100%);
+ --dm-banner-ink:#fff;
+}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) .wrap>.sq-mobile-top{
+ background:var(--am-nav)!important;border-bottom:1px solid var(--am-border)!important;margin-bottom:10px!important;
+}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) .sq-mobile-top .dw-mc-brand-copy small{display:block!important;color:var(--am-muted)!important;font-size:11px!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-mobile-home-layered .dw-mh-intro,
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) :is(#friends-page .sq-feature-head,#sqev-view .sqev-toolbar,#dw-polls-page .dw-polls-heading,#tracker-dashboard.sq-tab-expenses .dw-expenses-heading){
+ background:var(--dm-banner)!important;color:var(--dm-banner-ink)!important;padding:14px!important;border:0!important;border-radius:12px!important;box-shadow:none!important;min-height:68px!important;box-sizing:border-box!important;
+}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) :is(#dw-mobile-home-layered .dw-mh-intro,#friends-page .sq-feature-head,#sqev-view .sqev-toolbar,#dw-polls-page .dw-polls-heading,#tracker-dashboard.sq-tab-expenses .dw-expenses-heading) :is(h1,h2,h3,p,small,#dw-mh-greeting,#dw-mh-date,.sqev-subtitle){color:#fff!important;-webkit-text-fill-color:currentColor!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-mobile-home-layered .dw-mh-intro .dw-mh-time-icon{background:#ffffff25!important;color:#fff!important;border:0!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-mobile-home-layered .dw-mh-finance-panel .dw-mh-hero{background:var(--am-card)!important;border-radius:12px!important;min-height:96px!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-mobile-home-layered .dw-mh-finance-panel .dw-mh-actions button:first-child{background:var(--am-action)!important;color:var(--am-action-on)!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-mobile-home-layered .dw-mh-finance-panel .dw-mh-actions button:first-child :is(svg,span,strong){color:var(--am-action-on)!important}
+html body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) .sq-mobile-nav{border-radius:0!important;background:var(--am-nav)!important}
+}
+@media(max-width:760px){
+html body.dw-robotics:has(.r-app-shell){--dm-banner:linear-gradient(145deg,#344e78 0%,#655c88 56%,#a77b89 100%)}
+html body.dw-robotics #r-app .r-app-shell:not(.r-native-chat-shell) .r-top{background:var(--rp-nav)!important;border-bottom:1px solid var(--rp-line)!important;min-height:60px!important}
+html body.dw-robotics #r-app .r-mobile-nav{background:var(--rp-nav)!important;border-radius:0!important}
+html body.dw-robotics #r-app main.r-page :is(.r-titlebar,.r-task-hero,.r-members-balanced-hero,.r-roster-hero,.r-notice-header,.r-more-launcher-header,.r-overview-greeting){
+ background:var(--dm-banner)!important;border:0!important;border-radius:12px!important;padding:14px!important;box-sizing:border-box!important;min-height:68px!important;color:#fff!important;box-shadow:none!important;
+}
+html body.dw-robotics #r-app main.r-page :is(.r-titlebar,.r-task-hero,.r-members-balanced-hero,.r-roster-hero,.r-notice-header,.r-more-launcher-header,.r-overview-greeting) :is(h1,h2,p,.r-eyebrow,.r-task-eyebrow,.r-greeting-title,.r-greeting-date){color:#fff!important;-webkit-text-fill-color:currentColor!important}
+html body.dw-robotics #r-app main.r-page :is(.r-titlebar,.r-task-hero,.r-members-balanced-hero,.r-roster-hero,.r-notice-header,.r-more-launcher-header) h1{font-size:clamp(20px,5.6vw,25px)!important;line-height:1.2!important;margin:0!important}
+html body.dw-robotics #r-app main.r-page .r-overview-greeting .r-greeting-icon{color:#fff!important;background:#ffffff25!important;border:0!important}
+html body.dw-robotics #r-app main[data-page=tasks] .r-task-board[data-view=board]{display:grid!important;grid-auto-flow:column!important;grid-template-columns:none!important;grid-auto-columns:minmax(156px,calc((100% - 10px)/2))!important;gap:10px!important;overflow-x:auto!important;overflow-y:visible;scroll-snap-type:x proximity!important;padding-bottom:8px!important;align-items:start!important}
+html body.dw-robotics #r-app main[data-page=tasks] .r-task-column{min-width:0!important;scroll-snap-align:start}
+html body.dw-robotics #r-app main[data-page=tasks] .r-task-card{min-width:0!important;overflow-wrap:anywhere!important}
+html body.dw-robotics #r-app main.r-page .r-more-team-slot>.r-team-switch{background:var(--rp-soft)!important;min-height:52px!important}
+html body.dw-robotics #r-app main.r-page .r-more-tiles{grid-template-columns:minmax(0,1fr)!important;gap:6px!important}
+html body.dw-robotics #r-app main.r-page .r-more-tiles>.r-more-tile{flex-direction:row!important;justify-content:flex-start!important;min-height:54px!important;padding:9px 12px!important;gap:12px!important;text-align:start!important}
+html body.dw-robotics #r-app main.r-page .r-more-tiles>.r-more-tile strong{flex:1;min-width:0;text-align:start!important}
+html body.dw-robotics #r-app main.r-page .r-more-tiles>.r-more-tile::after{content:"";width:7px;height:7px;border-top:2px solid var(--rp-muted);border-inline-end:2px solid var(--rp-muted);transform:rotate(45deg);flex:none;margin-inline-end:4px}
+}
+}
