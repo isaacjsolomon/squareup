@@ -24,7 +24,7 @@ test('Approved Robotics mobile routes render with correct light and dark theme',
    const ctx=await browser.newContext({viewport,locale:'en-US',serviceWorkers:'block',isMobile:true,hasTouch:true,deviceScaleFactor:1});
    await ctx.addInitScript(({uid,theme})=>{localStorage.setItem('doweo-theme:'+uid,theme);localStorage.setItem('doweo-theme-device',theme)},{uid,theme});
    let releaseStartup;const startupGate=new Promise(resolve=>{releaseStartup=resolve});let firstTrackers=true;
-   await ctx.route('https://esm.sh/**',r=>r.fulfill({contentType:'text/javascript',body:'export function createClient(){return {auth:{getSession:async()=>({data:{session:{user:{id:"'+uid+'",email:"test@example.test",user_metadata:{doweo_experience:"'+(viewport.width<760?'both':'robotics')+'"}},access_token:"test"}}}),onAuthStateChange:()=>({}),signOut:async()=>({})}}}'}));
+   await ctx.route('https://esm.sh/**',r=>r.fulfill({contentType:'text/javascript',body:'export function createClient(){const user={id:"'+uid+'",email:"test@example.test",email_confirmed_at:"2025-01-01",created_at:"2025-01-01",user_metadata:{doweo_experience:"both",full_name:"Test"}};return {auth:{getUser:async()=>({data:{user}}),getSession:async()=>({data:{session:{user,access_token:"test"}}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signOut:async()=>({})},rpc:async()=>({data:[]})}}'}));
    await ctx.route('https://photon.komoot.io/api/**',r=>r.fulfill({json:{features:[{properties:{name:'Example High School',housenumber:'100',street:'Example Avenue',city:'Brooklyn',state:'New York',postcode:'11223',country:'United States'}}]}}));
    await ctx.route(origin+'/api/**',async r=>{
     const path=new URL(r.request().url()).pathname.slice(5),method=r.request().method();let data=[];
@@ -81,7 +81,7 @@ test('Approved Robotics mobile routes render with correct light and dark theme',
      const u=new URL(page.url());u.hash=key;await page.goto(u.href,{waitUntil:'domcontentloaded'});
      await visual(key,header);
    }
-   const u=new URL(page.url());u.hash='chat';await page.goto(u.href,{waitUntil:'domcontentloaded'});await page.locator('main[data-page=chat] iframe').waitFor({state:'visible'});await page.screenshot({path:'mobile-preview-screenshots/robotics-'+theme+'-'+viewport.width+'-chat.png'});await ctx.close();
+   const u=new URL(page.url());u.hash='chat';await page.goto(u.href,{waitUntil:'domcontentloaded'});await page.locator('main[data-page=chat] iframe').waitFor({state:'visible'});const frame=page.frameLocator('main[data-page=chat] iframe');await frame.locator('#dw-chats').waitFor({state:'visible',timeout:30000});const thread=frame.locator('#dw-chat-thread');if(!(await thread.isVisible()))await frame.locator('#dw-chat-rows button').filter({hasText:'Test Team'}).first().click();await thread.waitFor({state:'visible',timeout:15000});const composer=frame.locator('#tracker-chat-input');await composer.waitFor({state:'visible',timeout:15000});await composer.fill('Fixture message');assert.ok(await composer.evaluate(el=>{const r=el.getBoundingClientRect();return r.bottom<=innerHeight+2&&r.top>=0}),'Robotics composer visible');await page.screenshot({path:'mobile-preview-screenshots/robotics-'+theme+'-'+viewport.width+'-chat.png'});await ctx.close();
   }
  }finally{await browser.close();await new Promise(r=>server.close(r))}
 });

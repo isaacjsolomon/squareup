@@ -941,7 +941,7 @@ function refreshRoboticsGreeting(now=new Date()){
  const banner=app.querySelector('.r-overview-greeting');if(!banner)return;
  const phase=roboticsGreetingPhase(now.getHours()),raw=loc(),lang=raw==='he-script'?'he':raw,words=roboticsGreetingWords[lang]||roboticsGreetingWords[String(lang).split('-')[0]]||roboticsGreetingWords.en;
  const meta=session?.user?.user_metadata||{},member=team?.members?.find(m=>m.id===session?.user?.id),name=String(profile?.displayName||meta.display_name||meta.full_name||meta.name||member?.name||'').trim().split(/\s+/)[0];
- const safeName=name.includes('@')?'':name;
+ const safeName=matchMedia('(max-width:760px)').matches&&team?parse(team.name)?.name||name:name.includes('@')?'':name;
  banner.querySelector('.r-greeting-title').textContent=words[{morning:0,afternoon:1,evening:2,night:3}[phase]]+(safeName?', '+safeName:'')+'!';
  const icon=banner.querySelector('.r-greeting-icon');if(banner.dataset.phase!==phase){icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+roboticsGreetingIcons[phase]+'</svg>';banner.dataset.phase=phase}
  const date=banner.querySelector('time');try{date.textContent=new Intl.DateTimeFormat(lang,{weekday:'long',month:'long',day:'numeric'}).format(now)}catch{date.textContent=new Intl.DateTimeFormat('en',{weekday:'long',month:'long',day:'numeric'}).format(now)}date.dateTime=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
@@ -2012,7 +2012,7 @@ function renderSettings(main){
 }
 
 /* Shared team schedules: outreach categories are stored in a namespaced description prefix. */
-let scheduleRows=[],scheduleTeam=null,scheduleRequest=0,scheduleError='',scheduleLoaded=false,scheduleFilter='upcoming',outreachFilter='all',eventsSection='competitions',competitionScope='world',outreachPeriod='upcoming';
+let scheduleRows=[],scheduleTeam=null,scheduleRequest=0,scheduleError='',scheduleLoaded=false,scheduleFilter='upcoming',outreachFilter='all',eventsSection=matchMedia('(max-width:760px)').matches?'team':'competitions',competitionScope='world',outreachPeriod='upcoming';
 let privateEventView='list',privateEventQuery='',privateEventMonth=new Date(),privateEventDay='';
 const outreachTypes=[['programs','Programs'],['recruiting','Recruiting'],['partnerships','Partnerships'],['workshops','Workshops & mentoring'],['volunteering','Volunteering'],['demonstrations','Robot demonstrations'],['fundraising','Fundraising'],['other','Other outreach']];
 const marker=/^\[DoWeo Outreach: (programs|recruiting|partnerships|workshops|volunteering|demonstrations|fundraising|other)\]\n?/;
