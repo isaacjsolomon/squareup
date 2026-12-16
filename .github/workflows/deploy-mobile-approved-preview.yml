@@ -68,6 +68,7 @@ jobs:
           assert 'dw-personal-rebuild-foundation' in h
           assert Path('.pages-output/doweo-personal-design.css').is_file()
           h=h.replace('doweo-personal-design.css?v=20261208-stage3-v1','doweo-personal-design.css?v='+os.environ['RELEASE_SHA'])
+          h=re.sub(r'((?:doweo-mobile-system|doweo-mobile-accent-trial|doweo-mobile-personal)[.]css)(?:[?]v=[^"\']+)?',lambda m:m[1]+'?v='+os.environ['RELEASE_SHA'],h)
           h=re.sub(r'<meta name="doweo-release" content="[^"]+">','',h)
           release=os.environ['RELEASE_SHA']
           h=h.replace('<head>','<head>\n<meta name="doweo-release" content="'+release+'">',1)
@@ -81,6 +82,7 @@ jobs:
           p.write_text(h.rstrip()+'\n')
           r=Path('.pages-output/robotics/index.html')
           rh=r.read_text()
+          rh=re.sub(r'((?:doweo-mobile-system|doweo-mobile-accent-trial)[.]css)(?:[?]v=[^"\']+)?',lambda m:m[1]+'?v='+release,rh)
           rh=re.sub(r'((?:src|href)=["\']/?(?:robotics/(?:app[.]js|app[.]css|dark-theme[.]css|theme[.]css)|doweo-workspace-lab[.]js|doweo-interactions[.]js))([?]v=[^"\']+)?(?=["\'])',lambda m:m[1]+'?v='+release,rh)
           r.write_text(rh.rstrip()+'\n')
           PY
@@ -92,7 +94,7 @@ jobs:
           node --check .pages-output/doweo-i18n.js
           node --check .pages-output/doweo-global-search.js
           node scripts/verify-pages-assets.mjs .pages-output
-          node --test test/mobile-preview-frame.test.mjs
+          node --test test/mobile-preview-frame.test.mjs test/approved-mobile-composition.test.mjs
           node --test test/doweo-release-html.test.mjs
       - name: Check shared design stylesheet
         if: steps.release.outputs.skip != 'true'
