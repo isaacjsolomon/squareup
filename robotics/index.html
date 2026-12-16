@@ -21,7 +21,10 @@ html body.dw-robotics #r-app .r-app-shell:has(.r-editorial-desktop).r-sidebar-co
 html body.dw-robotics #r-app .r-app-shell:has(.r-editorial-desktop) .r-side .r-nav-item{font-weight:500!important}
 html body.dw-robotics #r-app .r-app-shell:has(.r-editorial-desktop) .r-side .r-nav-item[aria-current=page]{background:var(--r-reel-selected)!important;box-shadow:none!important;font-weight:600!important}
 html body.dw-robotics #r-app .r-app-shell:has(.r-editorial-desktop)>.r-content{background:var(--rp-bg)!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important}
-html body.dw-robotics #r-app .r-content:has(>.r-editorial-desktop)>.r-top{background:var(--rp-nav)!important;background-image:none!important;border:0!important;border-bottom:1px solid var(--rp-line)!important;border-radius:0!important;min-height:58px!important;padding:8px 22px!important;margin:0!important}
+html body.dw-robotics #r-app .r-content:has(>.r-editorial-desktop)>.r-top{background:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;min-height:58px!important;padding:8px 22px!important;margin:0!important;color:var(--rp-ink)!important}
+html body.dw-robotics #r-app .r-content:has(>.r-editorial-desktop)>.r-top>.r-reel-top-tabs{background:transparent!important;border:0!important;box-shadow:none!important}
+html body.dw-robotics #r-app .r-content:has(>.r-editorial-desktop)>.r-top :is(.r-reel-top-tabs>button,.r-header-search,.r-reel-notifications){color:var(--rp-ink)!important;-webkit-text-fill-color:currentColor!important}
+html body.dw-robotics #r-app .r-content:has(>.r-editorial-desktop)>.r-top .r-reel-top-tabs>button[aria-current=page]{background:color-mix(in srgb,var(--rp-ink) 13%,transparent)!important;border-color:transparent!important}
 html body.dw-robotics #r-app .r-content:has(>.r-editorial-desktop) .r-reel-top-tabs>button[aria-current=page]{background:var(--r-reel-selected)!important;color:var(--rp-ink)!important;border:1px solid var(--rp-line)!important;border-radius:8px!important}
 html body.dw-robotics #r-app main.r-editorial-desktop{box-sizing:border-box!important;display:flex!important;flex-direction:column!important;gap:15px!important;width:100%!important;max-width:none!important;min-width:0!important;padding:16px clamp(16px,2.1vw,28px) 42px!important;background:var(--rp-bg)!important;background-image:none!important;margin:0!important;box-shadow:none!important;font-family:Inter,system-ui,sans-serif!important}
 html body.dw-robotics #r-app main.r-editorial-desktop .r-editorial-banner{display:flex!important;flex-direction:column!important;justify-content:space-between!important;gap:19px!important;min-height:160px!important;box-sizing:border-box!important;padding:20px 24px!important;background-color:#142c3e!important;background-image:var(--r-editorial-banner-image,none)!important;background-position:center!important;background-size:cover!important;border:1px solid var(--rp-line)!important;border-radius:10px!important;color:#f1f5f9!important;overflow:hidden!important}
@@ -1869,7 +1872,10 @@ html body.dw-robotics.r-theme-dark #r-app .r-content.dw-robotics-overview-canvas
  --dw-overview-wash-top:color-mix(in srgb,var(--rp-bg,#12263a) 60%,transparent);
  --dw-overview-wash-bottom:color-mix(in srgb,var(--rp-bg,#12263a) 76%,transparent);
 }
-html body.dw-robotics #r-app .r-content.dw-robotics-overview-canvas>.r-top{background:var(--rp-nav)!important;background-image:none!important}
+@media(max-width:760px){html body.dw-robotics #r-app .r-content.dw-robotics-overview-canvas>.r-top{background:var(--rp-nav)!important;background-image:none!important}}
+@media(min-width:761px){
+ html body.dw-robotics #r-app .r-content.dw-robotics-overview-canvas>.r-top{background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+}
 @media(min-width:761px){
  html body.dw-robotics #r-app .r-content>main.r-editorial-desktop[data-page=overview]{gap:16px!important;padding:20px clamp(18px,2vw,28px) 36px!important}
  html body.dw-robotics #r-app main.r-editorial-desktop[data-page=overview] :is(.r-wide-metrics,.r-wide-home-grid){gap:16px!important}
