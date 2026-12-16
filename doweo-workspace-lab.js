@@ -37,7 +37,7 @@ const greetingDefault='#23465E', greetingHex=/^#[0-9a-f]{6}$/i;
 const greetingGradients={ocean:'linear-gradient(120deg,#173750,#286b79)',slate:'linear-gradient(120deg,#132b43,#526a84)',forest:'linear-gradient(120deg,#153e3b,#37684c)'};
 const greetingPhotos=['alpineLakeScenic','midnightOcean','forestCanopy','nycSkyline','snowyPeaks','auroraBorealis'];
 const greetingSelector='#dw-mobile-home-layered .dw-mh-intro,#dw-ref-home .dw-ref-greeting,#r-app main[data-page="overview"] .r-overview-greeting';
-const greetingPainted=new WeakMap();
+
 function greetingChoice(){const v=read('greeting-banner',null);return v&&typeof v==='object'?v:{kind:'solid',value:greetingDefault}}
 function greetingAppearance(choice){
  const value=choice?.value,kind=choice?.kind;
@@ -55,11 +55,9 @@ function greetingAppearance(choice){
  return {bg:greetingDefault,ink:'#ffffff',image:'none'};
 }
 function paintGreeting(el,appearance){
- const sig=appearance.bg+'|'+appearance.ink+'|'+appearance.image;
- if(greetingPainted.get(el)===sig)return;
- greetingPainted.set(el,sig);
- for(const [p,v] of Object.entries({'--dw-greeting-ink':appearance.ink,'background-color':appearance.bg,'background-image':appearance.image,'background-size':'cover','background-position':'center','background-repeat':'no-repeat','color':appearance.ink}))el.style.setProperty(p,v,'important');
- el.classList.add('dw-greeting-customized');
+ for(const [p,v] of Object.entries({'--dw-greeting-ink':appearance.ink,'--approved-banner':appearance.image==='none'?'linear-gradient('+appearance.bg+','+appearance.bg+')':appearance.image,'background-color':appearance.bg,'background-image':appearance.image,'background-size':'cover','background-position':'center','background-repeat':'no-repeat','color':appearance.ink}))inline(el,p,v);
+ if(!el.classList.contains('dw-greeting-customized'))el.classList.add('dw-greeting-customized');
+ for(const child of el.querySelectorAll('#dw-mh-greeting,#dw-mh-date,.dw-mh-time-icon,.r-greeting-title,.r-greeting-date,.r-greeting-icon,.dw-ref-greeting-copy h1,.dw-ref-greeting-date,.dw-ref-time-icon')){inline(child,'color',appearance.ink);inline(child,'-webkit-text-fill-color','currentColor')}
 }
 function applyGreeting(){const a=greetingAppearance(greetingChoice());for(const el of d.querySelectorAll(greetingSelector))paintGreeting(el,a)}
 const gs=create('style');gs.id='dw-greeting-customization-style';gs.textContent=String.raw`
@@ -95,6 +93,51 @@ html body :is(#settings-page,#r-app main[data-page=settings]) .dw-lab-accent-gri
 html body :is(#settings-page,#r-app main[data-page=settings]) .dw-lab-accent-option{min-height:52px!important;padding:6px 3px!important;font-size:12px!important}
 html body :is(#settings-page,#r-app main[data-page=settings]) .dw-lab-accent-swatch{width:28px!important;height:28px!important}
 @media(max-width:900px){html body.settings-view:not(.dw-robotics) #settings-page#settings-page{padding-inline:12px!important}html body.settings-view:not(.dw-robotics) #settings-page#settings-page .settings-heading-area :is(h1,h2){font-size:23px!important;line-height:1.2!important}html body.settings-view:not(.dw-robotics) #settings-page#settings-page .settings-heading-area p{font-size:13px!important;line-height:1.4!important}html body.settings-view:not(.dw-robotics) #settings-page#settings-page #settings-content-customization .dw-personal-customization-grid{gap:10px!important}}
+
+/* Compact settings rows: expand only the controls you need. */
+html body #settings-page#settings-page#settings-page .dw-compact-customization,html body.dw-robotics #r-app main[data-page=settings] .dw-compact-customization{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:0!important;border:0!important;background:transparent!important;box-shadow:none!important;align-items:start!important}
+html body #settings-page#settings-page#settings-page .dw-compact-customization>.settings-panel,html body.dw-robotics #r-app main[data-page=settings] .dw-compact-customization>:is(.r-card,.r-as-panel){grid-column:1/-1!important;min-width:0!important;width:100%!important;min-height:0!important;height:auto!important;box-sizing:border-box!important;padding:12px 0!important;margin:0!important;border:0!important;border-bottom:1px solid var(--approved-line,var(--mc-line,var(--rp-line)))!important;border-radius:0!important;background:transparent!important;background-image:none!important;box-shadow:none!important}
+.dw-compact-customization>.dw-greeting-settings{order:-4!important}
+.dw-compact-customization>.dw-compact-theme{order:-3!important}
+.dw-compact-customization>.dw-compact-collapsed{order:-2!important}
+.dw-compact-fold{display:block!important;width:100%;min-width:0}
+.dw-compact-summary{list-style:none!important;display:flex!important;align-items:center!important;gap:10px!important;min-height:48px!important;padding:0 2px!important;cursor:pointer;box-sizing:border-box!important}
+.dw-compact-summary::-webkit-details-marker{display:none}
+.dw-compact-copy{display:grid;gap:3px;flex:1;min-width:0}
+.dw-compact-copy strong{font-size:15px!important;font-weight:650!important;line-height:1.25!important}
+.dw-compact-copy small{font-size:12px!important;line-height:1.3!important;color:var(--approved-muted,var(--mc-muted,var(--rp-muted)))!important}
+.dw-compact-chevron{font-size:24px!important;line-height:1;color:var(--approved-muted,var(--mc-muted,var(--rp-muted)))!important;transition:transform .15s}
+.dw-compact-fold[open]>.dw-compact-summary .dw-compact-chevron{transform:rotate(90deg)}
+.dw-compact-thumb{width:52px;height:30px;border-radius:5px;flex:0 0 52px}
+.dw-compact-fold:not([open])>.dw-compact-content{display:none!important}
+.dw-compact-content{padding:12px 2px 2px;min-width:0}
+.dw-compact-collapsed .dw-compact-content>.dw-sp-section-head,.dw-compact-collapsed .dw-compact-content>.r-as-section-head,.dw-compact-collapsed .r-customization-background-info>.r-as-section-head{display:none!important}
+.dw-compact-customization .dw-compact-theme :is(.dw-sp-icon,.r-as-icon){display:none!important}
+.dw-compact-customization .dw-compact-theme :is(.dw-sp-section-head,.r-as-section-head){display:block!important;margin:0 0 8px!important;padding:0 2px!important}
+.dw-compact-customization .dw-compact-theme :is(h2,h3){font-size:15px!important;line-height:1.25!important;margin:0!important}
+.dw-compact-customization .dw-compact-theme :is(.settings-muted,.r-as-section-head small){display:none!important}
+.dw-compact-customization .dw-compact-theme :is(.dw-personal-theme-options,.r-theme-options){gap:6px!important;margin:0!important}
+.dw-compact-customization .dw-compact-theme button{min-height:42px!important;padding:7px 10px!important;font-size:13px!important}
+.dw-greeting-categories{display:flex;gap:5px;margin:0 0 9px}
+.dw-greeting-categories .dw-greeting-category{flex:1;min-width:0;min-height:40px;padding:6px 5px;font:inherit;font-size:12px;border:1px solid var(--approved-line,var(--mc-line,var(--rp-line)));border-radius:7px;background:transparent;color:inherit;cursor:pointer}
+.dw-greeting-category[aria-pressed=true]{background:var(--approved-action,var(--mc-accent,var(--rp-accent)))!important;color:var(--approved-on,var(--mc-on,var(--rp-on)))!important;border-color:transparent!important}
+.dw-greeting-settings .dw-greeting-palette[hidden]{display:none!important}
+.dw-greeting-settings .dw-greeting-palette{grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 10px!important}
+.dw-greeting-settings .dw-greeting-actions{grid-column:1/-1;margin:0!important}
+.dw-greeting-actions label{display:flex;align-items:center;gap:8px;font-size:12px}
+.dw-greeting-footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dw-greeting-upload-label{display:inline-flex;position:relative;align-items:center;min-height:40px;padding:6px 10px;border:1px solid var(--approved-line,var(--mc-line,var(--rp-line)));border-radius:7px;cursor:pointer;font-size:12px}
+.dw-greeting-upload-label:focus-within{outline:2px solid var(--approved-link,var(--mc-link,var(--rp-link)))}
+.dw-greeting-upload-label .dw-greeting-file{position:absolute!important;inset:0!important;opacity:0!important;width:100%!important;height:100%!important;margin:0!important;cursor:pointer}
+.dw-greeting-preview{min-height:68px!important;margin-bottom:10px!important}
+html body #settings-page#settings-page#settings-page .settings-heading-area,html body.dw-robotics #r-app main[data-page=settings] .r-as-heading{background:transparent!important;background-image:none!important;min-height:0!important;padding:8px 0!important;margin:0 0 8px!important;box-shadow:none!important;border:0!important}
+html body #settings-page#settings-page#settings-page .settings-heading-area :is(h1,h2),html body.dw-robotics #r-app main[data-page=settings] .r-as-heading h1{font-size:22px!important;line-height:1.2!important;letter-spacing:-.02em!important}
+html body #settings-page#settings-page#settings-page .settings-heading-area p,html body.dw-robotics #r-app main[data-page=settings] .r-as-heading p{font-size:12px!important;line-height:1.4!important;margin:4px 0 0!important}
+html body.dw-robotics #r-app main[data-page=settings] .r-customization-heading-icon{display:none!important}
+html body #settings-page#settings-page#settings-page .settings-tabs,html body.dw-robotics #r-app main[data-page=settings] .r-settings-tabs{display:flex!important;flex-wrap:nowrap!important;gap:3px!important;padding:0!important;margin:0 0 10px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow-x:auto!important;scrollbar-width:none!important}
+html body #settings-page#settings-page#settings-page .settings-tabs>button,html body.dw-robotics #r-app main[data-page=settings] .r-settings-tabs>button{flex:0 0 auto!important;min-width:0!important;min-height:44px!important;padding:6px 9px!important;border:0!important;border-radius:6px!important;white-space:nowrap!important;background:transparent!important;font-size:12px!important;box-shadow:none!important}
+html body #settings-page#settings-page#settings-page .settings-tabs>button[aria-selected=true],html body.dw-robotics #r-app main[data-page=settings] .r-settings-tabs>button[aria-selected=true]{background:var(--approved-action,var(--mc-accent,var(--rp-accent)))!important;color:var(--approved-on,var(--mc-on,var(--rp-on)))!important}
+@media(max-width:900px){html body #settings-page#settings-page#settings-page{padding-inline:14px!important}html body #settings-page#settings-page#settings-page .settings-panel,html body.dw-robotics #r-app main[data-page=settings] .r-as-panel{box-shadow:none!important}html body #settings-page#settings-page#settings-page .dw-compact-customization>.settings-panel,html body.dw-robotics #r-app main[data-page=settings] .dw-compact-customization>.r-card{padding:12px 0!important}}
 `;d.head.append(gs);
 function greetingUpload(file){return new Promise((resolve,reject)=>{
  if(!file||!file.type.startsWith('image/')||file.size>30*1024*1024){reject(new Error('Choose an image smaller than 30 MB.'));return}
@@ -103,25 +146,47 @@ function greetingUpload(file){return new Promise((resolve,reject)=>{
  img.onload=()=>{try{const scale=Math.min(1,1200/Math.max(img.naturalWidth,img.naturalHeight));const canvas=create('canvas');canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));const ctx=canvas.getContext('2d');ctx.fillStyle=greetingDefault;ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);const data=canvas.toDataURL('image/jpeg',.72);if(data.length>=1200000)throw new Error('Photo is too large. Try another photo.');resolve(data)}catch(err){reject(err)}finally{URL.revokeObjectURL(url)}};
  img.src=url;
 })}
+
+function compactSettings(grid){
+ grid.classList.add('dw-compact-customization');
+ const heading=robot()?grid.closest('main')?.querySelector('.r-as-heading'):$('settings-page')?.querySelector('.settings-heading-area');
+ if(heading){inline(heading,'background','transparent');inline(heading,'background-image','none');inline(heading,'color','var(--approved-ink,var(--mc-ink,var(--rp-ink)))');inline(heading,'min-height','0');inline(heading,'box-shadow','none');for(const child of heading.querySelectorAll('h1,h2,p')){inline(child,'color',child.tagName==='P'?'var(--approved-muted,var(--mc-muted,var(--rp-muted)))':'var(--approved-ink,var(--mc-ink,var(--rp-ink)))');inline(child,'-webkit-text-fill-color','currentColor')}}
+ function collapse(panel,title,description){
+  if(!panel||panel.querySelector(':scope > .dw-compact-fold'))return;
+  const details=create('details','dw-compact-fold'),summary=create('summary','dw-compact-summary'),copy=create('span','dw-compact-copy'),content=create('div','dw-compact-content');
+  copy.append(create('strong','',title),create('small','',description));summary.append(copy,create('span','dw-compact-chevron','›'));
+  for(const child of [...panel.childNodes])content.append(child);
+  details.append(summary,content);panel.append(details);panel.classList.add('dw-compact-collapsed');
+ }
+ collapse(grid.querySelector(robot()?'.r-customization-colors':'.dw-personal-accent'),'Accent color','Buttons and highlights');
+ collapse(grid.querySelector(robot()?'.r-customization-background':'#dw-workspace-background-panel'),'Workspace background','Behind cards and lists');
+ const theme=grid.querySelector(robot()?'.r-customization-theme':'#settings-personal-theme');if(theme)theme.classList.add('dw-compact-theme');
+}
+
+
 function mountGreeting(user){
  applyGreeting();
+ const heading=robot()?d.querySelector('#r-app main[data-page=settings] .r-as-heading'):$('settings-page')?.querySelector('.settings-heading-area');
+ if(heading){inline(heading,'background','transparent');inline(heading,'background-image','none');inline(heading,'min-height','0');for(const child of heading.querySelectorAll('h1,h2,p')){inline(child,'color',child.tagName==='P'?'var(--approved-muted,var(--mc-muted,var(--rp-muted)))':'var(--approved-ink,var(--mc-ink,var(--rp-ink)))');inline(child,'-webkit-text-fill-color','currentColor')}}
  const grid=robot()?d.querySelector('#r-app main[data-page=settings] .r-customization-grid'):$('settings-content-customization')?.querySelector('.dw-personal-customization-grid');
  if(!grid||!user)return;
- const old=grid.querySelector('.dw-greeting-settings');if(old?.dataset.owner===user)return;if(old)old.remove();
+ compactSettings(grid);const old=grid.querySelector('.dw-greeting-settings');if(old?.dataset.owner===user)return;if(old)old.remove();
  const section=create('section',(robot()?'r-as-panel r-card':'settings-panel')+' dw-greeting-settings');section.dataset.owner=user;
- section.append(create('h3','','Greeting background'),create('p','dw-greeting-desc','Change just the banner behind your greeting and date. Your workspace background and accent stay the same.'));
- const preview=create('div','dw-greeting-preview');preview.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 17h20M4 21h16M6 14a6 6 0 0 1 12 0M12 2v3M4 6l2 2M20 6l-2 2"/></svg><div><strong>Good afternoon!</strong><small>Your dashboard greeting</small></div>';section.append(preview);
+ const fold=create('details','dw-compact-fold'),summary=create('summary','dw-compact-summary'),copy=create('span','dw-compact-copy'),thumb=create('span','dw-compact-thumb');thumb.setAttribute('aria-hidden','true');copy.append(create('strong','','Greeting background'),create('small','','Home greeting and date'));summary.append(copy,thumb,create('span','dw-compact-chevron','›'));fold.append(summary);section.append(fold);const controls=create('div','dw-compact-content');fold.append(controls);
+ const preview=create('div','dw-greeting-preview');preview.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 17h20M4 21h16M6 14a6 6 0 0 1 12 0M12 2v3M4 6l2 2M20 6l-2 2"/></svg><div><strong>Good afternoon!</strong><small>Your dashboard greeting</small></div>';controls.append(preview);
  const status=create('small','dw-greeting-status');status.setAttribute('role','status');const tiles=[];
  const color=create('input','dw-greeting-color');color.type='color';color.setAttribute('aria-label','Custom greeting color');
- function redraw(){const v=greetingChoice();paintGreeting(preview,greetingAppearance(v));color.value=v.kind==='solid'&&greetingHex.test(v.value)?v.value:greetingDefault;for(const x of tiles)x.node.setAttribute('aria-pressed',String(x.kind===v.kind&&x.value===v.value));}
+ function redraw(){const v=greetingChoice(),a=greetingAppearance(v);paintGreeting(preview,a);paintGreeting(thumb,a);color.value=v.kind==='solid'&&greetingHex.test(v.value)?v.value:greetingDefault;for(const x of tiles)x.node.setAttribute('aria-pressed',String(x.kind===v.kind&&x.value===v.value));}
  function choose(kind,value){if(owner()!==user)return;if(!save('greeting-banner',{kind,value})){status.textContent='Could not save. Your device storage may be full.';redraw();return}applyGreeting();redraw();status.textContent='Saved on this device.'}
- function group(label,items){section.append(create('strong','',label));const row=create('div','dw-greeting-palette');for(const [name,kind,value] of items){const n=btn(name,()=>choose(kind,value));n.className='dw-greeting-tile';const sw=create('span','dw-greeting-swatch'),a=greetingAppearance({kind,value});sw.style.backgroundColor=a.bg;sw.style.backgroundImage=a.image;n.prepend(sw);tiles.push({node:n,kind,value});row.append(n)}section.append(row)}
- group('Colors',[['Default','solid',greetingDefault],['Navy','solid','#102B40'],['Blue','solid','#2D5E88'],['Teal','solid','#246A69'],['Forest','solid','#355D4A'],['Slate','solid','#546478'],['Ice','solid','#C9DFEE']]);
- const actions=create('div','dw-greeting-actions'),label=create('label','','Custom color');label.append(color);color.oninput=()=>paintGreeting(preview,greetingAppearance({kind:'solid',value:color.value}));color.onchange=()=>choose('solid',color.value);actions.append(label);section.append(actions);
+ const categories=create('div','dw-greeting-categories'),groups=create('div','dw-greeting-groups');controls.append(categories,groups);let activeCategory=null;
+ function group(label,items){const row=create('div','dw-greeting-palette');row.hidden=true;const n=btn(label,()=>{activeCategory=label;for(const x of categories.children)x.setAttribute('aria-pressed',String(x===n));for(const x of groups.children)x.hidden=x!==row});n.className='dw-greeting-category';n.setAttribute('aria-pressed','false');categories.append(n);groups.append(row);for(const [name,kind,value] of items){const tile=btn(name,()=>choose(kind,value));tile.className='dw-greeting-tile';tile.dataset.greetingKind=kind;tile.dataset.greetingValue=value;const sw=create('span','dw-greeting-swatch'),a=greetingAppearance({kind,value});sw.style.backgroundColor=a.bg;sw.style.backgroundImage=a.image;tile.prepend(sw);tiles.push({node:tile,kind,value});row.append(tile)}return row}
+ const colors=group('Colors',[['Default','solid',greetingDefault],['Navy','solid','#102B40'],['Blue','solid','#2D5E88'],['Teal','solid','#246A69'],['Forest','solid','#355D4A'],['Slate','solid','#546478'],['Ice','solid','#C9DFEE']]);
+ const actions=create('div','dw-greeting-actions'),label=create('label','','Custom color');label.append(color);color.oninput=()=>paintGreeting(preview,greetingAppearance({kind:'solid',value:color.value}));color.onchange=()=>choose('solid',color.value);actions.append(label);colors.append(actions);
  group('Gradients',[['Ocean','gradient','ocean'],['Slate','gradient','slate'],['Forest','gradient','forest']]);
  group('Photos',greetingPhotos.map(id=>[window.DoWeoBackdropCatalog?.[id]?.label||id,'photo',id]));
+ const selected=greetingChoice().kind;categories.children[selected==='gradient'?1:selected==='photo'?2:0].click();
  const upload=create('input','dw-greeting-file');upload.type='file';upload.accept='image/*';upload.setAttribute('aria-label','Upload greeting background photo');upload.onchange=async()=>{const file=upload.files?.[0];if(!file)return;upload.disabled=true;status.textContent='Preparing photo…';try{const data=await greetingUpload(file);if(section.isConnected&&owner()===user)choose('upload',data)}catch(err){status.textContent=err.message}finally{upload.disabled=false;upload.value=''}};
- const reset=btn('Reset to default',()=>choose('solid',greetingDefault));reset.className='dw-greeting-reset';section.append(create('strong','','Your own photo'),upload,reset,status);grid.append(section);redraw();
+ const reset=btn('Reset to default',()=>choose('solid',greetingDefault));reset.className='dw-greeting-reset';const footer=create('div','dw-greeting-footer'),uploadLabel=create('label','dw-greeting-upload-label','Upload photo');uploadLabel.append(upload);footer.append(uploadLabel,reset);controls.append(footer,status);grid.prepend(section);redraw();
 }
 
 function mount(){

@@ -57,7 +57,8 @@ test('Approved Personal mobile home renders in light and dark themes',{timeout:2
   const home=page.locator('#dw-mobile-home-layered');await home.waitFor({state:'visible',timeout:30000});
   const expected=theme==='light'?'rgb(245, 247, 250)':'rgb(10, 27, 46)';
   assert.equal(await home.evaluate(el=>getComputedStyle(el).backgroundColor),expected);
-  assert.match(await home.locator('.dw-mh-intro').evaluate(el=>getComputedStyle(el).backgroundImage),/linear-gradient/);
+  const banner=home.locator('.dw-mh-intro');await page.waitForFunction(()=>getComputedStyle(document.querySelector('#dw-mobile-home-layered .dw-mh-intro')).backgroundColor==='rgb(35, 70, 94)');
+  assert.equal(await banner.evaluate(el=>getComputedStyle(el).backgroundImage),'none','default is solid slate blue');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
   assert.ok(await home.locator('.dw-approved-home-buttons').isVisible(),'real tracker actions must be present');assert.equal(await home.locator('.dw-mh-actions').isVisible(),false,'old payment grid must not compete with approved home');assert.ok(await page.locator('.sq-mobile-nav [data-dw-mobile-section=expenses]').isVisible());
   mkdirSync('mobile-preview-screenshots',{recursive:true});const shot=async(key)=>page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-'+viewport.width+'-'+key+'.png'});await home.locator('.dw-mh-tracker-tile').nth(2).waitFor({state:'visible'});assert.equal(await home.locator(':scope > .dw-ref-content > .dw-ref-balance').count(),1);
@@ -67,6 +68,27 @@ test('Approved Personal mobile home renders in light and dark themes',{timeout:2
     await page.evaluate(id=>document.getElementById(id)?.click(),id);
     const section=page.locator(selector);await section.waitFor({state:'visible',timeout:15000});
     assert.equal(await section.evaluate(el=>getComputedStyle(el).backgroundColor),expected);
+    if(id==='nav-profile'&&viewport.width===390){
+      await page.locator('#settings-tab-customization').click();
+      const settings=page.locator('.dw-greeting-settings');await settings.waitFor({state:'visible'});
+      assert.equal(await settings.locator('details').getAttribute('open'),null,'greeting choices initially collapsed');
+      await settings.locator('summary').click();
+      await settings.locator('[data-greeting-kind=solid][data-greeting-value="#246A69"]').click();
+      await page.evaluate(()=>document.getElementById('nav-home')?.click());
+      await home.waitFor({state:'visible'});await page.waitForFunction(()=>getComputedStyle(document.querySelector('#dw-mobile-home-layered .dw-mh-intro')).backgroundColor==='rgb(36, 106, 105)');
+      await page.evaluate(()=>document.getElementById('nav-profile')?.click());await page.locator('#settings-tab-customization').click();
+      if(await settings.locator('details').getAttribute('open')===null)await settings.locator('summary').click();
+      await settings.getByRole('button',{name:'Photos',exact:true}).click();
+      await settings.locator('[data-greeting-value=forestCanopy]').click();
+      await page.evaluate(()=>document.getElementById('nav-home')?.click());await home.waitFor({state:'visible'});
+      await page.waitForFunction(()=>getComputedStyle(document.querySelector('#dw-mobile-home-layered .dw-mh-intro')).backgroundImage.includes('images.unsplash.com'));
+      await page.evaluate(()=>document.getElementById('nav-profile')?.click());await page.locator('#settings-tab-customization').click();
+      if(await settings.locator('details').getAttribute('open')===null)await settings.locator('summary').click();
+      await settings.getByRole('button',{name:'Reset to default',exact:true}).click();
+      await page.evaluate(()=>document.getElementById('nav-home')?.click());await home.waitFor({state:'visible'});
+      await page.waitForFunction(()=>getComputedStyle(document.querySelector('#dw-mobile-home-layered .dw-mh-intro')).backgroundColor==='rgb(35, 70, 94)'&&getComputedStyle(document.querySelector('#dw-mobile-home-layered .dw-mh-intro')).backgroundImage==='none');
+      await page.evaluate(()=>document.getElementById('nav-profile')?.click());await section.waitFor({state:'visible'});
+    }
     await shot(id);
   }
   await page.locator('.sq-mobile-nav [data-dw-mobile-section=expenses]').click();await page.locator('#tracker-dashboard.sq-tab-expenses').waitFor({state:'visible'});await shot('expenses');
