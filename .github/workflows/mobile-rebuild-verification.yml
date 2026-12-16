@@ -45,8 +45,8 @@ jobs:
       - name: Release verified commit to tester, then production
         env:
           GH_TOKEN: ${{ github.token }}
-          EXPECTED_MAIN: e314e4aaf376fd125bcbf143371f9901e79172be
-          EXPECTED_TESTER: d4f019cae4d2532bdd9c1d78f90b5ca0a7ea2a5a
+          EXPECTED_MAIN: e6eb6ccb0ab6ac8c73eec7adfea52c9aded434d7
+          EXPECTED_TESTER: e6eb6ccb0ab6ac8c73eec7adfea52c9aded434d7
         run: |
           set -euo pipefail
           git fetch --no-tags origin main personal-ui-rebuild

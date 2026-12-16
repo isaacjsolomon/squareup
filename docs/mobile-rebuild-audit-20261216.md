@@ -52,3 +52,6 @@ Reviewed rendered 390px light/dark screenshots from isolated run 49922427270 (82
 
 ### Release attempt
 The previous visual-review commit passed source regression but failed the Robotics Chat browser check because a startup overlay remained visible. The latest tracker request now owns loading cleanup even when opened silently by Chat. A release-marked push gates tester promotion on the existing regression and browser suite, waits for the tester deployment and exact release marker, and only then promotes the same commit to production using the standard deployment workflow. The full blank-slate redesign and physical-device testing remain incomplete.
+
+### Production visual follow-up
+Commit e6eb6cc passed isolated regression, tester release and production live browser verification (production run 49931122670). This follow-up removes duplicate Personal chat attachments at DOM construction, tests the retained attachment menu in both modes, replaces the Trips/Households gradient heading in its original component rule, makes guided empty surfaces and Bills list text use theme tokens, and prevents the global back control from overlapping Split Bill review. It preserves all existing feature handlers. The wider blank-slate migration and physical-device interaction testing remain incomplete.
