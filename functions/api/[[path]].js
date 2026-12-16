@@ -3490,6 +3490,7 @@ if (sub === 'robotics') {
   if (!/^(FTC|FRC|FLL) #[0-9]{1,7} · .+ · [0-9]{4}–[0-9]{2}$/.test(trackerOwnerRecord?.name||'')) return fail('Not a robotics team.',404);
   const fields='id,tracker_id,created_by,kind,title,department,amount,status,notes,vendor,date,created_at,funding_team_ids,funding_meta';
   const recordId=parts[3];
+  const auditFinance=async(action,row)=>{if(!row)return;try{await db('doweo_robotics_operations',{method:'POST',body:{tracker_id:row.tracker_id||id,created_by:me.id,kind:'activity',title:row.title,data:{action,entity:row.kind,entity_id:row.id}}})}catch(err){console.error('Finance activity write failed',err.message)}};
   const kinds=['department','purchase','request','reimbursement','funding','saving'];
   if(parts.length>5||(recordId&&!uuid.test(recordId)))return fail('Invalid record.',400);
   const filters={or:'(tracker_id.eq.'+id+',and(kind.eq.funding,funding_team_ids.cs.{'+id+'}))',...(recordId?{id:'eq.'+recordId}:{})};
@@ -3534,7 +3535,9 @@ if (sub === 'robotics') {
       }
       result.contacts=contacts;result.contact=contacts[0]?.name||'';result.email=contacts[0]?.email||'';
     }
-    for(const key of ['followUp','deadline']){const value=raw[key]||'';if(value&&!validDate(value))return null;result[key]=value;}
+    for(const key of ['followUp','deadline','renewalDate']){const value=raw[key]||'';if(value&&!validDate(value))return null;result[key]=value;}
+    result.relationshipStage= ['research','contacted','meeting','proposal','negotiation','active','renewal'].includes(raw.relationshipStage)?raw.relationshipStage:'';
+    if(raw.touchpoints!==undefined){if(!Array.isArray(raw.touchpoints)||raw.touchpoints.length>30)return null;result.touchpoints=[];for(const item of raw.touchpoints){if(!item||!validDate(item.date)||!['email','call','meeting','proposal','other'].includes(item.type))return null;const note=clean(item.note||'',140);if(note)result.touchpoints.push({date:item.date,type:item.type,note});}}
     if(raw.closure!==undefined){
       const c=raw.closure;if(!c||typeof c!=='object'||Array.isArray(c)||!closureReasons.includes(c.reason))return null;
       if(c.note!==undefined&&typeof c.note!=='string')return null;
@@ -3622,6 +3625,7 @@ if (sub === 'robotics') {
       extra={funding_team_ids:ids,funding_meta:await applySponsorTier(meta,amount,id)};
     }
     const row=(await db(table,{method:'POST',body:{tracker_id:id,created_by:me.id,kind,title,department,amount:Math.round(amount*100)/100,status,notes,vendor,date,receipt,...extra}}))[0];
+    await auditFinance('created',row);
     return json(kind==='funding'?await sponsorTaskResult(row):publicRecord(row),201);
   }
   if(recordId&&parts.length===4&&['PATCH','DELETE'].includes(method)){
@@ -3631,7 +3635,7 @@ if (sub === 'robotics') {
     const writeFilters={id:'eq.'+row.id,tracker_id:'eq.'+row.tracker_id};
     if(!can('change_settings')||(originalScope.length>1&&!await canShare(originalScope)))return fail('Permission denied. Shared funding is managed by the owner of all included teams.',403);
     if(method==='DELETE'){
-      await db(table,{method:'DELETE',filters:writeFilters});if(row.kind==='funding'){try{await syncSponsorTasks({...row,status:'rejected'},row)}catch{}}return json({ok:true});
+      await db(table,{method:'DELETE',filters:writeFilters});await auditFinance('deleted',row);if(row.kind==='funding'){try{await syncSponsorTasks({...row,status:'rejected'},row)}catch{}}return json({ok:true});
     }
     if(row.kind==='department'){
       const patch={};
@@ -3680,6 +3684,7 @@ if (sub === 'robotics') {
       if(patch.funding_meta||row.funding_meta?.tier_mode==='auto'||patch.tracker_id)patch.funding_meta=await applySponsorTier({... (patch.funding_meta||row.funding_meta||{})},patch.amount??row.amount,patch.tracker_id||row.tracker_id);
       const updated=await db(table,{method:'PATCH',filters:{...writeFilters,status:'eq.'+row.status},body:patch});
       if(!updated.length)return fail('Record changed. Refresh and try again.',409);
+      await auditFinance(status===row.status?'updated':'status: '+status,updated[0]);
       return json(await sponsorTaskResult(updated[0],row));
     }
     const status=String(body.status||'');
@@ -3691,6 +3696,7 @@ if (sub === 'robotics') {
     if(!transitions[row.kind]?.[row.status]?.includes(status))return fail('Invalid status change.',400);
     const updated=await db(table,{method:'PATCH',filters:{...writeFilters,status:'eq.'+row.status},body:{status}});
     if(!updated.length)return fail('Record changed. Refresh and try again.',409);
+    await auditFinance('status: '+status,updated[0]);
     const {receipt,...result}=updated[0];
     return json({...result,hasReceipt:!!receipt});
   }
