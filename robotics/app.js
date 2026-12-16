@@ -1830,6 +1830,8 @@ function settingsAccount(){
  const pw=settingsLink('password-key','Change password');pw.onclick=()=>task(async()=>{const {error}=await sb.auth.resetPasswordForEmail(session.user.email,{redirectTo:location.origin+'/robotics/'});if(error)throw error;msg('Check your email.')});c.append(pw);
  if(profile?.photo){const n=settingsLink('photo-remove','Remove profile photo');n.onclick=()=>task(async()=>{await api('profile/photo','DELETE');await loadProfile()});c.append(n)}
  const out=settingsLink('logout','Log out');out.onclick=()=>task(()=>sb.auth.signOut());c.append(out);
+ const owner=session?.user?.id;const tester=settingsLink('password-key','Test Onboarding');tester.onclick=()=>window.open('/?onboardingPreview=robotics#settings','_blank','noopener,noreferrer');
+ if(owner)void api('tester/onboarding').then(result=>{if(result.allowed===true&&session?.user?.id===owner&&c.isConnected)c.append(tester)}).catch(()=>{});
  return c
 }
 function settingsPrivacy(){
