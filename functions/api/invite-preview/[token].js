@@ -25,7 +25,9 @@ export async function onRequestGet({params,env}) {
     const rows=await response.json();
     const tracker=Array.isArray(rows)?rows[0]:null;
     if(!tracker)return answer({error:'Invitation unavailable.'},404);
-    return answer({name:String(tracker.name||'Shared tracker').slice(0,100)});
+    const name=String(tracker.name||'Shared tracker');
+    const robotics=/^(FTC|FRC|FLL) #([0-9]{1,7}) · (.+) · ([0-9]{4}–[0-9]{2})$/.exec(name);
+    return answer({name:name.slice(0,100),...(robotics?{mode:'robotics',program:robotics[1],teamNumber:robotics[2],teamName:robotics[3].slice(0,100)}:{})});
   }catch{
     return answer({error:'Invitation preview unavailable.'},503);
   }

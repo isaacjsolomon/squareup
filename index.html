@@ -5917,6 +5917,7 @@ async function showGuestInvitation(){
    const data=await response.json().catch(()=>({}));
    if(token!==pendingJoin())return;
    if(!response.ok)throw Error('Invalid invitation');
+   if(data.mode==='robotics'||/^(FTC|FRC|FLL) #[0-9]{1,7} · .+ · [0-9]{4}–[0-9]{2}$/.test(data.name||'')){store(JOIN_KEY,null);location.replace('/robotics/?join='+encodeURIComponent(token));return}
    $('dw-guest-invite-name').textContent=data.name||'Shared tracker';
  }catch(_){
    $('dw-guest-invite-name').textContent='Invitation unavailable';
@@ -7918,9 +7919,13 @@ async function loadTrackers(preferId) {
 async function joinPending() {
   var token = pendingJoin();
   if (!token) return null;
-  store(JOIN_KEY, null);
   try {
+    const previewResponse=await fetch('/api/invite-preview/'+encodeURIComponent(token),{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
+    const preview=await previewResponse.json().catch(()=>({}));
+    if(previewResponse.ok&&(preview.mode==='robotics'||/^(FTC|FRC|FLL) #[0-9]{1,7} · .+ · [0-9]{4}–[0-9]{2}$/.test(preview.name||''))){store(JOIN_KEY,null);location.replace('/robotics/?join='+encodeURIComponent(token));return null}
+    store(JOIN_KEY, null);
     var t = await api("join/" + encodeURIComponent(token), "POST");
+    if(/^(FTC|FRC|FLL) #[0-9]{1,7} · .+ · [0-9]{4}–[0-9]{2}$/.test(t.name||'')){location.replace('/robotics/?join='+encodeURIComponent(token));return null}
     return t.id;
   } catch (err) {
     alert(err.message);

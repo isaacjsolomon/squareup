@@ -67,6 +67,20 @@ Object.assign(iconPaths,{
 function icon(key){const ns='http://www.w3.org/2000/svg',s=document.createElementNS(ns,'svg'),p=document.createElementNS(ns,'path');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('fill','none');s.setAttribute('stroke','currentColor');s.setAttribute('stroke-width','1.7');s.setAttribute('stroke-linecap','round');s.setAttribute('stroke-linejoin','round');s.setAttribute('aria-hidden','true');p.setAttribute('d',iconPaths[key]||iconPaths.more);s.append(p);return s}
 let session=null,teams=[],team=null,records=[],permissions=null,page='overview',busy=false,seq=0,notice='',authView='login',search='',dialog=null,chatRows=[],profile=null;
 const query=new URLSearchParams(location.search), inviteToken=query.get('join');
+const robotInvitePattern=/^[a-f0-9]{36}$/i;
+let invitationPreview=null,invitationLookup=null,invitationError='',invitationConsumed=false;
+function pendingRobotInvite(){if(invitationConsumed)return '';let token=inviteToken||'';try{token=token||sessionStorage.getItem('doweo-robotics-invite')||''}catch{}return token}
+function clearRobotInvite(){invitationConsumed=true;try{sessionStorage.removeItem('doweo-robotics-invite')}catch{}const url=new URL(location.href);url.searchParams.delete('join');history.replaceState(history.state,'',url)}
+function roboticsAuthRedirect(){const url=new URL('/robotics/',location.origin),token=pendingRobotInvite();if(robotInvitePattern.test(token))url.searchParams.set('join',token);return url.href}
+async function resolveRobotInvite(){
+ const token=pendingRobotInvite();if(!token)return null;if(invitationLookup)return invitationLookup;
+ invitationLookup=(async()=>{if(!robotInvitePattern.test(token)){invitationError='This invitation link is invalid. Ask your team for a new one.';return null}
+ try{const res=await fetch('/api/invite-preview/'+encodeURIComponent(token),{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});const data=await res.json();if(!res.ok){invitationError=res.status===404?'This invitation is no longer valid. Ask your team for a new link.':'Unable to verify the invitation. Please reload and try again.';return null}
+ if(data.mode!=='robotics'&&!parse(data.name)){invitationError='This link is for a Personal tracker, not a robotics team.';return null}
+ const info=parse(data.name);invitationPreview={name:data.teamName||info?.name||data.name,program:data.program||info?.program,number:data.teamNumber||info?.number};return invitationPreview
+ }catch{invitationError='Unable to verify the invitation. Please reload and try again.';return null}})();return invitationLookup
+}
+if(pendingRobotInvite())authView='signup';
 const preferred=()=>['robotics','both'].includes(session?.user?.user_metadata?.doweo_experience)?session.user.user_metadata.doweo_experience:'personal';
 function experienceChoices(form,initial){
  const group=e('fieldset',undefined,'dw-mode-choices r-wide');group.append(e('legend',t('chooseMode')));
@@ -2052,7 +2066,7 @@ window.addEventListener('storage',event=>{if(session?.user?.id&&event.key==='dow
 function renderAuth(){
  app.replaceChildren();
  document.documentElement.dir=['he','ar'].includes(loc())?'rtl':'ltr';
- const signup=authView==='signup',reset=authView==='reset';
+ const signup=authView==='signup',reset=authView==='reset',invited=!!pendingRobotInvite(),joining=invitationPreview;
  const root=e('div',undefined,'ra26'),head=e('header',undefined,'ra26-head'),nav=e('nav',undefined,'ra26-nav'),menu=e('details',undefined,'ra26-menu'),menuTitle=e('summary','☰','ra26-menu-trigger');
  menuTitle.setAttribute('aria-label',t('Menu'));
  const desktopLanguage=lang(),mobileLanguage=lang();
@@ -2062,7 +2076,7 @@ function renderAuth(){
  const menuBody=e('div',undefined,'ra26-menu-body');menuBody.append(mobileLanguage,link('Open DoWeo','/','ra26-button'));menu.append(menuTitle,menuBody);head.append(brand(),nav,menu);
  const main=e('main',undefined,'ra26-main'),copy=e('section',undefined,'ra26-copy'),title=e('h1');
  title.append(e('span',t('Team finance,')),document.createElement('br'),e('span',t('built for ')),e('em',t('robotics.')));
- copy.append(e('div','FTC · FRC · FLL','ra26-eyebrow'),title,e('p',t('Manage season budgets, shared expenses, and team members with your existing DoWeo account.')));
+ if(invited){title.replaceChildren(e('span',t('Join your robotics team.')));copy.append(e('div',joining?joining.program+' #'+joining.number:'DOWeo Robotics','ra26-eyebrow'),title,e('p',joining?'You’ve been invited to '+joining.name+'. Create your account to collaborate with your team.':'Use your team invitation to join its robotics workspace.'));}else copy.append(e('div','FTC · FRC · FLL','ra26-eyebrow'),title,e('p',t('Manage season budgets, shared expenses, and team members with your existing DoWeo account.')));
  const features=e('div',undefined,'ra26-features');
  for(const [key,label,desc] of [['budgets','Track team finances','Budgets, expenses, and reimbursements'],['members','Work with your team','Manage members, roles, and access'],['reports','Stay organized all season','Tools built for FTC, FRC, and FLL teams']]){
   const row=e('div',undefined,'ra26-feature'),symbol=e('span',undefined,'ra26-feature-icon'),words=e('div');symbol.append(icon(key));words.append(e('strong',t(label)),e('small',t(desc)));row.append(symbol,words);features.append(row);
@@ -2073,7 +2087,9 @@ function renderAuth(){
  const switchView=view=>{authView=view;notice='';renderAuth();window.scrollTo(0,0)};
  const back=action('←',()=>switchView('login'),'ra26-back');back.setAttribute('aria-label',t('Back to sign in'));back.title=t('Back to sign in');back.hidden=!signup&&!reset;
  card.append(heading,subtitle);
- const google=action('Continue with Google',()=>task(async()=>{const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/robotics/'}});if(error)throw error}),'ra26-button ra26-google');
+ if(invited){const banner=e('div',undefined,'ra26-invite-context'),copy=e('div'),glyph=e('span',undefined,'ra26-feature-icon');glyph.append(icon('teams'));copy.append(e('strong',joining?joining.name:t('Robotics team invitation')),e('small',joining?joining.program+' #'+joining.number+' · Robotics workspace':invitationError||t('Checking invitation…')));banner.append(glyph,copy);card.insertBefore(banner,heading);if(!joining&&!invitationError)void resolveRobotInvite().then(()=>{if(root.isConnected&&!session)renderAuth()});heading.textContent=t(reset?'Reset your password':signup?'Join your team':'Sign in to join your team');subtitle.textContent=t(reset?'Enter your email to reset your password.':signup?'Create a Robotics account to accept your invitation.':'Use your existing DoWeo account to accept the invitation.');}
+ const google=action('Continue with Google',()=>task(async()=>{const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:roboticsAuthRedirect()}});if(error)throw error}),'ra26-button ra26-google');
+ if(invited&&!joining)google.disabled=true;
  const g=e('span',undefined,'ra26-google-icon');g.setAttribute('aria-hidden','true');g.innerHTML='<svg viewBox="0 0 48 48" width="24" height="24" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.24 5.48-4.76 7.18l7.73 6C44.42 38.04 46.98 31.94 46.98 24.55z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.28-3.13.78-4.59l-7.98-6.19A24 24 0 0 0 0 24c0 3.87.93 7.53 2.56 10.78z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.15 1.45-4.92 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';google.prepend(g);
  const divider=e('div',t('or'),'ra26-divider');if(!reset)card.append(google,divider);
  const form=e('form',undefined,'ra26-form'),credentials=e('div',undefined,'ra26-fields');
@@ -2087,18 +2103,18 @@ function renderAuth(){
  if(!signup&&!reset)credentials.append(action('Forgot password?',()=>switchView('reset'),'ra26-link ra26-forgot'));
  form.append(credentials);
  let details=null,name=null,mode=null,step=1,submitting=false;
- const submit=action(signup?'Create account':reset?'Send reset link':'Sign in',()=>{},'ra26-button ra26-primary');submit.type='submit';
+ const submit=action(signup?'Create account':reset?'Send reset link':'Sign in',()=>{},'ra26-button ra26-primary');submit.type='submit';if(invited&&!joining&&!reset)submit.disabled=true;
  if(signup){
   details=e('div',undefined,'ra26-fields ra26-details');details.hidden=true;
   name=field(details,'Display name',input('name','text',{required:true,disabled:true,maxLength:60,autocomplete:'name',placeholder:t('Enter your full name')}));
-  const modeLabel=e('label',undefined,'ra26-mode-label');mode=select('experience',[['robotics','Robotics'],['personal','Personal'],['both','Both']]);mode.value='robotics';modeLabel.append(e('span',t('Choose your mode')),mode);details.append(modeLabel);
+  const modeLabel=e('label',undefined,'ra26-mode-label');mode=select('experience',[['robotics','Robotics'],['personal','Personal'],['both','Both']]);mode.value='robotics';if(!invited){modeLabel.append(e('span',t('Choose your mode')),mode);details.append(modeLabel)}else details.append(e('p',t('Your account will be set up for Robotics automatically.'),'ra26-invite-mode'));
   form.append(details);
  }
  const switchRow=e('div',undefined,'ra26-switch');switchRow.append(e('span',t(signup||reset?'Already have an account?':'New to DoWeo?')),action(signup||reset?'Sign in':'Create account',()=>switchView(signup||reset?'login':'signup'),'ra26-link'));
  const legal=e('p',undefined,'ra26-legal');legal.append(document.createTextNode(t('By creating an account, you agree to DoWeo’s')+' '),link('Terms of Service','/terms/'),document.createTextNode(' '+t('and')+' '),link('Privacy Policy','/privacy/'),document.createTextNode('.'));
  function setStep(next){
   step=next;const more=step===2;credentials.hidden=more;details.hidden=!more;name.disabled=!more;google.hidden=more;divider.hidden=more;switchRow.hidden=more;
-  heading.textContent=t(more?'Finish setting up your account':'Create your account');subtitle.textContent=t(more?'Choose your display name and how you want to use DoWeo.':'Join DoWeo Robotics to manage your team.');
+  heading.textContent=t(more?'Finish setting up your account':invited?'Join your team':'Create your account');subtitle.textContent=t(invited?(more?'Choose the display name your teammates will see.':'Create a Robotics account to accept your invitation.'):(more?'Choose your display name and how you want to use DoWeo.':'Join DoWeo Robotics to manage your team.'));
   submit.textContent=t('Create account');back.onclick=more?()=>{msg('');setStep(1);email.focus()}:()=>switchView('login');
   back.setAttribute('aria-label',t(more?'Back to account details':'Back to sign in'));back.title=back.getAttribute('aria-label');
   if(more)name.focus();
@@ -2112,8 +2128,8 @@ function renderAuth(){
   const done=beginLoading();
   try{
    let response;
-   if(signup){if(!name.value.trim())throw Error(t('Enter your display name.'));response=await sb.auth.signUp({email:email.value,password:password.value,options:{data:{full_name:name.value.trim(),doweo_experience:mode.value},emailRedirectTo:location.origin+(mode.value==='personal'?'/?setup=1':'/robotics/')}})}
-   else if(reset)response=await sb.auth.resetPasswordForEmail(email.value,{redirectTo:location.origin+'/robotics/'});
+   if(signup){if(!name.value.trim())throw Error(t('Enter your display name.'));if(invited&&!await resolveRobotInvite())throw Error(invitationError||'Invalid invitation');const chosen=invited?'robotics':mode.value;response=await sb.auth.signUp({email:email.value,password:password.value,options:{data:{full_name:name.value.trim(),doweo_experience:chosen},emailRedirectTo:chosen==='personal'?location.origin+'/?setup=1':roboticsAuthRedirect()}})}
+   else if(reset)response=await sb.auth.resetPasswordForEmail(email.value,{redirectTo:roboticsAuthRedirect()});
    else response=await sb.auth.signInWithPassword({email:email.value,password:password.value});
    if(response.error)throw response.error;
    if(signup||reset){if(password)password.value='';if(!response.data?.session){authView='login';notice=t('Check your email.');renderAuth()}}
@@ -2123,8 +2139,8 @@ function renderAuth(){
  main.append(copy,card);root.append(head,main,back);app.append(root);
 }
 async function recovery(){const {d,f}=modal('Change password');const password=field(f,'Password',input('password','password',{required:true,minLength:8}),true);formActions(f,d,async()=>{const {error}=await sb.auth.updateUser({password:password.value});if(error)throw error;msg('Password updated.')})}
-async function onSession(next){const old=session?.user?.id,oldMode=preferred();session=next;paintBackground();if(old===next?.user?.id&&old){if(oldMode!==preferred()&&page!=='settings'&&!app.querySelector('.dw-mode-choices'))render();return;}if(dialog?.open)dialog.close();if(old&&old!==next?.user?.id){history.replaceState({...history.state,dwRoboticsDepth:0},'',location.href);signalBackHistory()}seq++;publicProfileTeamId='';publicProfileEditing=false;scheduleRequest++;scheduleRows=[];scheduleTeam=null;scheduleError='';resetSponsors();settingsTab='profile';sponsorScope=[];sponsorTab='summary';team=null;teams=[];records=[];permissions=null;profile=null;chatRows=[];notice='';roboticsNotificationCount=0;roboticsNotificationUser='';roboticsNotificationSeq++;if(!next){renderAuth();return}if(authView==='signup'&&preferred()==='personal'&&!inviteToken){location.replace('/?setup=1');return}app.replaceChildren();loadingNode.classList.add('r-loading-startup');const done=beginLoading(true);try{let join=inviteToken;try{if(join)sessionStorage.setItem('doweo-robotics-invite',join);else join=sessionStorage.getItem('doweo-robotics-invite')}catch(_){}if(join){try{const joined=await api('join/'+encodeURIComponent(join),'POST',{});sessionStorage.removeItem('doweo-robotics-invite');if(joined?.id)localStorage.setItem(teamKey(),joined.id)}catch(err){msg(err.message,true)}}const created=Date.parse(next.user.created_at||'');if(!next.user.user_metadata?.doweo_experience&&next.user.app_metadata?.provider==='google'&&Date.now()-created>=0&&Date.now()-created<86400000&&!location.hash.includes('type=recovery')){chooseFirstExperience();return}await load();void refreshNotificationBadge()}catch(err){render();msg(err.message,true)}finally{done()}}
-if(inviteToken)try{sessionStorage.setItem('doweo-robotics-invite',inviteToken)}catch(_){}
+async function onSession(next){const old=session?.user?.id,oldMode=preferred();session=next;paintBackground();if(old===next?.user?.id&&old){if(oldMode!==preferred()&&page!=='settings'&&!app.querySelector('.dw-mode-choices'))render();return;}if(dialog?.open)dialog.close();if(old&&old!==next?.user?.id){history.replaceState({...history.state,dwRoboticsDepth:0},'',location.href);signalBackHistory()}seq++;publicProfileTeamId='';publicProfileEditing=false;scheduleRequest++;scheduleRows=[];scheduleTeam=null;scheduleError='';resetSponsors();settingsTab='profile';sponsorScope=[];sponsorTab='summary';team=null;teams=[];records=[];permissions=null;profile=null;chatRows=[];notice='';roboticsNotificationCount=0;roboticsNotificationUser='';roboticsNotificationSeq++;if(!next){renderAuth();return}if(authView==='signup'&&preferred()==='personal'&&!pendingRobotInvite()){location.replace('/?setup=1');return}app.replaceChildren();loadingNode.classList.add('r-loading-startup');const done=beginLoading(true);try{let join=pendingRobotInvite(),joinedTeam=null,inviteFailure='';if(join){try{if(!await resolveRobotInvite())throw Error(invitationError||'Invalid invitation');const joined=await api('join/'+encodeURIComponent(join),'POST',{});if(!joined?.id||!parse(joined.name))throw Error('This is not a robotics team invitation.');const mode=next.user.user_metadata?.doweo_experience;const createdAt=Date.parse(next.user.created_at||'');const recent=Number.isFinite(createdAt)&&Date.now()-createdAt>=0&&Date.now()-createdAt<86400000;const desired=mode==='both'?'both':mode==='robotics'?'robotics':mode==='personal'||!recent?'both':'robotics';if(mode!==desired)await saveExperience(desired);joinedTeam=joined.id;try{localStorage.setItem(teamKey(),joined.id)}catch{}clearRobotInvite()}catch(err){inviteFailure=err.message||'Unable to accept invitation.';}}if(joinedTeam){await refreshTeams();await loadTeam(joinedTeam,false);go('overview',true);void refreshNotificationBadge();return}if(inviteFailure){await load();msg(inviteFailure,true);return}const created=Date.parse(next.user.created_at||'');if(!next.user.user_metadata?.doweo_experience&&next.user.app_metadata?.provider==='google'&&Date.now()-created>=0&&Date.now()-created<86400000&&!location.hash.includes('type=recovery')){chooseFirstExperience();return}await load();void refreshNotificationBadge()}catch(err){render();msg(err.message,true)}finally{done()}}
+if(inviteToken&&robotInvitePattern.test(inviteToken))try{sessionStorage.setItem('doweo-robotics-invite',inviteToken)}catch(_){}
 document.addEventListener('doweo:languagechange',()=>{document.documentElement.dir=['he','ar'].includes(loc())?'rtl':'ltr';if(!dialog?.open)render()});
 window.addEventListener('popstate',()=>{if(!session)return;const route=new URL(location.href),id=route.searchParams.get('team');if(id&&id!==team?.id&&teams.some(x=>x.id===id)){task(async()=>{await loadTeam(id,false);go(route.hash.slice(1),true)})}else{const raw=route.hash.slice(1),next=canonicalRoute(raw);taskMine=raw==='my-work';page=routes.includes(next)||next==='more'?next:'overview';if(raw!==page&&!(raw==='my-work'&&page==='tasks')){route.hash=page;history.replaceState({...history.state,dwRoboticsDepth:roboticsBackDepth()},'',route)}render();signalBackHistory();if(page==='teams')refreshManageTeamsOnEntry();if(['overview','events'].includes(page)&&team)loadSchedule();if(page==='settings')loadProfile()}});
 showLoading();
