@@ -1,6 +1,64 @@
 <!DOCTYPE html>
 <html lang="en" class="sq-auth-loading">
 <head>
+<style id="dw-onboarding-split-20261215">@layer dwOnboardingSplit {
+#onboarding-page:not([hidden]){display:block!important;box-sizing:border-box!important;background:radial-gradient(ellipse at 100% 0%,#24485c 0,transparent 38%),radial-gradient(ellipse at 0% 100%,#1b344e 0,transparent 42%),#101e34!important;color:#f3f8fc!important;color-scheme:dark!important;padding:clamp(20px,3.2vw,48px)!important;overflow-y:auto!important;overflow-x:hidden!important;inset:0!important;z-index:1000!important;}
+#onboarding-page[hidden]{display:none!important}
+#onboarding-page .dw-ob-layout{max-width:1240px!important;width:100%!important;margin:0 auto!important;padding:0!important;box-sizing:border-box!important;font-family:Inter,system-ui,sans-serif!important;}
+#onboarding-page .dw-ob-header{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:20px!important;margin:0 0 clamp(22px,4vw,56px)!important}
+#onboarding-page .dw-ob-brand{display:flex!important;align-items:center!important;gap:10px!important;color:#f3f8fc!important;font-size:25px!important;font-weight:750!important}
+#onboarding-page .dw-ob-brand img{width:38px!important;height:38px!important;border-radius:9px!important}
+#onboarding-page .dw-ob-header .dw-language-preference{width:min(270px,48vw)!important;margin:0!important;min-width:0!important}
+#onboarding-page .dw-ob-header .dw-language-preference>p{display:none!important}
+#onboarding-page .onboard-panel{margin:0!important;padding:0!important;border:1px solid #455d77!important;border-radius:25px!important;background:#13243a!important;overflow:hidden!important;box-shadow:0 18px 70px #07122350!important}
+#onboarding-page #onboard-form{display:grid!important;grid-template-columns:1.04fr 1fr!important;gap:0!important;margin:0!important;padding:0!important;width:100%!important;max-width:none!important;align-items:stretch!important}
+#onboarding-page :is(.dw-ob-left,.dw-ob-right){box-sizing:border-box!important;min-width:0!important;padding:clamp(26px,4vw,58px)!important;display:flex!important;flex-direction:column!important;gap:0!important}
+#onboarding-page .dw-ob-left{background:linear-gradient(150deg,#142a3e,#101e34)!important}
+#onboarding-page .dw-ob-right{background:linear-gradient(145deg,#22364d,#15263e)!important;border-inline-start:1px solid #455d77!important}
+#onboarding-page :is(h1,h2,legend,strong,label,summary){color:#f3f8fc!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important}
+#onboarding-page .dw-ob-eyebrow{color:#93f3d0!important;-webkit-text-fill-color:currentColor!important;font-size:12px!important;letter-spacing:.17em!important;font-weight:700!important;margin:0 0 16px!important}
+#onboarding-page h1{font-size:clamp(30px,3.3vw,46px)!important;line-height:1.12!important;letter-spacing:-.035em!important;font-weight:760!important;margin:0 0 14px!important}
+#onboarding-page h2{font-size:clamp(22px,2vw,28px)!important;line-height:1.2!important;margin:0 0 8px!important;letter-spacing:-.025em!important}
+#onboarding-page :is(.dw-ob-intro,.dw-ob-hint,.settings-muted,.dw-ob-mode-copy small,.dw-ob-progress small){color:#bacbdd!important;-webkit-text-fill-color:currentColor!important;line-height:1.5!important;text-shadow:none!important}
+#onboarding-page .dw-ob-intro{font-size:16px!important;margin:0 0 24px!important}
+#onboarding-page .dw-ob-progress{display:grid!important;grid-template-columns:1fr 1fr 1fr!important;align-items:start!important;gap:8px!important;margin:10px 0 36px!important;padding:0!important;border:0!important;background:none!important}
+#onboarding-page .dw-ob-progress>div{display:grid!important;justify-items:center!important;gap:7px!important;text-align:center!important;font-size:12px!important}
+#onboarding-page .dw-ob-progress>div>span{display:grid!important;place-items:center!important;width:34px!important;height:34px!important;border-radius:50%!important;border:1px solid #7890a6!important;color:#d5e2ee!important}
+#onboarding-page .dw-ob-progress>div:first-child>span{background:#8cf2cc!important;color:#102537!important;border-color:#8cf2cc!important}
+#onboarding-page .dw-ob-progress>i{height:1px!important;background:#6a8097!important;margin-top:17px!important}
+#onboarding-page #onboard-experience{display:grid!important;gap:13px!important;border:0!important;padding:0!important;margin:0!important;min-width:0!important;background:none!important}
+#onboarding-page #onboard-experience legend{font-size:21px!important;font-weight:700!important;margin:0 0 18px!important;padding:0!important}
+#onboarding-page #onboard-experience .dw-mode-check{position:relative!important;display:grid!important;grid-template-columns:44px minmax(0,1fr) 22px!important;align-items:center!important;gap:14px!important;border:1px solid #536b85!important;border-radius:13px!important;padding:17px!important;margin:0!important;background:#1a2a40!important;cursor:pointer!important;min-width:0!important}
+#onboarding-page #onboard-experience .dw-mode-check:has(input:checked){border-color:#85f1c9!important;background:#193b44!important;box-shadow:inset 0 0 0 1px #85f1c9!important}
+#onboarding-page #onboard-experience input{position:absolute!important;opacity:0!important;width:1px!important;height:1px!important;margin:0!important}
+#onboarding-page .dw-mode-check:focus-within{outline:2px solid #fff!important;outline-offset:3px!important}
+#onboarding-page .dw-ob-mode-icon{width:44px!important;height:44px!important;display:grid!important;place-items:center!important;border-radius:10px!important;background:#34485f!important;color:#dbe9f2!important}
+#onboarding-page .dw-ob-mode-icon svg{width:24px!important;height:24px!important}
+#onboarding-page .dw-mode-check:has(input:checked) .dw-ob-mode-icon{background:#2d5857!important;color:#a6f6d9!important}
+#onboarding-page .dw-ob-mode-copy{display:grid!important;gap:3px!important;text-align:start!important}
+#onboarding-page .dw-ob-mode-copy strong{font-size:17px!important;line-height:1.25!important}
+#onboarding-page .dw-ob-mode-copy small{font-size:13px!important;font-weight:400!important}
+#onboarding-page .dw-ob-check{width:21px!important;height:21px!important;border:2px solid #7890a6!important;border-radius:50%!important;display:grid!important;place-items:center!important}
+#onboarding-page .dw-mode-check:has(input:checked) .dw-ob-check{background:#8cf2cc!important;border-color:#8cf2cc!important;color:#102537!important}
+#onboarding-page .dw-mode-check:has(input:checked) .dw-ob-check:after{content:"✓";font-weight:800!important}
+#onboarding-page .dw-ob-hint{font-size:13px!important;margin:22px 0 0!important}
+#onboarding-page .onboard-photo{display:flex!important;align-items:center!important;gap:18px!important;margin:4px 0 24px!important}
+#onboarding-page #onboard-avatar{display:grid!important;place-items:center!important;width:90px!important;height:90px!important;flex:0 0 90px!important;border:1px solid #71869f!important;border-radius:50%!important;background-color:#14243a!important;background-size:cover!important;background-position:center!important;color:#f3f8fc!important;font-size:28px!important}
+#onboarding-page #onboard-photo-button{background:#344961!important;color:#f3f8fc!important;border:1px solid #61778e!important;border-radius:9px!important;padding:10px 15px!important;width:auto!important;min-height:42px!important}
+#onboarding-page .onboard-photo .settings-muted{margin:8px 0 0!important;font-size:12px!important}
+#onboarding-page .dw-ob-field{display:grid!important;gap:6px!important;margin:0 0 16px!important}
+#onboarding-page .dw-ob-field label{font-size:14px!important;font-weight:600!important;margin:0!important}
+#onboarding-page .dw-ob-field input{box-sizing:border-box!important;min-height:45px!important;width:100%!important;max-width:none!important;background:#203249!important;border:1px solid #657c96!important;border-radius:8px!important;padding:11px 13px!important;color:#f3f8fc!important;-webkit-text-fill-color:currentColor!important;font-size:15px!important;box-shadow:none!important}
+#onboarding-page .dw-ob-field input::placeholder{color:#b2c3d6!important;opacity:1!important}
+#onboarding-page .dw-ob-field input:focus{outline:2px solid #8cf2cc!important;outline-offset:2px!important}
+#onboarding-page .dw-ob-field p{font-size:12px!important;margin:0!important}
+#onboarding-page .dw-ob-payments{margin:0 0 20px!important;font-size:13px!important}
+#onboarding-page .dw-ob-payments summary{cursor:pointer!important;margin-bottom:10px!important}
+#onboarding-page #onboard-continue{background:#8cf2cc!important;color:#102537!important;-webkit-text-fill-color:#102537!important;border:0!important;border-radius:10px!important;min-height:50px!important;width:100%!important;font-size:17px!important;font-weight:750!important;margin:auto 0 0!important;padding:12px!important;box-shadow:none!important}
+#onboarding-page #onboard-continue:disabled{opacity:.55!important}
+#onboarding-page #onboard-message{color:#f3f8fc!important;font-size:13px!important;line-height:1.5!important;margin:8px 0 0!important;overflow-wrap:anywhere!important}
+@media(max-width:760px){#onboarding-page:not([hidden]){padding:18px 14px 32px!important}#onboarding-page .dw-ob-header{gap:10px!important;margin-bottom:20px!important}#onboarding-page .dw-ob-brand{font-size:20px!important}#onboarding-page .dw-ob-brand img{width:30px!important;height:30px!important}#onboarding-page #onboard-form{grid-template-columns:minmax(0,1fr)!important}#onboarding-page .onboard-panel{border-radius:18px!important}#onboarding-page :is(.dw-ob-left,.dw-ob-right){padding:24px 18px!important}#onboarding-page .dw-ob-right{border-inline-start:0!important;border-top:1px solid #455d77!important}#onboarding-page .dw-ob-progress{margin-bottom:24px!important}#onboarding-page #onboard-experience .dw-mode-check{padding:13px!important;gap:10px!important}#onboarding-page #onboard-avatar{width:68px!important;height:68px!important;flex-basis:68px!important}}
+}</style>
 <style id="dw-onboarding-tester-css">@layer dwOnboardingTester {
 #settings-page #dw-tester-open:not([hidden]){display:flex!important}#dw-tester-open[hidden],#dw-tester-dialog [hidden]{display:none!important}
 #dw-tester-dialog{box-sizing:border-box!important;position:fixed!important;inset:0!important;width:min(92vw,420px)!important;max-width:100vw!important;max-height:90dvh!important;margin:auto!important;padding:0!important;border:1px solid #53677d!important;border-radius:16px!important;background:#102b40!important;color:#f3f8fc!important;overflow:auto!important}#dw-tester-dialog::backdrop{background:#071321c9}#dw-tester-dialog[open]{display:block!important}#dw-tester-dialog:not([open]){display:none!important}#dw-tester-toolbar{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:10000;padding:12px 16px;background:#102b40;color:#f3f8fc;border-bottom:1px solid #355e72;font-size:12px}#dw-tester-caption{flex:1;opacity:.75}#dw-tester-toolbar button{min-height:30px;padding:4px 10px;border:1px solid #53677d;border-radius:7px;background:transparent;color:inherit;cursor:pointer}#dw-tester-exit{font-size:20px;line-height:1}#dw-tester-unlock{padding:22px;display:grid;gap:12px}#dw-tester-unlock input{padding:12px;border:1px solid #53677d;border-radius:8px;color:#f3f8fc;background:#173750;letter-spacing:.3em}#dw-tester-unlock button{padding:12px;border-radius:8px}#dw-tester-message{min-height:1em;font-size:13px;color:#ffc2c2}#dw-tester-dialog.dw-tester-active{width:100vw!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important;border:0!important}#dw-tester-dialog #onboarding-page:not([hidden]){display:block!important;position:relative!important;inset:auto!important;width:100%!important;height:auto!important;min-height:calc(100dvh - 54px)!important;margin:0!important;overflow:visible!important;z-index:auto!important}#dw-tester-dialog .dw-language-modal{z-index:10001!important}
@@ -4297,32 +4355,34 @@ html body #dw-household-create-dialog .dw-household-nav .dw-trip-create-feedback
   <div id="dw-tester-preview" hidden></div>
 </dialog>
 <section id="onboarding-page" aria-label="Set up your new DoWeo account" hidden>
-  <div class="onboard-wrap">
-    <h1>Welcome to DoWeo!</h1>
-    <p class="settings-muted">Set up your new profile before you get started.</p>
-    <div class="onboard-panel">
-      <div class="dw-language-preference" data-dw-language-scope><label data-dw-language-title for="onboard-language-preference">Language</label><select id="onboard-language-preference" data-dw-language-select><option value="auto">Automatic (browser language)</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="he">עברית</option><option value="zh-Hans">简体中文</option><option value="pt">Português</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="ja">日本語</option><option value="ar">العربية</option><option value="ko">한국어</option><option value="hi">हिन्दी</option></select><p data-dw-language-hint>Choose a language. More translations are coming soon.</p></div><div class="sq-onboard-steps"><strong>Step 1 of 2:</strong> Set up your profile · <strong>Step 2:</strong> Start sharing expenses</div><form id="onboard-form"><fieldset id="onboard-experience" class="dw-mode-choices"><legend data-dw-mode-text="chooseMode">How will you use DoWeo?</legend><label class="dw-mode-check"><input type="checkbox" id="onboard-experience-personal" name="experience" value="personal" checked><span data-dw-mode-text="personal">DoWeo Personal</span></label><label class="dw-mode-check"><input type="checkbox" id="onboard-experience-robotics" name="experience" value="robotics"><span data-dw-mode-text="robotics">DoWeo Robotics</span></label></fieldset><p class="settings-muted" data-dw-mode-text="modeHint">Your choice is saved to your account. You can switch anytime.</p>
-        <div class="onboard-photo">
-          <div id="onboard-avatar" aria-hidden="true">?</div>
-          <div><button type="button" class="settings-action" id="onboard-photo-button">Choose profile photo</button>
-          <p class="settings-muted">Optional · JPG, PNG or WebP</p></div>
-        </div>
-        <input id="onboard-photo-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-        <label for="onboard-display">Display name *</label>
-        <input id="onboard-display" maxlength="60" placeholder="How friends will see you" required>
-        <label for="onboard-username">Username *</label>
-        <input id="onboard-username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" placeholder="your_username" required autocapitalize="off" autocomplete="off">
-        <p class="settings-muted">3–24 letters, numbers or underscores. Must be unique.</p>
-        <label for="onboard-venmo">Venmo username (optional)</label>
-        <input id="onboard-venmo" maxlength="30" placeholder="yourvenmo" autocapitalize="off" autocomplete="off">
-        <label for="onboard-cashapp">Cash App $Cashtag (optional)</label>
-        <input id="onboard-cashapp" maxlength="21" placeholder="$yourcashtag" autocapitalize="off" autocomplete="off">
-        <p class="settings-muted">DoWeo only shares your payment profile links with tracker members. It does not send money.</p>
-        <button id="onboard-continue" class="primary" type="submit">Continue to DoWeo →</button>
-        <div id="onboard-message" role="status" aria-live="polite"></div>
-      </form>
+ <div class="onboard-wrap dw-ob-layout">
+  <header class="dw-ob-header"><div class="dw-ob-brand"><img src="/icons/icon-512.png" alt="" width="38" height="38"><strong>DoWeo</strong></div><div class="dw-language-preference" data-dw-language-scope><label data-dw-language-title for="onboard-language-preference">Language</label><select id="onboard-language-preference" data-dw-language-select><option value="auto">Automatic (browser language)</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="he">עברית</option><option value="zh-Hans">简体中文</option><option value="pt">Português</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="ja">日本語</option><option value="ar">العربية</option><option value="ko">한국어</option><option value="hi">हिन्दी</option></select><p data-dw-language-hint>Choose a language. More translations are coming soon.</p></div></header>
+  <div class="onboard-panel">
+   <form id="onboard-form">
+    <div class="dw-ob-left">
+     <p class="dw-ob-eyebrow">GET STARTED WITH DOWEO</p>
+     <h1>Welcome to DoWeo!</h1>
+     <p class="dw-ob-intro">Set up your profile and choose how you'll use DoWeo so we can tailor the experience for you.</p>
+     <div class="sq-onboard-steps dw-ob-progress" aria-label="Step 1 of 2"><div><span>1</span><strong>Your setup</strong></div><i aria-hidden="true"></i><div><span>2</span><small>Start using DoWeo</small></div></div>
+     <fieldset id="onboard-experience" class="dw-mode-choices"><legend data-dw-mode-text="chooseMode">How will you use DoWeo?</legend>
+      <label class="dw-mode-check"><input type="checkbox" id="onboard-experience-personal" name="experience" value="personal" checked><span class="dw-ob-mode-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></span><span class="dw-ob-mode-copy"><strong data-dw-mode-text="personal">DoWeo Personal</strong><small>Split bills and track shared expenses with friends and family.</small></span><span class="dw-ob-check" aria-hidden="true"></span></label>
+      <label class="dw-mode-check"><input type="checkbox" id="onboard-experience-robotics" name="experience" value="robotics"><span class="dw-ob-mode-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="4"/><path d="M12 7V3m-2 0h4M1 12v4m22-4v4M9 12v2m6-2v2"/></svg></span><span class="dw-ob-mode-copy"><strong data-dw-mode-text="robotics">DoWeo Robotics</strong><small>Collaborate, manage projects, and track team expenses.</small></span><span class="dw-ob-check" aria-hidden="true"></span></label>
+     </fieldset>
+     <p class="dw-ob-hint" data-dw-mode-text="modeHint">You can choose both and switch between modes later in Settings.</p>
     </div>
+    <div class="dw-ob-right">
+     <h2>Set up your profile</h2><p class="dw-ob-intro">Tell us a bit about yourself so your friends and teammates can recognize you.</p>
+     <div class="onboard-photo"><div id="onboard-avatar" aria-hidden="true">?</div><div><button type="button" class="settings-action" id="onboard-photo-button">Upload profile photo</button><p class="settings-muted">Optional · JPG, PNG or WebP · Up to 10 MB</p></div></div>
+     <input id="onboard-photo-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+     <div class="dw-ob-field"><label for="onboard-display">Display name *</label><input id="onboard-display" maxlength="60" placeholder="How friends will see you" required></div>
+     <div class="dw-ob-field"><label for="onboard-username">Username *</label><input id="onboard-username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" placeholder="your_username" required autocapitalize="off" autocomplete="off"><p class="settings-muted">3–24 letters, numbers or underscores. Must be unique.</p></div>
+     <div class="dw-ob-field"><label for="onboard-bio">Bio / role (optional)</label><input id="onboard-bio" maxlength="180" placeholder="A little about you"></div>
+     <details class="dw-ob-payments"><summary>Payment handles (optional)</summary><div class="dw-ob-field"><label for="onboard-venmo">Venmo username (optional)</label><input id="onboard-venmo" maxlength="30" placeholder="yourvenmo" autocapitalize="off" autocomplete="off"></div><div class="dw-ob-field"><label for="onboard-cashapp">Cash App $Cashtag (optional)</label><input id="onboard-cashapp" maxlength="21" placeholder="$yourcashtag" autocapitalize="off" autocomplete="off"></div><p class="settings-muted">DoWeo only shares your payment profile links with tracker members. It does not send money.</p></details>
+     <button id="onboard-continue" class="primary" type="submit">Continue →</button><div id="onboard-message" role="status" aria-live="polite"></div>
+    </div>
+   </form>
   </div>
+ </div>
 </section>
 
 <section id="trackers-page" aria-label="Your Trackers"><nav class="dw-section-tabs" aria-label="Tracker sections"><button type="button" data-dw-section="trackers" aria-current="page">All Trackers</button><button type="button" data-dw-section="trip">Trips</button><button type="button" data-dw-section="home">Households</button></nav>
@@ -5839,6 +5899,7 @@ async function maybeShowOnboarding(user) {
   setOnboardExperience(new URLSearchParams(location.search).get('mode')==='robotics'?'robotics':user.experience);
   $('onboard-display').value = user.name || '';
   $('onboard-username').value = '';
+  $('onboard-bio').value = '';
   $('onboard-venmo').value = '';
   $('onboard-cashapp').value = '';
   $('onboard-message').textContent = '';
@@ -5886,6 +5947,7 @@ $('onboard-form').addEventListener('submit',async function(e) {
     var profile=await api('profile','PATCH',{
       displayName:$('onboard-display').value.trim(),
       username:$('onboard-username').value.trim(),
+      bio:$('onboard-bio').value.trim(),
       venmo:$('onboard-venmo').value.trim(),
       cashapp:$('onboard-cashapp').value.trim()
     });
