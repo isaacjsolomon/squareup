@@ -96,6 +96,15 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
     await page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-'+viewport.width+'-overview.png'});
     await page.locator('#dw-phone-header [aria-label="Open menu"]').click();
     await page.locator('body > aside.sidebar').waitFor({state:'visible'});
+    const drawer=page.locator('#dw-phone-personal-drawer');
+    await drawer.waitFor({state:'visible'});
+    assert.deepEqual(await drawer.locator('.section-title span').allTextContents(),['Workspace','Utilities','Account'],'approved navigation grouping');
+    assert.equal(await drawer.locator('[data-route=overview]').getAttribute('aria-current'),'page','active workspace route');
+    assert.ok(await drawer.evaluate(n=>{const r=n.getBoundingClientRect(),p=n.shadowRoot.querySelector('.drawer'),b=p.getBoundingClientRect();return r.left>=-1&&r.right<innerWidth-20&&b.width<=r.width+1&&p.scrollWidth<=p.clientWidth+1}),'drawer fits phone and leaves a dismissible backdrop');
+    await drawer.locator('[data-route=social]').click();
+    await drawer.locator('[data-route=friends]').waitFor({state:'visible'});
+    await drawer.locator('[data-route=social]').click();
+    await drawer.locator('[data-route=friends]').waitFor({state:'hidden'});
     await page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-'+viewport.width+'-menu.png'});
     await page.locator('#dw-phone-drawer-scrim').click({position:{x:viewport.width-8,y:150}});
     await page.locator('#dw-phone-header [data-phone-action=search]').click();
