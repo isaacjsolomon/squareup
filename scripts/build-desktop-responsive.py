@@ -74,6 +74,11 @@ viewport = '<meta name="viewport" content="width=1440, viewport-fit=cover">'
 for path in (root / 'index.html', root / 'robotics/index.html'):
     text = javascript(css(path.read_text()))
     if path == root / 'index.html':
+        # A normal-flow phone chat page must allow page scrolling. Keep the
+        # existing gesture guard for embedded chat and desktop overlays.
+        gesture = "if(pane.hidden||!media.matches||event.touches?.length>1)return;"
+        assert text.count(gesture)==1, 'chat gesture guard'
+        text = text.replace(gesture, "if(pane.hidden||!media.matches||event.touches?.length>1||document.body.dataset.phoneRoute==='chat')return;")
         # The legacy desktop route-positioning script writes inline !important
         # offsets based on the sidebar. It must never run at a physical phone width.
         anchor = "const enabled=mq.matches&&rail&&!body.matches("
