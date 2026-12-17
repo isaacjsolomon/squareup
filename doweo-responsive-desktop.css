@@ -1349,3 +1349,28 @@ html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready #dw-phone-dock#dw-
 }
 html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready #dw-phone-dock#dw-phone-dock>button.dw-phone-create{background:var(--dw-phone-action,var(--dw-phone-accent))!important;color:var(--dw-phone-on)!important}
 }}
+
+/* Accent-tinted surfaces: keep the approved default slate blue, but make every
+   explicitly chosen accent change the whole workspace's coordinated palette.
+   These are solid colors; do not paint over a user's selected wallpaper. */
+@layer dwPhoneGeometry{
+html.dw-desktop-responsive body[data-dw-tinted-surfaces]:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading),
+html.dw-desktop-responsive body.dw-robotics.r-theme-dark[data-dw-tinted-surfaces]{
+ --dw-slate-panel:color-mix(in srgb,#35455b 65%,var(--dw-surface-tint,#087b76))!important;
+ --dw-slate-nav:color-mix(in srgb,#35445a 58%,var(--dw-surface-tint,#087b76))!important;
+ --dw-slate-raised:color-mix(in srgb,#43566e 60%,var(--dw-surface-tint,#087b76))!important;
+ --dw-slate-line:color-mix(in srgb,#52657b 58%,var(--dw-surface-tint,#087b76))!important;
+ --dw-slate-selected:color-mix(in srgb,#4a6077 46%,var(--dw-surface-tint,#087b76))!important;
+ --dw-slate-drawer:color-mix(in srgb,#29394d 66%,var(--dw-surface-tint,#087b76))!important;
+}
+html.dw-desktop-responsive.dw-personal-light body[data-dw-tinted-surfaces]:not(.dw-robotics),
+html.dw-desktop-responsive body:is(.dw-personal-light,[data-personal-theme=light])[data-dw-tinted-surfaces]:not(.dw-robotics),
+html.dw-desktop-responsive body.dw-robotics:not(.r-theme-dark)[data-dw-tinted-surfaces]{
+ --dw-slate-panel:color-mix(in srgb,#f0f5fa 91%,var(--dw-surface-tint,#087b76))!important;
+ --dw-slate-nav:color-mix(in srgb,#e6eef6 86%,var(--dw-surface-tint,#087b76))!important;
+ --dw-slate-raised:color-mix(in srgb,#dce8f2 85%,var(--dw-surface-tint,#087b76))!important;
+ --dw-slate-line:color-mix(in srgb,#bdcddd 80%,var(--dw-surface-tint,#087b76))!important;
+ --dw-slate-selected:color-mix(in srgb,#d0e0ef 76%,var(--dw-surface-tint,#087b76))!important;
+ --dw-slate-drawer:var(--dw-slate-nav)!important;
+}
+}
