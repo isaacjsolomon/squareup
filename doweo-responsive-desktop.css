@@ -503,7 +503,7 @@ html.dw-desktop-responsive body.dw-phone-ready #tracker-dashboard.sq-tab-overvie
 html.dw-desktop-responsive body.dw-phone-ready #tracker-dashboard.sq-tab-overview #dw-ref-home>.dw-ref-lower>.dw-ref-settle{grid-area:6/1/7/2!important}
 html.dw-desktop-responsive body.dw-phone-ready #tracker-dashboard #dw-ref-home .dw-ref-activity :is(#dw-ref-activity-slot,#sq-return-activity){height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important}
 html.dw-desktop-responsive body.dw-phone-ready #r-app main[data-page=overview] .r-editorial-banner{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:9px!important;min-width:0!important;width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;padding:8px 0!important}
-html.dw-desktop-responsive body.dw-phone-ready #r-app main[data-page=overview] .r-overview-greeting{display:grid!important;grid-template-columns:40px minmax(0,1fr)!important;grid-template-rows:auto auto!important;align-items:center!important;gap:5px 11px!important;width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app main[data-page=overview] .r-overview-greeting{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto!important;align-items:center!important;gap:8px!important;width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important}
 html.dw-desktop-responsive body.dw-phone-ready #r-app main[data-page=overview] .r-greeting-icon{grid-area:1/1!important;position:static!important;width:40px!important;height:40px!important;min-width:40px!important;margin:0!important}
 html.dw-desktop-responsive body.dw-phone-ready #r-app main[data-page=overview] .r-greeting-copy{grid-area:1/2!important;min-width:0!important;max-width:100%!important}
 html.dw-desktop-responsive body.dw-phone-ready #r-app main[data-page=overview] .r-greeting-title{font-size:clamp(18px,5.2vw,23px)!important;line-height:1.2!important;white-space:normal!important}
@@ -1207,5 +1207,88 @@ html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready #new-modal .sq-tem
 html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready #new-modal .sq-template-card>span:nth-child(2){flex:1!important;min-width:0!important;display:grid!important;gap:2px!important;text-align:left!important}
 html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready #new-modal .sq-template-card[aria-pressed=true]::after{content:"✓";display:grid;place-items:center;flex:0 0 22px;width:22px;height:22px;border-radius:50%;background:var(--create-action);color:var(--create-on);font-size:14px;font-weight:700}
 html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready #new-modal .sq-template-card small{overflow-wrap:anywhere!important;font-size:12px!important;line-height:1.3!important}
+}
+}
+
+/* Robotics phone: one continuous canvas, opaque chrome, and safe card geometry.
+   Keep the existing desktop-derived routes and controls; no desktop changes. */
+@layer dwPhoneGeometry {
+@media(max-width:760px){
+html.dw-desktop-responsive body.dw-phone-ready.dw-robotics{
+ --dw-phone-chrome:var(--dw-phone-panel)!important;
+ --dw-phone-gutter:16px!important;
+}
+html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #dw-phone-header#dw-phone-header,
+html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #dw-phone-dock#dw-phone-dock{
+ background:var(--dw-phone-panel)!important;background-image:none!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ border-color:var(--dw-phone-line)!important;
+}
+html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app .r-content>.r-top{
+ position:relative!important;inset:auto!important;display:flex!important;align-items:center!important;
+ height:auto!important;min-height:44px!important;max-height:none!important;
+ width:calc(100% - 32px)!important;max-width:560px!important;
+ margin:0 auto 8px!important;padding:3px!important;box-sizing:border-box!important;
+ background:var(--dw-phone-panel)!important;background-image:none!important;
+ border:1px solid var(--dw-phone-line)!important;border-radius:12px!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;overflow:hidden!important;
+}
+html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app .r-content>.r-top::before,
+html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app .r-content>.r-top::after,
+html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app .r-reel-top-tabs::before,
+html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app .r-reel-top-tabs::after{content:none!important;display:none!important}
+html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app .r-content>.r-top>.r-reel-top-tabs{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:3px!important;
+ background:transparent!important;background-image:none!important;padding:0!important;margin:0!important;
+ border:0!important;min-width:0!important;width:100%!important;overflow:visible!important;
+}
+html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app .r-reel-top-tabs>button{height:36px!important;min-height:36px!important;border-radius:8px!important}
+html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app .r-content:not(:has(>.r-native-chat-host))>main.r-main.r-page{padding-bottom:calc(var(--dw-phone-dock) + 12px)!important}
+html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app main.r-main.r-page[data-page=overview]{
+ gap:12px!important;padding-top:4px!important;
+}
+html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app main[data-page=overview] .r-editorial-banner{
+ gap:10px!important;margin:0!important;padding:4px 0 12px!important;
+ background:transparent!important;background-image:none!important;min-height:0!important;
+}
+html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app main[data-page=overview] .r-overview-greeting{
+ grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto!important;
+ background:transparent!important;background-image:none!important;box-shadow:none!important;border:0!important;
+ min-height:0!important;padding:4px 0!important;margin:0!important;
+}
+html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app main[data-page=overview] :is(.r-editorial-banner,.r-overview-greeting)::before,
+html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app main[data-page=overview] :is(.r-editorial-banner,.r-overview-greeting)::after{display:none!important;content:none!important}
+html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app main[data-page=overview] .r-greeting-icon{display:none!important}
+html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app main[data-page=overview] .r-greeting-copy{grid-area:1/1!important;min-width:0!important}
+html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app main[data-page=overview] .r-greeting-title{
+ font-size:clamp(17px,4.7vw,21px)!important;line-height:1.2!important;color:var(--dw-phone-ink)!important;
+}
+html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app main[data-page=overview] .r-greeting-date{font-size:12px!important;color:var(--dw-phone-muted)!important}
+html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app main[data-page=overview] .r-greeting-context{grid-area:1/2!important;width:auto!important;justify-content:flex-end!important}
+html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app main[data-page=overview] .r-greeting-tag{font-size:10px!important;white-space:nowrap!important;padding:4px 5px!important;background:transparent!important}
+html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app main[data-page=overview] .r-greeting-notifications{display:none!important}
+html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app main[data-page=overview] .r-wide-metrics>.r-wide-metric{
+ display:flex!important;align-items:center!important;justify-content:flex-start!important;
+ gap:7px!important;padding:11px!important;min-height:82px!important;box-sizing:border-box!important;position:relative!important;
+}
+html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app main[data-page=overview] .r-wide-metrics>.r-wide-metric:not(.r-wide-remaining){
+ display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto!important;gap:5px!important;
+}
+html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app main[data-page=overview] .r-wide-metric:not(.r-wide-remaining) .r-wide-metric-icon{
+ grid-area:1/1!important;width:23px!important;height:23px!important;min-width:0!important;
+ background:transparent!important;border:0!important;padding:0!important;
+}
+html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app main[data-page=overview] .r-wide-metric:not(.r-wide-remaining) .r-wide-metric-copy{grid-area:2/1/3/3!important;width:100%!important;min-width:0!important}
+html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app main[data-page=overview] .r-wide-metric:not(.r-wide-remaining) .r-wide-metric-arrow{grid-area:1/2!important;position:static!important;inset:auto!important;transform:none!important;justify-self:end!important}
+html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app main[data-page=overview] .r-wide-metric:not(.r-wide-remaining) :is(.r-value,.r-hero-metric){
+ display:block!important;font-size:clamp(16px,4.7vw,22px)!important;line-height:1.16!important;
+ white-space:nowrap!important;letter-spacing:-.035em!important;max-width:100%!important;font-variant-numeric:tabular-nums!important;
+}
+html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app main[data-page=overview] .r-wide-metric-copy small{font-size:12px!important;line-height:1.25!important}
+html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app main[data-page=overview] .r-wide-home-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app main[data-page=overview] .r-wide-home-grid>.r-card{min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app main[data-page=overview] .r-home-section-head{gap:6px!important;flex-wrap:wrap!important}
+html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app main[data-page=overview] .r-home-section-head h2{font-size:16px!important;min-width:0!important;line-height:1.25!important}
+html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app main[data-page=overview] .r-overview-comp-unit{min-width:0!important;padding-inline:3px!important}
 }
 }
