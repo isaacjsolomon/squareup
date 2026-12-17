@@ -66,7 +66,18 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
     await page.locator('body > aside.sidebar').waitFor({state:'visible',timeout:30000});
     assert.equal(await page.locator('#dw-phone-dock').isVisible(),false,'desktop keeps its existing navigation');
     await page.waitForFunction(()=>document.body.dataset.dwWallpaper==='grid');
-    assert.ok(await page.evaluate(()=>{const s=getComputedStyle(document.body);return s.backgroundImage.includes('linear-gradient')&&s.backgroundSize==='32px 32px'}),'desktop uses the saved grid rather than the default scene');
+    const desktopWallpaper=await page.evaluate(()=>{
+      const body=document.body,actual=getComputedStyle(body),probe=document.createElement('div');
+      probe.style.backgroundImage=body.style.getPropertyValue('--dw-wall-art');
+      probe.style.backgroundSize=body.style.getPropertyValue('--dw-wall-size');
+      probe.hidden=true;body.append(probe);
+      const expected=getComputedStyle(probe),result={actualImage:actual.backgroundImage,expectedImage:expected.backgroundImage,actualSize:actual.backgroundSize,expectedSize:expected.backgroundSize};
+      probe.remove();return result;
+    });
+    assert.match(desktopWallpaper.expectedImage,/linear-gradient/,'saved grid has its actual image');
+    assert.ok(desktopWallpaper.expectedSize.split(',').every(layer=>layer.trim()==='32px 32px'),'saved grid repeats at the configured spacing');
+    assert.equal(desktopWallpaper.actualImage,desktopWallpaper.expectedImage,'desktop displays the exact selected wallpaper instead of the default scene');
+    assert.equal(desktopWallpaper.actualSize,desktopWallpaper.expectedSize,'desktop preserves the size of every wallpaper layer');
   }else{
     const dock=page.locator('#dw-phone-dock');await dock.waitFor({state:'visible',timeout:30000});
     assert.equal(await page.evaluate(()=>innerWidth),viewport.width,'real phone viewport');
