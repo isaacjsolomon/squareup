@@ -1,0 +1,173 @@
+/* Actual desktop design tokens/components, responsive on phones only. */
+@layer dwDesktopResponsive {
+@media(max-width:760px){
+html.dw-desktop-responsive{--dw-phone-bar:60px;--dw-phone-dock:calc(65px + env(safe-area-inset-bottom,0px));--dw-phone-gutter:14px}
+html.dw-desktop-responsive body:not(.dw-robotics){--dw-phone-bg:var(--reel-canvas,var(--mc-bg,#181923));--dw-phone-panel:var(--reel-panel,var(--mc-panel,#232533));--dw-phone-ink:var(--reel-ink,var(--mc-ink,#f3f8fc));--dw-phone-muted:var(--reel-muted,var(--mc-muted,#b3c3d4));--dw-phone-line:var(--reel-line,var(--mc-line,#4a5063));--dw-phone-accent:var(--reel-accent,var(--mc-link,#79d9c8));--dw-phone-on:var(--mc-on,#102b40)}
+html.dw-desktop-responsive body.dw-robotics{--dw-phone-bg:var(--rp-bg,#181923);--dw-phone-panel:var(--rp-panel,#252835);--dw-phone-ink:var(--rp-ink,#f3f8fc);--dw-phone-muted:var(--rp-muted,#b3c3d4);--dw-phone-line:var(--rp-line,#4a5063);--dw-phone-accent:var(--rp-link,#79d9c8);--dw-phone-on:var(--rp-on,#102b40)}
+html.dw-desktop-responsive body.dw-phone-ready{padding:calc(var(--dw-phone-bar) + env(safe-area-inset-top,0px)) 0 var(--dw-phone-dock)!important;margin:0!important;min-width:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;overflow-x:hidden!important}
+html.dw-desktop-responsive body.dw-phone-ready #dw-phone-header{position:fixed!important;inset:0 0 auto!important;display:flex!important;align-items:center;gap:5px;height:calc(var(--dw-phone-bar) + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 10px 0;box-sizing:border-box;background:var(--dw-phone-bg);color:var(--dw-phone-ink);border-bottom:1px solid var(--dw-phone-line);z-index:2147482500}
+#dw-phone-header .dw-phone-brand{min-width:0;flex:1;display:flex;align-items:center;gap:7px;font-size:15px;font-weight:700;letter-spacing:-.025em;white-space:nowrap;overflow:hidden}
+#dw-phone-header img{width:26px;height:26px;object-fit:contain;border-radius:7px;flex:none}
+#dw-phone-header button,#dw-phone-dock button{font:inherit;box-sizing:border-box;cursor:pointer;color:inherit;border:0;box-shadow:none;background:transparent;min-width:0}
+#dw-phone-header button{display:grid;place-items:center;width:38px;height:44px;padding:0;border-radius:8px;flex:none}
+#dw-phone-header svg{width:21px;height:21px}
+html.dw-desktop-responsive body.dw-phone-ready #dw-phone-dock{position:fixed!important;inset:auto 0 0!important;height:var(--dw-phone-dock);display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;gap:3px;padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px));background:var(--dw-phone-bg);color:var(--dw-phone-muted);border-top:1px solid var(--dw-phone-line);z-index:2147482500;box-sizing:border-box}
+#dw-phone-dock button{height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10px;font-weight:600;padding:3px 0;white-space:nowrap}
+#dw-phone-dock svg{width:22px;height:22px}
+#dw-phone-dock button[aria-current=page]{color:var(--dw-phone-accent)}
+#dw-phone-dock .dw-phone-create{justify-self:center;align-self:center;width:48px;height:48px;border-radius:12px;background:var(--dw-phone-accent);color:var(--dw-phone-on)}
+#dw-phone-dock .dw-phone-create svg{width:26px;height:26px}
+#dw-phone-drawer-scrim{position:fixed;inset:0;background:#0008;border:0;z-index:2147482600}
+html.dw-desktop-responsive #dw-phone-drawer-scrim[hidden],html.dw-desktop-responsive #dw-phone-header[hidden],html.dw-desktop-responsive #dw-phone-dock[hidden]{display:none!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics)>aside.sidebar,html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app .r-side{position:fixed!important;inset:0 auto 0 0!important;width:min(320px,86vw)!important;max-width:86vw!important;height:100dvh!important;max-height:100dvh!important;margin:0!important;padding:18px 12px calc(14px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box!important;z-index:2147482601!important;overflow-y:auto!important;transform:translateX(-110%)!important;visibility:hidden!important;pointer-events:none!important;border-radius:0 14px 14px 0!important}
+html.dw-desktop-responsive body.dw-phone-ready.dw-phone-drawer-open:not(.dw-robotics)>aside.sidebar,html.dw-desktop-responsive body.dw-phone-ready.dw-robotics.dw-phone-drawer-open #r-app .r-side{display:flex!important;transform:none!important;visibility:visible!important;pointer-events:auto!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics)>aside.sidebar .sq-nav-link,html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app .r-side .r-nav-item{min-height:44px!important}
+html.dw-desktop-responsive body.dw-phone-ready :is(#side-toggle,.r-side .r-sidebar-collapse){display:none!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics)>div.wrap{position:relative!important;inset:auto!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;padding:0 var(--dw-phone-gutter) 18px!important;box-sizing:border-box!important}
+html.dw-desktop-responsive body.dw-phone-ready :is(.sq-mobile-top,.sq-mobile-nav,.r-mobile-nav,#dw-mobile-home-layered){display:none!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) :is(#tracker-dashboard,#dw-ref-home){min-width:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;margin:0!important}
+html.dw-desktop-responsive body.dw-phone-ready #tracker-dashboard{padding:0!important}
+html.dw-desktop-responsive body.dw-phone-ready #tracker-dashboard>.sq-workspace-tabs,html.dw-desktop-responsive body.dw-phone-ready #dw-all-top-tabs{position:static!important;inset:auto!important;justify-content:flex-start!important;align-items:center!important;gap:4px!important;width:100%!important;max-width:none!important;min-width:0!important;height:auto!important;max-height:none!important;min-height:44px!important;margin:0!important;padding:4px 0!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important;box-sizing:border-box!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+html.dw-desktop-responsive body.dw-phone-ready :is(#tracker-dashboard>.sq-workspace-tabs,#dw-all-top-tabs)>button{min-height:39px!important;height:auto!important;max-width:none!important;font-size:12px!important;padding:8px 6px!important;white-space:nowrap!important}
+html.dw-desktop-responsive body.dw-phone-ready #dw-all-topbar{position:fixed!important;inset:calc(var(--dw-phone-bar) + env(safe-area-inset-top,0px)) 0 auto!important;width:100%!important;max-width:none!important;height:48px!important;padding:0 var(--dw-phone-gutter)!important;background:var(--dw-phone-bg)!important;pointer-events:auto!important;z-index:2147482250!important}
+html.dw-desktop-responsive body.dw-phone-ready :is(#dw-all-top-tools,#dw-ref-toolbar){display:none!important}
+html.dw-desktop-responsive body.dw-phone-ready.dw-all-secondary-view:not(.dw-chats-open){padding-top:calc(var(--dw-phone-bar) + 48px + env(safe-area-inset-top,0px))!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) :is(#settings-page,#trackers-page,#analytics-page,#about-page,#friends-page,#notifications-page,#split-page,#sq-bills-page,#sq-help-page,#dw-polls-page,#sq-finance-page,#sqev-page){inset-inline:0!important;max-width:100%!important;width:100%!important;min-width:0!important;margin-inline:0!important;padding-inline:var(--dw-phone-gutter)!important;box-sizing:border-box!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #tracker-dashboard.sq-tab-overview #dw-ref-home{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:none!important;grid-auto-rows:auto!important;gap:12px!important;padding:12px 0!important}
+html.dw-desktop-responsive body.dw-phone-ready #dw-ref-home>.dw-ref-intro{display:flex!important;flex-wrap:wrap!important;grid-area:auto!important;min-height:0!important;gap:10px!important}
+html.dw-desktop-responsive body.dw-phone-ready #dw-ref-home>.dw-ref-intro .dw-ref-greeting{flex:1 1 180px!important;min-width:0!important}
+html.dw-desktop-responsive body.dw-phone-ready #dw-ref-home .dw-ref-greeting-copy h1{font-size:clamp(19px,5.2vw,25px)!important;white-space:normal!important}
+html.dw-desktop-responsive body.dw-phone-ready #dw-ref-home>.dw-ref-stats{grid-area:auto!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;margin:0!important}
+html.dw-desktop-responsive body.dw-phone-ready #dw-ref-home .dw-ref-stat:first-child{grid-column:1/-1!important}
+html.dw-desktop-responsive body.dw-phone-ready #dw-ref-home .dw-ref-stat{min-height:100px!important;height:auto!important;padding:13px!important;gap:7px!important;min-width:0!important}
+html.dw-desktop-responsive body.dw-phone-ready #dw-ref-home .dw-ref-stat-value{gap:6px!important}
+html.dw-desktop-responsive body.dw-phone-ready #dw-ref-home .dw-ref-stat-amount{font-size:clamp(20px,5.3vw,28px)!important}
+html.dw-desktop-responsive body.dw-phone-ready #dw-ref-home .dw-ref-stat-icon{width:29px!important;height:29px!important;flex:0 0 29px!important}
+html.dw-desktop-responsive body.dw-phone-ready #dw-ref-home>.dw-ref-lower{display:contents!important}
+html.dw-desktop-responsive body.dw-phone-ready #dw-ref-home>:is(#dw-ref-trackers,#dw-ref-template-overview),html.dw-desktop-responsive body.dw-phone-ready #dw-ref-home>.dw-ref-lower>.dw-ref-paper{grid-column:1!important;grid-row:auto!important;min-width:0!important;max-width:100%!important;width:100%!important;min-height:0!important;height:auto!important;max-height:none!important;align-self:stretch!important;padding:14px!important;margin:0!important;box-sizing:border-box!important}
+html.dw-desktop-responsive body.dw-phone-ready #dw-ref-home>.dw-ref-lower>.dw-ref-activity{grid-row:3!important}
+html.dw-desktop-responsive body.dw-phone-ready #dw-ref-home>#dw-ref-trackers{grid-row:4!important}
+html.dw-desktop-responsive body.dw-phone-ready #dw-ref-home>.dw-ref-lower>.dw-ref-upcoming-bills{grid-row:5!important}
+html.dw-desktop-responsive body.dw-phone-ready #dw-ref-home>.dw-ref-lower>.dw-ref-settle{grid-row:6!important}
+html.dw-desktop-responsive body.dw-phone-ready #dw-ref-home .dw-ref-card-heading{flex-wrap:wrap!important;gap:6px!important}
+html.dw-desktop-responsive body.dw-phone-ready #dw-ref-home .dw-ref-trackers-rail{max-height:none!important;overflow:visible!important}
+html.dw-desktop-responsive body.dw-phone-ready #dw-ref-home .dw-to-layout{grid-template-columns:minmax(0,1fr)!important}
+html.dw-desktop-responsive body.dw-phone-ready #dw-ref-home .dw-to-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+html.dw-desktop-responsive body.dw-phone-ready :is(.dw-desktop-standalone,.sq-finance-page,.sqev-page){inset-inline:0!important;max-width:100%!important;width:100%!important;min-width:0!important;padding-inline:var(--dw-phone-gutter)!important;box-sizing:border-box!important}
+html.dw-desktop-responsive body.dw-phone-ready .dw-desktop-standalone{inset-block-start:calc(var(--dw-phone-bar) + env(safe-area-inset-top,0px))!important;inset-block-end:var(--dw-phone-dock)!important;height:auto!important;min-height:0!important;max-height:none!important;padding:14px!important}
+html.dw-desktop-responsive body.dw-phone-ready .dw-desktop-standalone>:is(.card.modal,.sq-practical-modal,#sq-social-panel,#sq-features-panel,#sq-pay-now-panel,.sq-ng-txn-dialog,.sq-details-card,.sq-action-modal-inner){padding:14px!important;min-height:0!important}
+html.dw-desktop-responsive body.dw-phone-ready :is(.dw-standalone-head,.trackers-header,.dw-page-header,.sq-analytics-header,.sq-friends-toolbar){flex-wrap:wrap!important;gap:8px!important}
+html.dw-desktop-responsive body.dw-phone-ready :is(.settings-tabs,.dw-settings-scroll-rail,.sq-bills-workspace-tabs,.sq-persistent-workspace-tabs){overflow-x:auto!important;max-width:100%!important;min-width:0!important;scrollbar-width:none!important;white-space:nowrap!important}
+html.dw-desktop-responsive body.dw-phone-ready :is(.settings-grid,.settings-form-grid,.dw-personal-customization-grid,.sq-analytics-shell,.sq-friends-layout,.dw-legal-document-cards,.sq-ng-txn-form,.dw-ref-template-overview,.sq-finance-layout){grid-template-columns:minmax(0,1fr)!important;min-width:0!important;max-width:100%!important}
+html.dw-desktop-responsive body.dw-phone-ready :is(.modal-bg,.sq-modal-backdrop,.sq-practical-overlay)>:is(.card.modal,.sq-details-card,.sq-practical-modal,.sq-ng-txn-dialog){width:min(calc(100% - 24px),550px)!important;max-width:calc(100% - 24px)!important;max-height:calc(100dvh - 36px)!important;overflow:auto!important;box-sizing:border-box!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app .r-app-shell{display:block!important;grid-template-columns:minmax(0,1fr)!important;min-width:0!important;max-width:100%!important;width:100%!important;min-height:0!important;height:auto!important;margin:0!important;padding:0!important;border-radius:0!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app .r-content{min-width:0!important;max-width:100%!important;width:100%!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;border-radius:0!important;overflow:visible!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app .r-top{position:static!important;inset:auto!important;display:block!important;width:100%!important;min-height:0!important;height:auto!important;padding:0 var(--dw-phone-gutter) 5px!important;margin:0!important;border-radius:0!important;background:transparent!important;box-sizing:border-box!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app .r-top>:is(.r-top-tools,.r-approved-brand){display:none!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app .r-reel-top-tabs{display:flex!important;max-width:100%!important;gap:6px!important;overflow-x:auto!important;scrollbar-width:none!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app .r-reel-top-tabs>button{flex:1 0 auto!important;min-height:40px!important;white-space:nowrap!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app .r-main.r-page{width:100%!important;max-width:100%!important;min-width:0!important;padding:8px var(--dw-phone-gutter) 20px!important;margin:0!important;box-sizing:border-box!important;gap:12px!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app .r-editorial-banner{gap:9px!important;padding:4px 0 14px!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app .r-editorial-banner :is(.r-overview-greeting,.r-wide-hero){flex-wrap:wrap!important;gap:8px!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app .r-wide-hero h1{font-size:27px!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app .r-wide-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app .r-wide-metrics>.r-wide-metric:first-child{grid-column:1/-1!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app .r-wide-metric{min-width:0!important;padding:12px!important;gap:8px!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app .r-wide-metric .r-value{font-size:clamp(19px,5.5vw,27px)!important;overflow-wrap:anywhere!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app .r-wide-metric-icon svg{width:23px!important;height:23px!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app :is(.r-wide-home-grid,.r-finance-summary-grid,.r-finance-grid,.r-finance-pair,.r-fund-summary-grid,.r-team-dashboard,.r-customization-grid,.r-competition-split,.r-doc-folder-grid,.r-form,.r-settings-grid,.r-grid){grid-template-columns:minmax(0,1fr)!important;gap:10px!important;min-width:0!important;max-width:100%!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app .r-wide-home-grid>.r-card{grid-column:1!important;min-width:0!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app :is(.r-titlebar,.r-task-hero,.r-task-toolbar,.r-roster-hero,.r-roster-tools,.r-finance-toolbar,.r-doc-toolbar,.r-doc-filter-row,.r-fund-toolbar,.r-event-workspace-head){flex-wrap:wrap!important;gap:8px!important;min-width:0!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app .r-titlebar>div:first-child{flex:1 1 100%!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app :is(.r-titlebar,.r-task-hero,.r-roster-hero) h1{font-size:24px!important;line-height:1.2!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app :is(.r-finance-tabs,.r-task-tabs,.r-members-tabs,.r-event-sections,.r-fund-tabs,.r-settings-tabs,.r-shared-segmented-tabs){display:flex!important;min-width:0!important;max-width:100%!important;overflow-x:auto!important;scrollbar-width:none!important;gap:4px!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app :is(.r-finance-tabs,.r-task-tabs,.r-members-tabs,.r-event-sections,.r-fund-tabs,.r-settings-tabs,.r-shared-segmented-tabs)>button{flex:0 0 auto!important;min-height:40px!important;font-size:12px!important;white-space:nowrap!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app .r-task-board[data-view=board]{grid-auto-columns:85%!important;grid-template-columns:none!important;grid-auto-flow:column!important;overflow-x:auto!important;scroll-snap-type:x proximity!important;min-height:0!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app .r-task-board[data-view=board]>.r-task-column{scroll-snap-align:start;min-width:0!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app .r-roster-table-head{display:none!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app .r-roster-line{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto auto!important;gap:6px!important;min-width:0!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app .r-roster-line .r-roster-head{grid-area:1/1!important;min-width:0!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app .r-roster-line .r-roster-row-actions{grid-area:1/2!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app .r-roster-line .r-roster-role-cell{grid-area:2/1!important;max-width:100%!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app .r-roster-line .r-roster-departments{grid-area:3/1!important;min-width:0!important;flex-wrap:wrap!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app .r-roster-line .r-roster-joined{grid-area:3/2!important;font-size:11px!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app :is(.r-table-wrap,.r-fund-table-wrap,.r-doc-files,.r-roster-table,.r-kanban){max-width:100%!important;min-width:0!important;overflow-x:auto!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app .r-kanban{display:grid!important;grid-auto-columns:85%!important;grid-auto-flow:column!important;grid-template-columns:none!important;scroll-snap-type:x proximity!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app .r-kanban-col{min-width:0!important;scroll-snap-align:start}
+html.dw-desktop-responsive body.dw-phone-ready #r-app .r-app-shell.r-native-chat-shell{height:calc(var(--r-chat-viewport,100dvh) - var(--dw-phone-bar) - var(--dw-phone-dock))!important;min-height:0!important;overflow:hidden!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app .r-native-chat-shell>.r-content{height:100%!important;min-height:0!important;overflow:hidden!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app .r-native-chat-shell .r-top{display:none!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app main.r-native-chat-host{padding:0!important;min-height:0!important;height:100%!important}
+html.dw-desktop-responsive body.dw-phone-ready dialog[open]{max-width:calc(100% - 24px)!important;max-height:calc(100dvh - 28px)!important;box-sizing:border-box!important;overflow:auto!important}
+html.dw-desktop-responsive body.dw-phone-ready :is(input,select,textarea){max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+html.dw-desktop-responsive body.dw-phone-ready :is(input:not([type=checkbox]):not([type=radio]),textarea){font-size:16px!important}
+html.dw-desktop-responsive #onboarding-page #onboard-form{grid-template-columns:minmax(0,1fr)!important}
+html.dw-desktop-responsive #onboarding-page :is(.dw-ob-left,.dw-ob-right){padding:18px!important}
+html.dw-desktop-responsive #onboarding-page .dw-ob-header{flex-wrap:wrap!important}
+html.dw-desktop-responsive #dw-phone-create-dialog[open]{position:fixed!important;inset:auto 0 0!important;width:100%!important;max-width:100%!important;margin:0!important;padding:18px 16px calc(16px + env(safe-area-inset-bottom,0px))!important;border:1px solid var(--dw-phone-line)!important;border-radius:16px 16px 0 0!important;background:var(--dw-phone-panel)!important;color:var(--dw-phone-ink)!important}
+#dw-phone-create-dialog::backdrop{background:#0008}
+#dw-phone-create-dialog h2{margin:0 0 10px;font-size:20px;color:inherit}
+#dw-phone-create-dialog button{width:100%;min-height:48px;padding:10px 4px;border:0;border-bottom:1px solid var(--dw-phone-line);background:none;color:inherit;text-align:start;font:inherit;display:flex;align-items:center;gap:12px}
+#dw-phone-create-dialog button svg{width:21px;height:21px}
+#dw-phone-create-dialog button:disabled{opacity:.45}
+#dw-phone-create-dialog button:last-child{border-bottom:0}
+html.dw-desktop-responsive body.dw-chats-open #dw-chats:not([hidden]){inset:calc(var(--dw-phone-bar) + env(safe-area-inset-top,0px)) 0 var(--dw-phone-dock)!important;width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;grid-template: minmax(0,1fr)/minmax(0,1fr)!important;border-radius:0!important;box-sizing:border-box!important}
+html.dw-desktop-responsive body.dw-chats-open #dw-chats :is(#dw-chat-list,#dw-chat-thread){grid-area:1/1!important;min-width:0!important;width:100%!important;height:100%!important}
+html.dw-desktop-responsive body.dw-chats-open #dw-chats #dw-chat-thread[hidden],html.dw-desktop-responsive body.dw-chats-open #dw-chats:has(#dw-chat-thread:not([hidden])) #dw-chat-list,html.dw-desktop-responsive body.dw-chats-open #dw-chats :is(.dw-chat-brand,.dw-chat-empty,#dw-chat-details){display:none!important}
+html.dw-desktop-responsive body.dw-chats-open #dw-chats #dw-chat-back{display:inline-flex!important;min-width:40px!important}
+html.dw-desktop-responsive body.dw-chats-open #dw-chats :is(#tracker-chat-form,#dw-dm-form){padding:8px!important;min-width:0!important}
+html.dw-desktop-responsive body.dw-chats-open #dw-chats :is(#tracker-chat-input,#dw-dm-input){min-width:0!important;font-size:16px!important}
+html.dw-desktop-responsive.dw-robotics-chat-embedded body.dw-chats-open #dw-chats:not([hidden]){inset:0!important}
+}
+}
+
+/* Phone content must never reserve the desktop sidebar's width.
+   Layout-only corrections after visual comparison of real browser captures. */
+@layer dwDesktopResponsive{
+@media(max-width:760px){
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics){
+ --dw-editorial-content-left:0px!important;--ui-rail:0px!important;
+ --dw-shell-left:0px!important;--dw-content-left:0px!important;
+ --personal-gutter:14px!important;
+}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) :is(#trackers-page,#about-page,#settings-page,#analytics-page,#friends-page,#notifications-page,#split-page,#sq-bills-page,#sq-nextgen,#sqev-view,#dw-polls-page,#sq-help-page){
+ left:0!important;right:0!important;inset-inline:0!important;margin-inline:0!important;translate:none!important;transform:none!important;
+ box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;
+}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics):is(.trackers-view,.about-view):not(.sq-bills-open):not(.sq-finance-open)>.wrap{
+ height:0!important;min-height:0!important;max-height:0!important;padding:0!important;margin:0!important;overflow:hidden!important;
+}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics):is(.trackers-view,.about-view):not(.sq-bills-open):not(.sq-finance-open)>:is(#trackers-page,#about-page){
+ position:relative!important;inset:auto!important;margin:0!important;padding:14px var(--dw-phone-gutter) 20px!important;height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;
+}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #trackers-gallery{grid-template-columns:minmax(0,1fr)!important;width:100%!important;max-width:100%!important;min-width:0!important;padding:0!important;margin:0!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #trackers-gallery>.tracker-tile{min-width:0!important;max-width:100%!important;width:100%!important}
+html.dw-desktop-responsive body.dw-phone-ready #dw-ref-home>.dw-ref-intro{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;grid-column:1/-1!important;margin:0!important;min-width:0!important;width:100%!important}
+html.dw-desktop-responsive body.dw-phone-ready #dw-ref-home>.dw-ref-intro .dw-ref-greeting{display:grid!important;grid-template-columns:36px minmax(0,1fr)!important;grid-template-rows:auto auto!important;gap:8px 10px!important;flex:0 0 auto!important;width:100%!important;min-width:0!important;max-width:100%!important;padding:8px 0!important;height:auto!important;min-height:0!important}
+html.dw-desktop-responsive body.dw-phone-ready #dw-ref-home .dw-ref-time-icon{grid-column:1!important;grid-row:1!important;align-self:center!important}
+html.dw-desktop-responsive body.dw-phone-ready #dw-ref-home .dw-ref-greeting-copy{grid-column:2!important;grid-row:1!important;min-width:0!important;width:100%!important;max-width:none!important;padding:0!important;border:0!important}
+html.dw-desktop-responsive body.dw-phone-ready #dw-ref-home .dw-ref-greeting-copy :is(h1,p){word-break:normal!important;overflow-wrap:normal!important;white-space:normal!important;line-height:1.25!important}
+html.dw-desktop-responsive body.dw-phone-ready #dw-ref-home .dw-ref-balance-status{grid-column:2!important;grid-row:2!important;justify-self:start!important;align-self:start!important;width:auto!important;min-width:0!important;max-width:100%!important;margin:0!important}
+html.dw-desktop-responsive body.dw-phone-ready #dw-ref-home .dw-ref-status-flip{max-width:100%!important}
+html.dw-desktop-responsive body.dw-phone-ready #settings-page#settings-page :is(.settings-tab-grid,.dw-as-profile-grid,.settings-columns,.dw-account-layout){display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-flow:row!important;grid-template-rows:auto!important;gap:12px!important;width:100%!important;min-width:0!important;max-width:100%!important}
+html.dw-desktop-responsive body.dw-phone-ready #settings-page .settings-tab-grid>div{grid-column:1!important;grid-row:auto!important;min-width:0!important;max-width:100%!important;width:100%!important}
+html.dw-desktop-responsive body.dw-phone-ready #settings-page .settings-panel{padding:16px!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+html.dw-desktop-responsive body.dw-phone-ready #settings-page :is(.settings-field,.dw-as-field,.dw-as-profile-fields,.dw-as-field-grid){min-width:0!important;max-width:100%!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app :is(.r-fund-metrics,.r-dues-metrics){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;width:100%!important;min-width:0!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app :is(.r-fund-metrics,.r-dues-metrics)>.r-card{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:6px!important;min-width:0!important;max-width:100%!important;min-height:110px!important;height:auto!important;padding:12px!important;box-sizing:border-box!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app :is(.r-fund-metrics,.r-dues-metrics) .r-finance-metric-copy{display:block!important;flex:1 1 auto!important;width:100%!important;min-width:0!important;max-width:100%!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app :is(.r-fund-metrics,.r-dues-metrics) :is(small,.r-value){display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;white-space:normal!important;overflow-wrap:break-word!important;word-break:normal!important;line-height:1.3!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app :is(.r-fund-metrics,.r-dues-metrics) .r-value{font-size:clamp(17px,4.8vw,22px)!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app :is(.r-fund-metrics,.r-dues-metrics) svg{width:22px!important;height:22px!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app .r-manage-team-list{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;width:100%!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app .r-team-record{display:grid!important;grid-template-columns:50px minmax(0,1fr) 36px!important;grid-template-rows:auto auto!important;align-items:center!important;gap:8px 12px!important;padding:12px!important;height:auto!important;min-height:92px!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app .r-team-record>.r-team-art{grid-area:1/1/3/2!important;width:50px!important;height:50px!important;min-width:0!important;max-width:50px!important;margin:0!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app .r-team-record>.r-card{grid-area:1/2!important;width:100%!important;min-width:0!important;max-width:100%!important;padding:0!important;margin:0!important;height:auto!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app .r-team-record>.r-team-trailing{grid-area:2/2!important;justify-self:start!important;min-width:0!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app .r-team-record>.r-team-menu{grid-area:1/3/3/4!important;align-self:center!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app .r-team-record :is(h2,.r-eyebrow,small){white-space:normal!important;overflow-wrap:break-word!important;word-break:normal!important;min-width:0!important;max-width:100%!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app .r-team-record h2{font-size:17px!important;line-height:1.25!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app :is(.r-report-grid,.r-report-charts,.r-dues-funding){grid-template-columns:minmax(0,1fr)!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app .r-app-shell:not(.r-native-chat-shell){min-height:calc(100dvh - var(--dw-phone-bar) - var(--dw-phone-dock))!important}
+}
+}

@@ -116,6 +116,8 @@ jobs:
           p.write_text(h.rstrip()+'\n')
           r.write_text(rh.rstrip()+'\n')
           PY
+          python3 scripts/build-desktop-responsive.py .pages-output "$RELEASE_SHA"
+          node --check .pages-output/doweo-responsive-desktop.$RELEASE_SHA.js
           node --check .pages-output/doweo-approved-mobile-home.js
           node --check .pages-output/doweo-interactions.js
           node --check .pages-output/doweo-reference-home.js
@@ -168,15 +170,15 @@ jobs:
             test "$latest" = "$RELEASE_SHA"
           fi
       - name: Install mobile browser verifier
-        if: github.ref_name == 'main' && steps.release.outputs.skip != 'true'
+        if: steps.release.outputs.skip != 'true'
         run: |
           npm install --no-save --package-lock=false playwright@1.65.0
           npx playwright install --with-deps chromium
-      - name: Verify desktop workspace on desktop and phone browsers
-        if: github.ref_name == 'main' && steps.release.outputs.skip != 'true'
+      - name: Verify desktop and responsive phone workspaces before publication
+        if: steps.release.outputs.skip != 'true'
         env:
           DOWEO_BUILD_ROOT: .pages-output
-        run: node --test test/desktop-fallback-robotics-browser.test.mjs test/desktop-fallback-personal-browser.test.mjs
+        run: node --test test/responsive-desktop-robotics-browser.test.mjs test/responsive-desktop-personal-browser.test.mjs
       - name: Promote tested nightly release to main
         if: github.event_name == 'schedule' && steps.release.outputs.skip != 'true'
         run: |
@@ -265,7 +267,7 @@ jobs:
             curl -fsSL --max-time 20 "$url/release.json?v=$RELEASE_SHA" -o /tmp/release-body
             cmp -s /tmp/release-body .pages-output/release.json || { echo "::error::Release manifest mismatch at $url"; failures=1; }
             node scripts/verify-release-html.mjs /tmp/prod.html .pages-output/index.html || { echo "::error::Published HTML differs from tested release at $url"; failures=1; }
-            for asset in doweo-mobile-components.$RELEASE_SHA.css doweo-approved-mobile-home.$RELEASE_SHA.js doweo-mobile-system.$RELEASE_SHA.css doweo-mobile-accent-trial.$RELEASE_SHA.css doweo-mobile-personal.$RELEASE_SHA.css doweo-mobile-more-pages.$RELEASE_SHA.css doweo-mobile-more-pages.$RELEASE_SHA.js doweo-i18n.js doweo-personal-design.css doweo-editorial-cleanup.css doweo-interactions.js doweo-reference-home.js doweo-localize-ui.js doweo-unified-shell.js doweo-workspace-lab.js styles.css robotics/app.$RELEASE_SHA.js robotics/app.css robotics/dark-theme.css; do
+            for asset in doweo-responsive-desktop.$RELEASE_SHA.css doweo-responsive-desktop.$RELEASE_SHA.js doweo-mobile-components.$RELEASE_SHA.css doweo-approved-mobile-home.$RELEASE_SHA.js doweo-mobile-system.$RELEASE_SHA.css doweo-mobile-accent-trial.$RELEASE_SHA.css doweo-mobile-personal.$RELEASE_SHA.css doweo-mobile-more-pages.$RELEASE_SHA.css doweo-mobile-more-pages.$RELEASE_SHA.js doweo-i18n.js doweo-personal-design.css doweo-editorial-cleanup.css doweo-interactions.js doweo-reference-home.js doweo-localize-ui.js doweo-unified-shell.js doweo-workspace-lab.js styles.css robotics/app.$RELEASE_SHA.js robotics/app.css robotics/dark-theme.css; do
               matched=0
               for asset_attempt in 1 2 3 4 5; do
                 if curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "$url/$asset?v=$RELEASE_SHA&check=$asset_attempt" -o /tmp/prod.asset && cmp -s /tmp/prod.asset ".pages-output/$asset"; then matched=1; break; fi
@@ -300,9 +302,9 @@ jobs:
         run: |
           npm install --no-save --package-lock=false playwright@1.65.0
           npx playwright install chromium
-          node --test test/desktop-fallback-robotics-browser.test.mjs test/desktop-fallback-personal-browser.test.mjs
-      - name: Upload live mobile screenshots
-        if: always() && github.ref_name == 'main'
+          node --test test/responsive-desktop-robotics-browser.test.mjs test/responsive-desktop-personal-browser.test.mjs
+      - name: Upload mobile screenshots
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: production-mobile-screenshots

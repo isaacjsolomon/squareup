@@ -1,0 +1,72 @@
+"""Create a phone layout from the actual desktop components in a packaged release.
+
+The checked-in desktop source stays untouched. Width-only presentation queries
+use the compact desktop rule set on phones; actual screen/keyboard APIs are not
+overridden. A separate responsive stylesheet handles the real phone dimensions.
+"""
+from pathlib import Path
+import re, sys, shutil
+
+root = Path(sys.argv[1])
+release = sys.argv[2]
+source = Path(__file__).resolve().parent.parent
+cutoff = 760
+reference = 1080
+width = re.compile(r'\((min|max)-width\s*:\s*(\d+)px\)', re.I)
+media = re.compile(r'@media\s*([^{};\n]{1,200})\{')
+calls = re.compile(r'(?<![\w.])(?:window\.)?matchMedia\s*\(\s*([\'"])(\((?:min|max)-width\s*:\s*\d+px\))\1\s*\)')
+
+def layout_query(query):
+    branches = []
+    for item in query.split(','):
+        item = item.strip()
+        matches = list(width.finditer(item))
+        if not matches or re.search(r'\b(?:not|or)\b', item, re.I):
+            branches.append(item)
+            continue
+        # Preserve the existing behavior at every desktop width.
+        branches.append(item + ' and (min-width:761px)')
+        if all(reference >= int(m[2]) if m[1].lower() == 'min' else reference <= int(m[2]) for m in matches):
+            residual = ' and '.join(part.strip() for part in re.split(r'\s+and\s+', item, flags=re.I) if not width.fullmatch(part.strip()))
+            branches.append((residual + ' and ' if residual else '') + '(max-width:760px)')
+    return ', '.join(branches)
+
+def css(text):
+    return media.sub(lambda m: '@media ' + layout_query(m[1]) + '{' if width.search(m[1]) else m[0], text)
+
+def javascript(text):
+    result = []
+    for line in text.splitlines(keepends=True):
+        # Physical device affordances, including the chat keyboard and Apple Cash.
+        if any(marker in line for marker in ('var mobileAppleCash', 'var onMobileIOS', "const mobile=matchMedia('(max-width:760px)').matches;", 'dw-mobile-chat-attach', 'roboticsChatEmbedded||matchMedia')):
+            result.append(line)
+        else:
+            result.append(calls.sub(lambda m: 'window.dwDesktopLayoutMedia(' + m[1] + m[2] + m[1] + ')', line))
+    return ''.join(result)
+
+helper = """<script id="dw-desktop-responsive-layout">(()=>{const native=window.matchMedia.bind(window);window.dwDesktopLayoutMedia=query=>{const m=/^\\((min|max)-width\\s*:\\s*(\\d+)px\\)$/.exec(query);if(!m)return native(query);const yes=m[1]==='min'?1080>=Number(m[2]):1080<=Number(m[2]);return native(query+' and (min-width:761px)'+(yes?', (max-width:760px)':''))};document.documentElement.classList.add('dw-desktop-responsive')})();</script>"""
+names = {}
+for name in ('doweo-responsive-desktop.css', 'doweo-responsive-desktop.js'):
+    original = source / name
+    fingerprint = original.stem + '.' + release + original.suffix
+    shutil.copyfile(original, root / fingerprint)
+    names[name] = fingerprint
+    with (root / '_headers').open('a') as headers:
+        headers.write('\n/' + fingerprint + '\n  Cache-Control: no-store, no-transform\n')
+for path in [*root.glob('*.css'), *root.glob('robotics/*.css')]:
+    if path.name in names.values() or path.name == 'auth-20261210.css':
+        continue
+    path.write_text(css(path.read_text()))
+for path in [*root.glob('*.js'), *root.glob('robotics/*.js')]:
+    if path.name in names.values() or path.name == 'sw.js':
+        continue
+    path.write_text(javascript(css(path.read_text())))
+viewport = '<meta name="viewport" content="width=1440, viewport-fit=cover">'
+for path in (root / 'index.html', root / 'robotics/index.html'):
+    text = javascript(css(path.read_text()))
+    assert text.count(viewport) == 1, path
+    text = text.replace(viewport, '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<link rel="stylesheet" href="/' + names['doweo-responsive-desktop.css'] + '">\n' + helper, 1)
+    assert text.count('</body>') >= 1, path
+    text = text.replace('</body>', '<script defer src="/' + names['doweo-responsive-desktop.js'] + '"></script></body>', 1)
+    path.write_text(text)
+print('Prepared desktop-derived phone layout:', release)
