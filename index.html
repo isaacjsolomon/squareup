@@ -3990,7 +3990,7 @@ html body #dw-household-create-dialog .dw-household-nav .dw-trip-create-feedback
   <section id="split-page" aria-label="Split a Bill">
     <button type="button" id="split-back" class="split-back">← Back to Dashboard</button>
     <div class="split-header dw-page-header"><h2>Split a Bill</h2><label>Bill currency <select id="split-currency" class="sq-currency-select"></select></label></div>
-    <div class="split-layout">
+    <p id="dw-calc-split-review" role="status" hidden></p><div class="split-layout">
       <div class="split-panel">
         <div class="receipt-scan-box"><strong>Scan a receipt with AI-assisted text recognition</strong><p class="feature-muted">On mobile, take a photo of your receipt to recognize items and prices. Review everything before splitting. Recognition runs in your browser.</p><label for="split-receipt-file">Take or upload receipt photo (mobile)</label><input type="file" id="split-receipt-file" accept="image/*" capture="environment" aria-label="Choose receipt photo"><div id="split-receipt-status" class="feature-muted" role="status"></div><div id="split-receipt-items"></div><button type="button" id="split-use-itemized" hidden>Assign receipt items to friends →</button></div>
         <label class="split-field">Expense description<input id="split-description" maxlength="160" placeholder="Dinner at a restaurant" autocomplete="off"></label>
@@ -4388,9 +4388,9 @@ html body #dw-household-create-dialog .dw-household-nav .dw-trip-create-feedback
 <div class="modal-bg dw-standard-dialog-overlay" id="new-modal">
   <div class="card modal" role="dialog" aria-modal="true" aria-labelledby="new-title">
     <button type="button" class="doweo-close-control close" data-close aria-label="Close">×</button>
-    <h2 id="new-title">New tracker</h2>
+    <h2 id="new-title">New tracker</h2><p id="dw-new-template-intro">Choose a template, then set a currency and name for your tracker.</p>
     <form id="new-form"><div class="sq-template-tabs"><button type="button" id="sq-template-tab" aria-selected="true">Start from a template</button> <button type="button" id="sq-blank-tab" aria-selected="false">Blank tracker</button></div><div id="sq-template-grid" class="sq-template-grid"></div><div id="sq-template-detail" class="sq-template-tags"></div>
-      <label class="feature-field">Main currency <select id="new-currency" class="sq-currency-select"></select></label><input id="new-name" placeholder="Name (e.g. Roommates, Ski trip)" maxlength="80" required autocomplete="off">
+      <label class="feature-field">Main currency <select id="new-currency" class="sq-currency-select"></select></label><label class="feature-field" for="new-name">Name<input id="new-name" placeholder="e.g. Roommates, Ski trip" maxlength="80" required autocomplete="off"></label>
       <label class="check" id="new-import-row" hidden><input type="checkbox" id="new-import" checked> <span id="new-import-label"></span></label>
       
       <div class="msg" id="new-msg"></div>
@@ -4848,6 +4848,7 @@ function splitLabel(person) {
   return mine ? "You ("+person+")" : person;
 }
 function openSplitPage() {
+  document.getElementById("dw-calc-split-review").hidden=true;
   splitState.people = splitMembers();
   splitState.selected = {};
   splitState.custom = {}; splitState.percent = {}; splitState.shares = {};
@@ -11206,7 +11207,7 @@ document.addEventListener('click',function(event){var trigger=event.target.close
 
 
 
-<div id="sq-quick-calculator" class="sq-practical-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="sq-calculator-title"><section class="sq-practical-modal"><h2 id="sq-calculator-title">Quick split calculator</h2><p>Calculate a share without saving an expense.</p><label>Bill total <input id="sq-calc-total" type="number" min="0" step="0.01" inputmode="decimal" value="0"></label><label>Tip percentage <input id="sq-calc-tip" type="number" min="0" max="100" step="0.5" inputmode="decimal" value="0"></label><label>Number of people <input id="sq-calc-people" type="number" min="1" max="1000" step="1" inputmode="numeric" value="2"></label><div id="sq-calc-result" class="sq-practical-result" aria-live="polite">$0.00 per person</div><p id="sq-calc-explanation"></p><button type="button" id="sq-calc-close" class="doweo-close-control sq-practical-btn">Close</button></section></div>
+<div id="sq-quick-calculator" class="sq-practical-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="sq-calculator-title"><section class="sq-practical-modal dw-calc-sheet"><div class="dw-calc-grab" aria-hidden="true"></div><header class="dw-calc-head"><span class="dw-calc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2h14v20H5zM8 6h8M8 11h1m3 0h1m3 0h1M8 15h1m3 0h1m3 0h1M8 19h1m3 0h5"/></svg></span><div><h2 id="sq-calculator-title">Quick split calculator</h2><p>Calculate a share, then save if needed.</p></div><button type="button" id="dw-calc-x" aria-label="Close calculator">×</button></header><div class="dw-calc-fields"><label><span class="dw-calc-label"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3l2 2 3-2 2 2 3-2 2 2 2-2v18l-2-2-3 2-2-2-3 2-2-2-2 2zM8 9h8M8 13h8"/></svg></i>Bill total</span><input id="sq-calc-total" type="number" min="0" max="1000000" step="0.01" inputmode="decimal" value="0"></label><label><span class="dw-calc-label"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19L19 5M9 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0M19 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0"/></svg></i>Tip percentage</span><input id="sq-calc-tip" type="number" min="0" max="100" step="0.5" inputmode="decimal" value="0"></label><label><span class="dw-calc-label"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M22 21v-2a4 4 0 0 0-3-4M17 3a4 4 0 0 1 0 8"/></svg></i>Number of people</span><input id="sq-calc-people" type="number" min="1" max="1000" step="1" inputmode="numeric" value="2"></label></div><div id="sq-calc-result" class="sq-practical-result" aria-live="polite"><strong>$0.00</strong><span>per person</span></div><p id="sq-calc-explanation"></p><p id="dw-calc-handoff-note" role="status" hidden></p><button type="button" id="dw-calc-add" class="primary" disabled>Add to tracker as expense</button><button type="button" id="sq-calc-close" class="doweo-close-control sq-practical-btn">Close</button></section></div>
 <script id="sq-four-practical-features-js">
 (function(){
 'use strict';
@@ -11227,7 +11228,11 @@ function placeCalculator(){
 calcButton.id='sq-quick-calc-launch';
 placeCalculator();
 window.addEventListener('resize',placeCalculator,{passive:true});
-function calculate(){const amount=Number(total.value),rate=Number(tip.value),count=Number(people.value),out=document.getElementById('sq-calc-result'),note=document.getElementById('sq-calc-explanation');if(!Number.isFinite(amount)||amount<0||!Number.isFinite(rate)||rate<0||rate>100||!Number.isInteger(count)||count<1||count>1000){out.textContent='Enter valid amounts and people';note.textContent='';return}const cents=Math.round(amount*100),tipCents=Math.round(cents*rate/100),grand=cents+tipCents,base=Math.floor(grand/count),extra=grand%count;const usd=c=>(c/100).toLocaleString(undefined,{style:'currency',currency:'USD'});out.textContent=usd(base)+(extra?'–'+usd(base+1):'')+' per person';note.textContent='Total including tip: '+usd(grand)+(extra?' · '+extra+' person(s) pay one cent more so the total matches exactly.':'');}
+function calculation(){const amount=Number(total.value),rate=Number(tip.value),count=Number(people.value);if(!total.value.trim()||!tip.value.trim()||!people.value.trim()||!Number.isFinite(amount)||amount<0||amount>1000000||!Number.isFinite(rate)||rate<0||rate>100||!Number.isInteger(count)||count<1||count>1000)return null;const cents=Math.round(amount*100),grand=cents+Math.round(cents*rate/100);return {grand,count,base:Math.floor(grand/count),extra:grand%count};}
+const addCalc=document.getElementById('dw-calc-add'),handoffNote=document.getElementById('dw-calc-handoff-note');
+const usd=c=>(c/100).toLocaleString(undefined,{style:'currency',currency:'USD'});
+function calculate(){const result=calculation(),out=document.getElementById('sq-calc-result'),note=document.getElementById('sq-calc-explanation');handoffNote.hidden=true;addCalc.disabled=!result||result.grand<=0;if(!result){out.textContent='Enter valid amounts and people';note.textContent='';return}const value=document.createElement('strong'),caption=document.createElement('span');value.textContent=usd(result.base)+(result.extra?'–'+usd(result.base+1):'');caption.textContent='per person';out.replaceChildren(value,document.createTextNode(' '),caption);const label=document.createElement('span'),money=document.createElement('strong');label.textContent='Total including tip';money.textContent=usd(result.grand);note.replaceChildren(label,money);if(result.extra){const detail=document.createElement('small');detail.textContent=result.extra+' person(s) pay one cent more so the total matches exactly.';note.append(detail);}}
+addCalc.addEventListener('click',()=>{const result=calculation();if(!result||result.grand<=0)return;if(typeof current==='undefined'||!current?.id||!splitMembers().length){handoffNote.textContent='Open a shared tracker with members first.';handoffNote.hidden=false;return;}if(result.grand>100000000){handoffNote.textContent='The total exceeds the tracker bill limit.';handoffNote.hidden=false;return;}modal.hidden=true;openSplitPage();const currency=document.getElementById('split-currency');if(Array.from(currency.options).some(o=>o.value==='USD'))currency.value='USD';const amount=document.getElementById('split-total');amount.value=(result.grand/100).toFixed(2);document.getElementById('split-description').value='Shared bill';if(splitState.people.length!==result.count){for(const name of splitState.people)splitState.selected[name]=false;renderSplitPage();}else renderSplitSummary();const msg=document.getElementById('dw-calc-split-review');msg.hidden=false;msg.textContent='From quick calculator: '+usd(result.grand)+' including tip, for '+result.count+' people. Review payer, participants and description before saving.';});document.getElementById('dw-calc-x').onclick=()=>modal.hidden=true;
 calcButton.addEventListener('click',()=>{modal.hidden=false;calculate();if(!matchMedia('(max-width:760px)').matches)total.focus()});document.getElementById('sq-calc-close').addEventListener('click',()=>modal.hidden=true);modal.addEventListener('click',e=>{if(e.target===modal)modal.hidden=true});[total,tip,people].forEach(el=>el.addEventListener('input',calculate));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)modal.hidden=true});
 // These actions use the existing expense-details event, so they operate on the actual selected entry.
 const social=document.getElementById('sq-details-social');if(!social)return;
@@ -15587,7 +15592,7 @@ const h=Math.ceil(sidebar.getBoundingClientRect().height);if(h>0)workspace.style
  function force(el,props){if(!el)return;for(const [k,v] of Object.entries(props)){if(!tracked.has(el))tracked.set(el,new Map());const prior=tracked.get(el);if(!prior.has(k))prior.set(k,[el.style.getPropertyValue(k),el.style.getPropertyPriority(k)]);el.style.setProperty(k,v,'important');}}
  function restore(){for(const [el,props] of tracked){for(const [k,[v,p]] of props){if(v)el.style.setProperty(k,v,p);else el.style.removeProperty(k);}}tracked.clear();}
  function syncLayout(){
-  const active=mobile.matches&&document.body.classList.contains('split-view')&&!document.body.classList.contains('dw-robotics');
+  const active=mobile.matches&&document.body.classList.contains('split-view')&&!document.body.classList.contains('dw-robotics');if(active&&document.documentElement.classList.contains('dw-desktop-responsive')){restore();page.dataset.splitContinuous='true';if(scroll.isConnected){anchor.after(title);page.insertBefore(back,scroll);page.insertBefore(header,scroll);page.insertBefore(bar,scroll);page.insertBefore(layout,scroll);page.insertBefore(error,scroll);scroll.remove();}if(save.parentNode!==marker.parentNode)marker.after(save);return;}delete page.dataset.splitContinuous;
   if(!active){restore();if(scroll.isConnected){anchor.after(title);page.insertBefore(back,scroll);page.insertBefore(header,scroll);page.insertBefore(bar,scroll);page.insertBefore(layout,scroll);page.insertBefore(error,scroll);scroll.remove();}return;}
   if(!scroll.isConnected){page.insertBefore(scroll,footer);heading.append(back,title);scroll.append(heading,header,bar,layout,error);}
   const dock=document.querySelector('#dw-phone-dock')||document.querySelector('.sq-mobile-nav');const dockHeight=document.body.classList.contains('dw-phone-keyboard')?0:(dock?.getBoundingClientRect().height||70);
@@ -19153,20 +19158,20 @@ function sync(){
  paint(modal,{position:'fixed',inset:'auto',top:(window.visualViewport?.offsetTop||0)+'px',left:'0',width:'100%','height':vh+'px','max-height':vh+'px',padding:pad+'px 12px 16px','box-sizing':'border-box',display:'flex','align-items':'center','justify-content':'center',overflow:'hidden',background:'rgba(10,27,46,.57)','backdrop-filter':'none','-webkit-backdrop-filter':'none'});
  paint(panel,{...glass,position:'relative',inset:'auto',transform:'none',width:'100%','max-width':'460px','min-height':'0',height:'auto','max-height':'100%',margin:'0',padding:'19px 16px 18px','overflow-y':'auto','overflow-x':'hidden','overscroll-behavior':'contain','scroll-padding-bottom':'18px'});
  paint(panel.querySelector('.close'),closeStyle);
- const title=document.getElementById('new-title');paint(title,{'font-size':'25px','line-height':'1.25','font-weight':'750',margin:'0 48px 20px 0',padding:'0','min-height':'36px'});text(title,white);
+ const title=document.getElementById('new-title');paint(title,{'font-size':'25px','line-height':'1.25','font-weight':'750',margin:'0 48px 8px 0',padding:'0','min-height':'36px'});text(title,white);
  paint(form,{display:'flex','flex-direction':'column',gap:'12px',height:'auto','max-height':'none',overflow:'visible',margin:'0',padding:'0',background:'transparent'});
  if(!grid.hidden)paint(grid,{display:'grid','grid-template-columns':'minmax(0,1fr)',gap:'8px',margin:'0',padding:'0',height:'auto','max-height':'none',overflow:'visible'});
  else paint(grid,{display:'none'});
  for(const b of grid.querySelectorAll('.sq-template-card')){
   const active=b.getAttribute('aria-pressed')==='true';
   paint(b,{...surface,background:active?'color-mix(in srgb,'+mint+' 15%,'+navy+')':navy,border:'1px solid '+(active?mint:'var(--dw-phone-line,var(--mc-line,#355E72))'),display:'flex','align-items':'center','text-align':'left',gap:'11px',width:'100%','min-height':'58px',height:'auto',padding:'10px 12px',margin:'0'});
-  const icon=b.querySelector('.sq-template-icon');paint(icon,{'font-size':'24px',width:'32px',flex:'0 0 32px',background:'transparent'});
+  const icon=b.querySelector('.sq-template-icon');paint(icon,{'font-size':'23px',width:'42px',height:'42px',flex:'0 0 42px',display:'grid','place-items':'center','border-radius':'10px',background:'color-mix(in srgb,'+mint+' 15%,'+navy+')'});
   const label=b.querySelector('strong'),desc=b.querySelector('small');
   paint(label,{'font-size':'15px','line-height':'1.25','font-weight':'700'});text(label,white);
   paint(desc,{'font-size':'12px','line-height':'1.35',margin:'3px 0 0','white-space':'normal'});text(desc,muted);
  }
- const tags=document.getElementById('sq-template-detail');if(tags){paint(tags,{display:tags.hidden||!tags.children.length?'none':'flex',margin:'0',gap:'5px','flex-wrap':'wrap'});for(const t of tags.children){paint(t,{background:'#204158','border-radius':'999px','font-size':'11px',padding:'4px 8px'});text(t,mint)}}
- const currency=document.getElementById('new-currency'),name=document.getElementById('new-name');
+ const intro=document.getElementById('dw-new-template-intro');if(intro){paint(intro,{'font-size':'13px','line-height':'1.4',margin:'0 0 12px'});text(intro,muted);intro.hidden=modal.dataset.startMode==='blank';}const tags=document.getElementById('sq-template-detail');if(tags){paint(tags,{display:tags.hidden||!tags.children.length?'none':'flex',margin:'0',gap:'5px','flex-wrap':'wrap'});for(const t of tags.children){paint(t,{background:'#204158','border-radius':'999px','font-size':'11px',padding:'4px 8px'});text(t,mint)}}
+ const currency=document.getElementById('new-currency'),name=document.getElementById('new-name');paint(name?.closest('label'),{display:'flex','flex-direction':'column',gap:'7px',margin:'0','font-size':'14px','font-weight':'650'});text(name?.closest('label'),white);
  paint(currency?.closest('label'),{display:'flex','flex-direction':'column',gap:'7px',margin:'0','font-size':'14px','font-weight':'650'});text(currency?.closest('label'),white);
  for(const field of [currency,name]){paint(field,{...surface,width:'100%','min-width':'0','min-height':'46px',height:'auto','box-sizing':'border-box',padding:'11px 12px',margin:'0','font-size':'16px','color-scheme':'inherit','caret-color':mint});text(field,white)}
  const imported=document.getElementById('new-import-row');if(imported&&!imported.hidden)text(imported,white);
@@ -19191,7 +19196,7 @@ const roots=[
  '.sq-bill-create-card','.sq-bill-edit-overlay .sq-premium-dialog','#sq-pay-now-panel',
  '#settle-modal > .card.modal','#share-modal > .card.modal','#sq-ng-txn-overlay > .sq-ng-txn-dialog',
  '#sqev-create-box','#sq-ng-workspace-create-form:not(.dw-trip-create)','#sq-ng-workspace-link-form','#dw-trip-create','#dw-trip-add-item',
- '#dw-poll-editor','#dw-expense-editor','#sq-quick-calculator .sq-practical-modal',
+ '#dw-poll-editor','#dw-expense-editor',
  '#sq-next-bill-form','#sq-next-trip-form','#sq-wish-form','#sq-budget-form'
 ].join(',');
 const saved=new Map(),marked=new Set();
@@ -19207,7 +19212,7 @@ function color(el,value){paint(el,{color:value,'-webkit-text-fill-color':value,'
 function surface(el,background=navy){paint(el,{background,'border-color':line,'box-shadow':'none'});color(el,white)}
 function all(root,selector,fn){root.querySelectorAll(selector).forEach(fn)}
 function active(el){return el.matches('[aria-pressed="true"],[aria-selected="true"],.active,.selected,.is-active,.is-selected,[data-selected="true"]')}
-const textSelector='h1,h2,h3,h4,label,legend,strong,b,p,small,.sq-bill-section-label,.sq-bill-people-title,.sq-receipt-section-title,.sq-pay-method-label,.split-summary-line,.split-message,.sq-balanced-icon';
+const textSelector='h1,h2,h3,h4,label,legend,strong,b,p,small,#split-count,.split-summary-line>span,.split-name,.sq-bill-section-label,.sq-bill-people-title,.sq-receipt-section-title,.sq-pay-method-label,.split-summary-line,.split-message,.sq-balanced-icon';
 const nested='.split-panel,.receipt-scan-box,.sq-receipt-section,.sq-receipt-preview,.sq-receipt-tip-settings,.sq-receipt-fix,.sq-bill-assign,.sq-icon-picker,.sq-bill-people-group,.preview,#sq-pay-now-summary,#sq-pay-now-remaining,.sq-ng-txn-tabs,.sq-ng-txn-form fieldset,fieldset,.sq-balanced-actions > button,.dw-trip-row,.sqev-grid';
 const primary='button.primary,button.sq-ng-primary,button.sqev-primary,button.dw-trip-primary,button.sq-pay-primary,button.split-save,#dw-split-step-next,#receipt-save,#sq-pay-now-continue,#sq-bills-create > button[type="submit"],#sq-ng-workspace-create-form button[type="submit"],#sq-ng-workspace-link-form button[type="submit"],#dw-poll-editor button[type="submit"]:not([value="cancel"]),#dw-expense-editor button[type="submit"]:not([value="cancel"]),#sq-next-bill-form button[type="submit"],#sq-next-trip-form button[type="submit"],#sq-wish-form button[type="submit"]';
 const fields='input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="color"]):not([type="range"]):not([type="button"]):not([type="submit"]),select,textarea';
