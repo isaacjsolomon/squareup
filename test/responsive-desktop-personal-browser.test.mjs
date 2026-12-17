@@ -71,6 +71,10 @@ test('Personal uses desktop data and components at real phone widths',{timeout:2
     console.log('Phone finance layout',theme,viewport.width,JSON.stringify(layout));assert.ok(layout.alignment&&Math.abs(layout.net-layout.width)<2&&Math.abs(layout.income-layout.spend)<2&&layout.income>layout.width*.44&&layout.details&&layout.amounts.every(n=>n.fits&&n.oneLine),'full-width balance and equal, single-line income/spending cards without subtitles');
     assert.ok(await page.locator('#dw-phone-header').evaluate(el=>parseFloat(getComputedStyle(el).borderRadius)>=10),'rounded mobile header');
     assert.ok(await page.locator('#dw-phone-dock').evaluate(el=>parseFloat(getComputedStyle(el).borderRadius)>=10),'rounded mobile dock');
+    assert.equal(await page.locator('.dw-lab-personal-customize').isVisible(),false,'no mobile customize button');
+    const trackers=page.locator('#dw-ref-trackers');await trackers.locator('.dw-ref-tracker-tile[data-tracker-id]').first().waitFor({state:'visible'});
+    assert.ok(await trackers.evaluate(el=>{const rail=el.querySelector('.dw-ref-trackers-rail'),stats=document.querySelector('.dw-ref-stats'),activity=document.querySelector('.dw-ref-activity');const r=el.getBoundingClientRect(),s=stats.getBoundingClientRect(),a=activity.getBoundingClientRect();return Math.abs(s.left-r.left)<2&&Math.abs(s.right-r.right)<2&&r.top>=s.bottom-1&&r.bottom<=a.top+1&&rail.scrollWidth>rail.clientWidth+10&&getComputedStyle(rail).flexDirection==='row'}),'full-width tracker carousel above recent activity');
+    assert.ok(await page.locator('#dw-ref-home .dw-ref-status-flip').evaluate(el=>{const r=el.getBoundingClientRect(),copy=document.querySelector('.dw-ref-greeting-copy').getBoundingClientRect();return Math.abs(r.left-copy.left)<3&&r.top>=copy.bottom-2&&r.height<=40}),'status pill aligned beneath greeting');
     mkdirSync('mobile-preview-screenshots',{recursive:true});
     await page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-'+viewport.width+'-overview.png'});
     await page.locator('#dw-phone-header [aria-label="Open menu"]').click();

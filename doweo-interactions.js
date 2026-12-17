@@ -834,7 +834,7 @@ later();
  style.textContent='@layer dwPhoneGeometry, dwDesktopResponsive;\n'+style.textContent;document.head.prepend(style);
  // Keep the scoped Overview grid ahead of legacy injected important layers.
  const overviewLayout=document.getElementById('dw-overview-activity-first-20261215');
- if(overviewLayout)document.head.prepend(overviewLayout);
+ if(overviewLayout){/* Register phone layers before the live-only desktop layer. */overviewLayout.textContent='@layer dwPhoneGeometry, dwDesktopResponsive;\n'+overviewLayout.textContent;document.head.prepend(overviewLayout)}
 })();
 
 

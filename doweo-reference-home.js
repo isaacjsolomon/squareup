@@ -59,6 +59,7 @@
  flipButton.addEventListener('click',()=>{flipManuallyPaused=true;flipButton.title='Click to flip status';flipStatus()});
  const statusFlipTimer=setInterval(()=>{
   if(!flipButton.isConnected){clearInterval(statusFlipTimer);return}
+  if(window.innerWidth<=760){if(!flipManuallyPaused&&flipButton.dataset.face!=='status')flipButton.dataset.face='status';return;}
   if(flipManuallyPaused||reduceFlipMotion.matches||document.hidden||flipButton.matches(':hover,:focus-within')||!desktop.matches||!dashboard.classList.contains('sq-tab-overview')||!flipButton.getClientRects().length)return;
   if(document.body.matches('.sq-bills-open,.sq-finance-open,.analytics-view,.settings-view,.trackers-view,.friends-view,.notifications-view,.dw-chats-open,.sqev-page-open,.dw-polls-open'))return;
   flipStatus();

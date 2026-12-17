@@ -69,6 +69,8 @@ test('Robotics desktop components adapt to real phone widths',{timeout:240000},a
     assert.equal(await page.evaluate(()=>innerWidth),viewport.width,'real phone viewport');
     assert.equal(await page.locator('.r-mobile-nav').isVisible(),false);
     assert.equal(await page.locator('.r-approved-phone-balance').isVisible(),false,'use the current desktop overview');
+    assert.ok(await page.locator('.r-wide-metrics').evaluate(el=>{const r=el.getBoundingClientRect(),a=el.querySelector('.r-wide-remaining').getBoundingClientRect(),b=el.querySelector('.r-wide-budget').getBoundingClientRect(),c=el.querySelector('.r-wide-spent').getBoundingClientRect();return Math.abs(a.width-r.width)<2&&Math.abs(b.width-c.width)<2&&Math.abs(b.left-r.left)<2&&Math.abs(c.right-r.right)<2&&Math.abs(b.top-c.top)<2}),'robotics overview metrics span the full width');
+    assert.ok(await page.locator('.r-approved-shortcuts').evaluate(el=>el.scrollWidth>el.clientWidth&&getComputedStyle(el).flexDirection==='row'),'robotics shortcut carousel');
     assert.ok(await page.locator('main[data-page=overview]').evaluate(el=>{const b=el.getBoundingClientRect();return b.left>=0&&b.right<=innerWidth+1}));
     mkdirSync('mobile-preview-screenshots',{recursive:true});
     await page.screenshot({path:'mobile-preview-screenshots/robotics-'+theme+'-'+viewport.width+'-overview.png'});
