@@ -159,7 +159,7 @@ html.dw-desktop-responsive body.dw-phone-ready #tracker-dashboard>.sq-workspace-
 html.dw-desktop-responsive body.dw-phone-ready :is(#tracker-dashboard>.sq-workspace-tabs,#dw-all-top-tabs)>button{min-height:39px!important;height:auto!important;max-width:none!important;font-size:12px!important;padding:8px 6px!important;white-space:nowrap!important}
 html.dw-desktop-responsive body.dw-phone-ready #dw-all-topbar{position:fixed!important;inset:calc(var(--dw-phone-bar) + env(safe-area-inset-top,0px)) 0 auto!important;width:100%!important;max-width:none!important;height:48px!important;padding:0 var(--dw-phone-gutter)!important;background:var(--dw-phone-bg)!important;pointer-events:auto!important;z-index:2147482250!important}
 html.dw-desktop-responsive body.dw-phone-ready :is(#dw-all-top-tools,#dw-ref-toolbar){display:none!important}
-html.dw-desktop-responsive body.dw-phone-ready.dw-all-secondary-view:not(.dw-chats-open){padding-top:calc(var(--dw-phone-bar) + 48px + env(safe-area-inset-top,0px))!important}
+html.dw-desktop-responsive body.dw-phone-ready.dw-all-secondary-view[data-phone-workspace-tabs]{padding-top:calc(var(--dw-phone-bar) + 52px + env(safe-area-inset-top,0px))!important}
 html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) :is(#settings-page,#trackers-page,#analytics-page,#about-page,#friends-page,#notifications-page,#split-page,#sq-bills-page,#sq-help-page,#dw-polls-page,#sq-finance-page,#sqev-page){inset-inline:0!important;max-width:100%!important;width:100%!important;min-width:0!important;margin-inline:0!important;padding-inline:var(--dw-phone-gutter)!important;box-sizing:border-box!important}
 html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #tracker-dashboard.sq-tab-overview #dw-ref-home{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:none!important;grid-auto-rows:auto!important;gap:12px!important;padding:12px 0!important}
 html.dw-desktop-responsive body.dw-phone-ready #dw-ref-home>.dw-ref-intro{display:flex!important;flex-wrap:wrap!important;grid-area:auto!important;min-height:0!important;gap:10px!important}
@@ -315,7 +315,7 @@ html.dw-desktop-responsive body.dw-phone-ready #dw-phone-dock>button[aria-curren
 html.dw-desktop-responsive body.dw-phone-ready #dw-phone-dock>button.dw-phone-create{width:46px!important;height:46px!important;min-height:46px!important;border-radius:13px!important;background:var(--dw-phone-accent)!important;color:var(--dw-phone-on)!important}
 html.dw-desktop-responsive body.dw-phone-ready #dw-phone-dock>button svg{width:22px!important;height:22px!important;flex:none!important}
 html.dw-desktop-responsive body.dw-phone-ready #dw-phone-header button:focus-visible,html.dw-desktop-responsive body.dw-phone-ready #dw-phone-dock button:focus-visible{outline:2px solid var(--dw-phone-accent)!important;outline-offset:-3px!important}
-html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics):has(#dw-all-topbar:not([hidden])):not(.dw-chats-open){padding-top:calc(var(--dw-phone-bar) + 48px + env(safe-area-inset-top,0px))!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics)[data-phone-workspace-tabs]{padding-top:calc(var(--dw-phone-bar) + 52px + env(safe-area-inset-top,0px))!important}
 html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #dw-all-topbar{min-height:48px!important;max-height:48px!important}
 html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #dw-all-topbar #dw-all-top-tabs{flex-wrap:nowrap!important;min-width:0!important}
 html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #dw-all-topbar #dw-all-top-tabs>button{font-size:12px!important;font-weight:600!important;min-height:44px!important}
@@ -641,4 +641,16 @@ html.dw-desktop-responsive body.dw-phone-ready #r-app .r-main.r-page{position:re
 html.dw-desktop-responsive body.dw-phone-ready .dw-desktop-side-flyout:not([hidden]), html.dw-desktop-responsive body.dw-phone-ready #dw-trackers-flyout:not([hidden]){position:fixed!important;z-index:2147482800!important;left:12px!important;right:auto!important;width:min(296px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;max-height:65dvh!important;overflow-y:auto!important;visibility:visible!important;pointer-events:auto!important;transform:none!important;background:var(--dw-phone-panel)!important;border:1px solid var(--dw-phone-line)!important;border-radius:12px!important;padding:8px!important}
 html.dw-desktop-responsive body.dw-phone-ready .dw-desktop-side-flyout button, html.dw-desktop-responsive body.dw-phone-ready #dw-trackers-flyout button{min-height:44px!important;max-width:100%!important;min-width:0!important}
 html.dw-desktop-responsive body.dw-phone-ready .dw-desktop-side-flyout[hidden], html.dw-desktop-responsive body.dw-phone-ready #dw-trackers-flyout[hidden]{display:none!important}
+}}
+
+@layer dwPhoneGeometry{@media(max-width:760px){
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics):not([data-phone-workspace-tabs]){padding-top:calc(var(--dw-phone-bar) + env(safe-area-inset-top,0px))!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #sq-nextgen[data-section] .sq-ng-content{padding-inline:0!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #sq-nextgen[data-section] .dw-section-tabs button::after{display:none!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #trackers-page>.dw-section-tabs button::after{display:none!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #trackers-page>.dw-section-tabs button{box-shadow:none!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #tracker-dashboard.sq-tab-overview #dw-ref-home>#dw-ref-trackers:has(.dw-ref-tracker-tile[data-tracker-id]){min-height:148px!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #tracker-dashboard.sq-tab-overview #dw-ref-home #dw-ref-trackers .dw-ref-trackers-scroll{flex:0 0 auto!important;min-height:106px!important}
+html.dw-desktop-responsive body.dw-phone-ready.dw-phone-drawer-open :is(.dw-desktop-side-flyout,#dw-trackers-flyout):not([hidden]){display:flex!important;flex-direction:column!important;top:calc(env(safe-area-inset-top,0px) + 80px)!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #sq-nextgen .dw-approved-hub-brand{display:none!important}
 }}
