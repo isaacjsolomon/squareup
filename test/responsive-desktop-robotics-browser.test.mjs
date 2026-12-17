@@ -68,6 +68,7 @@ test('Robotics desktop components adapt to real phone widths',{timeout:240000},a
     await page.locator('.r-editorial-desktop .r-wide-metric').first().waitFor({state:'visible'});
     assert.equal(await page.evaluate(()=>innerWidth),viewport.width,'real phone viewport');
     assert.equal(await page.locator('.r-mobile-nav').isVisible(),false);
+    assert.equal(await page.locator('#dw-global-back').isVisible(),false,'no floating back on Robotics mobile');
     assert.equal(await page.locator('.r-approved-phone-balance').isVisible(),false,'use the current desktop overview');
     assert.ok(await page.locator('.r-wide-metrics').evaluate(el=>{const r=el.getBoundingClientRect(),a=el.querySelector('.r-wide-remaining').getBoundingClientRect(),b=el.querySelector('.r-wide-budget').getBoundingClientRect(),c=el.querySelector('.r-wide-spent').getBoundingClientRect();return Math.abs(a.width-r.width)<2&&Math.abs(b.width-c.width)<2&&Math.abs(b.left-r.left)<2&&Math.abs(c.right-r.right)<2&&Math.abs(b.top-c.top)<2}),'robotics overview metrics span the full width');
     await page.locator('.r-approved-quick').waitFor({state:'visible'});
