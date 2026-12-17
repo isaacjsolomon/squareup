@@ -96,6 +96,11 @@ jobs:
           r=Path('.pages-output/robotics/index.html')
           rh=r.read_text()
           assert rh.count(desktop_viewport)==1
+          # The live Robotics browser verifier requires the same release marker
+          # as Personal. Stamp both HTML documents in the tested package.
+          rh=re.sub(r'<meta name="doweo-release" content="[^"]+">','',rh)
+          rh=rh.replace('<head>','<head>\n<meta name="doweo-release" content="'+release+'">',1)
+          assert rh.count('<meta name="doweo-release"') == 1
           rh=re.sub(r'((?:doweo-mobile-system|doweo-mobile-accent-trial)[.]css)(?:[?]v=[^"\']+)?',lambda m:m[1]+'?v='+release,rh)
           rh=re.sub(r'((?:src|href)=["\']/?(?:robotics/(?:app[.]js|app[.]css|dark-theme[.]css|theme[.]css)|doweo-workspace-lab[.]js|doweo-interactions[.]js))([?]v=[^"\']+)?(?=["\'])',lambda m:m[1]+'?v='+release,rh)
           # Fingerprint the module filename to bypass a stale custom-domain cache entry.
