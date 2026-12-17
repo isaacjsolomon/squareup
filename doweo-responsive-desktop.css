@@ -994,7 +994,7 @@ html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready #sq-nextgen[data-d
 html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready #sq-nextgen[data-dw-visual-directory] :is(.dw-trip-list-cover,.sq-ng-workspace-cover){width:82px!important;min-width:82px!important;height:92px!important;min-height:92px!important;max-height:92px!important}
 html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready #sq-nextgen .dw-trip-swipe-row{position:relative!important;overflow:hidden!important;min-width:0!important}
 html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready #sq-nextgen .dw-space-row-menu{position:absolute!important;right:7px!important;top:7px!important;z-index:4!important;display:grid!important;place-items:center!important;width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;padding:0!important;border:0!important;border-radius:8px!important;background:var(--dw-phone-panel)!important;color:var(--dw-phone-ink)!important;font-size:24px!important;line-height:1!important}
-html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready #sq-nextgen .dw-trip-swipe-row:not(.dw-trip-swipe-open)>.dw-trip-swipe-actions{display:none!important}
+html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready #sq-nextgen .dw-trip-swipe-row:not(.dw-trip-swipe-open)>.dw-trip-swipe-actions{display:flex!important;position:absolute!important;inset:0 0 0 auto!important;align-items:stretch!important;visibility:hidden!important;pointer-events:none!important}
 html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready #sq-nextgen .dw-trip-swipe-open>.dw-space-row-menu{display:none!important}
 html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready #sq-nextgen .dw-trip-swipe-open>.dw-trip-swipe-actions{display:flex!important;position:absolute!important;inset:0 0 0 auto!important;z-index:5!important;align-items:stretch!important;justify-content:flex-end!important;width:auto!important;gap:3px!important;padding:5px!important;background:var(--dw-phone-panel)!important;border-radius:10px!important}
 html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready #sq-nextgen .dw-trip-swipe-actions button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;min-width:66px!important;min-height:44px!important;padding:6px!important;border-radius:8px!important}
@@ -1014,4 +1014,22 @@ html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready:not(.dw-robotics) 
 html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready:not(.dw-robotics) aside.sidebar .dw-phone-drawer-tools select{background:transparent!important;color:var(--dw-phone-ink)!important;font-size:14px!important;border:0!important;min-height:34px!important;width:100%!important;min-width:0!important}
 html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready:not(.dw-robotics) aside.sidebar .dw-phone-drawer-tools button{display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-height:44px!important;border:0!important;border-radius:10px!important;background:var(--dw-phone-accent)!important;color:var(--dw-phone-on)!important;font-weight:700!important}
 html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready:not(.dw-robotics) aside.sidebar .dw-phone-drawer-tools button svg{width:18px!important;height:18px!important}
+}}
+
+/* All Trackers is a direct body-level page, unlike the wrapped dashboard.
+   Give it the same physical gutter on phones without counting on parent padding. */
+@layer dwPhoneGeometry {
+@media(max-width:760px){
+html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready.trackers-view:not(.dw-robotics,.sq-bills-open)[data-phone-route="trackers"] >#trackers-page#trackers-page{
+ position:relative!important;inset:auto!important;transform:none!important;display:block!important;
+ width:calc(100% - 32px)!important;max-width:560px!important;min-width:0!important;
+ margin:0 auto!important;padding:8px 0 20px!important;box-sizing:border-box!important;
+ height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;
+}
+html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready.trackers-view:not(.dw-robotics,.sq-bills-open)[data-phone-route="trackers"] .wrap #trackers-page#trackers-page{
+ width:100%!important;max-width:560px!important;min-width:0!important;margin:0 auto!important;padding:8px 0 20px!important;box-sizing:border-box!important;
+}
+html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready.trackers-view:not(.dw-robotics,.sq-bills-open)[data-phone-route="trackers"] #trackers-page#trackers-page>.dw-section-tabs{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;width:100%!important;min-width:0!important;gap:3px!important;
+}
 }}
