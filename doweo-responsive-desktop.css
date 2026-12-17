@@ -968,3 +968,16 @@ html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready #sq-nextgen[data-d
 }
 
 .dw-phone-drawer-close{display:none!important}
+
+/* Directory budget data is explicitly planned, never presented as actual spending. */
+.dw-space-detail-summary,.dw-space-detail-photo,.dw-space-status,.dw-space-budget{display:none!important}
+@layer dwPhoneGeometry{@media(max-width:760px){
+html.dw-desktop-responsive body.dw-phone-ready #sq-nextgen[data-dw-visual-directory] .dw-space-status{display:inline-flex!important;align-items:center!important;align-self:flex-start!important;padding:3px 7px!important;border-radius:6px!important;background:var(--dw-phone-selected)!important;color:var(--dw-phone-accent)!important;font-size:10px!important;font-weight:650!important}
+html.dw-desktop-responsive body.dw-phone-ready #sq-nextgen[data-dw-visual-directory] .dw-space-budget{display:flex!important;flex-direction:column!important;gap:4px!important;width:100%!important;min-width:0!important}
+html.dw-desktop-responsive body.dw-phone-ready #sq-nextgen[data-dw-visual-directory] .dw-space-budget progress{display:block!important;width:100%!important;height:5px!important;accent-color:var(--dw-phone-accent)!important;border:0!important;border-radius:4px!important}
+html.dw-desktop-responsive body.dw-phone-ready #sq-nextgen[data-dw-trip-detail] .dw-space-detail-photo{display:block!important;width:100%!important;height:140px!important;object-fit:cover!important;border-radius:8px!important;order:-2!important}
+html.dw-desktop-responsive body.dw-phone-ready #sq-nextgen[data-dw-trip-detail] .dw-space-detail-summary{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;width:100%!important;min-width:0!important}
+html.dw-desktop-responsive body.dw-phone-ready #sq-nextgen[data-dw-trip-detail] .dw-space-detail-summary>div{display:flex!important;flex-direction:column!important;justify-content:center!important;gap:5px!important;min-width:0!important;padding:10px 8px!important;border:1px solid var(--dw-phone-line)!important;border-radius:10px!important;background:var(--dw-phone-panel)!important}
+html.dw-desktop-responsive body.dw-phone-ready #sq-nextgen[data-dw-trip-detail] .dw-space-detail-summary small{color:var(--dw-phone-muted)!important;font-size:11px!important;line-height:1.25!important}
+html.dw-desktop-responsive body.dw-phone-ready #sq-nextgen[data-dw-trip-detail] .dw-space-detail-summary strong{font-size:clamp(14px,4.5vw,21px)!important;line-height:1.2!important;overflow-wrap:anywhere!important;font-variant-numeric:tabular-nums;color:var(--dw-phone-ink)!important}
+}}

@@ -148,6 +148,9 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
     await page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-'+viewport.width+'-trackers.png'});
     await page.locator('#trackers-page .dw-section-tabs [data-dw-section=trip]').click();
     await page.locator('#sq-nextgen[data-section=trip]').waitFor({state:'visible'});
+    await page.locator('#sq-nextgen .sq-ng-workspace-directory-head').waitFor({state:'visible'});
+    const tripActions=await page.locator('#sq-nextgen .sq-ng-workspace-directory-actions').evaluate(n=>[...n.querySelectorAll('button')].map(b=>{const r=b.getBoundingClientRect();return {top:r.top,left:r.left,right:r.right,width:r.width}}));assert.ok(tripActions.length===2&&Math.abs(tripActions[0].top-tripActions[1].top)<2&&tripActions.every(b=>b.left>=10&&b.right<=viewport.width-10&&b.width>100),'trip actions fit side by side');
+    await page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-'+viewport.width+'-trips.png'});
     await page.locator('#sq-nextgen .dw-section-tabs [data-dw-section=home]').click();
     await page.locator('#sq-nextgen[data-section=home]').waitFor({state:'visible'});
     await page.locator('#sq-nextgen .sq-ng-workspace-directory-head').waitFor({state:'visible'});

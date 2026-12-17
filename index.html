@@ -13248,6 +13248,12 @@ async function drawWorkspace(stale=()=>false){
             for(const line of [[m.city,m.country].filter(Boolean).join(', '),m.start?[tripDate(m.start),tripDate(m.end)].filter(Boolean).join(' – '):'Dates not set',(m.travelers||t.memberCount||1)+' '+(m.travelers?'travelers':'members')]){
               if(line){const small=document.createElement('small');small.textContent=line;body.append(small)}
             }
+            const budgetItems=items.filter(x=>x.tracker_id===t.id&&x.item_type==='Trip budget');
+            const plannedItems=items.filter(x=>x.tracker_id===t.id&&['Itinerary','Reservation','Trip note'].includes(x.item_type));
+            const sum=rows=>rows.reduce((n,x)=>n+(Number.isFinite(Number(x.amount))?Math.max(0,Number(x.amount)):0),0);
+            const budget=sum(budgetItems),planned=sum(plannedItems),currency=/^[A-Z]{3}$/.test(t.currency||'')?t.currency:'USD';
+            const badge=document.createElement('small');badge.className='dw-space-status';badge.textContent=!m.start?'Planning':(m.end||m.start)<localDay?'Past':'Upcoming';body.append(badge);
+            if(budget>0){const budgetLine=document.createElement('span');budgetLine.className='dw-space-budget';const copy=document.createElement('small');copy.textContent=money(planned,currency)+' planned / '+money(budget,currency);const meter=document.createElement('progress');meter.max=budget;meter.value=Math.min(planned,budget);meter.setAttribute('aria-label','Planned costs compared with trip budget');budgetLine.append(copy,meter);body.append(budgetLine)}
             const arrow=document.createElement('span');arrow.textContent='›';arrow.setAttribute('aria-hidden','true');card.append(cover,body,arrow);result.append(bindTripSwipe(card,()=>tripSettings(t),()=>deleteTrip(t)));
           }
         }
@@ -13600,6 +13606,11 @@ function drawTripWorkspace({activeId,activeTracker,visibleItems,metadata,photo,t
     '<section class="dw-trip-plan-editor" id="sq-ng-trip-plan-editor" hidden><div class="dw-trip-panel-heading"><h2 id="dw-trip-plan-title">Add a plan</h2><button type="button" id="dw-trip-plan-close" aria-label="Close plan editor">✕</button></div><p>Keep '+(household?'household':'travel')+' plans and estimated costs in one place.</p><form id="sq-ng-workform"><label>Type<select name="item_type">'+types.map(t=>'<option>'+esc(t)+'</option>').join('')+'</select></label><label>Title<input name="title" required maxlength="120" placeholder="'+(household?'Weekly groceries':'Hotel booking')+'"></label><input type="hidden" name="tracker_id" value="'+esc(activeId)+'"><label>Estimated cost ('+esc(currency)+')<input name="amount" type="number" min="0" max="99999999" step="0.01" inputmode="decimal" placeholder="0.00"></label><label>Notes, location or dates<textarea name="notes" rows="2" maxlength="500" placeholder="Optional details"></textarea></label><p id="dw-trip-plan-feedback" role="status"></p><button type="submit" class="dw-trip-save">Save plan</button></form></section>'+
     '<section class="dw-trip-plans-section"><div class="dw-trip-panel-heading"><div><h2>'+label+' plans</h2><p>'+(household?'Chores, groceries and budget':'Itinerary, reservations and budget')+'</p></div><button type="button" id="dw-trip-plan-add">'+svg('plus')+'Add plan</button></div><div class="dw-trip-plan-list">'+(cards||'<p class="dw-trip-plan-empty">No plans yet. Add your first '+(household?'chore, grocery item':'reservation, itinerary item')+' or note.</p>')+'</div></section></main>';
   const view=content.querySelector('.dw-trip-detail-view');
+  if(photo){const cover=document.createElement('img');cover.className='dw-space-detail-photo';cover.src=photo;cover.alt='';view.querySelector('.dw-trip-detail-hero').prepend(cover);view.querySelector('.dw-trip-detail-hero').classList.add('dw-space-has-photo');}
+  const summary=document.createElement('div');summary.className='dw-space-detail-summary';
+  const metrics=[['Planned costs',cash(total)],['Members',String(activeTracker?.memberCount||1)],['Progress',(plans.length?Math.round(completed/plans.length*100):0)+'%']];
+  for(const [name,value] of metrics){const tile=document.createElement('div');const caption=document.createElement('small'),number=document.createElement('strong');caption.textContent=name;number.textContent=value;tile.append(caption,number);summary.append(tile);}
+  view.querySelector('.dw-trip-detail-actions').before(summary);
   if(household){
     const m=metadata;
     const summary=document.createElement('section');summary.className='dw-trip-cost-panel';
