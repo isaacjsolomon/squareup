@@ -570,7 +570,7 @@ function safePosition(){
 let frame=0,settleTimer=0,going=false,unlockTimer=0,scrollTimer=0,scrolling=false;
 function refresh(){
  frame=0;
- const pos=authenticated()&&!blocked()&&!going&&!scrolling&&available()?safePosition():null;
+ const pos=window.innerWidth>760&&authenticated()&&!blocked()&&!going&&!scrolling&&available()?safePosition():null;
  if(pos){
   const r=pos.right+'px',b=pos.bottom+'px';
   if(button.style.getPropertyValue('--dw-back-right')!==r)button.style.setProperty('--dw-back-right',r);
