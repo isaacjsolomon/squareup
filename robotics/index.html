@@ -7,48 +7,33 @@
 <style id="r-editorial-desktop-20261216">
 @layer rEditorialDesktopRelease {
 @media(min-width:761px){
-html body.dw-robotics:has(.r-editorial-desktop){
- --rp-bg:#f4f7fa!important;--rp-nav:#edf2f7!important;--rp-panel:#ffffff!important;--rp-soft:#eaf0f5!important;--rp-hover:#e1eaf2!important;--rp-line:#d3dfe9!important;--rp-ink:#14283b!important;--rp-muted:#526779!important;--rp-accent:#17516b!important;--rp-link:#185d6e!important;--rp-on:#fff!important;--rp-positive:#167354!important;--rp-negative:#a23d4b!important;
- --r-reel-rail:var(--rp-nav);--r-reel-rail-ink:var(--rp-ink);--r-reel-rail-muted:var(--rp-muted);--r-reel-selected:#dce8ef;--r-reel-action:var(--rp-accent);--r-reel-action-ink:var(--rp-on);--r-reel-canvas:var(--rp-bg);--r-reel-card:var(--rp-panel);
- background:var(--rp-bg)!important;background-image:none!important;
-}
-html body.dw-robotics.r-theme-dark:has(.r-editorial-desktop){
- --rp-bg:#12263a!important;--rp-nav:#0e1f30!important;--rp-panel:#1b3248!important;--rp-soft:#233b50!important;--rp-hover:#29465b!important;--rp-line:#30465b!important;--rp-ink:#f1f5f9!important;--rp-muted:#b8c8d5!important;--rp-accent:#79d9c8!important;--rp-link:#79d9c8!important;--rp-on:#102b40!important;--rp-positive:#79d9c8!important;--rp-negative:#f19ba6!important;
- --r-reel-rail:var(--rp-nav);--r-reel-rail-ink:var(--rp-ink);--r-reel-rail-muted:var(--rp-muted);--r-reel-selected:#24414c;--r-reel-action:var(--rp-accent);--r-reel-action-ink:var(--rp-on);--r-reel-canvas:var(--rp-bg);--r-reel-card:var(--rp-panel);
-}
-html body.dw-robotics #r-app .r-app-shell:has(.r-editorial-desktop){background:var(--rp-bg)!important;background-image:none!important;gap:0!important;padding:0!important;border:0!important;border-radius:0!important;min-height:100dvh!important}
-html body.dw-robotics #r-app .r-app-shell:has(.r-editorial-desktop):not(.r-sidebar-collapsed){grid-template-columns:236px minmax(0,1fr)!important}
-html body.dw-robotics #r-app .r-app-shell:has(.r-editorial-desktop)>.r-side{top:0!important;height:100dvh!important;padding:15px 12px!important;border:0!important;border-inline-end:1px solid var(--rp-line)!important;border-radius:0!important;background:var(--rp-nav)!important;background-image:none!important;box-shadow:none!important}
-html body.dw-robotics #r-app .r-app-shell:has(.r-editorial-desktop).r-sidebar-collapsed>.r-side{padding-inline:6px!important}
-html body.dw-robotics #r-app .r-app-shell:has(.r-editorial-desktop) .r-side .r-nav-item{font-weight:500!important}
-html body.dw-robotics #r-app .r-app-shell:has(.r-editorial-desktop) .r-side .r-nav-item[aria-current=page]{background:var(--r-reel-selected)!important;box-shadow:none!important;font-weight:600!important}
-html body.dw-robotics #r-app .r-app-shell:has(.r-editorial-desktop)>.r-content{background:var(--rp-bg)!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important}
+/* Overview inherits shared Finance workspace shell and palette. */
 html body.dw-robotics #r-app .r-content:has(>.r-editorial-desktop)>.r-top{background:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;min-height:58px!important;padding:8px 22px!important;margin:0!important;color:var(--rp-ink)!important}
 html body.dw-robotics #r-app .r-content:has(>.r-editorial-desktop)>.r-top>.r-reel-top-tabs{background:transparent!important;border:0!important;box-shadow:none!important}
 html body.dw-robotics #r-app .r-content:has(>.r-editorial-desktop)>.r-top :is(.r-reel-top-tabs>button,.r-header-search,.r-reel-notifications){color:var(--rp-ink)!important;-webkit-text-fill-color:currentColor!important}
 html body.dw-robotics #r-app .r-content:has(>.r-editorial-desktop)>.r-top .r-reel-top-tabs>button[aria-current=page]{background:color-mix(in srgb,var(--rp-ink) 13%,transparent)!important;border-color:transparent!important}
 html body.dw-robotics #r-app .r-content:has(>.r-editorial-desktop) .r-reel-top-tabs>button[aria-current=page]{background:var(--r-reel-selected)!important;color:var(--rp-ink)!important;border:1px solid var(--rp-line)!important;border-radius:8px!important}
-html body.dw-robotics #r-app main.r-editorial-desktop{box-sizing:border-box!important;display:flex!important;flex-direction:column!important;gap:15px!important;width:100%!important;max-width:none!important;min-width:0!important;padding:16px clamp(16px,2.1vw,28px) 42px!important;background:var(--rp-bg)!important;background-image:none!important;margin:0!important;box-shadow:none!important;font-family:Inter,system-ui,sans-serif!important}
-html body.dw-robotics #r-app main.r-editorial-desktop .r-editorial-banner{display:flex!important;flex-direction:column!important;justify-content:space-between!important;gap:19px!important;min-height:160px!important;box-sizing:border-box!important;padding:20px 24px!important;background-color:#142c3e!important;background-image:var(--r-editorial-banner-image,none)!important;background-position:center!important;background-size:cover!important;border:1px solid var(--rp-line)!important;border-radius:10px!important;color:#f1f5f9!important;overflow:hidden!important}
+html body.dw-robotics #r-app main.r-editorial-desktop{box-sizing:border-box!important;display:flex!important;flex-direction:column!important;min-width:0!important;background:transparent!important;background-image:none!important;margin:0!important;box-shadow:none!important}
+html body.dw-robotics #r-app main.r-editorial-desktop .r-editorial-banner{display:flex!important;flex-direction:column!important;gap:8px!important;min-height:0!important;box-sizing:border-box!important;padding:0 0 18px!important;background:transparent!important;background-image:none!important;border:0!important;border-bottom:1px solid var(--rp-line)!important;border-radius:0!important;box-shadow:none!important}
 html body.dw-robotics #r-app main.r-editorial-desktop .r-editorial-banner :is(.r-overview-greeting,.r-wide-hero){display:flex!important;align-items:center!important;gap:12px!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important;background-image:none!important;box-shadow:none!important;color:#f1f5f9!important}
 html body.dw-robotics #r-app main.r-editorial-desktop .r-editorial-banner .r-greeting-icon{display:none!important}
-html body.dw-robotics #r-app main.r-editorial-desktop .r-editorial-banner .r-greeting-title{font-size:clamp(24px,2.4vw,32px)!important;font-weight:650!important;letter-spacing:-.02em!important;color:#f1f5f9!important;-webkit-text-fill-color:currentColor!important}
-html body.dw-robotics #r-app main.r-editorial-desktop .r-editorial-banner :is(.r-greeting-date,.r-wide-season){color:#d2dee7!important;-webkit-text-fill-color:currentColor!important;font-size:13px!important}
-html body.dw-robotics #r-app main.r-editorial-desktop .r-editorial-banner .r-greeting-tag{background:#24414c!important;color:#b3eee2!important}
-html body.dw-robotics #r-app main.r-editorial-desktop .r-editorial-banner .r-greeting-notifications{background:#12263a99!important;color:#f1f5f9!important;border-color:#ffffff40!important}
-html body.dw-robotics #r-app main.r-editorial-desktop .r-editorial-banner .r-wide-hero .r-home-copy{border-inline-start:3px solid #79d9c8!important;padding-inline-start:16px!important}
-html body.dw-robotics #r-app main.r-editorial-desktop .r-editorial-banner .r-wide-hero h1{font-size:clamp(22px,2vw,27px)!important;font-weight:650!important;letter-spacing:-.02em!important;color:#f1f5f9!important;-webkit-text-fill-color:currentColor!important}
+html body.dw-robotics #r-app main.r-editorial-desktop .r-editorial-banner .r-greeting-title{font-size:15px!important;font-weight:600!important;color:var(--rp-muted)!important;-webkit-text-fill-color:currentColor!important}
+html body.dw-robotics #r-app main.r-editorial-desktop .r-editorial-banner :is(.r-greeting-date,.r-wide-season){color:var(--rp-muted)!important;-webkit-text-fill-color:currentColor!important;font-size:13px!important}
+html body.dw-robotics #r-app main.r-editorial-desktop .r-editorial-banner .r-greeting-tag{background:transparent!important;color:var(--rp-muted)!important}
+html body.dw-robotics #r-app main.r-editorial-desktop .r-editorial-banner .r-greeting-notifications{background:var(--rp-soft)!important;color:var(--rp-ink)!important;border-color:var(--rp-line)!important}
+html body.dw-robotics #r-app main.r-editorial-desktop .r-editorial-banner .r-wide-hero .r-home-copy{border:0!important;padding:0!important}
+html body.dw-robotics #r-app main.r-editorial-desktop .r-editorial-banner .r-wide-hero h1{font-size:clamp(26px,2.7vw,36px)!important;font-weight:700!important;letter-spacing:-.025em!important;color:var(--rp-ink)!important;-webkit-text-fill-color:currentColor!important}
 html body.dw-robotics #r-app main.r-editorial-desktop .r-editorial-banner .r-wide-hero :is(.r-wide-team-tag,.r-wide-tagline,.r-wide-hero-number){display:none!important}
-html body.dw-robotics #r-app main.r-editorial-desktop .r-editorial-banner .r-wide-hero>.r-actions>.r-primary{background:#79d9c8!important;color:#102b40!important;border-color:transparent!important}
-html body.dw-robotics #r-app main.r-editorial-desktop .r-editorial-banner .r-wide-hero>.r-actions>.r-button:not(.r-primary){background:#12263a99!important;color:#f1f5f9!important;border-color:#ffffff40!important}
+html body.dw-robotics #r-app main.r-editorial-desktop .r-editorial-banner .r-wide-hero>.r-actions>.r-primary{background:var(--r-reel-action,var(--rp-accent))!important;color:var(--r-reel-action-ink,var(--rp-on))!important;border-color:transparent!important}
+html body.dw-robotics #r-app main.r-editorial-desktop .r-editorial-banner .r-wide-hero>.r-actions>.r-button:not(.r-primary){background:var(--rp-soft)!important;color:var(--rp-ink)!important;border-color:var(--rp-line)!important}
 html body.dw-robotics #r-app main.r-editorial-desktop .r-wide-metrics{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important;margin:0!important}
-html body.dw-robotics #r-app main.r-editorial-desktop .r-wide-metric{min-height:82px!important;padding:15px 20px!important;border:1px solid var(--rp-line)!important;border-radius:9px!important;background:var(--rp-panel)!important;background-image:none!important;box-shadow:none!important}
+html body.dw-robotics #r-app main.r-editorial-desktop .r-wide-metric{min-height:82px!important;padding:15px 20px!important;border:1px solid var(--rp-line)!important;border-radius:16px!important;background:var(--r-reel-card,var(--rp-panel))!important;box-shadow:none!important}
 html body.dw-robotics #r-app main.r-editorial-desktop .r-wide-metric-icon{background:transparent!important;border:0!important;color:var(--rp-link)!important}
 html body.dw-robotics #r-app main.r-editorial-desktop .r-wide-metric-icon svg{width:29px!important;height:29px!important}
 html body.dw-robotics #r-app main.r-editorial-desktop .r-wide-metric-copy small{font-size:13px!important;font-weight:500!important}
 html body.dw-robotics #r-app main.r-editorial-desktop .r-wide-metric :is(.r-hero-metric,.r-value){font-size:clamp(23px,2.4vw,32px)!important;font-weight:650!important;letter-spacing:-.02em!important;font-variant-numeric:tabular-nums!important}
 html body.dw-robotics #r-app main.r-editorial-desktop .r-wide-home-grid{display:grid!important;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)!important;gap:15px!important;align-items:stretch!important;margin:0!important}
-html body.dw-robotics #r-app main.r-editorial-desktop .r-wide-home-grid>.r-card{background:var(--rp-panel)!important;background-image:none!important;box-shadow:none!important;border:1px solid var(--rp-line)!important;border-radius:10px!important;padding:17px 20px!important;min-width:0!important;min-height:0!important}
+html body.dw-robotics #r-app main.r-editorial-desktop .r-wide-home-grid>.r-card{background:var(--r-reel-card,var(--rp-panel))!important;box-shadow:none!important;border:1px solid var(--rp-line)!important;border-radius:16px!important;padding:17px 20px!important;min-width:0!important;min-height:0!important}
 html body.dw-robotics #r-app main.r-editorial-desktop .r-wide-home-grid>.r-wide-upcoming,html body.dw-robotics #r-app main.r-editorial-desktop .r-wide-home-grid>.r-wide-season-chart{grid-column:auto!important;min-height:205px!important}
 html body.dw-robotics #r-app main.r-editorial-desktop .r-wide-home-grid>.r-wide-recent{grid-column:1/-1!important}
 html body.dw-robotics #r-app main.r-editorial-desktop .r-home-section-head{margin:0 0 8px!important}
@@ -1867,26 +1852,26 @@ html body.dw-robotics #r-app main.r-main.r-page nav.r-team-segmented>button.r-bu
 
 <style id="r-overview-continuous-art-v9">
 html body.dw-robotics #r-app .r-content.dw-robotics-overview-canvas{
- --dw-overview-wash-top:color-mix(in srgb,var(--rp-bg,#f4f7fa) 72%,transparent);
- --dw-overview-wash-bottom:color-mix(in srgb,var(--rp-bg,#f4f7fa) 86%,transparent);
+ --dw-overview-wash-top:color-mix(in srgb,var(--rp-bg,#f4f7fa) 70%,transparent);
+ --dw-overview-wash-bottom:color-mix(in srgb,var(--rp-bg,#f4f7fa) 82%,transparent);
 }
 html body.dw-robotics.r-theme-dark #r-app .r-content.dw-robotics-overview-canvas{
- --dw-overview-wash-top:color-mix(in srgb,var(--rp-bg,#12263a) 60%,transparent);
- --dw-overview-wash-bottom:color-mix(in srgb,var(--rp-bg,#12263a) 76%,transparent);
+ --dw-overview-wash-top:color-mix(in srgb,var(--rp-bg,#12263a) 70%,transparent);
+ --dw-overview-wash-bottom:color-mix(in srgb,var(--rp-bg,#12263a) 82%,transparent);
 }
 @media(max-width:760px){html body.dw-robotics #r-app .r-content.dw-robotics-overview-canvas>.r-top{background:var(--rp-nav)!important;background-image:none!important}}
 @media(min-width:761px){
  html body.dw-robotics #r-app .r-content.dw-robotics-overview-canvas>.r-top{background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 }
 @media(min-width:761px){
- html body.dw-robotics #r-app .r-content>main.r-editorial-desktop[data-page=overview]{gap:16px!important;padding:20px clamp(18px,2vw,28px) 36px!important}
+ html body.dw-robotics #r-app .r-content>main.r-editorial-desktop[data-page=overview]{gap:16px!important}
  html body.dw-robotics #r-app main.r-editorial-desktop[data-page=overview] :is(.r-wide-metrics,.r-wide-home-grid){gap:16px!important}
- html body.dw-robotics #r-app main.r-editorial-desktop[data-page=overview] .r-editorial-banner{min-height:144px!important;padding:18px 22px!important;gap:14px!important}
+
  html body.dw-robotics #r-app main.r-editorial-desktop[data-page=overview] .r-wide-metric{min-height:82px!important;padding:14px 18px!important}
  html body.dw-robotics #r-app main.r-editorial-desktop[data-page=overview] .r-wide-home-grid>:is(.r-wide-upcoming,.r-wide-season-chart){min-height:212px!important;height:auto!important;align-self:stretch!important;padding:16px 18px!important;gap:10px!important}
  html body.dw-robotics #r-app main.r-editorial-desktop[data-page=overview] .r-overview-countdown-only>.r-overview-comp-countdown{flex:1 1 auto!important;align-content:center!important;min-height:0!important;padding:4px 0!important;background:transparent!important;border:0!important}
  html body.dw-robotics #r-app main.r-editorial-desktop[data-page=overview] .r-wide-season-chart .r-wide-chart-svg{height:104px!important;min-height:104px!important;max-height:116px!important;flex:0 0 104px!important;margin-top:auto!important}
- html body.dw-robotics #r-app main.r-editorial-desktop[data-page=overview] .r-wide-home-grid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)!important}
+ html body.dw-robotics #r-app main.r-editorial-desktop[data-page=overview] .r-wide-home-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
 @media(min-width:761px) and (max-width:1050px){
  html body.dw-robotics #r-app main.r-editorial-desktop[data-page=overview] .r-wide-home-grid{grid-template-columns:minmax(0,1fr)!important}
