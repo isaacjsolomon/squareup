@@ -516,7 +516,9 @@ html.dw-desktop-responsive body.dw-phone-ready #r-app main[data-page=overview] .
 html.dw-desktop-responsive body.dw-phone-ready #r-app main[data-page=overview] .r-wide-metrics>.r-wide-budget{grid-area:funding!important}
 html.dw-desktop-responsive body.dw-phone-ready #r-app main[data-page=overview] .r-wide-metrics>.r-wide-spent{grid-area:spent!important}
 html.dw-desktop-responsive body.dw-phone-ready #r-app main[data-page=overview] .r-wide-metrics>.r-wide-metric{justify-self:stretch!important;align-self:stretch!important;width:100%!important;min-width:0!important;max-width:none!important;min-height:84px!important}
-html.dw-desktop-responsive body.dw-phone-ready #r-app main[data-page=overview] .r-approved-quick{width:100%!important;min-width:0!important;max-width:none!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app main[data-page=overview] .r-approved-quick{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;order:2!important;width:100%!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:0!important;overflow:visible!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app main[data-page=overview] .r-approved-quick h2{font-size:18px!important;margin:0!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app main[data-page=overview] .r-approved-quick-buttons{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
 html.dw-desktop-responsive body.dw-phone-ready #r-app main[data-page=overview] .r-approved-shortcuts{
  display:flex!important;flex-direction:row!important;align-items:stretch!important;justify-content:flex-start!important;gap:10px!important;width:100%!important;max-width:100%!important;min-width:0!important;max-height:none!important;overflow-x:auto!important;overflow-y:hidden!important;scroll-snap-type:x proximity!important;scrollbar-width:none!important;touch-action:pan-x pan-y!important;padding:2px 0 5px!important;box-sizing:border-box!important;
 }
