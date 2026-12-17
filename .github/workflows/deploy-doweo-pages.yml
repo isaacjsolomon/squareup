@@ -10,7 +10,8 @@ permissions:
   contents: write
 concurrency:
   group: ${{ github.ref_name == 'main' && 'doweo-pages-release' || 'doweo-pages-preview' }}
-  cancel-in-progress: false
+  # Superseded tester builds must not block the newest candidate. Never interrupt production publication.
+  cancel-in-progress: ${{ github.ref_name != 'main' }}
 jobs:
   release:
     name: ${{ github.ref_name == 'main' && 'Production release' || 'Tester release' }}
