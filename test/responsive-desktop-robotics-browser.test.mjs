@@ -67,6 +67,19 @@ test('Robotics desktop components adapt to real phone widths',{timeout:600000},a
    if(viewport.width<761){
     const dock=page.locator('#dw-phone-dock');await dock.waitFor({state:'visible',timeout:30000});
     await page.locator('.r-editorial-desktop .r-wide-metric').first().waitFor({state:'visible'});
+    await page.waitForFunction(()=>document.body.classList.contains('r-bg-selected')&&getComputedStyle(document.querySelector('#r-app .r-content')).backgroundImage.includes('url('));
+    const wallpaper=()=>page.evaluate(()=>({image:getComputedStyle(document.querySelector('#r-app .r-content')).backgroundImage,stored:document.body.style.getPropertyValue('--r-workspace-bg'),main:getComputedStyle(document.querySelector('main[data-page=overview]')).backgroundColor}));
+    const originalWallpaper=await wallpaper();
+    assert.match(originalWallpaper.image,/url\(/,'saved Robotics photo is rendered on mobile');
+    const accentKey='doweo-lab:'+uid+':robotics:accent';
+    const originalHeader=await page.locator('#dw-phone-header').evaluate(el=>getComputedStyle(el).backgroundColor);
+    await page.evaluate(key=>{localStorage.setItem(key,JSON.stringify('navy'));window.dispatchEvent(new Event('resize'))},accentKey);
+    await page.waitForFunction(()=>document.body.style.getPropertyValue('--dw-surface-tint').trim()==='#173653');
+    assert.notEqual(await page.locator('#dw-phone-header').evaluate(el=>getComputedStyle(el).backgroundColor),originalHeader,'Robotics header responds to Navy');
+    assert.deepEqual(await wallpaper(),originalWallpaper,'Robotics Navy leaves saved photo and page background intact');
+    await page.evaluate(key=>{localStorage.removeItem(key);window.dispatchEvent(new Event('resize'))},accentKey);
+    await page.waitForFunction(()=>!document.body.hasAttribute('data-dw-tinted-surfaces'));
+
     assert.equal(await page.evaluate(()=>innerWidth),viewport.width,'real phone viewport');
     assert.equal(await page.locator('.r-mobile-nav').isVisible(),false);
     assert.equal(await page.locator('#dw-global-back').isVisible(),false,'no floating back on Robotics mobile');
