@@ -299,6 +299,8 @@ jobs:
         env:
           DOWEO_LIVE_ORIGIN: https://doweo.app
         run: |
+          npm install --no-save --package-lock=false playwright@1.65.0
+          npx playwright install chromium
           node --test test/approved-robotics-phone-20261216-browser.test.mjs test/approved-personal-phone-20261216-browser.test.mjs
       - name: Upload live mobile screenshots
         if: always() && github.ref_name == 'main'

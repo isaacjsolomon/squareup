@@ -62,3 +62,87 @@ html body.dw-robotics dialog.r-phone-create .r-create-action strong{font-size:14
 html body.dw-robotics dialog.r-phone-create .r-create-action small{font-size:11px!important;color:var(--r26-muted)!important}
 }
 }
+
+/* Exact mockup hierarchy: flat header, restrained surfaces, compact list rows. */
+@layer dwRoboticsPhone20261216 {
+@media(max-width:760px){
+html body.dw-robotics #r-app .r-content>.r-top{min-height:60px!important;padding:6px 12px!important;background:var(--r26-bg)!important;background-image:none!important;margin:0!important;position:sticky!important}
+html body.dw-robotics:not(.r-bg-selected) #r-app .r-content>.r-top .dw-home-band-art,html body.dw-robotics:not(.r-bg-selected) #r-app .r-overview-greeting .dw-home-band-art{display:none!important}
+html body.dw-robotics:not(.r-bg-selected) #r-app main.r-approved-phone-home>.r-overview-greeting{background:transparent!important;background-image:none!important;margin:0!important;padding:8px 0 10px!important}
+html body.dw-robotics #r-app .r-top .r-approved-brand{gap:6px!important}
+html body.dw-robotics #r-app .r-top .r-approved-brand strong{font-size:16px!important}
+html body.dw-robotics #r-app .r-top .r-approved-brand small{font-size:10px!important}
+html body.dw-robotics #r-app main.r-page{padding:8px 14px 18px!important;gap:12px!important}
+html body.dw-robotics #r-app main.r-native-chat-host{padding:0!important;gap:0!important}
+html body.dw-robotics #r-app main.r-page .r-approved-page-heading{padding:0!important;margin:0!important;gap:6px!important;background:none!important;border:0!important;box-shadow:none!important}
+html body.dw-robotics #r-app main.r-page .r-approved-heading-line{min-height:40px!important;padding:4px 0!important}
+html body.dw-robotics #r-app main.r-page :is(.r-approved-heading-line,.r-task-hero,.r-roster-hero) h1{font-size:24px!important}
+html body.dw-robotics #r-app main.r-approved-phone-home .r-greeting-icon{background:none!important;color:var(--r26-text)!important;flex:0 0 38px!important;width:38px!important;height:38px!important}
+html body.dw-robotics #r-app main.r-approved-phone-home .r-greeting-title{font-size:21px!important}
+html body.dw-robotics #r-app main.r-approved-phone-home .r-greeting-date{color:var(--r26-muted)!important;font-size:12px!important}
+html body.dw-robotics #r-app main.r-approved-phone-home .r-approved-phone-balance{min-height:92px!important;background:var(--r26-panel)!important;border-radius:11px!important}
+html body.dw-robotics #r-app .r-phone-season-grid .r-approved-phone-tile{min-height:104px!important;background:var(--r26-panel)!important;border-radius:10px!important}
+html body.dw-robotics #r-app main.r-approved-phone-home .r-approved-phone-finance-activity>.r-home-activity{background:var(--r26-panel)!important;border:0!important;border-bottom:1px solid var(--r26-border)!important;border-radius:0!important;padding:9px!important}
+html body.dw-robotics #r-app .r-phone-secondary{display:block!important;padding:0!important;margin:4px 0!important;background:none!important;border:0!important;box-shadow:none!important;min-width:0!important;color:var(--r26-muted)!important}
+html body.dw-robotics #r-app .r-phone-secondary>summary{min-height:40px!important;padding:10px 0!important;font-size:12px!important;color:var(--r26-muted)!important;cursor:pointer}
+html body.dw-robotics #r-app .r-phone-secondary:not([open])>:not(summary){display:none!important}
+html body.dw-robotics #r-app .r-phone-secondary[open]>:not(summary){margin-top:8px!important}
+html body.dw-robotics #r-app .r-phone-finance-tabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:2px!important}
+html body.dw-robotics #r-app .r-phone-finance-tabs>button{font-size:clamp(9px,2.8vw,12px)!important;padding:5px 2px!important;min-width:0!important;white-space:normal!important}
+html body.dw-robotics #r-app .r-phone-budget-card,html body.dw-robotics #r-app .r-phone-sponsor-metrics{background:var(--r26-panel)!important;border:1px solid var(--r26-border)!important;border-radius:11px!important;padding:14px!important;color:var(--r26-text)!important;min-width:0!important}
+html body.dw-robotics #r-app .r-phone-budget-head,html body.dw-robotics #r-app .r-phone-budget-progress,html body.dw-robotics #r-app .r-phone-budget-caption{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important}
+html body.dw-robotics #r-app .r-phone-budget-head strong{font-size:18px!important}
+html body.dw-robotics #r-app .r-phone-budget-card small{color:var(--r26-muted)!important;font-size:11px!important}
+html body.dw-robotics #r-app .r-phone-budget-amount{margin:10px 0!important;display:flex!important;align-items:baseline!important;gap:4px!important}
+html body.dw-robotics #r-app .r-phone-budget-amount strong{font-size:25px!important;letter-spacing:-.03em!important}
+html body.dw-robotics #r-app .r-phone-budget-meter{height:12px!important;border-radius:99px!important;background:var(--r26-raised)!important;flex:1!important;overflow:hidden!important}
+html body.dw-robotics #r-app .r-phone-budget-meter span{display:block!important;height:100%!important;border-radius:99px!important;background:var(--r26-accent)!important}
+html body.dw-robotics #r-app .r-phone-budget-caption{margin-top:8px!important;font-size:11px!important}
+html body.dw-robotics #r-app .r-phone-list{background:var(--r26-panel)!important;border:1px solid var(--r26-border)!important;border-radius:10px!important;padding:0 10px!important;overflow:visible!important}
+html body.dw-robotics #r-app .r-phone-list>.dw-ref-row{min-height:52px!important;border:0!important;border-bottom:1px solid var(--r26-border)!important;border-radius:0!important;padding:8px 0!important;background:none!important;box-shadow:none!important}
+html body.dw-robotics #r-app .r-phone-list>.dw-ref-row:last-child{border-bottom:0!important}
+html body.dw-robotics #r-app .r-phone-list .dw-ref-copy small:empty{display:none!important}
+html body.dw-robotics #r-app .r-phone-sponsor-summary{display:flex!important;flex-direction:column!important;gap:16px!important;min-width:0!important}
+html body.dw-robotics #r-app .r-phone-sponsor-metrics{display:grid!important;grid-template-columns:1fr 1fr!important;text-align:center!important;gap:6px!important}
+html body.dw-robotics #r-app .r-phone-sponsor-metrics>div{display:flex!important;flex-direction:column!important;gap:4px!important}
+html body.dw-robotics #r-app .r-phone-sponsor-metrics>div+div{border-inline-start:1px solid var(--r26-border)!important}
+html body.dw-robotics #r-app .r-phone-sponsor-metrics strong{font-size:24px!important}
+html body.dw-robotics #r-app .r-phone-sponsor-metrics small{color:var(--r26-muted)!important;font-size:12px!important}
+html body.dw-robotics #r-app .r-phone-tier-row{display:grid!important;grid-template-columns:27px minmax(0,1fr) auto!important;align-items:center!important;gap:10px!important;padding:11px 0!important;border-bottom:1px solid var(--r26-border)!important}
+html body.dw-robotics #r-app .r-phone-tier-row:last-child{border:0!important}
+html body.dw-robotics #r-app .r-phone-tier-row>svg{width:22px!important;height:22px!important}
+html body.dw-robotics #r-app .r-phone-tier-row>div{display:flex!important;flex-direction:column!important;gap:3px!important}
+html body.dw-robotics #r-app .r-phone-tier-row strong{font-size:14px!important}
+html body.dw-robotics #r-app .r-phone-tier-row small{font-size:11px!important;color:var(--r26-muted)!important}
+html body.dw-robotics #r-app .r-phone-sponsor-tools{order:20!important}
+html body.dw-robotics #r-app .r-task-hero>svg,html body.dw-robotics #r-app .r-task-hero>div>small{display:none!important}
+html body.dw-robotics #r-app main[data-page=tasks] .r-simple-task-actions{margin:0!important}
+html body.dw-robotics #r-app main[data-page=tasks] .r-simple-task-actions .r-primary{background:var(--r26-panel)!important;color:var(--r26-text)!important;border:1px solid var(--r26-border)!important;min-height:38px!important}
+html body.dw-robotics #r-app .r-task-board>.r-task-column{flex-basis:86%!important;min-height:160px!important}
+html body.dw-robotics #r-app main[data-page=events] .r-event-workspace-head>div:first-child{display:none!important}
+html body.dw-robotics #r-app .r-phone-event-date{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:1px!important;width:48px!important;height:53px!important;background:var(--r26-raised)!important;border-radius:8px!important;color:var(--r26-text)!important}
+html body.dw-robotics #r-app .r-phone-event-date small{font-size:10px!important}
+html body.dw-robotics #r-app .r-phone-event-date strong{font-size:21px!important;line-height:1!important}
+html body.dw-robotics #r-app main[data-page=members] .r-roster-hero p:first-of-type{display:none!important}
+html body.dw-robotics #r-app main[data-page=members] .r-roster-card{padding:0!important;background:none!important;border:0!important}
+html body.dw-robotics #r-app main[data-page=members] .r-roster-line{display:grid!important;grid-template-columns:minmax(0,1fr) auto 36px!important;grid-template-rows:auto!important;gap:6px!important;padding:12px 0!important;background:none!important;border:0!important;border-bottom:1px solid var(--r26-border)!important;border-radius:0!important}
+html body.dw-robotics #r-app main[data-page=members] .r-roster-line .r-roster-head{grid-area:1/1!important}
+html body.dw-robotics #r-app main[data-page=members] .r-roster-line .r-roster-role-cell{grid-area:1/2!important;font-size:11px!important;max-width:95px!important;overflow:hidden!important}
+html body.dw-robotics #r-app main[data-page=members] .r-roster-line .r-roster-row-actions{grid-area:1/3!important;align-self:center!important}
+html body.dw-robotics #r-app main[data-page=members] .r-roster-line :is(.r-roster-departments,.r-roster-joined){display:none!important}
+html body.dw-robotics #r-app main[data-page=resources] .r-doc-folder-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:0!important}
+html body.dw-robotics #r-app main[data-page=resources] .r-doc-folder-tile{background:none!important;border:0!important;border-bottom:1px solid var(--r26-border)!important;border-radius:0!important;min-height:60px!important}
+html body.dw-robotics #r-app main[data-page=resources] .r-doc-folder{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;text-align:start!important;background:none!important;border:0!important}
+html body.dw-robotics #r-app main[data-page=resources] .r-doc-folder>svg{width:26px!important;height:26px!important}
+html body.dw-robotics #r-app .r-phone-more-primary{display:flex!important;flex-direction:column!important;gap:0!important;min-width:0!important}
+html body.dw-robotics #r-app .r-phone-more-primary>.r-more-footer-row{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;padding:11px 0!important;min-height:49px!important;background:none!important;border:0!important;border-bottom:1px solid var(--r26-border)!important;border-radius:0!important;box-shadow:none!important}
+html body.dw-robotics #r-app .r-phone-more-primary>.r-more-footer-row>strong,html body.dw-robotics #r-app .r-phone-more-copy{flex:1!important;text-align:start!important;min-width:0!important}
+html body.dw-robotics #r-app .r-phone-more-copy{display:flex!important;flex-direction:column!important;gap:3px!important}
+html body.dw-robotics #r-app .r-phone-more-copy small{font-size:11px!important;color:var(--r26-muted)!important}
+html body.dw-robotics #r-app .r-phone-more-primary .r-more-icon{background:none!important;border:0!important;width:25px!important;height:25px!important;color:var(--r26-text)!important}
+html body.dw-robotics #r-app .r-phone-all-tools .r-more-tabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important}
+html body.dw-robotics #r-app .r-phone-all-tools .r-more-tabs>button{font-size:11px!important;min-width:0!important;white-space:normal!important;padding:3px 1px!important}
+html body.dw-robotics dialog.r-phone-create .r-dialog-subtitle{display:none!important}
+html body.dw-robotics dialog.r-phone-create .r-phone-secondary:not([open])>:not(summary){display:none!important}
+}
+}
