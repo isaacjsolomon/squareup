@@ -133,6 +133,18 @@ test('Robotics desktop components adapt to real phone widths',{timeout:600000},a
       await page.evaluate(k=>{location.hash=k},key);
       const main=page.locator('main[data-page="'+key+'"]');await main.waitFor({state:'visible'});
       assert.ok(await main.evaluate(el=>{const b=el.getBoundingClientRect();return b.left>=0&&b.right<=innerWidth+1}),key+' fits the phone');
+      if(key==='sponsors'){
+        const rail=main.locator('.r-fund-tabs');
+        await rail.waitFor({state:'visible'});
+        assert.deepEqual(await rail.locator('button').allTextContents(),['Summary','Board','Directory','Campaigns']);
+        assert.ok(await rail.evaluate(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return r.left>=0&&r.right<=innerWidth+1&&el.scrollWidth>el.clientWidth&&s.overflowX==='auto'&&s.flexWrap==='nowrap'&&[...el.children].every(b=>b.getBoundingClientRect().height>=40)}),'Sponsorships tabs use a bounded, swipeable rail');
+        await rail.evaluate(el=>{el.scrollLeft=el.scrollWidth});
+        assert.ok(await rail.evaluate(el=>el.scrollLeft>0),'rail scrolls horizontally');
+        await rail.locator('[data-sponsor-tab=campaigns]').click();
+        await page.waitForFunction(()=>{const rail=document.querySelector('.r-fund-tabs'),active=rail?.querySelector('[data-sponsor-tab=campaigns][aria-current=page]');if(!active)return false;const a=active.getBoundingClientRect(),r=rail.getBoundingClientRect();return a.right<=r.right+1&&a.left>=r.left-1});
+        await rail.locator('[data-sponsor-tab=summary]').click();
+        await rail.locator('[data-sponsor-tab=summary][aria-current=page]').waitFor({state:'visible'});
+      }
       if(key==='members'){const metrics=main.locator('.r-team-dashboard-metrics');await metrics.waitFor({state:'visible'});assert.ok(await metrics.evaluate(el=>{const b=el.getBoundingClientRect();return [...el.querySelectorAll('.r-team-dashboard-stat')].every(n=>{const r=n.getBoundingClientRect(),copy=n.querySelector('.r-team-stat-copy');return r.left>=b.left-1&&r.right<=b.right+1&&copy.scrollWidth<=copy.clientWidth+2&&copy.getBoundingClientRect().right<=r.right+1})}),'member metrics stay within their cards')}
       if(key==='allocations'){const legend=main.locator('.r-finance-allocation-legend');await legend.waitFor({state:'visible'});assert.ok(await legend.evaluate(el=>{const r=el.getBoundingClientRect();return [...el.children].every(n=>{const b=n.getBoundingClientRect(),label=n.querySelector('span');return b.width>=r.width-2&&label.getBoundingClientRect().width>=40&&n.scrollWidth<=n.clientWidth+2})}),'allocation legend uses readable full-width rows')}
       if(key==='reports'){assert.ok(await main.locator('.r-finance-overview').evaluate(el=>{const b=el.getBoundingClientRect();return [...el.children].every(n=>n.getBoundingClientRect().width>=b.width-2)}),'report panels stack at phone widths')}
