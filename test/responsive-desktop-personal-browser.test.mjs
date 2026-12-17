@@ -86,6 +86,18 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
     assert.equal(colors.nav,theme==='dark'?'rgb(53, 68, 90)':'rgb(230, 238, 246)','navigation uses shared slate palette');
     assert.equal(colors.dock,colors.nav,'top and bottom bars share the same color');
     assert.equal(colors.panel,colors.token,'phone panels use the shared palette');
+    const surfaceColors=()=>page.evaluate(()=>{const color=id=>getComputedStyle(document.getElementById(id)).backgroundColor;return {header:color('dw-phone-header'),dock:color('dw-phone-dock'),card:color('dw-ref-stat-net'),tabs:color('dw-all-topbar')}});
+    const originalSurfaces=await surfaceColors();
+    const accentKey='doweo-lab:'+uid+':personal:accent';
+    await page.evaluate(key=>{localStorage.setItem(key,JSON.stringify('purple'));window.dispatchEvent(new Event('resize'))},accentKey);
+    await page.waitForFunction(()=>document.body.hasAttribute('data-dw-tinted-surfaces')&&document.body.style.getPropertyValue('--dw-surface-tint').trim()==='#7844b6');
+    const purpleSurfaces=await surfaceColors();
+    assert.equal(purpleSurfaces.header,purpleSurfaces.dock,'accent-tinted navigation remains consistent');
+    for(const part of ['header','dock','card','tabs'])assert.notEqual(purpleSurfaces[part],originalSurfaces[part],part+' responds to saved accent');
+    await page.evaluate(key=>{localStorage.removeItem(key);window.dispatchEvent(new Event('resize'))},accentKey);
+    await page.waitForFunction(()=>!document.body.hasAttribute('data-dw-tinted-surfaces'));
+    assert.deepEqual(await surfaceColors(),originalSurfaces,'default restores approved slate surfaces');
+
     await page.locator('#sq-return-activity .sq-return-row').first().waitFor({state:'visible'});
     const flow=await page.locator('#dw-ref-home').evaluate(el=>{const names=['.dw-ref-intro','.dw-ref-stats','#dw-ref-trackers','.dw-ref-activity','.dw-ref-upcoming-bills','.dw-ref-settle'];const boxes=names.map(s=>{const n=el.querySelector(s);if(!n||!n.getClientRects().length)return null;const r=n.getBoundingClientRect();return {name:s,top:r.top,bottom:r.bottom}}).filter(Boolean);const a=el.querySelector('.dw-ref-activity').getBoundingClientRect();const rows=[...el.querySelectorAll('#sq-return-activity .sq-return-row')].map(n=>n.getBoundingClientRect());return {boxes,ordered:boxes.every((b,i)=>i===0||b.top>=boxes[i-1].bottom-1),contained:rows.every(r=>r.top>=a.top&&r.bottom<=a.bottom+1)}});console.log('Populated overview flow',JSON.stringify(flow));assert.ok(flow.ordered&&flow.contained,'populated overview sections do not overlap');
     assert.equal(await page.locator('#dw-global-back').isVisible(),false);
