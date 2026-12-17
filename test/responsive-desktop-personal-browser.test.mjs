@@ -80,11 +80,12 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
     await page.locator('#sq-return-activity .sq-return-row').first().waitFor({state:'visible'});
     const flow=await page.locator('#dw-ref-home').evaluate(el=>{const names=['.dw-ref-intro','.dw-ref-stats','#dw-ref-trackers','.dw-ref-activity','.dw-ref-upcoming-bills','.dw-ref-settle'];const boxes=names.map(s=>{const n=el.querySelector(s);if(!n||!n.getClientRects().length)return null;const r=n.getBoundingClientRect();return {name:s,top:r.top,bottom:r.bottom}}).filter(Boolean);const a=el.querySelector('.dw-ref-activity').getBoundingClientRect();const rows=[...el.querySelectorAll('#sq-return-activity .sq-return-row')].map(n=>n.getBoundingClientRect());return {boxes,ordered:boxes.every((b,i)=>i===0||b.top>=boxes[i-1].bottom-1),contained:rows.every(r=>r.top>=a.top&&r.bottom<=a.bottom+1)}});console.log('Populated overview flow',JSON.stringify(flow));assert.ok(flow.ordered&&flow.contained,'populated overview sections do not overlap');
     assert.equal(await page.locator('#dw-global-back').isVisible(),false);
-    assert.ok(await page.locator('#dw-phone-header').evaluate(n=>!['fixed','sticky'].includes(getComputedStyle(n).position)),'header scrolls with page');
-    assert.ok(await page.locator('#dw-all-topbar').evaluate(n=>!['fixed','sticky'].includes(getComputedStyle(n).position)),'workspace tabs scroll with page');
-    assert.equal(await dock.evaluate(n=>getComputedStyle(n).position),'fixed','only bottom navigation pinned');
+    assert.equal(await page.locator('#dw-phone-header').evaluate(n=>getComputedStyle(n).position),'fixed','header stays pinned at a consistent height');
+    assert.equal(await page.locator('#dw-all-topbar').evaluate(n=>getComputedStyle(n).position),'fixed','workspace tabs stay directly under header');
+    assert.equal(await dock.evaluate(n=>getComputedStyle(n).position),'fixed','bottom navigation stays pinned');
+    const pinnedTop=await page.locator('#dw-phone-header').evaluate(n=>n.getBoundingClientRect().top);
     await page.evaluate(()=>window.scrollTo(0,400));
-    await page.waitForFunction(()=>window.scrollY>50&&document.getElementById('dw-phone-header').getBoundingClientRect().top<0);
+    await page.waitForFunction(top=>window.scrollY>50&&Math.abs(document.getElementById('dw-phone-header').getBoundingClientRect().top-top)<2,pinnedTop);
     await page.evaluate(()=>window.scrollTo(0,0));
     mkdirSync('mobile-preview-screenshots',{recursive:true});
     await page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-'+viewport.width+'-overview.png'});
@@ -141,7 +142,7 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
     await page.locator('#trackers-page').waitFor({state:'visible'});
     await page.waitForFunction(()=>document.body.dataset.phoneRoute==='trackers');
     assert.equal(await page.locator('#dw-all-topbar').isVisible(),false,'no workspace toolbar on trackers');
-    await page.waitForFunction(()=>{const el=document.getElementById('trackers-page'),b=el.getBoundingClientRect();return b.left>=-1&&b.left<20&&b.right<=innerWidth+1&&b.width>=innerWidth-30});
+    await page.waitForFunction(()=>{const el=document.getElementById('trackers-page'),b=el.getBoundingClientRect();return b.left>=10&&b.right<=innerWidth-10&&b.width>=innerWidth-40});
     await page.waitForFunction(()=>{const el=document.querySelector('#trackers-gallery .tracker-tile');if(!el)return false;const b=el.getBoundingClientRect();return b.left>=0&&b.right<=innerWidth+1&&b.width>innerWidth*.65});
     const tile=page.locator('#trackers-gallery .tracker-tile').first();assert.ok(await tile.evaluate(n=>{const b=n.getBoundingClientRect(),banner=n.querySelector('.tracker-tile-banner').getBoundingClientRect(),open=n.querySelector('.tile-open').getBoundingClientRect();return b.height<450&&banner.height<=66&&open.bottom<=b.bottom+2&&open.width>100}),'compact tracker card retains open action');
     await page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-'+viewport.width+'-trackers.png'});

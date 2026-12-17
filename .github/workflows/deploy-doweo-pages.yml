@@ -304,7 +304,9 @@ jobs:
         env:
           DOWEO_LIVE_ORIGIN: https://doweo.app
         run: |
-          # Reuse the browser installed for pre-publication verification.
+          # Publishing can prune temporary dev dependencies. Restore the verifier if absent.
+          if ! node -e "require.resolve('playwright')"; then npm install --no-save --package-lock=false playwright@1.65.0; fi
+          npx playwright install chromium
           # Run live suites sequentially to reduce concurrent cold-cache requests.
           node --test --test-concurrency=1 test/responsive-desktop-robotics-browser.test.mjs test/responsive-desktop-personal-browser.test.mjs
       - name: Upload mobile screenshots
