@@ -36,6 +36,11 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
    if(path==='trackers')data=[tracker,{...tracker,id:'44444444-4444-4444-8444-444444444444',name:'FTC #18657 · Example Robotics Team · 2026–27'},{...tracker,id:'55555555-5555-4555-8555-555555555555',name:'An exceptionally long shared workspace title for layout verification'}];
    else if(path==='trackers/'+tid)data=tracker;
    else if(path==='events')data=[{id:'event-fixture-1',title:'Regional robotics competition',location:'Competition venue',tracker_id:tid,tracker_name:tracker.name,starts_at:new Date(Date.now()+86400000*20).toISOString(),ends_at:new Date(Date.now()+86400000*21).toISOString(),created_by:uid,going_count:2},{id:'event-fixture-2',title:'Team planning session',location:'Meeting room',tracker_id:tid,tracker_name:tracker.name,starts_at:new Date(Date.now()+86400000*22).toISOString(),ends_at:new Date(Date.now()+86400000*23).toISOString(),created_by:uid,going_count:1}];
+   else if(path==='finance/workspace-links')data=[{tracker_id:tid}];
+   else if(path==='finance/workspace'){
+     const trip=new URL(route.request().url()).searchParams.get('type')==='trip';
+     data=trip?[{id:'trip-profile-fixture',tracker_id:tid,item_type:'Trip details',title:'Trip profile',notes:JSON.stringify({city:'Tokyo',country:'Japan',start:'2027-01-29',end:'2027-02-12',travelers:2})},{id:'trip-budget-fixture',tracker_id:tid,item_type:'Trip budget',title:'Budget',amount:2000},{id:'trip-plan-fixture',tracker_id:tid,item_type:'Reservation',title:'Hotel',amount:480}]:[{id:'home-profile-fixture',tracker_id:tid,item_type:'Household details',title:'Household profile',notes:JSON.stringify({household_type:'Apartment',household_size:2})},{id:'home-budget-fixture',tracker_id:tid,item_type:'Household budget',title:'Budget',amount:1500}];
+   }
    else if(path==='profile')data={id:uid,username:'alex_test',displayName:'Alex'};
    else if(path==='finance/transactions')data=[{id:'income-fixture',kind:'income',amount:427.71,occurred_on:'2026-12-16'},{id:'spending-fixture',kind:'expense',amount:421.31,occurred_on:'2026-12-16'}];
    await route.fulfill({json:data});
@@ -150,13 +155,21 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
     await page.locator('#sq-nextgen[data-section=trip]').waitFor({state:'visible'});
     await page.locator('#sq-nextgen .sq-ng-workspace-directory-head').waitFor({state:'visible'});
     const tripActions=await page.locator('#sq-nextgen .sq-ng-workspace-directory-actions').evaluate(n=>[...n.querySelectorAll('button')].map(b=>{const r=b.getBoundingClientRect();return {top:r.top,left:r.left,right:r.right,width:r.width}}));assert.ok(tripActions.length===2&&Math.abs(tripActions[0].top-tripActions[1].top)<2&&tripActions.every(b=>b.left>=10&&b.right<=viewport.width-10&&b.width>100),'trip actions fit side by side');
+    const tripCard=page.locator('#sq-nextgen .dw-trip-list-card').first();await tripCard.waitFor({state:'visible'});
+    assert.ok(await tripCard.locator('.dw-space-budget progress').evaluate(n=>n.max===2000&&n.value===480),'real planned costs populate trip progress');
     await page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-'+viewport.width+'-trips.png'});
+    await tripCard.click();await page.locator('#sq-nextgen .dw-space-detail-summary').waitFor({state:'visible'});
+    assert.ok(await page.locator('.dw-space-detail-summary').evaluate(n=>n.children.length===3&&[...n.children].every(x=>x.scrollWidth<=x.clientWidth+2)),'trip summary cards fit');
+    await page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-'+viewport.width+'-trip-detail.png'});
+    await page.locator('#sq-ng-workspace-back').click();await page.locator('#sq-nextgen .dw-trip-list-card').first().waitFor({state:'visible'});
     await page.locator('#sq-nextgen .dw-section-tabs [data-dw-section=home]').click();
     await page.locator('#sq-nextgen[data-section=home]').waitFor({state:'visible'});
     await page.locator('#sq-nextgen .sq-ng-workspace-directory-head').waitFor({state:'visible'});
     await page.waitForFunction(()=>document.body.dataset.phoneRoute==='finance');
     await page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-'+viewport.width+'-spaces.png'});
     const spaceGeometry=await page.locator('#sq-nextgen').evaluate(n=>{const h=document.getElementById('dw-phone-header').getBoundingClientRect(),t=n.querySelector('.dw-section-tabs').getBoundingClientRect(),d=n.querySelector('.sq-ng-workspace-directory-head').getBoundingClientRect();return {firstGap:t.top-h.bottom,secondGap:d.top-t.bottom,route:document.body.dataset.phoneRoute,geometry:[document.getElementById('dw-phone-header'),document.getElementById('dw-all-topbar'),n,n.querySelector('.dw-approved-hub-brand'),n.querySelector('.sq-ng-shell'),n.querySelector('.dw-section-tabs')].filter(Boolean).map(e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return {node:e.id||e.className,top:r.top,bottom:r.bottom,display:c.display,position:c.position,paddingTop:c.paddingTop,marginTop:c.marginTop}})}});console.log('Spaces flow',JSON.stringify(spaceGeometry));assert.ok(spaceGeometry.firstGap>=-2&&spaceGeometry.firstGap<65&&spaceGeometry.secondGap>=-2&&spaceGeometry.secondGap<65,'spaces content begins directly below navigation');
+    const householdCard=page.locator('#sq-nextgen .sq-ng-workspace-directory-card').first();await householdCard.waitFor({state:'visible'});
+    assert.ok(await householdCard.evaluate(n=>{const c=n.getBoundingClientRect(),p=n.querySelector('.sq-ng-workspace-cover').getBoundingClientRect(),body=n.querySelector('.sq-ng-workspace-card-body').getBoundingClientRect();return p.right<=body.left&&c.left>=10&&c.right<=innerWidth-10&&body.right<=c.right}),'household thumbnail and content fit in a horizontal card');
     assert.equal(await page.locator('#trackers-gallery').isVisible(),false,'no gallery on household route');
     await page.locator('#sq-nextgen .dw-section-tabs [data-dw-section=trackers]').click();
     await page.locator('#trackers-gallery').waitFor({state:'visible'});
