@@ -74,7 +74,11 @@ viewport = '<meta name="viewport" content="width=1440, viewport-fit=cover">'
 for path in (root / 'index.html', root / 'robotics/index.html'):
     text = javascript(css(path.read_text()))
     if path == root / 'index.html':
-        text = text.replace("const dock=nav.closest('.sq-mobile-nav');", "const dock=nav.closest('.sq-mobile-nav');")
+        # The legacy desktop route-positioning script writes inline !important
+        # offsets based on the sidebar. It must never run at a physical phone width.
+        anchor = "const enabled=mq.matches&&rail&&!body.matches("
+        assert text.count(anchor)==1, 'legacy desktop route geometry anchor'
+        text = text.replace(anchor, "const enabled=window.innerWidth>760&&mq.matches&&rail&&!body.matches(")
         text = text.replace("const dockRect=dock?.getBoundingClientRect(),footerTop=", "const phoneDock=document.getElementById('dw-phone-dock')||dock;const dockRect=phoneDock?.getBoundingClientRect(),footerTop=")
     assert text.count(viewport) == 1, path
     text = text.replace(viewport, '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<link rel="stylesheet" href="/' + names['doweo-responsive-desktop.css'] + '">\n' + helper, 1)

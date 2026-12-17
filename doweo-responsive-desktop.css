@@ -258,3 +258,23 @@ html.dw-desktop-responsive body.dw-chats-open.dw-chat-keyboard #dw-chats#dw-chat
 html.dw-desktop-responsive.dw-robotics-chat-embedded body.dw-chats-open #dw-chats#dw-chats:not([hidden]){inset:0!important;height:100dvh!important;z-index:100!important}
 }
 }
+
+/* Keep route offsets independent from the drawer's open/closed geometry. */
+@layer dwDesktopResponsive {
+@media(max-width:760px){
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics){--reel-page-left:0px!important;--dw-workspace-left:0px!important;--dw-overview-rail:0px!important;--dw-analytics-left:0px!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) :is(#trackers-page,#about-page,#sqev-view,#notifications-page,#friends-page,#dw-polls-page,#analytics-page,#settings-page,#split-page,#sq-help-page)[data-reel-page-active]{
+inset-inline:0!important;width:100%!important;max-width:100%!important;min-width:0!important;margin-inline:0!important;box-sizing:border-box!important;border-radius:0!important;transform:none!important;translate:none!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics).trackers-view:not(.sq-bills-open) #trackers-page#trackers-page{position:relative!important;inset:auto!important;width:100%!important;min-width:0!important;max-width:100%!important;padding:12px 14px 20px!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;overflow:visible!important;box-sizing:border-box!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #trackers-page>.dw-section-tabs{display:flex!important;gap:12px!important;max-width:100%!important;width:100%!important;min-width:0!important;overflow:auto hidden!important;scrollbar-width:none!important;box-sizing:border-box!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #trackers-page>.dw-section-tabs>button{flex:0 0 auto!important;min-width:0!important;padding:8px 3px!important;font-size:12px!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #trackers-page .sq-create-tracker-row{display:flex!important;flex-wrap:wrap!important;gap:8px!important;min-width:0!important;max-width:100%!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #trackers-page .sq-create-tracker-row .tracker-create{width:auto!important;max-width:100%!important;min-width:0!important;white-space:normal!important;font-size:13px!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #trackers-page #trackers-gallery{display:grid!important;grid-template-columns:minmax(0,1fr)!important;min-width:0!important;gap:12px!important;max-width:100%!important;width:100%!important;overflow:visible!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #trackers-page #trackers-gallery>.tracker-tile{grid-area:auto!important;min-width:0!important;max-width:100%!important;width:100%!important;box-sizing:border-box!important}
+html.dw-desktop-responsive body.dw-phone-ready #tracker-dashboard #dw-ref-home .dw-ref-stat-value{flex-wrap:wrap!important;min-width:0!important}
+html.dw-desktop-responsive body.dw-phone-ready #tracker-dashboard #dw-ref-home .dw-ref-stat-amount{max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important}
+html.dw-desktop-responsive body.dw-phone-ready #tracker-dashboard #dw-ref-home .dw-ref-stat:not(#dw-ref-stat-net) .dw-ref-stat-icon{flex:0 0 25px!important;width:25px!important;height:25px!important}
+html.dw-desktop-responsive body.dw-phone-ready #r-app main.r-page[data-page=members] :is(.r-roster-summary,.r-roster-metrics,.r-members-metrics,.r-members-stats){grid-template-columns:repeat(2,minmax(0,1fr))!important;max-width:100%!important;min-width:0!important}
+}
+}

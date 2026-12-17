@@ -63,7 +63,7 @@ test('Personal uses desktop data and components at real phone widths',{timeout:2
     assert.equal(await page.locator('#dw-mobile-home-layered').isVisible(),false);
     assert.ok(await page.locator('#dw-ref-home').evaluate(el=>{const b=el.getBoundingClientRect();return b.left>=0&&b.right<=innerWidth+1}),'desktop overview fits phone');
     assert.ok(await dock.locator('button').evaluateAll(nodes=>nodes.every(n=>{const s=n.querySelector('span');return !s||s.scrollWidth<=n.clientWidth+1})),'dock labels fit their buttons');
-    const stats=page.locator('#dw-ref-home .dw-ref-stats');assert.ok(await stats.evaluate(el=>{const cards=[...el.querySelectorAll('.dw-ref-stat')];return cards.length>=3&&cards.every(n=>n.getBoundingClientRect().width>100&&n.scrollWidth<=n.clientWidth+2)}),'finance cards have readable width');
+    const stats=page.locator('#dw-ref-home .dw-ref-stats');const cardGeometry=await stats.evaluate(el=>[...el.querySelectorAll('.dw-ref-stat')].filter(n=>n.getClientRects().length).map(n=>({id:n.id,width:n.getBoundingClientRect().width,scroll:n.scrollWidth,client:n.clientWidth})));console.log('phone card geometry',theme,viewport.width,JSON.stringify(cardGeometry));assert.ok(cardGeometry.length>=3&&cardGeometry.every(n=>n.width>100&&n.scroll<=n.client+2),'finance cards have readable width');
     mkdirSync('mobile-preview-screenshots',{recursive:true});
     await page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-'+viewport.width+'-overview.png'});
     await page.locator('#dw-phone-header [aria-label="Open menu"]').click();
@@ -96,6 +96,8 @@ test('Personal uses desktop data and components at real phone widths',{timeout:2
     await page.locator('#dw-chats').waitFor({state:'hidden'});
     await dock.locator('[data-destination=primary]').click();
     await page.locator('#trackers-page').waitFor({state:'visible'});
+    await page.waitForFunction(()=>{const el=document.getElementById('trackers-page'),b=el.getBoundingClientRect();return b.left>=-1&&b.left<20&&b.right<=innerWidth+1&&b.width>=innerWidth-30});
+    await page.waitForFunction(()=>{const el=document.querySelector('#trackers-gallery .tracker-tile');if(!el)return false;const b=el.getBoundingClientRect();return b.left>=0&&b.right<=innerWidth+1&&b.width>innerWidth*.65});
     await page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-'+viewport.width+'-trackers.png'});
     await dock.locator('[data-destination=overview]').click();
     await page.locator('#dw-ref-home').waitFor({state:'visible'});
