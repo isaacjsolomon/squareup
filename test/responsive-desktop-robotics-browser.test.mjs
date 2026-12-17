@@ -85,8 +85,9 @@ test('Robotics desktop components adapt to real phone widths',{timeout:600000},a
     assert.equal(await page.locator('#dw-global-back').isVisible(),false,'no floating back on Robotics mobile');
     assert.equal(await page.locator('.r-approved-phone-balance').isVisible(),false,'use the current desktop overview');
     assert.ok(await page.locator('.r-wide-metrics').evaluate(el=>{const r=el.getBoundingClientRect(),a=el.querySelector('.r-wide-remaining').getBoundingClientRect(),b=el.querySelector('.r-wide-budget').getBoundingClientRect(),c=el.querySelector('.r-wide-spent').getBoundingClientRect();return Math.abs(a.width-r.width)<2&&Math.abs(b.width-c.width)<2&&Math.abs(b.left-r.left)<2&&Math.abs(c.right-r.right)<2&&Math.abs(b.top-c.top)<2}),'robotics overview metrics span the full width');
-    await page.locator('.r-approved-quick').waitFor({state:'visible'});
-    const shortcutLayout=await page.locator('.r-approved-shortcuts').evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth,direction:getComputedStyle(el).flexDirection,children:[...el.children].map(n=>n.getBoundingClientRect().width)}));console.log('Robotics shortcut layout',theme,viewport.width,JSON.stringify(shortcutLayout));assert.ok(shortcutLayout.width>0&&shortcutLayout.scroll>shortcutLayout.width&&shortcutLayout.direction==='row'&&shortcutLayout.children.every(w=>w>100),'robotics shortcut carousel');
+    assert.equal(await page.locator('main[data-page=overview] .r-approved-quick').count(),0,'Quick Actions removed from overview');
+    await page.waitForFunction(()=>{const h=document.getElementById('dw-phone-header'),g=document.querySelector('.r-overview-greeting'),c=document.querySelector('#r-app .r-content');if(!h||!g||!c)return false;const a=h.getBoundingClientRect(),b=g.getBoundingClientRect(),r=c.getBoundingClientRect(),title=g.querySelector('.r-greeting-title').getBoundingClientRect(),date=g.querySelector('.r-greeting-date').getBoundingClientRect();return a.top>=0&&b.top>=a.bottom&&b.top-a.bottom<40&&r.top<=a.top+1&&title.top>=b.top-1&&date.bottom<=b.bottom+1},null,{timeout:15000});
+    assert.ok(await page.locator('.r-wide-home-grid').isVisible(),'overview content follows budget metrics without a shortcut section');
     assert.ok(await page.locator('main[data-page=overview]').evaluate(el=>{const b=el.getBoundingClientRect();return b.left>=0&&b.right<=innerWidth+1}));
     mkdirSync('mobile-preview-screenshots',{recursive:true});
     await page.screenshot({path:'mobile-preview-screenshots/robotics-'+theme+'-'+viewport.width+'-overview.png'});
@@ -148,6 +149,7 @@ test('Robotics desktop components adapt to real phone widths',{timeout:600000},a
    await page.locator('.r-side').waitFor({state:'visible'});
    assert.equal(await page.locator('.r-approved-phone-balance').isVisible(),false,'dedicated mobile overview is retired');
    await page.locator(card).first().waitFor({state:'visible'});
+   assert.equal(await page.locator('main[data-page=overview] .r-approved-quick').count(),0,'Quick Actions also removed from desktop overview');
    await page.waitForFunction(()=>document.querySelector('.r-content')?.classList.contains('dw-robotics-overview-artwork'));
    const read=()=>page.evaluate(({card,desktop})=>{
     const main=document.querySelector('main[data-page=overview]'),content=main.parentElement,sidebar=document.querySelector('.r-side'),style=getComputedStyle(main.querySelector(card)),banner=main.querySelector('.r-editorial-banner');
