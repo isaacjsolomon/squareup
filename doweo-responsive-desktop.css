@@ -1033,3 +1033,18 @@ html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready.trackers-view:not(
  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;width:100%!important;min-width:0!important;gap:3px!important;
 }
 }}
+
+/* Selected mobile drawer: the presentation is isolated in its own shadow tree. */
+@layer dwPhoneGeometry{
+@media(max-width:760px){
+html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready.dw-phone-drawer-open:not(.dw-robotics)>aside.sidebar:has(>#dw-phone-personal-drawer:not([hidden])){
+ width:min(320px,82vw)!important;max-width:82vw!important;min-width:0!important;
+ padding:0!important;gap:0!important;overflow:hidden!important;
+ border-radius:0!important;border:0!important;box-shadow:8px 0 28px #0003!important;
+ background:var(--dw-phone-bg)!important;isolation:isolate!important;
+}
+html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready.dw-phone-drawer-open:not(.dw-robotics)>aside.sidebar:has(>#dw-phone-personal-drawer:not([hidden]))>:not(#dw-phone-personal-drawer){visibility:hidden!important;pointer-events:none!important}
+html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready.dw-phone-drawer-open:not(.dw-robotics)>aside.sidebar>#dw-phone-personal-drawer:not([hidden]){visibility:visible!important;pointer-events:auto!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-height:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready:not(.dw-robotics) #dw-phone-drawer-scrim:not([hidden]){background:rgba(4,14,25,.58)!important;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+}}
+#dw-phone-personal-drawer[hidden]{display:none!important}
