@@ -26,7 +26,7 @@ test('Personal uses desktop data and components at real phone widths',{timeout:2
  const uid='22222222-2222-4222-8222-222222222222',tid='11111111-1111-4111-8111-111111111111';
  const tracker={id:tid,name:'Test expenses',role:'owner',memberCount:2,members:[{id:uid,name:'Alex',isYou:true},{id:'33333333-3333-4333-8333-333333333333',name:'Jordan'}],entries:[],currency:'USD'};
  try{
-  for(const theme of ['light','dark'])for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:430,height:932}]){const ctx=await browser.newContext({viewport,serviceWorkers:'block',isMobile:viewport.width<901,hasTouch:viewport.width<901,deviceScaleFactor:1,...(viewport.width<901?{userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'}:{})});
+  for(const theme of ['light','dark'])for(const viewport of [{width:1440,height:900},{width:375,height:812},{width:390,height:844},{width:430,height:932}]){const ctx=await browser.newContext({viewport,serviceWorkers:'block',isMobile:viewport.width<901,hasTouch:viewport.width<901,deviceScaleFactor:1,...(viewport.width<901?{userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'}:{})});
   await ctx.addInitScript(({uid,theme})=>{localStorage.setItem('doweo-theme:'+uid,theme);localStorage.setItem('doweo-theme-device',theme)},{uid,theme});
   await ctx.addInitScript(()=>sessionStorage.setItem('squareup_instagram_invite_shown_session_v2','yes'));
   await ctx.route('https://esm.sh/**',route=>route.fulfill({contentType:'text/javascript',body:'export function createClient(){const user={id:"'+uid+'",email:"alex@example.test",email_confirmed_at:"2025-01-01",created_at:"2025-01-01",user_metadata:{full_name:"Alex"},app_metadata:{provider:"email"}};return {auth:{getUser:async()=>({data:{user}}),getSession:async()=>({data:{session:{user,access_token:"test"}}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},rpc:async()=>({data:[]})}}'}));
@@ -35,6 +35,7 @@ test('Personal uses desktop data and components at real phone widths',{timeout:2
    if(path==='trackers')data=[tracker,{...tracker,id:'44444444-4444-4444-8444-444444444444',name:'FTC #18657 · Example Robotics Team · 2026–27'},{...tracker,id:'55555555-5555-4555-8555-555555555555',name:'An exceptionally long shared workspace title for layout verification'}];
    else if(path==='trackers/'+tid)data=tracker;
    else if(path==='profile')data={id:uid,username:'alex_test',displayName:'Alex'};
+   else if(path==='finance/transactions')data=[{id:'income-fixture',kind:'income',amount:427.71,occurred_on:'2026-12-16'},{id:'spending-fixture',kind:'expense',amount:421.31,occurred_on:'2026-12-16'}];
    await route.fulfill({json:data});
   });
   await ctx.route('https://**',route=>{
@@ -63,7 +64,13 @@ test('Personal uses desktop data and components at real phone widths',{timeout:2
     assert.equal(await page.locator('#dw-mobile-home-layered').isVisible(),false);
     assert.ok(await page.locator('#dw-ref-home').evaluate(el=>{const b=el.getBoundingClientRect();return b.left>=0&&b.right<=innerWidth+1}),'desktop overview fits phone');
     assert.ok(await dock.locator('button').evaluateAll(nodes=>nodes.every(n=>{const s=n.querySelector('span');return !s||s.scrollWidth<=n.clientWidth+1})),'dock labels fit their buttons');
+    await page.waitForFunction(()=>document.querySelector('#dw-ref-stat-income .dw-ref-stat-amount')?.textContent.includes('427.71')&&document.querySelector('#dw-ref-stat-spend .dw-ref-stat-amount')?.textContent.includes('421.31'));
+    await page.waitForFunction(()=>{const a=document.querySelector('#dw-ref-stat-income .dw-ref-stat-amount');return a&&a.style.getPropertyValue('--dw-money-font')});
     const stats=page.locator('#dw-ref-home .dw-ref-stats');const cardGeometry=await stats.evaluate(el=>[...el.querySelectorAll('.dw-ref-stat')].filter(n=>n.getClientRects().length).map(n=>({id:n.id,width:n.getBoundingClientRect().width,scroll:n.scrollWidth,client:n.clientWidth})));console.log('phone card geometry',theme,viewport.width,JSON.stringify(cardGeometry));assert.ok(cardGeometry.length>=3&&cardGeometry.every(n=>n.width>100&&n.scroll<=n.client+2),'finance cards have readable width');
+    const layout=await stats.evaluate(el=>{const r=el.getBoundingClientRect(),net=el.querySelector('#dw-ref-stat-net').getBoundingClientRect(),inc=el.querySelector('#dw-ref-stat-income').getBoundingClientRect(),spend=el.querySelector('#dw-ref-stat-spend').getBoundingClientRect();const amounts=[...el.querySelectorAll('.dw-ref-stat-amount')].map(n=>{const range=document.createRange();range.selectNodeContents(n);const text=range.getBoundingClientRect(),box=n.getBoundingClientRect();return {fits:text.width<=box.width+2,oneLine:text.height<=parseFloat(getComputedStyle(n).lineHeight)+3}});return {width:r.width,net:net.width,income:inc.width,spend:spend.width,alignment:Math.abs(inc.left-r.left)<2&&Math.abs(spend.right-r.right)<2&&Math.abs(inc.top-spend.top)<2&&Math.abs(inc.height-spend.height)<2,amounts,details:[...el.querySelectorAll('.dw-ref-stat-detail')].every(n=>!n.getClientRects().length)}});
+    console.log('Phone finance layout',theme,viewport.width,JSON.stringify(layout));assert.ok(layout.alignment&&Math.abs(layout.net-layout.width)<2&&Math.abs(layout.income-layout.spend)<2&&layout.income>layout.width*.44&&layout.details&&layout.amounts.every(n=>n.fits&&n.oneLine),'full-width balance and equal, single-line income/spending cards without subtitles');
+    assert.ok(await page.locator('#dw-phone-header').evaluate(el=>parseFloat(getComputedStyle(el).borderRadius)>=10),'rounded mobile header');
+    assert.ok(await page.locator('#dw-phone-dock').evaluate(el=>parseFloat(getComputedStyle(el).borderRadius)>=10),'rounded mobile dock');
     mkdirSync('mobile-preview-screenshots',{recursive:true});
     await page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-'+viewport.width+'-overview.png'});
     await page.locator('#dw-phone-header [aria-label="Open menu"]').click();
@@ -80,6 +87,11 @@ test('Personal uses desktop data and components at real phone widths',{timeout:2
     await page.locator('body.notifications-view').waitFor({state:'attached'});
     await dock.locator('[data-destination=overview]').click();
     await page.locator('#dw-ref-home').waitFor({state:'visible'});
+    const tab=key=>page.locator('#dw-all-top-tabs:visible [data-dw-all-tab="'+key+'"],#tracker-dashboard>.sq-workspace-tabs:visible [data-sq-tab="'+key+'"]').first();
+    await tab('expenses').click();await page.locator('#tracker-dashboard.sq-tab-expenses').waitFor({state:'visible'});
+    await tab('members').click();await page.locator('#tracker-dashboard.sq-tab-members #sq-tracker-profiles-card').waitFor({state:'visible'});
+    await tab('bills').click();await page.locator('#sq-bills-page').waitFor({state:'visible'});
+    await tab('overview').click();await page.locator('#dw-ref-home').waitFor({state:'visible'});
     await dock.locator('.dw-phone-create').click();
     await page.locator('#dw-phone-create-dialog[open]').waitFor({state:'visible'});
     await page.locator('#dw-phone-create-dialog').getByRole('button',{name:'Create tracker',exact:true}).click();
@@ -90,6 +102,11 @@ test('Personal uses desktop data and components at real phone widths',{timeout:2
     await page.locator('#sq-expense-dialog:not([hidden])').waitFor({state:'visible'});
     await page.locator('#sq-entry-x').click();
     await page.locator('#sq-expense-dialog').waitFor({state:'hidden'});
+    await dock.locator('.dw-phone-create').click();
+    await page.locator('#dw-phone-create-dialog').getByRole('button',{name:'Quick split calculator',exact:true}).click();
+    await page.locator('#sq-quick-calculator:not([hidden])').waitFor({state:'visible'});
+    await page.locator('#sq-calc-total').fill('24');await page.locator('#sq-calc-people').fill('3');await page.waitForFunction(()=>document.getElementById('sq-calc-result').textContent.includes('$8.00'));
+    await page.locator('#sq-calc-close').click();
     await dock.locator('[data-destination=chat]').click();
     await page.locator('#dw-chats:not([hidden]) #dw-chat-list').waitFor({state:'visible'});
     await dock.locator('[data-destination=overview]').click();

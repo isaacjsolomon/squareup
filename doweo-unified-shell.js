@@ -99,6 +99,7 @@
     const count=document.getElementById('notifications-count');
     const dot=tools.querySelector('.dw-all-notification-dot');
     if(dot)dot.hidden=!(count&&!count.hidden&&count.textContent?.trim());
+    if(window.innerWidth<=760)document.dispatchEvent(new Event('doweo:phone-profile-updated'));
   }
 
   const nameFor=el=>{

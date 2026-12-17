@@ -86,6 +86,9 @@ test('Robotics desktop components adapt to real phone widths',{timeout:240000},a
     await page.locator('main[data-page=notifications]').waitFor({state:'visible'});
     await dock.locator('[data-destination=overview]').click();
     await page.locator('main[data-page=overview]').waitFor({state:'visible'});
+    const tabs=page.locator('#r-app .r-reel-top-tabs');await tabs.getByRole('button',{name:'Board',exact:true}).click();await page.locator('main[data-page=tasks]').waitFor({state:'visible'});
+    await tabs.getByRole('button',{name:'Directory',exact:true}).click();await page.locator('dialog[open]').waitFor({state:'visible'});await page.locator('dialog[open]').getByRole('button',{name:'Close',exact:true}).click();
+    await tabs.getByRole('button',{name:'Overview',exact:true}).click();await page.locator('main[data-page=overview]').waitFor({state:'visible'});
     await dock.locator('.dw-phone-create').click();
     const dialog=page.locator('dialog[open]');await dialog.waitFor({state:'visible'});
     await dialog.getByRole('button',{name:'Create task',exact:true}).click();
