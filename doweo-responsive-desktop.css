@@ -1542,3 +1542,43 @@ html.dw-desktop-responsive body.dw-phone-ready.dw-robotics dialog.r-profile-v3 .
 html.dw-desktop-responsive body.dw-phone-ready.dw-robotics dialog.r-profile-v3 .r-profile-link-grid{grid-template-columns:minmax(0,1fr)!important}
 html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app main[data-page=public-profile] :is(.r-pp-layout,.r-pp-editor-grid,.r-pp-grid){grid-template-columns:minmax(0,1fr)!important;min-width:0!important}
 }}
+
+/* Approved Personal web dark palette — color tokens only.
+   This file is copied unmodified by the responsive build, so the physical
+   desktop breakpoint does not apply the palette to phones. */
+@layer dwPhoneGeometry {
+@media (min-width:761px) {
+html.dw-desktop-responsive.dw-reel-preview[data-dw-reel-accent="default"]:not(.dw-personal-light,.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading,.dw-personal-light,[data-personal-theme=light],[data-dw-tinted-surfaces]){
+ --dw-slate-panel:#194B5B!important;
+ --dw-slate-nav:#0B303C!important;
+ --dw-slate-raised:#24596A!important;
+ --dw-slate-line:#356374!important;
+ --dw-slate-selected:#15988F!important;
+ --dw-slate-drawer:#194B5B!important;
+ --reel-h:178!important;
+ --reel-h2:197!important;
+ --reel-s:52%!important;
+ --reel-base:#08313D!important;
+ --reel-nav:linear-gradient(#0B303C,#0B303C)!important;
+ --reel-top:#0B303C!important;
+ --reel-glass:linear-gradient(#194B5B,#194B5B)!important;
+ --reel-hero:linear-gradient(#194B5B,#194B5B)!important;
+ --reel-card-solid:linear-gradient(#194B5B,#194B5B)!important;
+ --reel-card-alt:#24596A!important;
+ --reel-icon:#24596A!important;
+ --reel-selected:linear-gradient(#15988F,#15988F)!important;
+ --reel-button:linear-gradient(#60E6C6,#60E6C6)!important;
+ --reel-accent:#60E6C6!important;
+ --reel-secondary:#75C8DB!important;
+ --reel-on:#08313D!important;
+}
+html.dw-desktop-responsive.dw-reel-preview[data-dw-reel-accent="default"]:not(.dw-personal-light,.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading,.dw-personal-light,[data-personal-theme=light],[data-dw-tinted-surfaces],[data-dw-wallpaper]){
+ --reel-scene:linear-gradient(135deg,#0B3945 0%,#08313D 55%,#082B35 100%)!important;
+}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
+html.dw-desktop-responsive.dw-reel-preview[data-dw-reel-accent="default"]:not(.dw-personal-light,.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading,.dw-personal-light,[data-personal-theme=light],[data-dw-tinted-surfaces],[data-dw-wallpaper]){
+ --reel-scene:linear-gradient(#08313D,#08313D)!important;
+}
+}
+}
+}
