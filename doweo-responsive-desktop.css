@@ -1007,8 +1007,8 @@ html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready #sq-nextgen[data-d
 html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready #sq-nextgen[data-dw-trip-detail] .dw-space-has-photo :is(.dw-trip-detail-title h1,.dw-trip-detail-title span,.dw-trip-detail-meta,.dw-trip-detail-meta span){color:#f3f8fc!important;-webkit-text-fill-color:currentColor!important}
 html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready #sq-nextgen[data-dw-trip-detail] .dw-space-has-photo .dw-trip-detail-nav{margin-bottom:auto!important}
 html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready #sq-nextgen[data-dw-trip-detail] .dw-trip-plans-section{scroll-margin-top:calc(80px + env(safe-area-inset-top,0px))}
-html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready:not(.dw-robotics) #dw-phone-header#dw-phone-header{background:var(--dw-phone-panel)!important;backdrop-filter:none!important}
-html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready:not(.dw-robotics) #dw-phone-dock{background:var(--dw-phone-panel)!important;backdrop-filter:none!important}
+html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready:not(.dw-robotics) #dw-phone-header#dw-phone-header{background:var(--dw-slate-nav,var(--dw-phone-chrome))!important;backdrop-filter:none!important}
+html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready:not(.dw-robotics) #dw-phone-dock{background:var(--dw-slate-nav,var(--dw-phone-chrome))!important;backdrop-filter:none!important}
 html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready:not(.dw-robotics) aside.sidebar .dw-phone-drawer-tools{display:grid!important;gap:8px!important;width:100%!important;flex:0 0 auto!important;padding:0 0 8px!important}
 html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready:not(.dw-robotics) aside.sidebar .dw-phone-drawer-tools label{display:grid!important;gap:5px!important;background:var(--dw-phone-selected)!important;padding:10px!important;border-radius:10px!important;color:var(--dw-phone-muted)!important;font-size:11px!important}
 html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready:not(.dw-robotics) aside.sidebar .dw-phone-drawer-tools select{background:transparent!important;color:var(--dw-phone-ink)!important;font-size:14px!important;border:0!important;min-height:34px!important;width:100%!important;min-width:0!important}
@@ -1220,7 +1220,7 @@ html.dw-desktop-responsive body.dw-phone-ready.dw-robotics{
 }
 html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #dw-phone-header#dw-phone-header,
 html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #dw-phone-dock#dw-phone-dock{
- background:var(--dw-phone-panel)!important;background-image:none!important;
+ background:var(--dw-slate-nav,var(--dw-phone-chrome))!important;background-image:none!important;
  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
  border-color:var(--dw-phone-line)!important;
 }
