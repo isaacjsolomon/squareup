@@ -1002,7 +1002,7 @@ function renderApprovedPhoneOverview(main){
 /* Overview art belongs to the content column, not the greeting or sidebar.
    Apply at render time so legacy theme rules cannot flatten the surfaces. */
 function paintRoboticsOverview(main=app.querySelector('main[data-page=overview]'),custom=null){
- if(!main||!main.matches('[data-page=overview]')||!team)return;
+ if(!main||!main.matches('[data-page=overview]')||(!team&&!main.classList.contains('r-overview-no-team')))return;
  const content=main.parentElement,desktop=main.classList.contains('r-editorial-desktop');
  if(!content?.classList.contains('r-content'))return;
  const set=(el,key,value)=>{if(!el)return;if(value===null){if(el.style.getPropertyValue(key))el.style.removeProperty(key)}else if(el.style.getPropertyValue(key)!==value||el.style.getPropertyPriority(key)!=='important')el.style.setProperty(key,value,'important')};
@@ -1041,7 +1041,7 @@ function paintRoboticsOverview(main=app.querySelector('main[data-page=overview]'
   set(countdown,'min-height','0');set(countdown,'height','auto');set(countdown,'padding','4px 0');set(countdown,'background','transparent');set(countdown,'border','0');
  }
  const gradient=desktop?'var(--r-reel-card,linear-gradient(150deg,var(--rp-panel),var(--rp-panel)))':'linear-gradient(150deg,color-mix(in srgb,var(--rp-panel,#1b3248) 84%,var(--rp-link,#79d9c8)),var(--rp-panel,#1b3248) 78%)';
- const cards=desktop?'.r-wide-metric,.r-wide-home-grid>.r-card,.r-approved-activity-history':'.r-approved-phone-balance,.r-approved-phone-tile,.r-approved-phone-activity>.r-note,.r-approved-phone-activity>.dw-ref-list,.r-approved-phone-countdown>.r-overview-comp-countdown,.r-approved-phone-finance-activity>.r-home-activity,.r-wide-season-chart';
+ const cards=desktop?(team?'.r-wide-metric,.r-wide-home-grid>.r-card,.r-approved-activity-history':':scope>.r-home-section'):'.r-approved-phone-balance,.r-approved-phone-tile,.r-approved-phone-activity>.r-note,.r-approved-phone-activity>.dw-ref-list,.r-approved-phone-countdown>.r-overview-comp-countdown,.r-approved-phone-finance-activity>.r-home-activity,.r-wide-season-chart';
  for(const card of main.querySelectorAll(cards)){
   set(card,'background-color','var(--rp-panel,#1b3248)');set(card,'background-image',gradient);
   set(card,'border-radius',desktop?'16px':'17px');set(card,'border-color',desktop?'var(--rp-line,#30465b)':'color-mix(in srgb,var(--rp-line,#30465b) 78%,var(--rp-link,#79d9c8))');
@@ -1051,14 +1051,16 @@ function paintRoboticsOverview(main=app.querySelector('main[data-page=overview]'
 function renderOverview(main){
  if(team&&matchMedia('(max-width:760px)').matches){renderApprovedPhoneOverview(main);paintRoboticsOverview(main);return}
  overviewGreeting(main);homeHero(main);main.classList.toggle('r-overview-has-team',!!team);const s=stats();
- if(team&&matchMedia('(min-width:761px)').matches){
+ // The packaged responsive desktop layout must share its banner/canvas even before a team is selected.
+ if(!team)main.classList.add('r-overview-no-team');
+ if((team||window.innerWidth<=760)&&matchMedia('(min-width:761px)').matches){
   main.classList.add('r-editorial-desktop');
   const greeting=main.querySelector('.r-overview-greeting'),hero=main.querySelector('.r-wide-hero'),banner=e('section',undefined,'r-editorial-banner');
   const chosen=roboticsBg()||window.DoWeoBackdropCatalog?.[team?.backdrop?.preset];
   if(chosen?.css)banner.style.setProperty('--r-editorial-banner-image','linear-gradient(90deg,rgba(8,22,33,.86),rgba(8,22,33,.55)), '+chosen.css);
   greeting.before(banner);banner.append(greeting,hero);
  }
- if(!team){const budget=homeSection('budget','View all',createTeam);budget.classList.add('r-budget-focus');budget.append(e('div','—','r-hero-metric'),e('small',t('remaining')));main.append(budget,homeTeamRail());return}
+ if(!team){const budget=homeSection('budget','View all',createTeam);budget.classList.add('r-budget-focus');budget.append(e('div','—','r-hero-metric'),e('small',t('remaining')));main.append(budget,homeTeamRail());if(main.classList.contains('r-editorial-desktop'))paintRoboticsOverview(main);return}
  const compactMobile=matchMedia('(max-width:760px)').matches;
  const top=e('div',undefined,'r-reference-metrics r-wide-metrics'),use=e('button',undefined,'r-card r-wide-metric r-wide-use'),copy=e('div',undefined,'r-wide-metric-copy');use.type='button';copy.append(e('small',t('Budget Used')),e('strong',s.budget>0?Math.round(s.spent/s.budget*100)+'%':'—','r-value'));use.append(budgetRing(s),copy);use.onclick=()=>go('budgets');
  top.append(wideMetric('remaining',money(s.remaining),'budgets','remaining'));if(!compactMobile)top.append(wideMetric('Funding received',money(s.funding),'budgets','budget'),wideMetric('spent',money(s.spent),'purchases','spent'));main.append(top);

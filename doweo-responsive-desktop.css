@@ -1582,3 +1582,46 @@ html.dw-desktop-responsive.dw-reel-preview[data-dw-reel-accent="default"]:not(.d
 }
 }
 }
+
+/* No active Robotics team: use the same phone banner, palette and card geometry
+   as a populated overview. Keep the onboarding actions below the full-width copy. */
+@layer dwPhoneGeometry {
+@media(max-width:760px){
+html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready.dw-robotics #r-app main.r-overview-no-team[data-page=overview] .r-wide-hero{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:12px!important;
+ width:100%!important;min-width:0!important;max-width:100%!important;min-height:0!important;height:auto!important;
+}
+html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready.dw-robotics #r-app main.r-overview-no-team[data-page=overview] .r-wide-hero>.r-home-copy{
+ display:grid!important;flex:none!important;gap:5px!important;width:100%!important;min-width:0!important;max-width:100%!important;
+}
+html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready.dw-robotics #r-app main.r-overview-no-team[data-page=overview] .r-home-copy h1{
+ margin:0!important;word-break:normal!important;overflow-wrap:normal!important;white-space:normal!important;line-height:1.2!important;
+}
+html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready.dw-robotics #r-app main.r-overview-no-team[data-page=overview] .r-home-intro{
+ display:block!important;width:100%!important;max-width:none!important;margin:0!important;font-size:14px!important;line-height:1.45!important;
+ word-break:normal!important;overflow-wrap:break-word!important;white-space:normal!important;color:var(--dw-phone-muted)!important;
+}
+html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready.dw-robotics #r-app main.r-overview-no-team[data-page=overview] .r-wide-hero>.r-actions{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-self:stretch!important;flex:none!important;
+ width:100%!important;min-width:0!important;max-width:100%!important;gap:6px!important;margin:0!important;
+}
+html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready.dw-robotics #r-app main.r-overview-no-team[data-page=overview] .r-wide-hero>.r-actions>button{
+ width:100%!important;min-width:0!important;max-width:100%!important;min-height:44px!important;height:auto!important;
+ padding:8px 5px!important;white-space:normal!important;word-break:normal!important;overflow-wrap:break-word!important;line-height:1.2!important;font-size:13px!important;
+}
+html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready.dw-robotics #r-app main.r-overview-no-team[data-page=overview]>.r-home-section{
+ box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:0!important;padding:16px!important;gap:10px!important;
+}
+html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready.dw-robotics #r-app main.r-overview-no-team[data-page=overview] .r-team-rail{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-flow:row!important;grid-auto-columns:auto!important;
+ width:100%!important;min-width:0!important;max-width:100%!important;padding:0!important;gap:8px!important;overflow:visible!important;
+}
+html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready.dw-robotics #r-app main.r-overview-no-team[data-page=overview] .r-team-rail>.r-team-tile{
+ display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;text-align:start!important;
+ width:100%!important;min-width:0!important;max-width:100%!important;min-height:56px!important;height:auto!important;padding:10px!important;gap:10px!important;box-sizing:border-box!important;
+}
+html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready.dw-robotics #r-app main.r-overview-no-team[data-page=overview] .r-team-tile>.r-team-icon{flex:0 0 34px!important;width:34px!important;height:34px!important}
+html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready.dw-robotics #r-app main.r-overview-no-team[data-page=overview] .r-team-tile :is(div,strong,small){
+ min-width:0!important;max-width:100%!important;white-space:normal!important;word-break:normal!important;overflow-wrap:break-word!important;
+}
+}}

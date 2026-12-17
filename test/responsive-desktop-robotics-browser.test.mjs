@@ -154,6 +154,19 @@ test('Robotics desktop components adapt to real phone widths',{timeout:600000},a
       if(key==='tasks'){assert.ok(await main.locator('.r-task-hero').evaluate(el=>{const a=el.getBoundingClientRect(),b=document.querySelector('.r-task-tabs').getBoundingClientRect();return a.height<120&&b.top-a.bottom<40}),'task tabs follow compact heading');const board=main.locator('.r-task-board');await board.locator('.r-task-column').first().waitFor({state:'visible'});assert.ok(await board.evaluate(el=>el.scrollWidth>el.clientWidth),'board remains swipeable')}
       await page.screenshot({path:'mobile-preview-screenshots/robotics-'+theme+'-'+viewport.width+'-'+key+'.png'});
     }
+    // A signed-in user without an active team uses the same phone chrome and canvas.
+    empty=true;
+    await navigateRelease(page,origin+'/robotics/#overview',live);
+    const noTeam=page.locator('main.r-overview-no-team[data-page=overview]');
+    await noTeam.waitFor({state:'visible'});
+    await page.waitForFunction(()=>document.body.classList.contains('dw-phone-ready'));
+    assert.ok(await noTeam.locator('.r-editorial-banner').isVisible(),'empty overview uses the same banner');
+    assert.ok(await noTeam.evaluate(el=>{
+      const hero=el.querySelector('.r-wide-hero'),copy=hero.querySelector('.r-home-copy'),actions=hero.querySelector('.r-actions'),rail=el.querySelector('.r-team-rail'),greeting=el.querySelector('.r-overview-greeting');
+      const h=hero.getBoundingClientRect(),c=copy.getBoundingClientRect(),a=actions.getBoundingClientRect(),r=rail.getBoundingClientRect(),g=getComputedStyle(greeting);
+      return c.width>=h.width-2&&a.top>=c.bottom&&a.right<=h.right+1&&g.backgroundColor==='rgba(0, 0, 0, 0)'&&g.backgroundImage==='none'&&[...rail.children].every(n=>{const b=n.getBoundingClientRect();return b.width>=r.width-2&&b.right<=r.right+1&&n.scrollWidth<=n.clientWidth+2});
+    }),'empty overview copy, actions and team rows fit the phone without overlap');
+    await page.screenshot({path:'mobile-preview-screenshots/robotics-'+theme+'-'+viewport.width+'-no-team.png'});
     assert.deepEqual(errors,[],'no unhandled Robotics browser errors');
     await ctx.close();continue;
    }
