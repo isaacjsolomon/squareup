@@ -1,10 +1,87 @@
 <!DOCTYPE html>
 <html lang="en" class="sq-auth-loading">
 <head>
-<!-- Mobile redevelopment: use the existing desktop workspace at its normal layout width. -->
-<meta name="viewport" content="width=1440, viewport-fit=cover">
+<!-- Responsive viewport: the mobile workspace uses its actual device width. -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="/doweo-mobile-components.css">
 <link rel="stylesheet" href="/doweo-mobile-system.css?v=20261216-1">
+
+<style id="dw-spaces-mobile-composition-20261217">
+@layer dwApprovedMobileComposition {
+@media(max-width:900px){
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading){
+ --dw-space-accent:var(--dw-space-dark-accent,#75d8cd);--dw-space-on:#092b30;
+}
+html.dw-personal-light body:not(.dw-robotics),html body:is(.dw-personal-light,[data-personal-theme=light]):not(.dw-robotics){--dw-space-accent:#087b76;--dw-space-on:#fff}
+html body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) :is(#trackers-page,#sq-nextgen) .dw-section-tabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:3px!important;background:var(--approved-soft)!important;padding:4px!important;border:0!important;border-radius:12px!important;margin:0 0 14px!important;width:100%!important;box-sizing:border-box!important}
+html body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) :is(#trackers-page,#sq-nextgen) .dw-section-tabs button{min-height:42px!important;min-width:0!important;padding:5px 3px!important;font-size:12px!important;font-weight:650!important;border:0!important;border-radius:9px!important;color:var(--approved-ink)!important;background:transparent!important;white-space:normal!important}
+html body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) :is(#trackers-page,#sq-nextgen) .dw-section-tabs button[aria-current=page]{background:var(--dw-space-accent)!important;color:var(--dw-space-on)!important}
+html body.sq-finance-open:not(.dw-robotics) #sq-nextgen[data-dw-space-route]:not([hidden]){background:var(--approved-bg)!important;background-image:none!important;inset:0 0 calc(72px + env(safe-area-inset-bottom,0px))!important;overflow-y:auto!important;overscroll-behavior:contain!important}
+html body.sq-finance-open:not(.dw-robotics) #sq-nextgen[data-dw-space-route] .sq-ng-shell{padding:calc(max(12px,env(safe-area-inset-top,0px)) + 8px) 14px 24px!important;max-width:620px!important;min-height:0!important}
+html body.sq-finance-open:not(.dw-robotics) #sq-nextgen[data-dw-space-route] .sq-ng-shell>.sq-ng-header{display:none!important}
+html body.sq-finance-open:not(.dw-robotics) #sq-nextgen[data-dw-space-route][data-dw-trip-detail] .dw-section-tabs{display:none!important}
+html body.sq-finance-open:not(.dw-robotics) #sq-nextgen[data-dw-visual-directory] .dw-visual-intro{display:grid!important;grid-template-columns:48px minmax(0,1fr)!important;column-gap:12px!important;row-gap:3px!important;align-items:center!important;min-height:0!important;height:auto!important;padding:6px 0!important}
+html body.sq-finance-open:not(.dw-robotics) #sq-nextgen[data-dw-visual-directory] .dw-visual-intro>.dw-space-heading-icon{display:grid!important;grid-row:1/3!important;place-items:center!important;width:48px!important;height:48px!important;border-radius:13px!important;background:var(--approved-soft)!important;color:var(--dw-space-accent)!important;margin:0!important}
+.dw-space-heading-icon svg{width:26px!important;height:26px!important}
+html body.sq-finance-open:not(.dw-robotics) #sq-nextgen[data-dw-visual-directory] .dw-visual-intro>span:not(.dw-space-heading-icon){display:none!important}
+html body.sq-finance-open:not(.dw-robotics) #sq-nextgen[data-dw-visual-directory] .dw-visual-intro h2{grid-column:2!important;font-size:26px!important;margin:0!important;width:auto!important;max-width:none!important}
+html body.sq-finance-open:not(.dw-robotics) #sq-nextgen[data-dw-visual-directory] .dw-visual-intro p{grid-column:2!important;width:auto!important;max-width:none!important;margin:0!important;font-size:13px!important;color:var(--approved-muted)!important}
+html body.sq-finance-open:not(.dw-robotics) #sq-nextgen[data-dw-visual-directory] .sq-ng-workspace-directory-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;background:transparent!important;padding:0!important;border:0!important;box-shadow:none!important}
+html body.sq-finance-open:not(.dw-robotics) #sq-nextgen[data-dw-visual-directory] :is(.dw-visual-quick-title,.dw-visual-filter-toggle,.dw-visual-tip){display:none!important}
+html body.sq-finance-open:not(.dw-robotics) #sq-nextgen[data-dw-visual-directory] .sq-ng-workspace-directory-actions>button{min-height:46px!important;height:auto!important;border:1px solid var(--approved-line)!important;background:var(--approved-panel)!important;border-radius:10px!important;padding:8px 5px!important}
+html body.sq-finance-open:not(.dw-robotics) #sq-nextgen[data-dw-visual-directory] .sq-ng-workspace-directory-actions>#sq-ng-workspace-new{background:var(--dw-space-accent)!important;color:var(--dw-space-on)!important;border-color:transparent!important}
+html body.sq-finance-open:not(.dw-robotics) #sq-nextgen[data-dw-visual-directory] .dw-visual-action-copy{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:6px!important;font-size:13px!important;color:inherit!important}
+html body.sq-finance-open:not(.dw-robotics) #sq-nextgen[data-dw-visual-directory] .dw-visual-action-icon{width:20px!important;height:20px!important;border:0!important;color:inherit!important}
+.dw-visual-action-icon svg{width:18px!important;height:18px!important}
+html body.sq-finance-open:not(.dw-robotics) #sq-nextgen[data-dw-visual-directory] .dw-trip-controls{display:grid!important;gap:8px!important;margin:0!important}
+html body.sq-finance-open:not(.dw-robotics) #sq-nextgen[data-dw-visual-directory] .dw-trip-controls nav{margin:0!important;gap:3px!important}
+html body.sq-finance-open:not(.dw-robotics) #sq-nextgen[data-dw-visual-directory] .dw-trip-controls nav button{font-size:12px!important;min-height:40px!important;color:var(--approved-ink)!important}
+html body.sq-finance-open:not(.dw-robotics) #sq-nextgen[data-dw-visual-directory] .dw-trip-controls nav button[aria-pressed=true]{background:var(--dw-space-accent)!important;color:var(--dw-space-on)!important;border-color:transparent!important}
+html body.sq-finance-open:not(.dw-robotics) #sq-nextgen[data-dw-visual-directory] .dw-trip-search :is(input,select){background:var(--approved-panel)!important;color:var(--approved-ink)!important;border-color:var(--approved-line)!important;font-size:14px!important}
+html body.sq-finance-open:not(.dw-robotics) #sq-nextgen[data-dw-visual-directory] .dw-trip-calendar{margin:0!important}
+html body.sq-finance-open:not(.dw-robotics) #sq-nextgen[data-dw-visual-directory] .dw-visual-list-panel{padding:0!important;background:transparent!important;border:0!important;gap:8px!important}
+html body.sq-finance-open:not(.dw-robotics) #sq-nextgen[data-dw-visual-directory] :is(.dw-trip-list-card,.sq-ng-workspace-directory-card){display:grid!important;grid-template-columns:82px minmax(0,1fr) 30px!important;gap:10px!important;min-height:108px!important;padding:9px!important;margin:0!important;background:var(--approved-panel)!important;color:var(--approved-ink)!important;border:1px solid var(--approved-line)!important;border-radius:13px!important}
+html body.sq-finance-open:not(.dw-robotics) #sq-nextgen[data-dw-visual-directory] :is(.dw-trip-list-cover,.sq-ng-workspace-cover,.dw-visual-home-icon){width:82px!important;height:92px!important;border-radius:9px!important;overflow:hidden!important;background:var(--approved-soft)!important;color:var(--dw-space-accent)!important}
+html body.sq-finance-open:not(.dw-robotics) #sq-nextgen[data-dw-visual-directory] :is(.dw-trip-list-body,.sq-ng-workspace-card-body) :is(strong,h3){color:var(--approved-ink)!important;font-size:16px!important;line-height:1.25!important}
+html body.sq-finance-open:not(.dw-robotics) #sq-nextgen[data-dw-visual-directory] :is(.dw-trip-list-body small,.sq-ng-workspace-card-meta){color:var(--approved-muted)!important;font-size:12px!important}
+html body.sq-finance-open:not(.dw-robotics) #sq-nextgen[data-dw-visual-directory] .dw-space-status{justify-self:start!important;background:var(--approved-soft)!important;color:var(--dw-space-accent)!important;padding:3px 8px!important;border-radius:7px!important}
+#sq-nextgen .dw-space-budget progress{accent-color:var(--dw-space-accent);width:100%;height:7px}
+#sq-nextgen .dw-trip-swipe-row{position:relative!important}
+#sq-nextgen .dw-space-row-menu{position:absolute!important;right:7px!important;top:7px!important;z-index:3!important;display:grid!important;place-items:center!important;width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;padding:0!important;background:var(--approved-panel)!important;color:var(--approved-ink)!important;border:0!important;border-radius:8px!important;font-size:23px!important}
+#sq-nextgen .dw-trip-swipe-open>.dw-space-row-menu{display:none!important}
+html body.sq-finance-open:not(.dw-robotics) #sq-nextgen[data-dw-trip-detail] .dw-trip-detail-view{display:grid!important;gap:12px!important}
+html body.sq-finance-open:not(.dw-robotics) #sq-nextgen[data-dw-trip-detail] .dw-trip-detail-hero{position:relative!important;min-height:150px!important;overflow:hidden!important;padding:16px!important;border-radius:14px!important;background:var(--approved-panel)!important;color:var(--approved-ink)!important}
+html body.sq-finance-open:not(.dw-robotics) #sq-nextgen[data-dw-trip-detail] .dw-trip-detail-hero.dw-space-has-photo{background:#102b40!important;color:#f3f8fc!important;min-height:190px!important}
+#sq-nextgen .dw-trip-detail-hero.dw-space-has-photo .dw-space-detail-photo{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-height:none!important;object-fit:cover!important;opacity:.48!important}
+#sq-nextgen .dw-trip-detail-hero.dw-space-has-photo :is(.dw-trip-detail-title,.dw-trip-detail-meta,.dw-trip-detail-nav){position:relative!important;z-index:1!important;color:#f3f8fc!important}
+#sq-nextgen .dw-space-detail-tabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:4px;background:var(--approved-soft);border-radius:11px}
+#sq-nextgen .dw-space-detail-tabs button{min-width:0;min-height:42px;border:0;border-radius:8px;background:transparent;color:var(--approved-ink);font-size:12px;font-weight:650;padding:4px 2px}
+#sq-nextgen .dw-space-detail-tabs button[aria-pressed=true]{background:var(--dw-space-accent);color:var(--dw-space-on)}
+html body.sq-finance-open:not(.dw-robotics) #sq-nextgen[data-dw-trip-detail] .dw-space-detail-summary{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;margin:0!important}
+html body.sq-finance-open:not(.dw-robotics) #sq-nextgen[data-dw-trip-detail] .dw-space-detail-summary>div{min-width:0!important;padding:10px 8px!important;border-radius:10px!important;background:var(--approved-panel)!important;border:1px solid var(--approved-line)!important;color:var(--approved-ink)!important}
+#sq-nextgen .dw-space-detail-summary strong{font-size:clamp(14px,4.2vw,21px)!important;overflow-wrap:anywhere}
+#sq-nextgen .dw-space-detail-summary small{font-size:11px!important;color:var(--approved-muted)!important}
+html body.sq-finance-open:not(.dw-robotics) #sq-nextgen[data-dw-trip-detail] :is(.dw-trip-cost-panel,.dw-trip-progress-panel,.dw-trip-plans-section,.dw-trip-plan-editor,.dw-trip-plan-item){background:var(--approved-panel)!important;color:var(--approved-ink)!important;border-color:var(--approved-line)!important;box-shadow:none!important;border-radius:12px!important}
+html body.sq-finance-open:not(.dw-robotics) #sq-nextgen[data-dw-trip-detail] :is(.dw-trip-cost-panel,.dw-trip-progress-panel,.dw-trip-plans-section,.dw-trip-plan-editor) :is(h2,h3,strong){color:var(--approved-ink)!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) .sq-mobile-nav>.dw-approved-section-dock{display:none!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) .sq-mobile-nav>.dw-approved-legacy-dock{display:flex!important;align-items:center!important;justify-content:center!important;flex-direction:column!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) .sq-mobile-nav>button.sq-add .sq-m-icon{background:var(--dw-space-accent)!important;color:var(--dw-space-on)!important;border-radius:13px!important}
+html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) .sq-mobile-nav>button:is(.active,[aria-current=page]):not(.sq-add){color:var(--dw-space-accent)!important}
+html body:not(.dw-robotics) #sq-mobile-more-sheet #dw-more-tabbed-launcher .dw-launch-tabs{display:none!important}
+html body:not(.dw-robotics) #sq-mobile-more-sheet #dw-more-tabbed-launcher .dw-launch-tiles{gap:3px!important}
+html body:not(.dw-robotics) #sq-mobile-more-sheet #dw-more-tabbed-launcher .dw-launch-tile{min-height:44px!important;background:transparent!important;border:0!important;border-radius:8px!important;padding:7px 10px!important}
+#sq-mobile-more-sheet .dw-space-menu-group{font-size:11px!important;text-transform:uppercase;color:var(--approved-muted)!important;margin:12px 10px 3px!important;letter-spacing:.06em}
+#sq-mobile-more-sheet .dw-space-menu-top{display:grid;gap:10px;margin-bottom:10px}
+#sq-mobile-more-sheet .dw-space-menu-top label{display:grid;gap:5px;padding:10px;background:var(--approved-panel);border-radius:10px;color:var(--approved-muted);font-size:12px}
+#sq-mobile-more-sheet .dw-space-menu-top select{width:100%;min-width:0;min-height:36px;background:var(--approved-panel);color:var(--approved-ink);font:inherit;font-size:15px;border:0}
+html body:not(.dw-robotics) #sq-mobile-more-sheet #dw-more-tabbed-launcher .dw-space-menu-add{background:var(--dw-space-accent)!important;color:var(--dw-space-on)!important;justify-content:center!important;min-height:44px!important;border-radius:10px!important}
+#sq-mobile-more-sheet .dw-space-menu-add .dw-launch-icon{display:none!important}
+#sq-mobile-more-sheet .dw-space-menu-add strong{color:var(--dw-space-on)!important;text-align:center!important}
+}
+}
+@media(min-width:901px){#sq-nextgen .dw-space-row-menu,#sq-nextgen .dw-space-heading-icon,#sq-nextgen .dw-space-detail-tabs{display:none}}
+</style>
+
 
 
 <style id="dw-chat-thread-tools-20261215">#tracker-chat-messages .dw-chat-thread-bar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:2;background:var(--dw-thread-panel,var(--surface-1,#173750));color:var(--dw-thread-ink,var(--text,#fff));padding:10px;border-bottom:1px solid var(--dw-thread-line,#536b85);border-radius:8px}#tracker-chat-messages button.chat-reply-preview{font:inherit;text-align:start;color:inherit;background:transparent;border:0;border-inline-start:2px solid currentColor;padding:4px 8px;cursor:pointer;max-width:100%;overflow-wrap:anywhere}#tracker-chat-messages .chat-message-actions button[data-chat-task]{white-space:nowrap}</style>
@@ -12978,7 +13055,7 @@ function bindTripSwipe(card,onSettings,onDelete,kind='trip',onPin=null,pinned=fa
  const gear=button('Settings','settings','<circle cx="12" cy="12" r="3"/><path d="M10 2h4l1 3 3 1 3-1 2 4-2 2v2l2 2-2 4-3-1-3 1-1 3h-4l-1-3-3-1-3 1-2-4 2-2v-2L1 9l2-4 3 1 3-1Z"/>',onSettings);
  const trash=button('Delete','delete','<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>',onDelete);
  if(onPin){row.classList.add('dw-swipe-with-pin');actions.append(button(pinned?'Unpin':'Pin','pin','<path d="M16 3l5 5-4 1-3 5v3l-3 1-5-5 1-3h3l5-3 1-4ZM9 15l-6 6"/>',onPin));}
- actions.append(gear,trash);row.append(actions,card);setOpen(false);
+ actions.append(gear,trash);row.append(actions,card);setOpen(false);if(kind==='trip'||kind==='household'){const menu=document.createElement('button');menu.type='button';menu.className='dw-space-row-menu';menu.textContent='⋯';menu.setAttribute('aria-label',kind+' options');menu.onclick=e=>{e.stopPropagation();closeOthers();setOpen(!opened);if(opened)gear.focus();};row.append(menu);}
  card.setAttribute('aria-keyshortcuts','ArrowLeft ArrowRight Escape');card.title='Swipe left for '+kind+' settings and delete'+(onPin?' or pin':'');
  card.addEventListener('pointerdown',e=>{if(!mobile()||!e.isPrimary||e.button!==0)return;suppressClick=false;gesture={id:e.pointerId,x:e.clientX,y:e.clientY,base:opened?-actions.offsetWidth:0,horizontal:false};});
  card.addEventListener('pointermove',e=>{
@@ -13252,7 +13329,7 @@ async function drawWorkspace(stale=()=>false){
             const plannedItems=items.filter(x=>x.tracker_id===t.id&&['Itinerary','Reservation','Trip note'].includes(x.item_type));
             const sum=rows=>rows.reduce((n,x)=>n+(Number.isFinite(Number(x.amount))?Math.max(0,Number(x.amount)):0),0);
             const budget=sum(budgetItems),planned=sum(plannedItems),currency=/^[A-Z]{3}$/.test(t.currency||'')?t.currency:'USD';
-            const badge=document.createElement('small');badge.className='dw-space-status';badge.textContent=!m.start?'Planning':(m.end||m.start)<localDay?'Past':'Upcoming';body.append(badge);
+            const badge=document.createElement('small');badge.className='dw-space-status';badge.textContent=!m.start?'Planning':(m.end||m.start)<localDay?'Past':m.start<=localDay?'Going':'Upcoming';body.append(badge);
             if(budget>0){const budgetLine=document.createElement('span');budgetLine.className='dw-space-budget';const copy=document.createElement('small');copy.textContent=money(planned,currency)+' planned / '+money(budget,currency);const meter=document.createElement('progress');meter.max=budget;meter.value=Math.min(planned,budget);meter.setAttribute('aria-label','Planned costs compared with trip budget');budgetLine.append(copy,meter);body.append(budgetLine)}
             const arrow=document.createElement('span');arrow.textContent='›';arrow.setAttribute('aria-hidden','true');card.append(cover,body,arrow);result.append(bindTripSwipe(card,()=>tripSettings(t),()=>deleteTrip(t)));
           }
@@ -13337,7 +13414,7 @@ async function drawWorkspace(stale=()=>false){
     const svgIcon=(kind)=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+({home:'<path d="m3 11 9-8 9 8M5 10v11h5v-7h4v7h5V10"/>',trip:'<rect x="5" y="6" width="14" height="16" rx="3"/><path d="M9 6V4a3 3 0 0 1 6 0v2M9 10v8m6-8v8"/>',link:'<path d="m10 13 4-4m-7 6-2 2a4 4 0 0 0 6 6l4-4a4 4 0 0 0 0-6M9 11a4 4 0 0 1 0-6l4-4a4 4 0 0 1 6 6l-2 2" transform="translate(1 0) scale(.9)"/>',bulb:'<path d="M9 18h6m-5 3h4M8 15a6 6 0 1 1 8 0l-1 2H9zM12 1v2M2 10h2m16 0h2M4 3l2 2m12 0 2-2"/>'}[kind]||'')+'</svg>';
     const intro=document.createElement('div');intro.className='dw-visual-intro';
     intro.innerHTML='<span>YOUR DOWEO SPACES</span><h2>'+(isTrip?'Trips':'Households')+'</h2><p>'+(isTrip?'Manage shared travel plans and spending with your group.':'Manage shared spaces for your home, family, and more.')+'</p>';
-    visualCopy.classList.add('dw-visual-original-copy');visualHead.prepend(intro);
+    visualCopy.classList.add('dw-visual-original-copy');visualHead.prepend(intro);const mark=document.createElement('span');mark.className='dw-space-heading-icon';mark.innerHTML=svgIcon(isTrip?'trip':'home');intro.prepend(mark);
     const art=document.createElement('div');art.className='dw-visual-art';art.setAttribute('aria-hidden','true');
     const landscape='<circle cx="190" cy="48" r="41" fill="#355E72"/><path d="M0 132 53 72 86 96 141 39 206 111 238 72 280 132Z" fill="#204158"/><path d="m105 76 36-37 36 40-24-10-12 5-12-9z" fill="#ABC6D7" opacity=".65"/><path d="M0 137Q85 98 143 128T280 113V180H0Z" fill="#173750"/><path d="M0 154Q65 129 130 144T280 137V180H0Z" fill="#355E72"/><path d="M0 166Q80 145 164 164T280 151V180H0Z" fill="#60F1AD" opacity=".32"/>';
     const homeArt='<path d="M180 83 229 122H133Z" fill="#0A1B2E"/><path d="M143 119h76v49h-76z" fill="#ABC6D7"/><path d="M170 132h20v36h-20z" fill="#173750"/><path d="M150 132h14v16h-14zm47 0h14v16h-14z" fill="#60F1AD"/><path d="M207 99V87h9v19z" fill="#355E72"/><path d="M117 167v-21m-10 6 10-37 10 37zm124 15v-23m-12 8 12-43 12 43z" fill="#60F1AD" stroke="#204158" stroke-width="2"/>';
@@ -13605,7 +13682,7 @@ function drawTripWorkspace({activeId,activeTracker,visibleItems,metadata,photo,t
     '<section class="dw-trip-progress-panel"><div class="dw-trip-panel-heading"><h2>'+label+' progress</h2><span>'+ (plans.length?Math.round(completed/plans.length*100):0) +'% complete</span></div><div class="dw-trip-progress-visual"><div class="dw-trip-progress-ring" role="img" aria-label="'+completed+' of '+plans.length+' plans completed" style="--progress:'+ (plans.length?completed/plans.length*100:0) +'%"><div><strong>'+completed+'/'+plans.length+'</strong><small>Completed</small></div></div><div class="dw-trip-progress-counts"><div><span>'+label+' plans</span><strong>'+plans.length+'</strong></div><div><span>Connected trackers</span><strong>1</strong></div><div><span>Completed items</span><strong>'+completed+'</strong></div></div></div></section>'+
     '<section class="dw-trip-plan-editor" id="sq-ng-trip-plan-editor" hidden><div class="dw-trip-panel-heading"><h2 id="dw-trip-plan-title">Add a plan</h2><button type="button" id="dw-trip-plan-close" aria-label="Close plan editor">✕</button></div><p>Keep '+(household?'household':'travel')+' plans and estimated costs in one place.</p><form id="sq-ng-workform"><label>Type<select name="item_type">'+types.map(t=>'<option>'+esc(t)+'</option>').join('')+'</select></label><label>Title<input name="title" required maxlength="120" placeholder="'+(household?'Weekly groceries':'Hotel booking')+'"></label><input type="hidden" name="tracker_id" value="'+esc(activeId)+'"><label>Estimated cost ('+esc(currency)+')<input name="amount" type="number" min="0" max="99999999" step="0.01" inputmode="decimal" placeholder="0.00"></label><label>Notes, location or dates<textarea name="notes" rows="2" maxlength="500" placeholder="Optional details"></textarea></label><p id="dw-trip-plan-feedback" role="status"></p><button type="submit" class="dw-trip-save">Save plan</button></form></section>'+
     '<section class="dw-trip-plans-section"><div class="dw-trip-panel-heading"><div><h2>'+label+' plans</h2><p>'+(household?'Chores, groceries and budget':'Itinerary, reservations and budget')+'</p></div><button type="button" id="dw-trip-plan-add">'+svg('plus')+'Add plan</button></div><div class="dw-trip-plan-list">'+(cards||'<p class="dw-trip-plan-empty">No plans yet. Add your first '+(household?'chore, grocery item':'reservation, itinerary item')+' or note.</p>')+'</div></section></main>';
-  const view=content.querySelector('.dw-trip-detail-view');
+  const view=content.querySelector('.dw-trip-detail-view');const detailTabs=document.createElement('nav');detailTabs.className='dw-space-detail-tabs';detailTabs.setAttribute('aria-label',label+' sections');for(const [name,section] of [['Overview','overview'],['Expenses','expenses'],[household?'Plans':'Itinerary','plans'],['Members','members']]){const b=document.createElement('button');b.type='button';b.textContent=name;b.setAttribute('aria-pressed',String(section==='overview'));b.onclick=()=>{if(section==='expenses'||section==='members'){linkedAction(b,section);return;}detailTabs.querySelectorAll('button').forEach(n=>n.setAttribute('aria-pressed',String(n===b)));if(section==='plans')view.querySelector('.dw-trip-plans-section').scrollIntoView({block:'start',behavior:'smooth'});else root.scrollTo({top:0,behavior:'smooth'});};detailTabs.append(b)}view.querySelector('.dw-trip-detail-hero').after(detailTabs);
   if(photo){const cover=document.createElement('img');cover.className='dw-space-detail-photo';cover.src=photo;cover.alt='';view.querySelector('.dw-trip-detail-hero').prepend(cover);view.querySelector('.dw-trip-detail-hero').classList.add('dw-space-has-photo');}
   const summary=document.createElement('div');summary.className='dw-space-detail-summary';
   const metrics=[['Planned costs',cash(total)],['Members',String(activeTracker?.memberCount||1)],['Progress',(plans.length?Math.round(completed/plans.length*100):0)+'%']];
@@ -13671,7 +13748,7 @@ function drawTripWorkspace({activeId,activeTracker,visibleItems,metadata,photo,t
     if(button.disabled)return;button.disabled=true;
     try{
       close();document.getElementById('nav-home')?.click();await openTracker(activeId);
-      if(action){const target=document.getElementById(action==='receipt'?'quick-receipt':'quick-expense');if(target)target.click();else alert('Open the tracker to add an expense or scan a receipt.')}
+      if(action==='expenses'||action==='members'){document.querySelector('#tracker-dashboard [data-sq-tab="'+action+'"]')?.click();}else if(action){const target=document.getElementById(action==='receipt'?'quick-receipt':'quick-expense');if(target)target.click();else alert('Open the tracker to add an expense or scan a receipt.');}
     }catch(e){status.textContent=e.message||'Could not open the tracker';button.disabled=false;alert(status.textContent)}
   }
   const tracker=view.querySelector('#sq-ng-workspace-tracker');tracker.onclick=()=>linkedAction(tracker);
@@ -18892,7 +18969,7 @@ function restore(){for(const [el,props] of saved)for(const [key,[value,priority]
  function navigate(target){
    // A More page is a route, not a transparent layer over All Trackers.
    const trackerPageActive=document.body.classList.contains('trackers-view');
-   const isPage=!['nav-trackers','dw-mobile-home-screen-install-native','dw-beta-more-action'].includes(target);
+   if(target==='[data-sq-destination="dw-mobile-trips"]'||target==='[data-sq-destination="dw-mobile-households"]'){close();window.squareUpOpenFinanceHub(target.includes('trips')?'trip':'home');return;}if(target==='dw-space-overview'||target==='dw-space-add'){close();document.querySelector(target==='dw-space-add'?'.sq-mobile-nav>.sq-add':'.sq-mobile-nav>[data-target=nav-home]')?.click();return;}const isPage=!['nav-trackers','dw-mobile-home-screen-install-native','dw-beta-more-action'].includes(target);
    if(media.matches&&trackerPageActive&&isPage&&typeof settingsRoute==='function'&&(target==='subscriptions'||target==='bills-only'||source(target)))settingsRoute('dashboard');
    if(target==='subscriptions'){const bill=source('[data-dw-mobile-section="bills"]');if(bill){bill.click();requestAnimationFrame(()=>waitForBillFilter())}return}
   if(target==='bills-only'){const bill=source('[data-dw-mobile-section="bills"]');bill?.click();return}
@@ -18917,13 +18994,13 @@ function restore(){for(const [el,props] of saved)for(const [key,[value,priority]
   active=key;
   for(const [id,b] of buttons){b.setAttribute('aria-selected',String(id===key));b.tabIndex=id===key?0:-1}
   tiles.setAttribute('aria-labelledby','dw-launch-tab-'+key);
-  tiles.replaceChildren(...groups.find(group=>group[0]===key)[2].map(([name,target])=>makeTile(name,target)));
+  const rows=[makeTile('Overview','dw-space-overview')];for(const [,label,entries] of groups){const heading=document.createElement('h3');heading.className='dw-space-menu-group';heading.textContent=label;rows.push(heading,...entries.map(([name,target])=>makeTile(name,target)));}tiles.replaceChildren(...rows);
   document.dispatchEvent(new Event('doweo:uiupdated'));
  }
  // UI_RELEASE: doweo-more-tracker-first-swipe-20261129-v1
  // Handle horizontal category gestures only inside the open More sheet.
  let swipeStart=null;
- function swipeEnabled(){return media.matches&&!more.hidden&&!host.hidden}
+ function swipeEnabled(){return false}
  function swipeIndex(index,dx,dy,elapsed){
   if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.8||elapsed>1200)return index;
   return Math.max(0,Math.min(groups.length-1,index+(dx<0?1:-1)));
@@ -18952,7 +19029,7 @@ function restore(){for(const [el,props] of saved)for(const [key,[value,priority]
  },{passive:false});
  panel.addEventListener('touchcancel',()=>{swipeStart=null},{passive:true});
  const experienceSwitch=document.getElementById("dw-switch-robotics-mobile");if(experienceSwitch)host.append(experienceSwitch);
- host.append(tabbar,tiles,footer);
+ const menuTop=document.createElement('div');menuTop.className='dw-space-menu-top';const trackerLabel=document.createElement('label');trackerLabel.textContent='Current tracker';const trackerPicker=document.createElement('select');trackerPicker.setAttribute('aria-label','Current tracker');trackerLabel.append(trackerPicker);trackerPicker.onchange=()=>{const original=document.getElementById('tracker-select');if(original&&trackerPicker.value){close();original.value=trackerPicker.value;original.dispatchEvent(new Event('change',{bubbles:true}));}};const add=makeTile('+ Add','dw-space-add');add.classList.add('dw-space-menu-add');menuTop.append(trackerLabel,add);host.append(menuTop,tabbar,tiles,footer);
  head.after(host);
  // UI_RELEASE: doweo-mobile-beta-feedback-footer-20261128-v1
  let observedBeta=null;
@@ -18963,8 +19040,8 @@ function restore(){for(const [el,props] of saved)for(const [key,[value,priority]
   if(!media.matches||more.hidden){restore();host.hidden=true;panel.classList.remove('dw-more-tabbed');wasOpen=false;swipeStart=null;return}
   host.hidden=false;panel.classList.add('dw-more-tabbed');
   const vh=window.visualViewport?.height||innerHeight,d=dock?.getBoundingClientRect(),dockY=d&&d.height>0?d.top:vh-76,bottom=Math.max(0,Math.ceil(vh-dockY));
-  paint(more,{display:'flex',position:'fixed',top:'0',right:'0',bottom:bottom+'px',left:'0',width:'100%','max-width':'none',height:'auto','max-height':'none',padding:'0',margin:'0','box-sizing':'border-box','align-items':'stretch','justify-content':'center',background:'var(--approved-bg)','background-image':'none','backdrop-filter':'none','-webkit-backdrop-filter':'none','z-index':'2147483000',overflow:'hidden'});
-  paint(panel,{display:'flex','flex-direction':'column','align-items':'stretch',gap:'12px',width:'100%','max-width':'540px','min-width':'0','max-height':'none',height:'100%',margin:'0',padding:'max(14px, env(safe-area-inset-top, 0px)) 14px 20px','box-sizing':'border-box',background:'var(--approved-bg)','background-image':'none',border:'0','border-radius':'0','box-shadow':'none','backdrop-filter':'none','-webkit-backdrop-filter':'none','overflow-y':'auto','overflow-x':'hidden','overscroll-behavior':'contain','scrollbar-width':'none',color:'var(--approved-ink)'});
+  paint(more,{display:'flex',position:'fixed',top:'0',right:'0',bottom:'0',left:'0',width:'100%','max-width':'none',height:'auto','max-height':'none',padding:'0',margin:'0','box-sizing':'border-box','align-items':'stretch','justify-content':'flex-start',background:'rgba(4,17,29,.62)','background-image':'none','backdrop-filter':'none','-webkit-backdrop-filter':'none','z-index':'2147483000',overflow:'hidden'});
+  paint(panel,{display:'flex','flex-direction':'column','align-items':'stretch',gap:'12px',width:'min(88vw, 360px)','max-width':'360px','min-width':'0','max-height':'none',height:'100%',margin:'0',padding:'max(14px, env(safe-area-inset-top, 0px)) 14px max(20px, env(safe-area-inset-bottom, 0px))','box-sizing':'border-box',background:'var(--approved-bg)','background-image':'none',border:'0','border-radius':'0','box-shadow':'none','backdrop-filter':'none','-webkit-backdrop-filter':'none','overflow-y':'auto','overflow-x':'hidden','overscroll-behavior':'contain','scrollbar-width':'none',color:'var(--approved-ink)'});
   paint(head,{display:'flex','justify-content':'space-between','align-items':'center',margin:'0',padding:'0','flex-shrink':'0',background:'transparent',border:'0'});
   paint(head.querySelector('h2'),{'font-size':'23px','font-weight':'750','line-height':'1.1',margin:'0',color:'var(--approved-ink)'});
   paint(head.querySelector('[data-sq-close]'),{display:'grid','place-items':'center',width:'40px',height:'40px','min-height':'40px',padding:'0',background:'var(--approved-soft)',border:'0','border-radius':'10px',color:'var(--approved-ink)'});
@@ -18972,8 +19049,8 @@ function restore(){for(const [el,props] of saved)for(const [key,[value,priority]
   paint(grid,{display:'none'});paint(install,{display:'none'});paint(panel.querySelector(':scope > p'),{display:'none'});paint(panel.querySelector('#sq-mobile-social-options'),{display:'none'});
   syncBetaRow();
   paint(logout,{display:'flex','align-items':'center','justify-content':'center',gap:'9px',width:'100%','min-height':'48px',height:'auto',margin:'0',padding:'8px 12px',background:'var(--approved-panel)','background-image':'none',border:'1px solid var(--approved-line)','border-radius':'12px','box-shadow':'none',color:'var(--approved-ink)','font-size':'15px','font-weight':'650','flex-shrink':'0'});
-  if(dock)paint(dock,{'z-index':'2147483001'});
-  if(!wasOpen){select('tracker');panel.scrollTop=0;wasOpen=true}
+  if(dock)paint(dock,{'z-index':'2147482001'});
+  if(!wasOpen){select('tracker');const original=document.getElementById('tracker-select');trackerPicker.replaceChildren(...Array.from(original?.options||[]).map(o=>new Option(o.textContent,o.value,o.defaultSelected,o.selected)));trackerPicker.disabled=!trackerPicker.options.length;if(original)trackerPicker.value=original.value;panel.scrollTop=0;wasOpen=true}
  }
  function queue(){if(!frame)frame=requestAnimationFrame(sync)}
  new MutationObserver(queue).observe(more,{attributes:true,attributeFilter:['hidden']});
@@ -20105,7 +20182,7 @@ html body.analytics-view #analytics-page#analytics-page [hidden]{display:none!im
   queued=false;const body=document.body;
   if(!media.matches||body.matches('.dw-robotics,.sq-auth-loading,.sq-auth-guest')||document.documentElement.classList.contains('dw-robotics-chat-embedded'))return;
   const more=document.getElementById('sq-mobile-more-sheet');
-  const active=more&&!more.hidden?'#sq-mobile-more':body.matches('.dw-chats-open,.chat-view')?'#dw-chat-nav':body.matches('.trackers-view:not(.sq-bills-open)')?'[data-target=nav-trackers]':body.matches('.settings-view,.sq-finance-open,.analytics-view,.sq-bills-open,.friends-view,.notifications-view,.about-view,.split-view,.dw-polls-open,.sqev-page-open,.sq-help-view,.dw-mobile-legal-view,.dw-mobile-social-view')?'#sq-mobile-more':dashboard?.classList.contains('sq-tab-overview')?'[data-target=nav-home]':'#sq-mobile-more';
+  const active=more&&!more.hidden?'#sq-mobile-more':body.matches('.dw-chats-open,.chat-view')?'#dw-chat-nav':(body.matches('.trackers-view:not(.sq-bills-open)')||(!document.getElementById('sq-nextgen')?.hidden&&document.getElementById('sq-nextgen')?.hasAttribute('data-dw-space-route')))?'[data-target=nav-trackers]':body.matches('.settings-view,.sq-finance-open,.analytics-view,.sq-bills-open,.friends-view,.notifications-view,.about-view,.split-view,.dw-polls-open,.sqev-page-open,.sq-help-view,.dw-mobile-legal-view,.dw-mobile-social-view')?'#sq-mobile-more':dashboard?.classList.contains('sq-tab-overview')?'[data-target=nav-home]':'#sq-mobile-more';
   for(const b of dock.querySelectorAll(':scope>button')){
    const on=b.matches(active);if(b.classList.contains('active')!==on)b.classList.toggle('active',on);
    if(on&&b.getAttribute('aria-current')!=='page')b.setAttribute('aria-current','page');else if(!on&&b.hasAttribute('aria-current'))b.removeAttribute('aria-current');
