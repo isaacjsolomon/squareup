@@ -2,8 +2,6 @@ name: Deploy approved DoWeo design to production
 on:
   push:
     branches: [main, personal-ui-rebuild]
-    paths-ignore:
-      - '.github/workflows/deploy-doweo-pages.yml'
   schedule:
     - cron: '30 22 * * *'
       timezone: 'America/New_York'
@@ -11,16 +9,18 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: doweo-pages-release
+  group: ${{ github.ref_name == 'main' && 'doweo-pages-release' || 'doweo-pages-preview' }}
   cancel-in-progress: false
 jobs:
-  production:
+  release:
+    name: ${{ github.ref_name == 'main' && 'Production release' || 'Tester release' }}
+    if: github.ref_name == 'main' || github.ref_name == 'personal-ui-rebuild'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Resolve release and skip redundant tester synchronization
+      - name: Resolve release and check source branch
         id: release
         run: |
           set -euo pipefail
@@ -46,7 +46,9 @@ jobs:
             fi
           else
             release="$(git rev-parse HEAD)"
-            if [ "$GITHUB_REF_NAME" = personal-ui-rebuild ] && [ "$(git rev-parse HEAD^{tree})" = "$(git rev-parse origin/main^{tree})" ]; then
+            latest="$(git rev-parse "origin/$GITHUB_REF_NAME")"
+            if [ "$release" != "$latest" ]; then
+              echo "Superseded by $latest; no deployment attempted." >> "$GITHUB_STEP_SUMMARY"
               echo "skip=true" >> "$GITHUB_OUTPUT"
               exit 0
             fi
@@ -189,6 +191,20 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: python3 scripts/pages-release-preflight.py
+      - name: Confirm release is still current immediately before publishing
+        if: steps.release.outputs.skip != 'true'
+        run: |
+          set -euo pipefail
+          latest="$(git ls-remote --exit-code origin "refs/heads/$GITHUB_REF_NAME" | cut -f1)"
+          if [ "$latest" != "$RELEASE_SHA" ]; then
+            echo "::error::Release superseded by $latest; refusing to publish $RELEASE_SHA"
+            exit 1
+          fi
+          if [ "$GITHUB_REF_NAME" = main ]; then
+            test "$PAGES_PRODUCTION_BRANCH" = main || { echo "::error::Unexpected Cloudflare production branch"; exit 1; }
+          else
+            test "$PAGES_PRODUCTION_BRANCH" != "$GITHUB_REF_NAME" || { echo "::error::Tester is configured as production"; exit 1; }
+          fi
       - name: Deploy to DoWeo production
         if: github.ref_name == 'main' && steps.release.outputs.skip != 'true'
         id: production
@@ -197,25 +213,14 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy .pages-output --project-name=doweo --branch=${{ env.PAGES_PRODUCTION_BRANCH }} --commit-hash=${{ env.RELEASE_SHA }}
-      - name: Deploy identical build to DoWeo tester
-        if: steps.release.outputs.skip != 'true'
+      - name: Deploy to DoWeo tester
+        if: github.ref_name == 'personal-ui-rebuild' && steps.release.outputs.skip != 'true'
         id: tester
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy .pages-output --project-name=doweo --branch=personal-ui-rebuild --commit-hash=${{ env.RELEASE_SHA }}
-      - name: Synchronize tester source after production deployment
-        if: github.ref_name == 'main' && steps.release.outputs.skip != 'true'
-        run: |
-          set -euo pipefail
-          git fetch --no-tags origin main personal-ui-rebuild
-          test "$(git rev-parse origin/main)" = "$RELEASE_SHA"
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git checkout -B synchronize-tester origin/personal-ui-rebuild
-          git merge --no-edit "$RELEASE_SHA"
-          git push origin HEAD:refs/heads/personal-ui-rebuild
       - name: Verify immutable deployment URLs
         if: steps.release.outputs.skip != 'true'
         env:
@@ -223,6 +228,7 @@ jobs:
           TEST_URL: ${{ steps.tester.outputs.deployment-url }}
         run: |
           set -euo pipefail
+          test -n "$PROD_URL$TEST_URL" || { echo '::error::No deployment URL returned'; exit 1; }
           for url in "$PROD_URL" "$TEST_URL"; do
             [ -n "$url" ] || continue
             echo "Checking immutable deployment: $url"
@@ -237,7 +243,7 @@ jobs:
           set -euo pipefail
           urls=(https://personal-ui-rebuild.doweo.pages.dev)
           if [ "$GITHUB_REF_NAME" = main ]; then
-            urls=(https://doweo.app https://doweo.pages.dev "${urls[@]}")
+            urls=(https://doweo.app https://doweo.pages.dev)
           fi
           failures=0
           for url in "${urls[@]}"; do
@@ -293,7 +299,6 @@ jobs:
         env:
           DOWEO_LIVE_ORIGIN: https://doweo.app
         run: |
-          npm install --no-save --package-lock=false playwright@1.65.0
           node --test test/approved-robotics-phone-20261216-browser.test.mjs test/approved-personal-phone-20261216-browser.test.mjs
       - name: Upload live mobile screenshots
         if: always() && github.ref_name == 'main'
@@ -302,3 +307,22 @@ jobs:
           name: production-mobile-screenshots
           path: mobile-preview-screenshots/
           if-no-files-found: warn
+      - name: Release outcome
+        if: always()
+        env:
+          RELEASE_RESULT: ${{ job.status }}
+          RELEASE_SKIPPED: ${{ steps.release.outputs.skip }}
+          PRODUCTION_URL: ${{ steps.production.outputs.deployment-url }}
+          TESTER_URL: ${{ steps.tester.outputs.deployment-url }}
+        run: |
+          {
+            echo '## DoWeo release result'
+            echo "- Branch: $GITHUB_REF_NAME"
+            echo "- Commit: ${RELEASE_SHA:-$GITHUB_SHA}"
+            echo "- Result: $RELEASE_RESULT (skipped: ${RELEASE_SKIPPED:-false})"
+            echo "- Production deployment: ${PRODUCTION_URL:-not attempted or no URL returned}"
+            echo "- Tester deployment: ${TESTER_URL:-not attempted or no URL returned}"
+            if [ "$RELEASE_RESULT" = success ] && [ "$RELEASE_SKIPPED" != true ]; then
+              echo '- Live release manifest, assets and API checks passed.'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
