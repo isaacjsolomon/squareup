@@ -178,11 +178,17 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
     await page.locator('#dw-phone-create-dialog').getByRole('button',{name:'Quick split calculator',exact:true}).click();
     await page.locator('#sq-quick-calculator:not([hidden])').waitFor({state:'visible'});
     await page.locator('#sq-calc-total').fill('24');await page.locator('#sq-calc-people').fill('3');await page.waitForFunction(()=>document.getElementById('sq-calc-result').textContent.includes('$8.00'));
+    assert.ok(await page.locator('#sq-quick-calculator .dw-calc-sheet').evaluate(n=>{const r=n.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&r.width>=innerWidth*.75}),'calculator sheet fits phone instead of rendering as a side column');
+    await page.locator('#sq-calc-tip').fill('18');await page.waitForFunction(()=>document.getElementById('sq-calc-explanation').textContent.includes('$28.32'));
+    assert.equal(await page.locator('#dw-calc-add').isEnabled(),true);
+    await page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-'+viewport.width+'-quick-split.png'});
     await page.locator('#sq-calc-close').click();
     await dock.locator('[data-destination=chat]').click();
     await page.locator('#dw-chats:not([hidden]) #dw-chat-list').waitFor({state:'visible'});
     assert.equal(await page.locator('#dw-all-topbar').isVisible(),false,'workspace tabs do not cover chat');
     await page.locator('#dw-chat-compose').waitFor({state:'visible'});
+    await page.waitForFunction(()=>{const pane=document.getElementById('dw-chats'),legal=document.querySelector('.sq-legal-footer'),header=document.getElementById('dw-phone-header');if(!pane||!legal||!header)return false;const r=pane.getBoundingClientRect(),h=header.getBoundingClientRect();return !!(pane.compareDocumentPosition(legal)&Node.DOCUMENT_POSITION_FOLLOWING)&&r.top>=h.bottom-1&&r.top-h.bottom<40});
+
     assert.ok(await page.locator('#dw-chat-compose').evaluate(n=>{const r=n.getBoundingClientRect(),h=document.getElementById('dw-phone-header').getBoundingClientRect();return r.top>=h.bottom-1&&r.right<=innerWidth+1}),'compose button below header');
     assert.equal(await page.locator('#dw-global-back').isVisible(),false);
     await page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-'+viewport.width+'-chat.png'});
