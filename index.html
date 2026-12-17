@@ -17149,7 +17149,7 @@ html body.dw-chats-open #sq-startup-overlay[hidden]{display:none!important}
 (function(){
  'use strict';
  const desktop=window.matchMedia('(min-width:901px)');
- const creationPopupIds=new Set(['new-modal','share-modal','settle-modal','sq-pay-now-modal','sq-ng-txn-overlay','sq-expense-dialog','sq-receipt-dialog']);
+ const creationPopupIds=new Set(['new-modal','share-modal','settle-modal','sq-pay-now-modal','sq-ng-txn-overlay','sq-expense-dialog','sq-receipt-dialog','sq-quick-calculator']);
  const specs=[
   ['manage-modal','Manage trackers','Review, rename or leave your trackers.','[data-close]'],
   ['backdrop-modal','Tracker backdrop','Customize the appearance of this tracker.','[data-close]'],
@@ -17315,11 +17315,11 @@ html body.dw-chats-open #sq-startup-overlay[hidden]{display:none!important}
 (function(){
  'use strict';
  const desktop=matchMedia('(min-width:901px)');
- const ids=['new-modal','share-modal','settle-modal','sq-pay-now-modal','sq-ng-txn-overlay','sq-expense-dialog','sq-receipt-dialog'];
+ const ids=['new-modal','share-modal','settle-modal','sq-pay-now-modal','sq-ng-txn-overlay','sq-expense-dialog','sq-receipt-dialog','sq-quick-calculator'];
  const closeSelectors={
   'new-modal':'[data-close]','share-modal':'[data-close]','settle-modal':'#settle-close',
   'sq-pay-now-modal':'#sq-pay-now-cancel','sq-ng-txn-overlay':'.sq-ng-txn-close',
-  'sq-expense-dialog':'#sq-entry-x','sq-receipt-dialog':'#sq-receipt-x,#receipt-close'
+  'sq-expense-dialog':'#sq-entry-x','sq-receipt-dialog':'#sq-receipt-x,#receipt-close','sq-quick-calculator':'#sq-calc-close'
  };
  const records=new Map();
  const overlayStyle={
@@ -19160,7 +19160,7 @@ function sync(){
  paint(panel.querySelector('.close'),closeStyle);
  const title=document.getElementById('new-title');paint(title,{'font-size':'25px','line-height':'1.25','font-weight':'750',margin:'0 48px 8px 0',padding:'0','min-height':'36px'});text(title,white);
  paint(form,{display:'flex','flex-direction':'column',gap:'12px',height:'auto','max-height':'none',overflow:'visible',margin:'0',padding:'0',background:'transparent'});
- if(!grid.hidden)paint(grid,{display:'grid','grid-template-columns':'minmax(0,1fr)',gap:'8px',margin:'0',padding:'0',height:'auto','max-height':'none',overflow:'visible'});
+ if(!grid.hidden)paint(grid,{display:'grid','grid-template-columns':'minmax(0,1fr)',gap:'7px',margin:'0',padding:'0',height:'auto','max-height':'none',overflow:'visible'});
  else paint(grid,{display:'none'});
  for(const b of grid.querySelectorAll('.sq-template-card')){
   const active=b.getAttribute('aria-pressed')==='true';
@@ -19189,7 +19189,7 @@ media.addEventListener('change',queue);window.addEventListener('resize',queue,{p
 (function(){
 'use strict';
 const mobile=matchMedia('(max-width:900px)');
-const navy='var(--approved-panel,#102B40)',ink='var(--approved-on,#0A1B2E)',field='var(--approved-soft,#173750)',line='var(--approved-line,#355E72)',white='var(--approved-ink,#F3F8FC)',muted='var(--approved-muted,#ABC6D7)',mint='var(--approved-action,#60F1AD)',danger='var(--approved-negative,#FFB4B4)';
+const navy='var(--dw-phone-panel,var(--approved-panel,#102B40))',ink='var(--mc-on,var(--approved-on,#0A1B2E))',field='var(--dw-phone-bg,var(--approved-soft,#173750))',line='var(--dw-phone-line,var(--approved-line,#355E72))',white='var(--dw-phone-ink,var(--approved-ink,#F3F8FC))',muted='var(--dw-phone-muted,var(--approved-muted,#ABC6D7))',mint='var(--mc-accent,var(--approved-action,#60F1AD))',danger='var(--approved-negative,#FFB4B4)';
 const roots=[
  '#sq-balanced-add-sheet > .sq-balanced-sheet','#dw-compact-add-menu',
  '#entry-card','#receipt-card','#split-page','#sq-expense-dialog > .sq-action-modal-inner','#sq-receipt-dialog > .sq-action-modal-inner',
@@ -19212,7 +19212,7 @@ function color(el,value){paint(el,{color:value,'-webkit-text-fill-color':value,'
 function surface(el,background=navy){paint(el,{background,'border-color':line,'box-shadow':'none'});color(el,white)}
 function all(root,selector,fn){root.querySelectorAll(selector).forEach(fn)}
 function active(el){return el.matches('[aria-pressed="true"],[aria-selected="true"],.active,.selected,.is-active,.is-selected,[data-selected="true"]')}
-const textSelector='h1,h2,h3,h4,label,legend,strong,b,p,small,#split-count,.split-summary-line>span,.split-name,.sq-bill-section-label,.sq-bill-people-title,.sq-receipt-section-title,.sq-pay-method-label,.split-summary-line,.split-message,.sq-balanced-icon';
+const textSelector='h1,h2,h3,h4,label,legend,strong,b,p,small,.split-summary-line>span,.split-name,.sq-bill-section-label,.sq-bill-people-title,.sq-receipt-section-title,.sq-pay-method-label,.split-summary-line,.split-message,.sq-balanced-icon';
 const nested='.split-panel,.receipt-scan-box,.sq-receipt-section,.sq-receipt-preview,.sq-receipt-tip-settings,.sq-receipt-fix,.sq-bill-assign,.sq-icon-picker,.sq-bill-people-group,.preview,#sq-pay-now-summary,#sq-pay-now-remaining,.sq-ng-txn-tabs,.sq-ng-txn-form fieldset,fieldset,.sq-balanced-actions > button,.dw-trip-row,.sqev-grid';
 const primary='button.primary,button.sq-ng-primary,button.sqev-primary,button.dw-trip-primary,button.sq-pay-primary,button.split-save,#dw-split-step-next,#receipt-save,#sq-pay-now-continue,#sq-bills-create > button[type="submit"],#sq-ng-workspace-create-form button[type="submit"],#sq-ng-workspace-link-form button[type="submit"],#dw-poll-editor button[type="submit"]:not([value="cancel"]),#dw-expense-editor button[type="submit"]:not([value="cancel"]),#sq-next-bill-form button[type="submit"],#sq-next-trip-form button[type="submit"],#sq-wish-form button[type="submit"]';
 const fields='input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="color"]):not([type="range"]):not([type="button"]):not([type="submit"]),select,textarea';
@@ -19222,7 +19222,7 @@ function apply(root){
  surface(root,root.id==='split-page'?'transparent':navy);
  paint(root,{'color-scheme':'var(--dw-form-color-scheme,dark)','--text':white,'--muted':muted,'--text-muted':muted,'--surface':navy,'--border':line});
  all(root,nested,el=>surface(el,field));
- all(root,textSelector,el=>color(el,el.matches('small,.sq-receipt-hint,.split-message,.sq-bills-help')?muted:white));
+ all(root,textSelector,el=>color(el,el.matches('small,.sq-receipt-hint,.split-message,.sq-bills-help')?muted:white));all(root,'#split-count',el=>color(el,'var(--mc-link,var(--approved-action,#75d8cd))'));
  all(root,'.sq-receipt-hint,.sq-bills-help,.feature-muted,.sq-pay-note,.sq-ng-txn-feedback,.sq-ng-muted,.sq-receipt-kicker,.sq-receipt-status,.dw-trip-status',el=>color(el,muted));
  all(root,fields,el=>{surface(el,field);paint(el,{'color-scheme':'var(--dw-form-color-scheme,dark)','caret-color':mint,'border-color':el.getAttribute('aria-invalid')==='true'?danger:line})});
  all(root,'input[type="checkbox"],input[type="radio"]',el=>paint(el,{'accent-color':mint}));
