@@ -268,8 +268,20 @@ jobs:
               failures=1
               continue
             fi
-            curl -fsSL --max-time 20 "$url/release.json?v=$RELEASE_SHA" -o /tmp/release-body
-            cmp -s /tmp/release-body .pages-output/release.json || { echo "::error::Release manifest mismatch at $url"; failures=1; }
+            manifest_verified=0
+            for manifest_attempt in {1..15}; do
+              if curl -fsSL --max-time 20 -H 'Cache-Control: no-cache, no-store' -D /tmp/release-headers "$url/release.json?v=$RELEASE_SHA&check=$manifest_attempt" -o /tmp/release-body && cmp -s /tmp/release-body .pages-output/release.json; then
+                manifest_verified=1
+                break
+              fi
+              sleep 5
+            done
+            if [ "$manifest_verified" != 1 ]; then
+              echo "::error::Release manifest mismatch at $url after cache-busted verification"
+              grep -Ei '^(HTTP/|content-type:|cache-control:|cf-cache-status:|age:|location:)' /tmp/release-headers || true
+              python3 -c 'import json; from pathlib import Path; p=Path("/tmp/release-body"); print("Served release manifest:", json.loads(p.read_text()).get("release"))' || true
+              failures=1
+            fi
             node scripts/verify-release-html.mjs /tmp/prod.html .pages-output/index.html || { echo "::error::Published HTML differs from tested release at $url"; failures=1; }
             for asset in doweo-responsive-desktop.$RELEASE_SHA.css doweo-responsive-desktop.$RELEASE_SHA.js doweo-mobile-components.$RELEASE_SHA.css doweo-approved-mobile-home.$RELEASE_SHA.js doweo-mobile-system.$RELEASE_SHA.css doweo-mobile-accent-trial.$RELEASE_SHA.css doweo-mobile-personal.$RELEASE_SHA.css doweo-mobile-more-pages.$RELEASE_SHA.css doweo-mobile-more-pages.$RELEASE_SHA.js doweo-i18n.js doweo-personal-design.css doweo-editorial-cleanup.css doweo-interactions.js doweo-reference-home.js doweo-localize-ui.js doweo-unified-shell.js doweo-workspace-lab.js styles.css robotics/app.$RELEASE_SHA.js robotics/app.css robotics/dark-theme.css; do
               matched=0
