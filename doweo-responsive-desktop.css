@@ -1058,12 +1058,13 @@ html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready:not(.dw-robotics) 
  background:var(--dw-phone-action,var(--dw-phone-accent))!important;color:var(--dw-phone-on)!important
 }
 html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready:not(.dw-robotics)[data-dw-wallpaper] #backdrop::after{
- content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
- background-color:var(--dw-wall-base,var(--dw-phone-bg));
- background-image:var(--dw-wall-art,none);background-size:var(--dw-wall-size,cover);
- background-position:center;background-repeat:repeat;
+ content:""!important;display:block!important;position:absolute!important;inset:0!important;pointer-events:none!important;z-index:1!important;
+ opacity:1!important;visibility:visible!important;filter:none!important;transform:none!important;
+ background-color:var(--dw-wall-base,var(--dw-phone-bg))!important;
+ background-image:var(--dw-wall-art,none)!important;background-size:var(--dw-wall-size,cover)!important;
+ background-position:center!important;background-repeat:repeat!important;background-blend-mode:normal!important;
 }
-html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready:not(.dw-robotics)[data-dw-wallpaper] :is(.wrap,#trackers-page,#sq-nextgen,#analytics-page,#sqev-view,#sq-bills-page,#tracker-dashboard,#dw-ref-home,#settings-page,#friends-page,#notifications-page,#about-page,#dw-polls-page,#dw-chats){
+html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready:not(.dw-robotics) :is(.wrap,#trackers-page,#sq-nextgen,#analytics-page,#sqev-view,#sq-bills-page,#tracker-dashboard,#dw-ref-home,#settings-page,#friends-page,#notifications-page,#about-page,#dw-polls-page,#dw-chats){
  background-color:transparent!important;background-image:none!important
 }
 html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready.dw-phone-drawer-open:not(.dw-robotics)>aside.sidebar:has(>#dw-phone-personal-drawer:not([hidden])){
