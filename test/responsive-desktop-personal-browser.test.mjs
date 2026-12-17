@@ -29,6 +29,7 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
  try{
   for(const theme of ['light','dark'])for(const viewport of [{width:1440,height:900},{width:375,height:812},{width:390,height:844},{width:430,height:932}]){const ctx=await browser.newContext({viewport,serviceWorkers:'block',isMobile:viewport.width<901,hasTouch:viewport.width<901,deviceScaleFactor:1,...(viewport.width<901?{userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'}:{})});
   await ctx.addInitScript(({uid,theme})=>{localStorage.setItem('doweo-theme:'+uid,theme);localStorage.setItem('doweo-theme-device',theme)},{uid,theme});
+  if(viewport.width<761)await ctx.addInitScript(uid=>localStorage.setItem('doweo-personal-background:'+uid,'grid'),uid);
   await ctx.addInitScript(()=>sessionStorage.setItem('squareup_instagram_invite_shown_session_v2','yes'));
   await ctx.route('https://esm.sh/**',route=>route.fulfill({contentType:'text/javascript',body:'export function createClient(){const user={id:"'+uid+'",email:"alex@example.test",email_confirmed_at:"2025-01-01",created_at:"2025-01-01",user_metadata:{full_name:"Alex"},app_metadata:{provider:"email"}};return {auth:{getUser:async()=>({data:{user}}),getSession:async()=>({data:{session:{user,access_token:"test"}}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},rpc:async()=>({data:[]})}}'}));
   await ctx.route(origin+'/api/**',async route=>{
@@ -88,12 +89,24 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
     assert.equal(colors.panel,colors.token,'phone panels use the shared palette');
     const surfaceColors=()=>page.evaluate(()=>{const color=id=>getComputedStyle(document.getElementById(id)).backgroundColor;return {header:color('dw-phone-header'),dock:color('dw-phone-dock'),card:color('dw-ref-stat-net'),tabs:color('dw-all-topbar')}});
     const originalSurfaces=await surfaceColors();
+    await page.waitForFunction(()=>document.body.dataset.dwWallpaper==='grid');
+    const readWallpaper=()=>page.evaluate(()=>{const el=document.getElementById('backdrop'),style=getComputedStyle(el,'::after'),rect=el.getBoundingClientRect();return {key:document.body.dataset.dwWallpaper,art:style.backgroundImage,size:style.backgroundSize,color:style.backgroundColor,visible:style.display!=='none'&&style.visibility==='visible'&&Number(style.opacity)===1&&rect.width>=innerWidth-1,tracker:el.style.backgroundImage}});
+    const originalWallpaper=await readWallpaper();
+    assert.match(originalWallpaper.art,/linear-gradient/,'saved grid wallpaper is rendered');
+    assert.ok(originalWallpaper.visible,'saved wallpaper covers the mobile workspace');
+
     const accentKey='doweo-lab:'+uid+':personal:accent';
     await page.evaluate(key=>{localStorage.setItem(key,JSON.stringify('purple'));window.dispatchEvent(new Event('resize'))},accentKey);
     await page.waitForFunction(()=>document.body.hasAttribute('data-dw-tinted-surfaces')&&document.body.style.getPropertyValue('--dw-surface-tint').trim()==='#7844b6');
     const purpleSurfaces=await surfaceColors();
     assert.equal(purpleSurfaces.header,purpleSurfaces.dock,'accent-tinted navigation remains consistent');
     for(const part of ['header','dock','card','tabs'])assert.notEqual(purpleSurfaces[part],originalSurfaces[part],part+' responds to saved accent');
+    assert.deepEqual(await readWallpaper(),originalWallpaper,'purple accent leaves saved wallpaper intact');
+    await page.evaluate(key=>{localStorage.setItem(key,JSON.stringify('navy'));window.dispatchEvent(new Event('resize'))},accentKey);
+    await page.waitForFunction(()=>document.body.style.getPropertyValue('--dw-surface-tint').trim()==='#173653');
+    const navySurfaces=await surfaceColors();
+    for(const part of ['header','dock','card','tabs'])assert.notEqual(navySurfaces[part],purpleSurfaces[part],part+' responds to Navy');
+    assert.deepEqual(await readWallpaper(),originalWallpaper,'Navy accent leaves saved wallpaper intact');
     await page.evaluate(key=>{localStorage.removeItem(key);window.dispatchEvent(new Event('resize'))},accentKey);
     await page.waitForFunction(()=>!document.body.hasAttribute('data-dw-tinted-surfaces'));
     assert.deepEqual(await surfaceColors(),originalSurfaces,'default restores approved slate surfaces');
