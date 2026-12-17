@@ -1429,3 +1429,24 @@ html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready.dw-robotics #r-app
  order:initial!important;margin-top:0!important;
 }
 }}
+
+/* Sponsorships and Finance use the same horizontal mobile segmented rail.
+   Keep labels readable, allow native touch scrolling and tint the active segment. */
+@layer dwPhoneGeometry {
+@media(max-width:760px){
+html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready.dw-robotics #r-app main.r-main.r-page>nav.r-shared-segmented-tabs:is(.r-fund-tabs,.r-finance-primary-tabs){
+ display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-start!important;align-self:stretch!important;
+ width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;gap:4px!important;padding:4px!important;margin:0 0 12px!important;
+ overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain!important;touch-action:pan-x pan-y!important;scrollbar-width:none!important;-webkit-overflow-scrolling:touch;
+ scroll-padding-inline:4px!important;background:var(--dw-slate-nav,var(--dw-phone-chrome))!important;border:1px solid var(--dw-phone-line)!important;border-radius:12px!important;box-shadow:none!important;
+}
+html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready.dw-robotics #r-app main.r-main.r-page>nav.r-shared-segmented-tabs:is(.r-fund-tabs,.r-finance-primary-tabs)::-webkit-scrollbar{display:none!important}
+html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready.dw-robotics #r-app main.r-main.r-page>nav.r-shared-segmented-tabs:is(.r-fund-tabs,.r-finance-primary-tabs)>button.r-button{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:1 0 108px!important;min-width:max-content!important;width:auto!important;max-width:none!important;height:44px!important;min-height:44px!important;margin:0!important;padding:8px 14px!important;white-space:nowrap!important;
+ background:transparent!important;background-image:none!important;border:0!important;border-radius:9px!important;box-shadow:none!important;color:var(--dw-phone-muted)!important;-webkit-text-fill-color:currentColor!important;font-size:13px!important;line-height:1.2!important;font-weight:600!important;
+}
+html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready.dw-robotics #r-app main.r-main.r-page>nav.r-shared-segmented-tabs:is(.r-fund-tabs,.r-finance-primary-tabs)>button.r-button[aria-current=page]{
+ background:var(--dw-phone-selected)!important;color:var(--dw-phone-ink)!important;-webkit-text-fill-color:currentColor!important;box-shadow:none!important;border:0!important;font-weight:700!important;
+}
+html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready.dw-robotics #r-app main.r-main.r-page>nav.r-shared-segmented-tabs:is(.r-fund-tabs,.r-finance-primary-tabs)>button.r-button:focus-visible{outline:2px solid var(--rp-link,var(--dw-phone-accent))!important;outline-offset:-2px!important}
+}}
