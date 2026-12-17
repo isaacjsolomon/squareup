@@ -1064,7 +1064,8 @@ html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready:not(.dw-robotics)[
  background-image:var(--dw-wall-art,none)!important;background-size:var(--dw-wall-size,cover)!important;
  background-position:center!important;background-repeat:repeat!important;background-blend-mode:normal!important;
 }
-html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready:not(.dw-robotics) :is(.wrap,#trackers-page,#sq-nextgen,#analytics-page,#sqev-view,#sq-bills-page,#tracker-dashboard,#dw-ref-home,#settings-page,#friends-page,#notifications-page,#about-page,#dw-polls-page,#dw-chats){
+html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready:not(.dw-robotics)[data-dw-wallpaper] :is(.wrap,#trackers-page,#sq-nextgen,#analytics-page,#sqev-view,#sq-bills-page,#tracker-dashboard,#dw-ref-home,#settings-page,#friends-page,#notifications-page,#about-page,#dw-polls-page,#dw-chats){
+
  background-color:transparent!important;background-image:none!important
 }
 html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready.dw-phone-drawer-open:not(.dw-robotics)>aside.sidebar:has(>#dw-phone-personal-drawer:not([hidden])){
