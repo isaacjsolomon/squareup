@@ -63,7 +63,7 @@ jobs:
           cp index.html doweo-personal-design.css styles.css doweo-editorial-cleanup.css doweo-interactions.js doweo-mobile-overview.css doweo-mobile-app-theme.css doweo-page-repairs.css doweo-i18n.js doweo-translations.js manifest.webmanifest sw.js squareup-events.js beta-feedback.js weo-mascot.js weo-mascot.css weo-actions.js weo-actions.css weo-history.js doweo-localize-ui.js doweo-ui-catalog.mjs doweo-core-locales.mjs doweo-bills-mobile-dashboard.js doweo-bills-mobile-dashboard.css doweo-finance-planning.js doweo-trips-activity.js doweo-paylinks-currency.js doweo-trackers-tabs.css doweo-home-add-menu.js doweo-home-add-menu.css doweo-desktop-polish.css doweo-mobile-more-pages.js doweo-mobile-more-pages.css doweo-mobile-home-navy-cards.css doweo-mint-dashboard.css doweo-reference-home.css doweo-global-search.js doweo-reference-home.js doweo-desktop-standalone.css doweo-desktop-standalone.js doweo-cashflow-analytics.js doweo-polls-dashboard.js doweo-polls-dashboard.css doweo-unified-shell.css doweo-unified-shell.js doweo-unified-localize.js doweo-unified-locales.mjs doweo-beta-nudge.css doweo-beta-nudge.js doweo-first-run.js doweo-first-run.css doweo-split-bill-modal.css doweo-split-bill-modal.js doweo-backdrop-images.js doweo-backdrop-catalog.js doweo-backdrop-catalog.css doweo-web-chat.css doweo-ocean-welcome.css doweo-tracker-settings-hub.css .pages-output/
           cp doweo-tracker-header.css doweo-tracker-header.js doweo-workspace-lab.js doweo-mobile-accent-trial.css doweo-mobile-system.css doweo-mobile-personal.css .pages-output/
           cp -R icons images beta privacy terms robotics third_party .pages-output/
-          cp doweo-approved-mobile-home.js doweo-mobile-components.css doweo-personal-phone-20261216.css doweo-robotics-phone-20261216.css .pages-output/
+          cp doweo-approved-mobile-home.js doweo-mobile-components.css .pages-output/
           cp robots.txt sitemap.xml _headers .pages-output/
           mkdir -p .pages-output/.well-known
           cp .well-known/assetlinks.json .pages-output/.well-known/
@@ -73,11 +73,9 @@ jobs:
           import os,re,json
           p=Path('.pages-output/index.html')
           h=p.read_text()
-          # Personal only: reinstate responsive viewport and approved phone presentation.
-          old_viewport='<meta name="viewport" content="width=1440, viewport-fit=cover">'
-          assert h.count(old_viewport)==1
-          h=h.replace(old_viewport,'<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',1)
-          h=h.replace('<head>','<head>\n<link rel="stylesheet" href="/doweo-personal-phone-20261216.css">',1)
+          # Both applications temporarily use the unchanged desktop layout on phones.
+          desktop_viewport='<meta name="viewport" content="width=1440, viewport-fit=cover">'
+          assert h.count(desktop_viewport)==1
           assert 'dw-personal-rebuild-foundation' in h
           assert Path('.pages-output/doweo-personal-design.css').is_file()
           h=h.replace('doweo-personal-design.css?v=20261208-stage3-v1','doweo-personal-design.css?v='+os.environ['RELEASE_SHA'])
@@ -96,6 +94,7 @@ jobs:
           p.write_text(h.rstrip()+'\n')
           r=Path('.pages-output/robotics/index.html')
           rh=r.read_text()
+          assert rh.count(desktop_viewport)==1
           rh=re.sub(r'((?:doweo-mobile-system|doweo-mobile-accent-trial)[.]css)(?:[?]v=[^"\']+)?',lambda m:m[1]+'?v='+release,rh)
           rh=re.sub(r'((?:src|href)=["\']/?(?:robotics/(?:app[.]js|app[.]css|dark-theme[.]css|theme[.]css)|doweo-workspace-lab[.]js|doweo-interactions[.]js))([?]v=[^"\']+)?(?=["\'])',lambda m:m[1]+'?v='+release,rh)
           # Fingerprint the module filename to bypass a stale custom-domain cache entry.
@@ -105,7 +104,7 @@ jobs:
           rh=re.sub(r'(/robotics/)app[.]js(?:[?]v=[^"\']+)?(?=["\'])',lambda m:m[1]+fingerprint,rh)
           # Give mobile styles their own release-specific URLs. Keep original paths
           # for old open tabs and backwards compatibility.
-          mobile_files=['doweo-mobile-components.css','doweo-mobile-system.css','doweo-mobile-accent-trial.css','doweo-mobile-personal.css','doweo-mobile-more-pages.css','doweo-mobile-more-pages.js','doweo-approved-mobile-home.js','doweo-personal-phone-20261216.css','doweo-robotics-phone-20261216.css']
+          mobile_files=['doweo-mobile-components.css','doweo-mobile-system.css','doweo-mobile-accent-trial.css','doweo-mobile-personal.css','doweo-mobile-more-pages.css','doweo-mobile-more-pages.js','doweo-approved-mobile-home.js']
           for name in mobile_files:
               asset=Path('.pages-output')/name
               fingerprint=asset.stem+'.'+release+asset.suffix
@@ -173,11 +172,11 @@ jobs:
         run: |
           npm install --no-save --package-lock=false playwright@1.65.0
           npx playwright install --with-deps chromium
-      - name: Verify approved Personal and Robotics phone workspaces
+      - name: Verify desktop workspace on desktop and phone browsers
         if: github.ref_name == 'main' && steps.release.outputs.skip != 'true'
         env:
           DOWEO_BUILD_ROOT: .pages-output
-        run: node --test test/approved-robotics-phone-20261216-browser.test.mjs test/approved-personal-phone-20261216-browser.test.mjs
+        run: node --test test/desktop-fallback-robotics-browser.test.mjs test/desktop-fallback-personal-browser.test.mjs
       - name: Promote tested nightly release to main
         if: github.event_name == 'schedule' && steps.release.outputs.skip != 'true'
         run: |
@@ -266,7 +265,7 @@ jobs:
             curl -fsSL --max-time 20 "$url/release.json?v=$RELEASE_SHA" -o /tmp/release-body
             cmp -s /tmp/release-body .pages-output/release.json || { echo "::error::Release manifest mismatch at $url"; failures=1; }
             node scripts/verify-release-html.mjs /tmp/prod.html .pages-output/index.html || { echo "::error::Published HTML differs from tested release at $url"; failures=1; }
-            for asset in doweo-robotics-phone-20261216.$RELEASE_SHA.css doweo-personal-phone-20261216.$RELEASE_SHA.css doweo-mobile-components.$RELEASE_SHA.css doweo-approved-mobile-home.$RELEASE_SHA.js doweo-mobile-system.$RELEASE_SHA.css doweo-mobile-accent-trial.$RELEASE_SHA.css doweo-mobile-personal.$RELEASE_SHA.css doweo-mobile-more-pages.$RELEASE_SHA.css doweo-mobile-more-pages.$RELEASE_SHA.js doweo-i18n.js doweo-personal-design.css doweo-editorial-cleanup.css doweo-interactions.js doweo-reference-home.js doweo-localize-ui.js doweo-unified-shell.js doweo-workspace-lab.js styles.css robotics/app.$RELEASE_SHA.js robotics/app.css robotics/dark-theme.css; do
+            for asset in doweo-mobile-components.$RELEASE_SHA.css doweo-approved-mobile-home.$RELEASE_SHA.js doweo-mobile-system.$RELEASE_SHA.css doweo-mobile-accent-trial.$RELEASE_SHA.css doweo-mobile-personal.$RELEASE_SHA.css doweo-mobile-more-pages.$RELEASE_SHA.css doweo-mobile-more-pages.$RELEASE_SHA.js doweo-i18n.js doweo-personal-design.css doweo-editorial-cleanup.css doweo-interactions.js doweo-reference-home.js doweo-localize-ui.js doweo-unified-shell.js doweo-workspace-lab.js styles.css robotics/app.$RELEASE_SHA.js robotics/app.css robotics/dark-theme.css; do
               matched=0
               for asset_attempt in 1 2 3 4 5; do
                 if curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "$url/$asset?v=$RELEASE_SHA&check=$asset_attempt" -o /tmp/prod.asset && cmp -s /tmp/prod.asset ".pages-output/$asset"; then matched=1; break; fi
@@ -294,14 +293,14 @@ jobs:
           done
           test "$failures" = 0
 
-      - name: Verify published Personal and Robotics phone workspaces
+      - name: Verify published desktop workspace on desktop and phones
         if: github.ref_name == 'main' && steps.release.outputs.skip != 'true'
         env:
           DOWEO_LIVE_ORIGIN: https://doweo.app
         run: |
           npm install --no-save --package-lock=false playwright@1.65.0
           npx playwright install chromium
-          node --test test/approved-robotics-phone-20261216-browser.test.mjs test/approved-personal-phone-20261216-browser.test.mjs
+          node --test test/desktop-fallback-robotics-browser.test.mjs test/desktop-fallback-personal-browser.test.mjs
       - name: Upload live mobile screenshots
         if: always() && github.ref_name == 'main'
         uses: actions/upload-artifact@v4
