@@ -98,6 +98,28 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
     await page.locator('body > aside.sidebar').waitFor({state:'visible'});
     const drawer=page.locator('#dw-phone-personal-drawer');
     await drawer.waitFor({state:'visible'});
+    // Check the actual preference contract used by Settings, including live
+    // propagation through the shadow root and preservation of wallpaper on open.
+    const appearance=await drawer.evaluate(n=>{
+      const body=document.body,root=n.shadowRoot,art=document.getElementById('backdrop');
+      const props=['--mc-accent','--mc-link','--mc-on','--dw-wall-art','--dw-wall-base','--dw-wall-size'];
+      const saved=props.map(p=>[p,body.style.getPropertyValue(p),body.style.getPropertyPriority(p)]);
+      const previous=body.getAttribute('data-dw-wallpaper'),originalArt=art.style.backgroundImage;
+      try{
+        for(const [p,v] of [['--mc-accent','#7844b6'],['--mc-link','#c8a5f6'],['--mc-on','#ffffff'],['--dw-wall-art','linear-gradient(90deg,#123456,#abcdef)'],['--dw-wall-base','#123456'],['--dw-wall-size','32px 32px']])body.style.setProperty(p,v,'important');
+        body.dataset.dwWallpaper='grid';
+        const add=getComputedStyle(root.querySelector('.add')),active=getComputedStyle(root.querySelector('[aria-current=page]'),'::after'),wall=getComputedStyle(art,'::after');
+        return {fill:add.backgroundColor,on:add.color,indicator:active.backgroundColor,wall:wall.backgroundImage,size:wall.backgroundSize,trackerUntouched:art.style.backgroundImage===originalArt};
+      }finally{
+        for(const [p,v,priority] of saved){if(v)body.style.setProperty(p,v,priority);else body.style.removeProperty(p);}
+        if(previous===null)body.removeAttribute('data-dw-wallpaper');else body.setAttribute('data-dw-wallpaper',previous);
+      }
+    });
+    assert.equal(appearance.fill,'rgb(120, 68, 182)','drawer Add uses the selected accent action color');
+    assert.equal(appearance.on,'rgb(255, 255, 255)','drawer uses matching contrast text');
+    assert.equal(appearance.indicator,'rgb(200, 165, 246)','active indicator updates with accent');
+    assert.ok(appearance.wall.includes('rgb(18, 52, 86)')&&appearance.size==='32px 32px'&&appearance.trackerUntouched,'workspace wallpaper remains visible without altering tracker artwork');
+
     assert.deepEqual(await drawer.locator('.section-title span').allTextContents(),['Workspace','Utilities','Account'],'approved navigation grouping');
     assert.equal(await drawer.locator('[data-route=overview]').getAttribute('aria-current'),'page','active workspace route');
     assert.ok(await drawer.evaluate(n=>{const r=n.getBoundingClientRect(),p=n.shadowRoot.querySelector('.drawer'),b=p.getBoundingClientRect();return r.left>=-1&&r.right<innerWidth-20&&b.width<=r.width+1&&p.scrollWidth<=p.clientWidth+1}),'drawer fits phone and leaves a dismissible backdrop');
