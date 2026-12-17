@@ -34,6 +34,7 @@ test('Personal uses desktop data and components at real phone widths',{timeout:2
    let path=new URL(route.request().url()).pathname.slice(5),data=[];
    if(path==='trackers')data=[tracker,{...tracker,id:'44444444-4444-4444-8444-444444444444',name:'FTC #18657 · Example Robotics Team · 2026–27'},{...tracker,id:'55555555-5555-4555-8555-555555555555',name:'An exceptionally long shared workspace title for layout verification'}];
    else if(path==='trackers/'+tid)data=tracker;
+   else if(path==='events')data=[{id:'event-fixture-1',title:'Regional robotics competition',location:'Competition venue',tracker_id:tid,tracker_name:tracker.name,starts_at:new Date(Date.now()+86400000*20).toISOString(),ends_at:new Date(Date.now()+86400000*21).toISOString(),created_by:uid,going_count:2},{id:'event-fixture-2',title:'Team planning session',location:'Meeting room',tracker_id:tid,tracker_name:tracker.name,starts_at:new Date(Date.now()+86400000*22).toISOString(),ends_at:new Date(Date.now()+86400000*23).toISOString(),created_by:uid,going_count:1}];
    else if(path==='profile')data={id:uid,username:'alex_test',displayName:'Alex'};
    else if(path==='finance/transactions')data=[{id:'income-fixture',kind:'income',amount:427.71,occurred_on:'2026-12-16'},{id:'spending-fixture',kind:'expense',amount:421.31,occurred_on:'2026-12-16'}];
    await route.fulfill({json:data});
@@ -108,6 +109,8 @@ test('Personal uses desktop data and components at real phone widths',{timeout:2
     await tab('bills').click();await page.locator('#sq-bills-page').waitFor({state:'visible'});
     await page.waitForFunction(()=>document.body.dataset.phoneRoute==='bills');
     assert.equal(await page.locator('#trackers-gallery').isVisible(),false,'tracker gallery stays off bills');
+    const billGeometry=await page.locator('#sq-bills-page').evaluate(n=>{const h=n.querySelector('.sq-bills-title h2').getBoundingClientRect(),s=n.querySelector('#sq-bills-tracker').getBoundingClientRect(),m=n.querySelector('.dw-bills-stats').getBoundingClientRect();return {title:h.top,selector:s.top,gap:s.top-h.bottom,metricTop:m.top,metricGap:m.top-s.bottom}});console.log('Bills flow',JSON.stringify(billGeometry));assert.ok(billGeometry.gap>=-2&&billGeometry.gap<90&&billGeometry.metricGap<120&&billGeometry.title>=0,'billing selector and summary follow title without blank screen');
+    await page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-'+viewport.width+'-bills.png'});
     await tab('overview').click();await page.locator('#dw-ref-home').waitFor({state:'visible'});
     await dock.locator('.dw-phone-create').click();
     await page.locator('#dw-phone-create-dialog[open]').waitFor({state:'visible'});
@@ -145,6 +148,8 @@ test('Personal uses desktop data and components at real phone widths',{timeout:2
     await page.locator('#sq-nextgen[data-section=trip]').waitFor({state:'visible'});
     await page.locator('#sq-nextgen .dw-section-tabs [data-dw-section=home]').click();
     await page.locator('#sq-nextgen[data-section=home]').waitFor({state:'visible'});
+    await page.locator('#sq-nextgen .sq-ng-workspace-directory-head').waitFor({state:'visible'});
+    const spaceGeometry=await page.locator('#sq-nextgen').evaluate(n=>{const h=document.getElementById('dw-phone-header').getBoundingClientRect(),t=n.querySelector('.dw-section-tabs').getBoundingClientRect(),d=n.querySelector('.sq-ng-workspace-directory-head').getBoundingClientRect();return {firstGap:t.top-h.bottom,secondGap:d.top-t.bottom}});console.log('Spaces flow',JSON.stringify(spaceGeometry));assert.ok(spaceGeometry.firstGap>=-2&&spaceGeometry.firstGap<65&&spaceGeometry.secondGap>=-2&&spaceGeometry.secondGap<65,'spaces content begins directly below navigation');
     assert.equal(await page.locator('#trackers-gallery').isVisible(),false,'no gallery on household route');
     await page.locator('#sq-nextgen .dw-section-tabs [data-dw-section=trackers]').click();
     await page.locator('#trackers-gallery').waitFor({state:'visible'});
@@ -154,6 +159,15 @@ test('Personal uses desktop data and components at real phone widths',{timeout:2
     await page.locator('#dw-more-flyout').waitFor({state:'visible'});
     await page.locator('#dw-more-flyout #nav-about').click();
     await page.locator('#about-page').waitFor({state:'visible'});
+    await page.evaluate(()=>document.getElementById('nav-analytics')?.click());
+    await page.locator('#analytics-stats .analytics-stat').first().waitFor({state:'visible'});
+    const analytics=await page.locator('#analytics-page').evaluate(n=>['#analytics-stats','#sq-recap-summary'].map(sel=>{const r=n.querySelector(sel),c=[...r.children].filter(x=>x.matches('.analytics-stat,.sq-recap-stat'));return {sel,columns:getComputedStyle(r).gridTemplateColumns,items:c.map(x=>({w:x.clientWidth,overflow:x.scrollWidth-x.clientWidth,top:x.getBoundingClientRect().top}))}}));console.log('Analytics card geometry',JSON.stringify(analytics));assert.ok(analytics.every(g=>g.items.length>=4&&g.items[0].w>100&&g.items[0].top===g.items[1].top&&g.items[2].top>g.items[1].top&&g.items.every(x=>x.overflow<=2)),'analytics and recap use two readable columns');
+    await page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-'+viewport.width+'-analytics.png'});
+    await page.evaluate(()=>document.getElementById('sqev-nav')?.click());
+    await page.locator('#sqev-view:not([hidden])').waitFor({state:'visible'});
+    await page.locator('#sqev-list .sqev-event-card').first().waitFor({state:'visible'});
+    const eventLayout=await page.locator('#sqev-view').evaluate(n=>{const rows=[...n.querySelectorAll('#sqev-list .sqev-event-card')];return {cards:rows.map(x=>({width:x.getBoundingClientRect().width,top:x.getBoundingClientRect().top,copy:x.querySelector('.sqev-card-copy').clientWidth})),filters:[...n.querySelectorAll('.sqev-searchrow input,.sqev-searchrow select')].map(x=>x.clientWidth)}});console.log('Events layout',JSON.stringify(eventLayout));assert.ok(eventLayout.cards.length>=2&&eventLayout.cards.every(x=>x.width>220&&x.copy>130)&&eventLayout.cards[1].top>eventLayout.cards[0].top&&eventLayout.filters.every(x=>x>100),'events use full-width readable cards and filters');
+    await page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-'+viewport.width+'-events.png'});
     await dock.locator('[data-destination=overview]').click();
     await page.locator('#dw-ref-home').waitFor({state:'visible'});
   }
