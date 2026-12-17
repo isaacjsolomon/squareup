@@ -183,10 +183,13 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
     await page.locator('#sq-nextgen .dw-section-tabs [data-dw-section=trackers]').click();
     await page.locator('#trackers-gallery').waitFor({state:'visible'});
     await dock.locator('[data-destination=more]').click();
-    const moreTrigger=page.locator('#dw-clean-personal-rail [data-destination=more]:visible,aside.sidebar details[data-dw-nav-group=more]>summary:visible').first();
+    const moreTrigger=page.locator('#dw-phone-personal-drawer [data-route=more]');
     await moreTrigger.click();
-    await page.locator('#dw-more-flyout').waitFor({state:'visible'});
-    await page.locator('#dw-more-flyout #nav-about').click();
+    assert.equal(await moreTrigger.getAttribute('aria-expanded'),'true','More opens its mobile submenu');
+    const aboutLink=page.locator('#dw-phone-personal-drawer [data-route=about]');
+    await aboutLink.waitFor({state:'visible'});
+    await aboutLink.click();
+    await page.locator('#dw-phone-personal-drawer').waitFor({state:'hidden'});
     await page.locator('#about-page').waitFor({state:'visible'});
     await page.evaluate(()=>document.getElementById('nav-analytics')?.click());
     await page.locator('#analytics-stats .analytics-stat').first().waitFor({state:'visible'});
