@@ -4,7 +4,7 @@ const d=document,body=d.body,$=id=>d.getElementById(id),robot=()=>body.classList
 const key=name=>owner()?'doweo-lab:'+owner()+':'+(robot()?'robotics':'personal')+':'+name:null;
 function read(name,fallback){try{const k=key(name);return k?JSON.parse(localStorage.getItem(k))??fallback:fallback}catch{return fallback}}
 function save(name,value){const k=key(name);if(!k)return false;try{localStorage.setItem(k,JSON.stringify(value));return true}catch{return false}}
-const accents={default:['Default',null,null],indigo:['Indigo','#5555d8','#a8aaff'],blue:['Blue','#2563c9','#91baff'],teal:['Teal','#087b76','#75d8cd'],green:['Green','#21764e','#86d8ae'],rose:['Rose','#a63c69','#f4a8cd'],purple:['Purple','#7844b6','#c8a5f6'],slate:['Slate','#53647e','#bac9df']};
+const accents={default:['Default · Teal','#087b76','#75d8cd'],indigo:['Indigo','#5555d8','#a8aaff'],blue:['Blue','#2563c9','#91baff'],teal:['Teal','#087b76','#75d8cd'],green:['Green','#21764e','#86d8ae'],rose:['Rose','#a63c69','#f4a8cd'],purple:['Purple','#7844b6','#c8a5f6'],slate:['Slate','#53647e','#bac9df']};
 const create=(tag,cls,label)=>{const n=d.createElement(tag);if(cls)n.className=cls;if(label!==undefined)n.textContent=label;return n};
 const btn=(label,fn)=>{const n=create('button','',label);n.type='button';n.onclick=fn;return n};
 function tab(name){$('nav-home')?.click();d.querySelector('#tracker-dashboard [data-sq-tab="'+name+'"]')?.click()}
@@ -13,7 +13,7 @@ const initial=()=>widgets.map(([id,,,width],i)=>({id,width,visible:i<5}));
 function config(){const saved=read('layout',null);if(!Array.isArray(saved))return null;const result=[];for(const r of saved){if(!widgets.some(w=>w[0]===r?.id)||result.some(x=>x.id===r.id))continue;result.push({id:r.id,width:r.width===2?2:1,visible:r.visible===true})}for(const r of initial())if(!result.some(x=>x.id===r.id))result.push(r);return result}
 function inline(el,prop,value){if(!el)return;if(value===null){if(el.style.getPropertyValue(prop))el.style.removeProperty(prop)}else if(el.style.getPropertyValue(prop)!==value||el.style.getPropertyPriority(prop)!=='important')el.style.setProperty(prop,value,'important')}
 let lastAccent='',lastLayout='',lastHome=null,lastUser=null;
-function applyAccent(){const choice=accents[read('accent','default')]||accents.default,mode=robot()?(body.classList.contains('r-theme-dark')?'dark':'light'):(body.dataset.personalTheme||'dark');const sig=[owner(),choice[0],mode,robot()].join('|');if(sig===lastAccent)return;lastAccent=sig;const vars=robot()?['--rp-accent','--rp-link','--rp-on']:['--mc-accent','--mc-link','--mc-on','--am-action','--am-link','--am-action-on','--am-dock-add','--am-dock-on'];for(const v of vars)body.style.removeProperty(v);if(owner()&&choice[1]){const fg=mode==='dark'?choice[2]:choice[1],action=choice[1];const rgb=action.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);const lum=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2],on=(1.05/(lum+.05))>=4.5?'#ffffff':'#000000';inline(body,vars[0],action);inline(body,vars[1],fg);inline(body,vars[2],on);if(!robot()){inline(body,'--am-action',action);inline(body,'--am-link',fg);inline(body,'--am-action-on',on);inline(body,'--am-dock-add',action);inline(body,'--am-dock-on',on)}}}
+function applyAccent(){const choice=accents[read('accent','default')]||accents.default,mode=robot()?(body.classList.contains('r-theme-dark')?'dark':'light'):(body.dataset.personalTheme||'dark');const sig=[owner(),choice[0],mode,robot()].join('|');if(sig===lastAccent)return;lastAccent=sig;const vars=robot()?['--rp-accent','--rp-link','--rp-on']:['--mc-accent','--mc-link','--mc-on','--am-action','--am-link','--am-action-on','--am-dock-add','--am-dock-on'];for(const v of vars)body.style.removeProperty(v);if(choice[1]){const fg=mode==='dark'?choice[2]:choice[1],action=choice===accents.default?fg:choice[1];const rgb=action.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);const lum=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2],on=(1.05/(lum+.05))>=4.5?'#ffffff':'#000000';inline(body,vars[0],action);inline(body,vars[1],fg);inline(body,vars[2],on);inline(body,'--approved-action',action);inline(body,'--approved-link',fg);inline(body,'--approved-on',on);if(!robot()){inline(body,'--am-action',action);inline(body,'--am-link',fg);inline(body,'--am-action-on',on);inline(body,'--am-dock-add',action);inline(body,'--am-dock-on',on);inline(body,'--p26-accent',fg)}}}
 function extra(root,id){let n=root.querySelector('#dw-lab-'+id+'-widget');if(n)return n;n=create('section','dw-lab-widget');n.id='dw-lab-'+id+'-widget';n.append(create('h2','',id==='quick'?'Quick actions':'Tracker members'));const content=create('div','dw-lab-widget-content');n.append(content);if(id==='quick'){for(const [label,target] of [['Add expense','quick-expense'],['Log payment','quick-payment'],['Split bill','quick-split'],['Create tracker','tb-new']])content.append(btn(label,()=>$(target)?.click()))}else{content.append(create('strong','dw-lab-member-count','—'),btn('View members',()=>tab('members')))}root.append(n);return n}
 function applyLayout(force=false){
  if(robot())return;const root=$('dw-ref-home');if(!root)return;const cfg=owner()&&matchMedia('(min-width:901px)').matches&&!root.matches('[data-tracker-overview="trip"],[data-tracker-overview="household"]')?config():null;
@@ -120,6 +120,16 @@ function syncHomeBand(a){
  if(a.ink==='#071b2e'){if(!strip.classList.contains('dw-home-band-light'))strip.classList.add('dw-home-band-light')}else if(strip.classList.contains('dw-home-band-light'))strip.classList.remove('dw-home-band-light');
 }
 function applyGreeting(){
+ if(!robot()&&!d.documentElement.classList.contains('dw-robotics-chat-embedded')){
+  clearHomeBand();
+  for(const el of d.querySelectorAll(greetingSelector)){
+   el.classList.remove('dw-greeting-customized');
+   inline(el,'--approved-banner','none');
+   for(const [p,v] of Object.entries({'background':'transparent','background-color':'transparent','background-image':'none','box-shadow':'none','border':'0','color':'var(--approved-ink,var(--mc-ink,#f3f8fc))'}))inline(el,p,v);
+   for(const child of el.querySelectorAll('#dw-mh-greeting,#dw-mh-date,.dw-mh-time-icon,.dw-ref-greeting-copy h1,.dw-ref-greeting-date,.dw-ref-time-icon')){inline(child,'color','var(--approved-ink,var(--mc-ink,#f3f8fc))');inline(child,'-webkit-text-fill-color','currentColor')}
+  }
+  return;
+ }
  const choice=read('greeting-banner',null),workspaceSelected=robot()&&body.classList.contains('r-bg-selected');
  const a=!choice&&workspaceSelected?{bg:greetingDefault,ink:'#ffffff',image:'var(--r-workspace-bg)'}:greetingAppearance(greetingChoice());
  for(const el of d.querySelectorAll(greetingSelector)){
@@ -131,6 +141,8 @@ function applyGreeting(){
 }
 const gs=create('style');gs.id='dw-greeting-customization-style';gs.textContent=String.raw`
 html body #tracker-dashboard #dw-mobile-home-layered .dw-mh-intro.dw-greeting-customized :is(#dw-mh-greeting,#dw-mh-date,.dw-mh-time-icon),html body #dw-ref-home .dw-ref-greeting.dw-greeting-customized :is(h1,.dw-ref-greeting-date,.dw-ref-time-icon,.dw-ref-balance-line,.dw-lab-personal-customize),html body.dw-robotics #r-app main[data-page=overview] .r-overview-greeting.dw-greeting-customized :is(.r-greeting-title,.r-greeting-date,.r-greeting-icon,.r-greeting-context){color:var(--dw-greeting-ink)!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-greeting::before,html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-greeting::after,html body:not(.dw-robotics) #tracker-dashboard #dw-mobile-home-layered .dw-mh-intro::before,html body:not(.dw-robotics) #tracker-dashboard #dw-mobile-home-layered .dw-mh-intro::after{content:none!important;display:none!important}
+html body:not(.dw-robotics) #tracker-dashboard #dw-ref-home .dw-ref-intro{background:transparent!important;background-image:none!important;box-shadow:none!important;border:0!important}
 html body #tracker-dashboard #dw-mobile-home-layered .dw-mh-intro.dw-greeting-customized::before,html body #tracker-dashboard #dw-mobile-home-layered .dw-mh-intro.dw-greeting-customized::after{content:none!important;display:none!important}
 .dw-greeting-settings{min-width:0!important;grid-column:1/-1!important;box-sizing:border-box!important}
 .dw-greeting-settings h3{margin:0 0 4px!important;font-size:17px!important}
@@ -386,7 +398,7 @@ function mountGreeting(user){
  if(heading){inline(heading,'background','transparent');inline(heading,'background-image','none');inline(heading,'min-height','0');for(const child of heading.querySelectorAll('h1,h2,p')){inline(child,'color',child.tagName==='P'?'var(--approved-muted,var(--mc-muted,var(--rp-muted)))':'var(--approved-ink,var(--mc-ink,var(--rp-ink)))');inline(child,'-webkit-text-fill-color','currentColor')}}
  const grid=robot()?d.querySelector('#r-app main[data-page=settings] .r-customization-grid'):$('settings-content-customization')?.querySelector('.dw-personal-customization-grid');
  if(!grid||!user)return;
- compactSettings(grid);const old=grid.querySelector('.dw-greeting-settings');if(old?.dataset.owner===user)return;if(old)old.remove();
+ compactSettings(grid);const old=grid.querySelector('.dw-greeting-settings');if(!robot()){if(old)old.remove();return}if(old?.dataset.owner===user)return;if(old)old.remove();
  const section=create('section',(robot()?'r-as-panel r-card':'settings-panel')+' dw-greeting-settings');section.dataset.owner=user;
  const fold=create('details','dw-compact-fold'),summary=create('summary','dw-compact-summary'),copy=create('span','dw-compact-copy'),thumb=create('span','dw-compact-thumb');thumb.setAttribute('aria-hidden','true');copy.append(create('strong','','Home background'),create('small','','Header and greeting'));summary.append(copy,thumb,create('span','dw-compact-chevron','›'));fold.append(summary);section.append(fold);
  const editor=create('dialog','dw-greeting-editor');editor.setAttribute('aria-label','Home background');const editorHead=create('div','dw-editor-head'),done=btn('Done',()=>editor.close());done.className='dw-editor-done';editorHead.append(create('h2','','Home background'),done);const controls=create('div','dw-compact-content');editor.append(editorHead,controls);fold.append(editor);
