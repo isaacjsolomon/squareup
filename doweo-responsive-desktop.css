@@ -130,7 +130,7 @@ html.dw-desktop-responsive body:not(.dw-robotics) #tracker-dashboard #dw-ref-hom
 @layer dwDesktopResponsive {
 @media(max-width:760px){
 html.dw-desktop-responsive{--dw-phone-bar:60px;--dw-phone-dock:calc(65px + env(safe-area-inset-bottom,0px));--dw-phone-gutter:14px}
-html.dw-desktop-responsive body:not(.dw-robotics){--dw-phone-bg:var(--reel-canvas,var(--mc-bg,#181923));--dw-phone-panel:var(--reel-panel,var(--mc-panel,#232533));--dw-phone-ink:var(--reel-ink,var(--mc-ink,#f3f8fc));--dw-phone-muted:var(--reel-muted,var(--mc-muted,#b3c3d4));--dw-phone-line:var(--reel-line,var(--mc-line,#4a5063));--dw-phone-accent:var(--reel-accent,var(--mc-link,#79d9c8));--dw-phone-on:var(--mc-on,#102b40)}
+html.dw-desktop-responsive body:not(.dw-robotics){--dw-phone-bg:var(--reel-canvas,var(--mc-bg,#181923));--dw-phone-panel:var(--reel-panel,var(--mc-panel,#232533));--dw-phone-ink:var(--reel-ink,var(--mc-ink,#f3f8fc));--dw-phone-muted:var(--reel-muted,var(--mc-muted,#b3c3d4));--dw-phone-line:var(--reel-line,var(--mc-line,#4a5063));--dw-phone-accent:var(--mc-link,var(--reel-accent,#79d9c8));--dw-phone-action:var(--mc-accent,var(--dw-phone-accent));--dw-phone-on:var(--mc-on,#102b40)}
 html.dw-desktop-responsive body.dw-robotics{--dw-phone-bg:var(--rp-bg,#181923);--dw-phone-panel:var(--rp-panel,#252835);--dw-phone-ink:var(--rp-ink,#f3f8fc);--dw-phone-muted:var(--rp-muted,#b3c3d4);--dw-phone-line:var(--rp-line,#4a5063);--dw-phone-accent:var(--rp-link,#79d9c8);--dw-phone-on:var(--rp-on,#102b40)}
 html.dw-desktop-responsive body.dw-phone-ready{padding:calc(var(--dw-phone-bar) + env(safe-area-inset-top,0px)) 0 var(--dw-phone-dock)!important;margin:0!important;min-width:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;overflow-x:hidden!important}
 html.dw-desktop-responsive body.dw-phone-ready #dw-phone-header{position:fixed!important;inset:0 0 auto!important;display:flex!important;align-items:center;gap:5px;height:calc(var(--dw-phone-bar) + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 10px 0;box-sizing:border-box;background:var(--dw-phone-bg);color:var(--dw-phone-ink);border-bottom:1px solid var(--dw-phone-line);z-index:2147482500}
@@ -1048,3 +1048,25 @@ html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready.dw-phone-drawer-op
 html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready:not(.dw-robotics) #dw-phone-drawer-scrim:not([hidden]){background:rgba(4,14,25,.58)!important;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 }}
 #dw-phone-personal-drawer[hidden]{display:none!important}
+
+/* Keep the account wallpaper on a distinct overlay above the tracker artwork.
+   The original tracker background remains intact and is restored by resetting
+   the account background. The drawer only dims it and never modifies either. */
+@layer dwPhoneGeometry{
+@media(max-width:760px){
+html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready:not(.dw-robotics) #dw-phone-dock>button.dw-phone-create{
+ background:var(--dw-phone-action,var(--dw-phone-accent))!important;color:var(--dw-phone-on)!important
+}
+html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready:not(.dw-robotics)[data-dw-wallpaper] #backdrop::after{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+ background-color:var(--dw-wall-base,var(--dw-phone-bg));
+ background-image:var(--dw-wall-art,none);background-size:var(--dw-wall-size,cover);
+ background-position:center;background-repeat:repeat;
+}
+html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready:not(.dw-robotics)[data-dw-wallpaper] :is(.wrap,#trackers-page,#sq-nextgen,#analytics-page,#sqev-view,#sq-bills-page,#tracker-dashboard,#dw-ref-home,#settings-page,#friends-page,#notifications-page,#about-page,#dw-polls-page,#dw-chats){
+ background-color:transparent!important;background-image:none!important
+}
+html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready.dw-phone-drawer-open:not(.dw-robotics)>aside.sidebar:has(>#dw-phone-personal-drawer:not([hidden])){
+ width:min(320px,80vw)!important;max-width:80vw!important
+}
+}}
