@@ -24,7 +24,7 @@ test('Personal uses desktop data and components at real phone widths',{timeout:2
  const live=Boolean(process.env.DOWEO_LIVE_ORIGIN);
  const browser=await chromium.launch({headless:true});
  const uid='22222222-2222-4222-8222-222222222222',tid='11111111-1111-4111-8111-111111111111';
- const tracker={id:tid,name:'Test expenses',role:'owner',memberCount:2,members:[{id:uid,name:'Alex',isYou:true},{id:'33333333-3333-4333-8333-333333333333',name:'Jordan'}],entries:[],currency:'USD'};
+ const tracker={id:tid,name:'Test expenses',role:'owner',memberCount:2,members:[{id:uid,name:'Alex',isYou:true},{id:'33333333-3333-4333-8333-333333333333',name:'Jordan'}],entries:Array.from({length:6},(_,i)=>({id:'fixture-entry-'+i,type:'debt',from:'Jordan',to:'Alex',amount:17.25+i,note:'Example shared expense '+(i+1),date:'2026-12-'+String(10+i).padStart(2,'0')})),currency:'USD'};
  try{
   for(const theme of ['light','dark'])for(const viewport of [{width:1440,height:900},{width:375,height:812},{width:390,height:844},{width:430,height:932}]){const ctx=await browser.newContext({viewport,serviceWorkers:'block',isMobile:viewport.width<901,hasTouch:viewport.width<901,deviceScaleFactor:1,...(viewport.width<901?{userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'}:{})});
   await ctx.addInitScript(({uid,theme})=>{localStorage.setItem('doweo-theme:'+uid,theme);localStorage.setItem('doweo-theme-device',theme)},{uid,theme});
@@ -75,6 +75,9 @@ test('Personal uses desktop data and components at real phone widths',{timeout:2
     const trackers=page.locator('#dw-ref-trackers');await trackers.locator('.dw-ref-tracker-tile[data-tracker-id]').first().waitFor({state:'visible'});
     assert.ok(await trackers.evaluate(el=>{const rail=el.querySelector('.dw-ref-trackers-rail'),stats=document.querySelector('.dw-ref-stats'),activity=document.querySelector('.dw-ref-activity');const r=el.getBoundingClientRect(),s=stats.getBoundingClientRect(),a=activity.getBoundingClientRect();return Math.abs(s.left-r.left)<2&&Math.abs(s.right-r.right)<2&&r.top>=s.bottom-1&&r.bottom<=a.top+1&&rail.scrollWidth>rail.clientWidth+10&&getComputedStyle(rail).flexDirection==='row'}),'full-width tracker carousel above recent activity');
     assert.ok(await page.locator('#dw-ref-home .dw-ref-status-flip').evaluate(el=>{const r=el.getBoundingClientRect(),copy=document.querySelector('.dw-ref-greeting-copy').getBoundingClientRect();return Math.abs(r.left-copy.left)<3&&r.top>=copy.bottom-2&&r.height<=40}),'status pill aligned beneath greeting');
+    await page.locator('#sq-return-activity .sq-return-row').first().waitFor({state:'visible'});
+    const flow=await page.locator('#dw-ref-home').evaluate(el=>{const names=['.dw-ref-intro','.dw-ref-stats','#dw-ref-trackers','.dw-ref-activity','.dw-ref-upcoming-bills','.dw-ref-settle'];const boxes=names.map(s=>{const n=el.querySelector(s);if(!n||!n.getClientRects().length)return null;const r=n.getBoundingClientRect();return {name:s,top:r.top,bottom:r.bottom}}).filter(Boolean);const a=el.querySelector('.dw-ref-activity').getBoundingClientRect();const rows=[...el.querySelectorAll('#sq-return-activity .sq-return-row')].map(n=>n.getBoundingClientRect());return {boxes,ordered:boxes.every((b,i)=>i===0||b.top>=boxes[i-1].bottom-1),contained:rows.every(r=>r.top>=a.top&&r.bottom<=a.bottom+1)}});console.log('Populated overview flow',JSON.stringify(flow));assert.ok(flow.ordered&&flow.contained,'populated overview sections do not overlap');
+    assert.equal(await page.locator('#dw-global-back').isVisible(),false);
     mkdirSync('mobile-preview-screenshots',{recursive:true});
     await page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-'+viewport.width+'-overview.png'});
     await page.locator('#dw-phone-header [aria-label="Open menu"]').click();
@@ -113,12 +116,18 @@ test('Personal uses desktop data and components at real phone widths',{timeout:2
     await page.locator('#sq-calc-close').click();
     await dock.locator('[data-destination=chat]').click();
     await page.locator('#dw-chats:not([hidden]) #dw-chat-list').waitFor({state:'visible'});
+    assert.equal(await page.locator('#dw-all-topbar').isVisible(),false,'workspace tabs do not cover chat');
+    await page.locator('#dw-chat-compose').waitFor({state:'visible'});
+    assert.ok(await page.locator('#dw-chat-compose').evaluate(n=>{const r=n.getBoundingClientRect(),h=document.getElementById('dw-phone-header').getBoundingClientRect();return r.top>=h.bottom-1&&r.right<=innerWidth+1}),'compose button below header');
+    assert.equal(await page.locator('#dw-global-back').isVisible(),false);
+    await page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-'+viewport.width+'-chat.png'});
     await dock.locator('[data-destination=overview]').click();
     await page.locator('#dw-chats').waitFor({state:'hidden'});
     await dock.locator('[data-destination=primary]').click();
     await page.locator('#trackers-page').waitFor({state:'visible'});
     await page.waitForFunction(()=>{const el=document.getElementById('trackers-page'),b=el.getBoundingClientRect();return b.left>=-1&&b.left<20&&b.right<=innerWidth+1&&b.width>=innerWidth-30});
     await page.waitForFunction(()=>{const el=document.querySelector('#trackers-gallery .tracker-tile');if(!el)return false;const b=el.getBoundingClientRect();return b.left>=0&&b.right<=innerWidth+1&&b.width>innerWidth*.65});
+    const tile=page.locator('#trackers-gallery .tracker-tile').first();assert.ok(await tile.evaluate(n=>{const b=n.getBoundingClientRect(),banner=n.querySelector('.tracker-tile-banner').getBoundingClientRect(),open=n.querySelector('.tile-open').getBoundingClientRect();return b.height<450&&banner.height<=66&&open.bottom<=b.bottom+2&&open.width>100}),'compact tracker card retains open action');
     await page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-'+viewport.width+'-trackers.png'});
     await dock.locator('[data-destination=overview]').click();
     await page.locator('#dw-ref-home').waitFor({state:'visible'});
