@@ -1333,7 +1333,7 @@ html body.dw-robotics:has(.r-app-shell) dialog.r-polished-dialog:has(>.r-form>.r
  html body.dw-robotics:has(.r-app-shell),html body.dw-robotics #r-app .r-app-shell{
   background:var(--r-reel-canvas)!important;background-attachment:scroll!important;color:var(--rp-ink)!important;
  }
- html body.dw-robotics #r-app .r-app-shell{grid-template-columns:236px minmax(0,1fr)!important;gap:10px!important;padding:10px!important;box-sizing:border-box!important;min-height:100dvh!important}
+ html body.dw-robotics #r-app .r-app-shell{grid-template-columns:228px minmax(0,1fr)!important;gap:10px!important;padding:10px!important;box-sizing:border-box!important;min-height:100dvh!important}
  html body.dw-robotics #r-app .r-app-shell.r-sidebar-collapsed{grid-template-columns:66px minmax(0,1fr)!important}
  html body.dw-robotics #r-app .r-app-shell>.r-side{
   position:sticky!important;top:10px!important;height:calc(100dvh - 20px)!important;min-height:0!important;overflow:auto!important;
@@ -1348,6 +1348,30 @@ html body.dw-robotics:has(.r-app-shell) dialog.r-polished-dialog:has(>.r-form>.r
  html body.dw-robotics #r-app .r-side :is(.r-team-switch,.r-sidebar-account[open]){background:var(--r-reel-selected)!important;color:var(--r-reel-rail-ink)!important;border:1px solid var(--rp-line)!important;border-radius:8px!important}
  html body.dw-robotics #r-app .r-side .r-parity-add{background:var(--r-reel-action)!important;color:var(--r-reel-action-ink)!important;-webkit-text-fill-color:currentColor!important;border-radius:8px!important;min-height:34px!important}
  html body.dw-robotics #r-app .r-side .r-dual-switch{border-color:var(--rp-line)!important;color:var(--rp-link)!important}
+ /* Match the Personal desktop rail density without scaling the workspace or mobile.
+    All controls retain their original handlers; short windows can scroll the rail. */
+ html body.dw-robotics #r-app .r-app-shell:not(.r-sidebar-collapsed)>.r-side{
+  box-sizing:border-box!important;padding:10px!important;gap:5px!important;scrollbar-width:thin;
+ }
+ html body.dw-robotics #r-app .r-app-shell:not(.r-sidebar-collapsed)>.r-side>*{flex-shrink:0;min-width:0}
+ html body.dw-robotics #r-app .r-app-shell:not(.r-sidebar-collapsed) .r-side-head{min-height:30px!important;height:30px!important;margin:0!important;padding:0 5px!important}
+ html body.dw-robotics #r-app .r-app-shell:not(.r-sidebar-collapsed) .r-side-head .r-brand{font-size:14px!important;padding:0!important;gap:6px!important}
+ html body.dw-robotics #r-app .r-app-shell:not(.r-sidebar-collapsed) .r-side-head .r-brand img{width:27px!important;height:27px!important}
+ html body.dw-robotics #r-app .r-app-shell:not(.r-sidebar-collapsed) .r-side-picker{margin:2px 0!important}
+ html body.dw-robotics #r-app .r-app-shell:not(.r-sidebar-collapsed) .r-team-switch{min-height:54px!important;padding:7px 8px!important;gap:8px!important;box-sizing:border-box!important}
+ html body.dw-robotics #r-app .r-app-shell:not(.r-sidebar-collapsed) .r-parity-add{min-height:30px!important;height:30px!important;padding:5px 8px!important;font-size:13px!important;margin:0!important}
+ html body.dw-robotics #r-app .r-app-shell:not(.r-sidebar-collapsed) .r-sidebar-nav{gap:6px!important}
+ html body.dw-robotics #r-app .r-app-shell:not(.r-sidebar-collapsed) .r-sidebar-section{gap:1px!important}
+ html body.dw-robotics #r-app .r-app-shell:not(.r-sidebar-collapsed) .r-sidebar-caption{margin:4px 7px 3px!important;font-size:10px!important}
+ html body.dw-robotics #r-app .r-app-shell:not(.r-sidebar-collapsed) .r-side .r-nav-item{min-height:31px!important;padding:5px 8px!important;gap:9px!important;font-size:13px!important;line-height:1.25!important}
+ html body.dw-robotics #r-app .r-app-shell:not(.r-sidebar-collapsed) .r-side .r-nav-item>svg{width:16px!important;height:16px!important;flex:0 0 16px!important}
+ html body.dw-robotics #r-app .r-app-shell:not(.r-sidebar-collapsed) .r-side .r-nav-item.r-nav-subitem{min-height:26px!important;padding-inline-start:23px!important;font-size:12px!important}
+ html body.dw-robotics #r-app .r-app-shell:not(.r-sidebar-collapsed) .r-side-bottom{margin-top:auto!important;padding-top:6px!important;gap:3px!important}
+ html body.dw-robotics #r-app .r-app-shell:not(.r-sidebar-collapsed) .r-side-bottom .r-dual-switch{min-height:31px!important;padding:5px 8px!important;font-size:12px!important}
+ html body.dw-robotics #r-app .r-app-shell:not(.r-sidebar-collapsed) .r-sidebar-account{padding-top:5px!important;margin-top:2px!important}
+ html body.dw-robotics #r-app .r-app-shell:not(.r-sidebar-collapsed) .r-sidebar-account summary{min-height:40px!important;padding:4px 5px!important;gap:8px!important}
+ html body.dw-robotics #r-app .r-app-shell:not(.r-sidebar-collapsed) .r-sidebar-account summary>.r-avatar{width:27px!important;min-width:27px!important;max-width:27px!important;height:27px!important;min-height:27px!important;max-height:27px!important;flex-basis:27px!important}
+
  html body.dw-robotics #r-app .r-app-shell>.r-content{min-width:0!important;background:transparent!important;background-attachment:scroll!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
  html body.dw-robotics.r-bg-selected #r-app .r-app-shell>.r-content{background-image:linear-gradient(color-mix(in srgb,var(--rp-bg) 70%,transparent),color-mix(in srgb,var(--rp-bg) 82%,transparent)),var(--r-workspace-bg)!important;background-size:cover!important;background-position:center top!important;background-attachment:scroll!important;border-radius:18px}
  html body.dw-robotics #r-app .r-content>main.r-page:not(.r-native-chat-host){box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:none!important;padding:24px clamp(18px,2.5vw,38px) 48px!important;color:var(--rp-ink)!important;background:transparent!important;gap:16px!important}

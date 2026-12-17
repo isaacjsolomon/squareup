@@ -27,9 +27,7 @@ def layout_query(query):
         # Preserve the existing behavior at every desktop width.
         branches.append(item + ' and (min-width:761px)')
         if all(reference >= int(m[2]) if m[1].lower() == 'min' else reference <= int(m[2]) for m in matches):
-            residual = width.sub('', item).strip()
-            residual = re.sub(r'^(?:and\s+)+|(?:\s+and)+$', '', residual).strip()
-            residual = re.sub(r'\band\s+and\b', 'and', residual)
+            residual = ' and '.join(part.strip() for part in re.split(r'\s+and\s+', item, flags=re.I) if not width.fullmatch(part.strip()))
             branches.append((residual + ' and ' if residual else '') + '(max-width:760px)')
     return ', '.join(branches)
 
