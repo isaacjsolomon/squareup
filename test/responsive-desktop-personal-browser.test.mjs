@@ -4,7 +4,8 @@ import {createServer} from 'node:http';
 import {readFileSync,existsSync,mkdirSync} from 'node:fs';
 import {resolve,extname} from 'node:path';
 import {chromium} from 'playwright';
-test('Personal uses desktop data and components at real phone widths',{timeout:240000},async()=>{
+import {navigateRelease} from './release-browser-navigation.mjs';
+test('Personal uses desktop data and components at real phone widths',{timeout:600000},async()=>{
  const root=resolve(process.env.DOWEO_BUILD_ROOT||new URL('..',import.meta.url).pathname);
  const server=createServer((req,res)=>{
   const path=resolve(root,'.'+new URL(req.url,'http://localhost').pathname.replace(/\/$/,'/index.html'));
@@ -49,7 +50,7 @@ test('Personal uses desktop data and components at real phone widths',{timeout:2
     if(viewport.width===430)await ctx.addInitScript(()=>Object.defineProperty(navigator,'standalone',{get:()=>true,configurable:true}));
    }
    const page=await ctx.newPage();
-  await page.goto(origin,{waitUntil:'domcontentloaded'});
+  await navigateRelease(page,origin,live);
   if(live)assert.ok(await page.locator('meta[name=doweo-release]').getAttribute('content'),'published release marker missing');
   await page.waitForFunction(()=>typeof window.squareUpApi==='function');
   await page.locator('#auth-modal.open').waitFor({state:'hidden',timeout:30000});

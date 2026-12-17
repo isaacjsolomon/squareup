@@ -4,7 +4,8 @@ import {createServer} from 'node:http';
 import {readFileSync,existsSync,mkdirSync} from 'node:fs';
 import {resolve,extname} from 'node:path';
 import {chromium} from 'playwright';
-test('Robotics desktop components adapt to real phone widths',{timeout:240000},async()=>{
+import {navigateRelease} from './release-browser-navigation.mjs';
+test('Robotics desktop components adapt to real phone widths',{timeout:600000},async()=>{
  const root=resolve(process.env.DOWEO_BUILD_ROOT||new URL('..',import.meta.url).pathname);
  const server=createServer((req,res)=>{
   const pathname=new URL(req.url,'http://localhost').pathname;
@@ -62,7 +63,7 @@ test('Robotics desktop components adapt to real phone widths',{timeout:240000},a
    const page=await ctx.newPage();
    const errors=[];page.on('pageerror',err=>errors.push(err.message));
    releaseStartup();
-   await page.goto(origin+'/robotics/?team='+id+'#overview',{waitUntil:'domcontentloaded'});
+   await navigateRelease(page,origin+'/robotics/?team='+id+'#overview',live);
    if(viewport.width<761){
     const dock=page.locator('#dw-phone-dock');await dock.waitFor({state:'visible',timeout:30000});
     await page.locator('.r-editorial-desktop .r-wide-metric').first().waitFor({state:'visible'});
