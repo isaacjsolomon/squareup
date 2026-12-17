@@ -6,6 +6,11 @@ on:
     - cron: '30 22 * * *'
       timezone: 'America/New_York'
   workflow_dispatch:
+    inputs:
+      native_migration:
+        description: Validate Cloudflare native builds and enable automatic production
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -216,7 +221,7 @@ jobs:
             test "$PAGES_PRODUCTION_BRANCH" != "$GITHUB_REF_NAME" || { echo "::error::Tester is configured as production"; exit 1; }
           fi
       - name: Deploy to DoWeo production
-        if: github.ref_name == 'main' && steps.release.outputs.skip != 'true' && steps.current.outputs.superseded != 'true'
+        if: github.ref_name == 'main' && env.PAGES_NATIVE != 'true' && steps.release.outputs.skip != 'true' && steps.current.outputs.superseded != 'true'
         id: production
         uses: cloudflare/wrangler-action@v4
         with:
@@ -231,10 +236,17 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy .pages-output --project-name=doweo --branch=personal-ui-rebuild --commit-hash=${{ env.RELEASE_SHA }}
+      - name: Await Cloudflare automatic production build
+        id: native
+        if: github.ref_name == 'main' && env.PAGES_NATIVE == 'true' && steps.release.outputs.skip != 'true' && steps.current.outputs.superseded != 'true'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: python3 scripts/pages-native-release.py wait
       - name: Verify immutable deployment URLs
         if: steps.release.outputs.skip != 'true' && steps.current.outputs.superseded != 'true'
         env:
-          PROD_URL: ${{ steps.production.outputs.deployment-url }}
+          PROD_URL: ${{ steps.production.outputs.deployment-url || steps.native.outputs.url }}
           TEST_URL: ${{ steps.tester.outputs.deployment-url }}
         run: |
           set -euo pipefail
@@ -326,6 +338,12 @@ jobs:
           npx playwright install chromium
           # Run live suites sequentially to reduce concurrent cold-cache requests.
           node --test --test-concurrency=1 test/responsive-desktop-robotics-browser.test.mjs test/responsive-desktop-personal-browser.test.mjs
+      - name: Validate native Cloudflare build and switch production ownership
+        if: success() && github.ref_name == 'main' && env.PAGES_NATIVE != 'true' && steps.release.outputs.skip != 'true' && steps.current.outputs.superseded != 'true' && (inputs.native_migration || contains(github.event.head_commit.message, '[native-cutover]'))
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: python3 scripts/pages-native-release.py migrate
       - name: Upload mobile screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -338,7 +356,7 @@ jobs:
         env:
           RELEASE_RESULT: ${{ job.status }}
           RELEASE_SKIPPED: ${{ steps.release.outputs.skip == 'true' || steps.current.outputs.superseded == 'true' }}
-          PRODUCTION_URL: ${{ steps.production.outputs.deployment-url }}
+          PRODUCTION_URL: ${{ steps.production.outputs.deployment-url || steps.native.outputs.url }}
           TESTER_URL: ${{ steps.tester.outputs.deployment-url }}
         run: |
           {

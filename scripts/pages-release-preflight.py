@@ -20,6 +20,16 @@ def main():
     if not branch: raise RuntimeError("No configured Pages production branch")
     source=p.get("source") or {}; config=source.get("config") or {}; build=p.get("build_config") or {}
     print(json.dumps({"project":p.get("name"),"production_branch":branch,"domains":p.get("domains"),"source_type":source.get("type"),"source_repo":config.get("repo_name"),"automatic_production":config.get("production_deployments_enabled"),"automatic_preview":config.get("preview_deployment_setting"),"build_command_present":bool(build.get("build_command")),"destination":build.get("destination_dir"),"canonical":safe_deployment(p.get("canonical_deployment")),"latest":safe_deployment(p.get("latest_deployment"))},indent=2))
+    native_command="python3 scripts/cloudflare-pages-build.py"
+    native=(source.get("type")=="github" and config.get("deployments_enabled",True) is not False
+            and config.get("production_deployments_enabled") is True
+            and build.get("build_command")==native_command
+            and str(build.get("destination_dir","")).strip("/") == ".pages-output"
+            and branch=="main")
+    if config.get("production_deployments_enabled") is True and build.get("build_command") and not native:
+        raise RuntimeError("Unrecognized automatic production build; refusing competing publication")
+    if native and config.get("preview_deployment_setting")!="none":
+        raise RuntimeError("Native production expects tester previews to remain separately managed")
     for d in api("/deployments?per_page=10"): print(json.dumps(safe_deployment(d)))
     # The GitHub workflow owns packaging and deploys main plus the managed tester.
     # Do not allow a connected Git source with an unbuilt root to overwrite those releases.
@@ -32,5 +42,8 @@ def main():
             confirmed=(api().get("source") or {}).get("config") or {}
             if any(confirmed.get(k)!=v for k,v in patch.items()): raise RuntimeError("Automatic source build settings not confirmed")
             print("Disabled duplicate unbuilt Git-source deployments; GitHub Actions remains the deploy owner.")
-    with open(os.environ["GITHUB_ENV"],"a") as f: f.write("PAGES_PRODUCTION_BRANCH="+branch+"\n")
+    with open(os.environ["GITHUB_ENV"],"a") as f:
+        f.write("PAGES_PRODUCTION_BRANCH="+branch+"\n")
+        f.write("PAGES_NATIVE="+("true" if native else "false")+"\n")
+    print("Production publisher:", "Cloudflare native" if native else "GitHub Actions")
 if __name__=="__main__": main()
