@@ -106,6 +106,9 @@ test('Robotics desktop components adapt to real phone widths',{timeout:240000},a
       await page.evaluate(k=>{location.hash=k},key);
       const main=page.locator('main[data-page="'+key+'"]');await main.waitFor({state:'visible'});
       assert.ok(await main.evaluate(el=>{const b=el.getBoundingClientRect();return b.left>=0&&b.right<=innerWidth+1}),key+' fits the phone');
+      if(key==='members'){const metrics=main.locator('.r-team-dashboard-metrics');await metrics.waitFor({state:'visible'});assert.ok(await metrics.evaluate(el=>{const b=el.getBoundingClientRect();return [...el.querySelectorAll('.r-team-dashboard-stat')].every(n=>{const r=n.getBoundingClientRect(),copy=n.querySelector('.r-team-stat-copy');return r.left>=b.left-1&&r.right<=b.right+1&&copy.scrollWidth<=copy.clientWidth+2&&copy.getBoundingClientRect().right<=r.right+1})}),'member metrics stay within their cards')}
+      if(key==='allocations'){const legend=main.locator('.r-finance-allocation-legend');await legend.waitFor({state:'visible'});assert.ok(await legend.evaluate(el=>{const r=el.getBoundingClientRect();return [...el.children].every(n=>{const b=n.getBoundingClientRect(),label=n.querySelector('span');return b.width>=r.width-2&&label.getBoundingClientRect().width>=40&&n.scrollWidth<=n.clientWidth+2})}),'allocation legend uses readable full-width rows')}
+      if(key==='reports'){assert.ok(await main.locator('.r-finance-overview').evaluate(el=>{const b=el.getBoundingClientRect();return [...el.children].every(n=>n.getBoundingClientRect().width>=b.width-2)}),'report panels stack at phone widths')}
       if(key==='tasks'){const board=main.locator('.r-task-board');await board.locator('.r-task-column').first().waitFor({state:'visible'});assert.ok(await board.evaluate(el=>el.scrollWidth>el.clientWidth),'board remains swipeable')}
       await page.screenshot({path:'mobile-preview-screenshots/robotics-'+theme+'-'+viewport.width+'-'+key+'.png'});
     }
