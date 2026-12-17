@@ -352,6 +352,7 @@ if(enabled&&!host){
   if(!trigger||!panel)return;
   panel.style.removeProperty('translate');
   trigger.click();
+  if(window.innerWidth<=760)return; // phone flyout geometry is owned by the responsive drawer
   requestAnimationFrame(()=>{
    if(!panel.getClientRects().length)return;
    const a=moreButton.getBoundingClientRect(),p=panel.getBoundingClientRect();
