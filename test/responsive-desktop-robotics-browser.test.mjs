@@ -27,7 +27,7 @@ test('Robotics desktop components adapt to real phone widths',{timeout:600000},a
    const ctx=await browser.newContext({viewport,locale:'en-US',serviceWorkers:'block',isMobile:viewport.width<761,hasTouch:viewport.width<761,deviceScaleFactor:1,...(live&&viewport.width<761?{userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'}:{})});
    await ctx.addInitScript(({uid,theme})=>{localStorage.setItem('doweo-theme:'+uid,theme);localStorage.setItem('doweo-theme-device',theme);localStorage.setItem('doweo-robotics-bg:'+uid,'forestCanopy')},{uid,theme});
    let releaseStartup;const startupGate=new Promise(resolve=>{releaseStartup=resolve});let firstTrackers=true;
-   await ctx.route('https://esm.sh/**',r=>r.fulfill({contentType:'text/javascript',body:'export function createClient(){const user={id:"'+uid+'",email:"test@example.test",email_confirmed_at:"2025-01-01",created_at:"2025-01-01",user_metadata:{doweo_experience:"both",full_name:"Test"}};return {auth:{getUser:async()=>({data:{user}}),getSession:async()=>({data:{session:{user,access_token:"test"}}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signOut:async()=>({})},rpc:async()=>({data:[]})}}'}));
+   await ctx.route('https://esm.sh/**',r=>r.fulfill({contentType:'text/javascript',body:'export function createClient(){const user={id:"'+uid+'",email:"test@example.test",email_confirmed_at:"2025-01-01",created_at:"2025-01-01",user_metadata:{doweo_experience:"both",full_name:"Test"}};let token="expired-test",signedOut=false;return {auth:{getUser:async()=>({data:{user}}),getSession:async()=>({data:{session:signedOut?null:{user,access_token:token}}}),refreshSession:async()=>{if(sessionStorage.getItem("dw-test-invalid-session"))return {data:{session:null},error:{status:400,code:"session_not_found"}};token="test";return {data:{session:{user,access_token:token}}}},onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signOut:async()=>{signedOut=true;return {error:null}}},rpc:async()=>({data:[]})}}'}));
    await ctx.route('https://photon.komoot.io/api/**',r=>r.fulfill({json:{features:[{properties:{name:'Example High School',housenumber:'100',street:'Example Avenue',city:'Brooklyn',state:'New York',postcode:'11223',country:'United States'}}]}}));
    await ctx.route(origin+'/api/**',async r=>{
     const path=new URL(r.request().url()).pathname.slice(5),method=r.request().method();let data=[];
@@ -46,7 +46,7 @@ test('Robotics desktop components adapt to real phone widths',{timeout:600000},a
     }
     else if(path==='robotics-operations'){const kind=new URL(r.request().url()).searchParams.get('kind'),items=kind==='resource'?documentRows:kind==='task_column'?taskColumns:taskRows;if(method==='GET')data=items;else{const body=r.request().postDataJSON();if(method==='POST'){data={id:kind==='task_column'?'44444444-4444-4444-8444-444444444444':'55555555-5555-4555-8555-555555555555',title:body.title,data:body.data||{},updated_at:'2026-12-04T12:00:00Z'};items.push(data)}else if(method==='PATCH'){data=items.find(x=>x.id===body.id);data.data={...data.data,...body.data};if(body.title)data.title=body.title;}else data={ok:true}}}
     else if(path==='notification-preferences')data={expenses:true,payments:true,messages:true,mentions:true,reminders:true,...(method==='PATCH'?r.request().postDataJSON():{})};
-    else if(path==='trackers'){if(firstTrackers){firstTrackers=false;await startupGate}data=empty?[]:multi?[tracker,second]:[tracker];}
+    else if(path==='trackers'){if(firstTrackers){firstTrackers=false;await startupGate}if(r.request().headers().authorization==='Bearer expired-test'){await r.fulfill({status:401,json:{error:'Session expired. Please log in.',code:'AUTH_SESSION_INVALID'}});return}assert.equal(r.request().headers().authorization,'Bearer test');data=empty?[]:multi?[tracker,second]:[tracker];}
     else if(path==='trackers/'+id&&method==='PATCH'){Object.assign(tracker,r.request().postDataJSON());data=tracker}
     else if(path==='trackers/'+id&&method==='DELETE'){empty=true;data={ok:true}}
     else if(path==='trackers/'+id)data=tracker;
@@ -185,6 +185,12 @@ test('Robotics desktop components adapt to real phone widths',{timeout:600000},a
       return c.width>=h.width-2&&a.top>=c.bottom&&a.right<=h.right+1&&g.backgroundColor==='rgba(0, 0, 0, 0)'&&g.backgroundImage==='none'&&[...rail.children].every(n=>{const b=n.getBoundingClientRect();return b.width>=r.width-2&&b.right<=r.right+1&&n.scrollWidth<=n.clientWidth+2});
     }),'empty overview copy, actions and team rows fit the phone without overlap');
     await page.screenshot({path:'mobile-preview-screenshots/robotics-'+theme+'-'+viewport.width+'-no-team.png'});
+    // A revoked refresh token must show sign-in, not the empty team dashboard.
+    await page.evaluate(()=>sessionStorage.setItem('dw-test-invalid-session','1'));
+    await navigateRelease(page,origin+'/robotics/?session-test=expired#overview',live);
+    await page.locator('.ra26-form').waitFor({state:'visible'});
+    assert.equal(await page.locator('.r-app-shell').count(),0,'rejected session removes stale workspace');
+    assert.match(await page.locator('#r-status').textContent(),/session expired/i);
     assert.deepEqual(errors,[],'no unhandled Robotics browser errors');
     await ctx.close();continue;
    }

@@ -94,7 +94,8 @@ export async function onRequest({request,env}){
   return new Response(calendarText(events),{headers:{'Content-Type':'text/calendar; charset=utf-8','Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow','Referrer-Policy':'no-referrer'}});
  }
  const authorization=request.headers.get('Authorization')||'';if(!authorization.startsWith('Bearer '))return response({error:'Sign in required'},401);
- const auth=await fetch(BASE+'/auth/v1/user',{headers:{apikey:key,authorization}});if(!auth.ok)return response({error:'Session expired'},401);const me=await auth.json();
+ let auth;try{auth=await fetch(BASE+'/auth/v1/user',{headers:{apikey:key,authorization}})}catch{return response({error:'Authentication service temporarily unavailable. Please try again.'},503)}
+ if(!auth.ok){if(auth.status===401||auth.status===403)return response({error:'Session expired',code:'AUTH_SESSION_INVALID'},401);return response({error:'Authentication service temporarily unavailable. Please try again.'},503)}const me=await auth.json();
  const body=['POST','PATCH','DELETE'].includes(m)?await request.json().catch(()=>({})):{};const id=u.searchParams.get('tracker_id')||body.tracker_id,kind=u.searchParams.get('kind')||body.kind;
  const access=await membership(id,me.id);if(!access)return response({error:'Access denied'},403);
 
