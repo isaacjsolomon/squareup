@@ -1226,25 +1226,11 @@ html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #dw-phone-dock#dw-pho
  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
  border-color:var(--dw-phone-line)!important;
 }
+/* Real desktop toolbar stays mounted for search/account proxy actions, but
+   the phone already has its own header and navigation drawer. */
 html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app .r-content>.r-top{
- position:relative!important;inset:auto!important;display:flex!important;align-items:center!important;
- height:auto!important;min-height:44px!important;max-height:none!important;
- width:calc(100% - 32px)!important;max-width:560px!important;
- margin:0 auto 8px!important;padding:3px!important;box-sizing:border-box!important;
- background:var(--dw-phone-panel)!important;background-image:none!important;
- border:1px solid var(--dw-phone-line)!important;border-radius:12px!important;
- backdrop-filter:none!important;-webkit-backdrop-filter:none!important;overflow:hidden!important;
+ display:none!important;margin:0!important;padding:0!important;height:0!important;min-height:0!important;
 }
-html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app .r-content>.r-top::before,
-html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app .r-content>.r-top::after,
-html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app .r-reel-top-tabs::before,
-html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app .r-reel-top-tabs::after{content:none!important;display:none!important}
-html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app .r-content>.r-top>.r-reel-top-tabs{
- display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:3px!important;
- background:transparent!important;background-image:none!important;padding:0!important;margin:0!important;
- border:0!important;min-width:0!important;width:100%!important;overflow:visible!important;
-}
-html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app .r-reel-top-tabs>button{height:36px!important;min-height:36px!important;border-radius:8px!important}
 html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app .r-content:not(:has(>.r-native-chat-host))>main.r-main.r-page{padding-bottom:calc(var(--dw-phone-dock) + 12px)!important}
 html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app main.r-main.r-page[data-page=overview]{
  gap:12px!important;padding-top:4px!important;
@@ -1374,5 +1360,20 @@ html.dw-desktop-responsive body.dw-robotics:not(.r-theme-dark)[data-dw-tinted-su
  --dw-slate-line:color-mix(in srgb,#bdcddd 80%,var(--dw-surface-tint,#087b76))!important;
  --dw-slate-selected:color-mix(in srgb,#d0e0ef 76%,var(--dw-surface-tint,#087b76))!important;
  --dw-slate-drawer:var(--dw-slate-nav)!important;
+}
+}
+
+/* Robotics phone overview is plain text on the existing workspace wallpaper. */
+@layer dwPhoneGeometry {
+@media(max-width:760px){
+html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app .r-content>.r-top,
+html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app .r-reel-top-tabs{display:none!important}
+html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app main.r-editorial-desktop[data-page=overview] :is(.r-editorial-banner,.r-overview-greeting,.r-greeting-copy,.r-greeting-context,.r-greeting-tag){
+ background:transparent!important;background-image:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app main[data-page=overview] :is(.r-editorial-banner,.r-overview-greeting) .dw-home-band-art,
+html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app main[data-page=overview] :is(.r-editorial-banner,.r-overview-greeting)::before,
+html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app main[data-page=overview] :is(.r-editorial-banner,.r-overview-greeting)::after{display:none!important;content:none!important}
+html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app main.r-main.r-page[data-page=overview]{padding-top:8px!important}
 }
 }
