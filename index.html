@@ -5310,7 +5310,7 @@ function closeAuth() {
 
 // Personal appearance is account-local, independent of shared tracker wallpaper.
 const DW_WALLS=Object.create(null);
-const DW_WALL_GROUPS=[['nature','Nature'],['patterns','Patterns'],['gradients','Gradients'],['solid','Solid colors']];
+const DW_WALL_GROUPS=[['nature','Nature'],['animals','Animals'],['patterns','Patterns'],['gradients','Gradients'],['solid','Solid colors']];
 function dwWallAdd(id,label,group,dark,light,artDark='none',artLight=artDark,size='cover'){DW_WALLS[id]={label,group,dark,light,artDark,artLight,size};}
 dwWallAdd('default','Original','solid','#181923','#f6f6f9');
 for(const [id,label,dark,light] of [
@@ -5356,6 +5356,9 @@ for(const [id,label,photo] of [
 ]){
  dwWallAdd(id,label,'nature','#182431','#e7edf3');DW_WALLS[id].photo=photo;
 }
+for(const item of window.DoWeoAnimalWallpapers||[]){
+ dwWallAdd(item.id,item.label,'animals','#182431','#e7edf3');DW_WALLS[item.id].photo=item.photoId;
+}
 function dwWallPhoto(photo,small){return 'https://images.unsplash.com/photo-'+photo+'?auto=format&fit=crop&w='+(small?480:1600)+'&q='+(small?65:78)}
 function dwWallPalette(key,mode,dim=65,preview=false){
  const x=DW_WALLS[key]||DW_WALLS.default,light=mode==='light',base=light?x.light:x.dark;
@@ -5395,7 +5398,7 @@ function dwRenderWallPicker(user,mode,key,dim){
  }
  function paint(el,palette){el.style.backgroundColor=palette[0];el.style.backgroundImage=palette[1];el.style.backgroundSize=palette[2]}
  for(const b of root.querySelectorAll('[data-preset]')){const entry=DW_WALLS[b.dataset.preset];b.setAttribute('aria-pressed',String(key===b.dataset.preset));b.disabled=!user?.id;const p=dwWallPalette(b.dataset.preset,mode,dim,true);if(entry.photo)p[1]='none';paint(b.querySelector('.wall-preview'),p)}
- paint(root.querySelector('.wall-mini'),dwWallPalette(key,mode,dim));root.querySelector('.wall-selected').textContent=DW_WALLS[key].label;root.querySelector('.wall-reset').disabled=!user?.id||key==='default';const range=root.querySelector('input[type=range]');range.value=dim;range.disabled=!user?.id||DW_WALLS[key].group!=='nature';root.querySelector('output').textContent=dim+'%';root.querySelector('.wall-dim').hidden=DW_WALLS[key].group!=='nature';
+ paint(root.querySelector('.wall-mini'),dwWallPalette(key,mode,dim));root.querySelector('.wall-selected').textContent=DW_WALLS[key].label;root.querySelector('.wall-reset').disabled=!user?.id||key==='default';const range=root.querySelector('input[type=range]');range.value=dim;range.disabled=!user?.id||!DW_WALLS[key].photo;root.querySelector('output').textContent=dim+'%';root.querySelector('.wall-dim').hidden=!DW_WALLS[key].photo;
 }
 
 function applyPersonalTheme(user){

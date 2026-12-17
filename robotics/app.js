@@ -2051,7 +2051,7 @@ function settingsTeamCard(){
 const roboticsCompetitionPhotos=[{"id":"roboticsCrescendo","label":"Crescendo Arena","file":"FIRST_Robotics_Competition_(FRC)_2024_Crescendo_Playing_Field.jpg","url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/FIRST_Robotics_Competition_%28FRC%29_2024_Crescendo_Playing_Field.jpg/1280px-FIRST_Robotics_Competition_%28FRC%29_2024_Crescendo_Playing_Field.jpg","author":"Dmhll","license":"CC BY 4.0","licenseUrl":"https://creativecommons.org/licenses/by/4.0/"},{"id":"roboticsDecode","label":"DECODE Competition","file":"FTC_Decode_Triple_Base_Zone_Park.webp","url":"https://upload.wikimedia.org/wikipedia/commons/8/8b/FTC_Decode_Triple_Base_Zone_Park.webp","author":"Quicklearn234132","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0/"},{"id":"roboticsBuild","label":"Competition Robot","file":"FIRST_Robotics_robot.jpg","url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/FIRST_Robotics_robot.jpg/1280px-FIRST_Robotics_robot.jpg","author":"Canoe1967","license":"CC BY 3.0","licenseUrl":"https://creativecommons.org/licenses/by/3.0/"}];
 const roboticsLegacyBackgrounds={'r-bg-ocean':{label:'Ocean',css:'linear-gradient(120deg,#071b2b,#245472)'},'r-bg-forest':{label:'Forest',css:'linear-gradient(120deg,#071b2b,#245343)'},'r-bg-night':{label:'Night',css:'linear-gradient(120deg,#071b2b,#3c4568)'}};
 function roboticsBackgrounds(){
- const items=Object.values(window.DoWeoBackdropCatalog||{}).filter(x=>x.group!=='animals');
+ const items=[...Object.values(window.DoWeoBackdropCatalog||{}).filter(x=>x.group!=='animals'),...(window.DoWeoAnimalWallpapers||[])];
  for(const p of roboticsCompetitionPhotos){const css='linear-gradient(180deg,#0a1b2e18,#0a1b2e88),url("'+p.url+'"),linear-gradient(135deg,#173750,#0A1B2E)';items.push({...p,group:'competition',css,preview:css,source:'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(p.file)})}
  return items;
 }
@@ -2077,7 +2077,7 @@ function backgroundTile(item,selected,choose){
  const tile=e('button',undefined,'r-bg-tile'),preview=e('span',undefined,'r-bg-preview'),label=e('span',t(item.label),'r-bg-label');tile.type='button';tile.dataset.preset=item.id;tile.setAttribute('aria-pressed',String(item.id===selected));preview.style.backgroundImage=item.preview||item.css||'linear-gradient(135deg,#0A1B2E,#173750)';tile.append(preview,label);tile.onclick=()=>choose(item.id);return tile
 }
 function openBackgroundPicker(){
- const {d,f}=modal('Choose background');d.classList.add('r-bg-dialog','r-polished-dialog');let selected=roboticsBgId(),category='all';const all=roboticsBackgrounds(),categories=[['all','All'],...(window.DoWeoBackdropCategories||[]).filter(x=>!['all','animals'].includes(x.id)).map(x=>[x.id,x.label]),['competition','Robotics & Competitions']];
+ const {d,f}=modal('Choose background');d.classList.add('r-bg-dialog','r-polished-dialog');let selected=roboticsBgId(),category='all';const all=roboticsBackgrounds(),categories=[['all','All'],...(window.DoWeoBackdropCategories||[]).filter(x=>x.id!=='all').map(x=>[x.id,x.label]),['competition','Robotics & Competitions']];
  const filters=e('nav',undefined,'r-bg-filters r-wide'),grid=e('div',undefined,'r-bg-grid r-wide'),chosen=e('div',undefined,'r-bg-chosen r-wide'),actions=e('div',undefined,'r-actions r-wide');
  function draw(){
   filters.replaceChildren();for(const [id,label] of categories){const n=b(label,()=>{category=id;draw()});n.setAttribute('aria-pressed',String(id===category));filters.append(n)}

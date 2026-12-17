@@ -20,6 +20,131 @@
   var designs = [["oceanGradient","Ocean Gradient","gradients","radial-gradient(circle at 80% 12%,#60F1AD88,transparent 43%),linear-gradient(125deg,#071b37 10%,#12859b 70%,#102B40)",[108,191,186]],["lavenderDream","Lavender Dream","gradients","radial-gradient(circle at 22% 75%,#fec8e4aa,transparent 44%),radial-gradient(circle at 80% 20%,#adc7ff99,transparent 45%),linear-gradient(120deg,#58559c,#ba85ce)",[181,162,210]],["midnightNavy","Midnight Navy","gradients","radial-gradient(ellipse at 72% 12%,#355E72,transparent 53%),linear-gradient(135deg,#07101f,#0A1B2E 65%,#173750)",[91,122,149]],["liquidWaves","Liquid Waves","gradients","radial-gradient(ellipse at 80% 10%,#71f1d5aa,transparent 40%),repeating-radial-gradient(ellipse at 12% 130%,#0d496a 0 17px,#216d87 28px,#0a2945 47px,#0e5a74 67px)",[102,176,192]],["mintFrost","Mint Frost","gradients","radial-gradient(ellipse at 8% 90%,#b3fce0,transparent 62%),linear-gradient(125deg,#0e5161,#7edbbf 58%,#e3fff4)",[168,224,211]],["auroraGradient","Aurora Gradient","gradients","radial-gradient(ellipse at 30% 12%,#69e8d1bb,transparent 43%),radial-gradient(ellipse at 82% 75%,#a389edaa,transparent 48%),linear-gradient(125deg,#122647,#2d507f,#120c37)",[154,161,210]],["navyMarble","Navy Marble","textures","repeating-linear-gradient(124deg,transparent 0 20px,#bed7e717 21px 22px,transparent 23px 82px),radial-gradient(ellipse at 70% 45%,#294f72,#071a33 70%)",[121,148,169]],["poolReflections","Pool Reflections","textures","repeating-radial-gradient(ellipse at 30% 45%,#bcfbec44 0 5px,transparent 6px 39px),radial-gradient(circle at 67% 17%,#86ffef77,transparent 45%),linear-gradient(130deg,#0c728c,#1dabc2,#075472)",[110,188,202]],["starfield","Starfield","textures","radial-gradient(1px 1px at 10% 20%,white 99%,transparent),radial-gradient(1px 1px at 33% 66%,white 99%,transparent),radial-gradient(2px 2px at 69% 30%,#b7d8f6 99%,transparent),radial-gradient(1px 1px at 84% 77%,white 99%,transparent),radial-gradient(1px 1px at 49% 14%,white 99%,transparent),linear-gradient(145deg,#02091d,#10284c)",[90,114,143]],["frostedGlass","Frosted Glass","textures","radial-gradient(ellipse at 13% 33%,#d4edf555,transparent 47%),radial-gradient(ellipse at 91% 68%,#bbdfef33,transparent 46%),linear-gradient(145deg,#183c57,#7698a8 55%,#12364d)",[150,181,197]],["seaFoam","Sea Foam","textures","repeating-radial-gradient(ellipse at 76% 105%,#cdfdf388 0 2px,transparent 4px 34px),radial-gradient(ellipse at 5% 5%,#b3e7ef66,transparent 40%),linear-gradient(125deg,#04677d,#2dabb6 53%,#04415b)",[120,191,195]],["topographicLines","Topographic Lines","textures","repeating-radial-gradient(ellipse at 27% 64%,transparent 0 11px,#abc6d744 12px 13px,transparent 14px 27px),linear-gradient(115deg,#071b2e,#173750)",[112,147,166]],["brushedMetal","Brushed Metal","textures","repeating-linear-gradient(178deg,#a1b7ce11 0 1px,transparent 1px 4px),linear-gradient(120deg,#0b1c2f,#36546e 52%,#10263b)",[117,143,166]],["geometricArcs","Geometric Arcs","textures","repeating-radial-gradient(circle at 0% 100%,transparent 0 22px,#74b7cc33 24px 25px,transparent 26px 54px),linear-gradient(120deg,#0b2b42,#1d5262)",[102,157,178]],["softBokeh","Soft Bokeh","textures","radial-gradient(circle at 12% 28%,#9defd955 0 5%,transparent 12%),radial-gradient(circle at 70% 19%,#b9d9ff66 0 5%,transparent 15%),radial-gradient(circle at 83% 76%,#4eaeca88 0 6%,transparent 17%),radial-gradient(circle at 41% 72%,#6feac877 0 5%,transparent 15%),linear-gradient(130deg,#061b32,#12657a)",[113,178,188]]];
   photos.forEach(function (item) { catalog[item[0]]=photo.apply(null,item); });
   designs.forEach(function (item) { catalog[item[0]]=artwork.apply(null,item); });
+  // Workspace-specific animal photos: each source page explicitly grants the standard Unsplash License.
+  var licensedAnimals = [
+  [
+    "animalSeaTurtle",
+    "Ocean Turtle",
+    "1526999310321-28993e081678",
+    "https://unsplash.com/photos/underwater-photography-of-turtle-yXFEA1LzOyg",
+    "Anna Wangler",
+    "#0b4058,#19849c",
+    [
+      105,
+      184,
+      191
+    ]
+  ],
+  [
+    "animalWinterFox",
+    "Winter Fox",
+    "1753638182474-37a3af427e58",
+    "https://unsplash.com/photos/a-red-fox-is-sitting-elegantly-in-the-snow-i3ZG5daXmBQ",
+    "Cody Boileau",
+    "#9baec0,#4a647b",
+    [
+      179,
+      197,
+      212
+    ]
+  ],
+  [
+    "animalHighlands",
+    "Scottish Highlands",
+    "1789952070881-91c4bce12de3",
+    "https://unsplash.com/photos/highland-cattle-in-green-field-k-f9vvAIXnk",
+    "Patrick Hendry",
+    "#638066,#283d44",
+    [
+      133,
+      162,
+      128
+    ]
+  ],
+  [
+    "animalWoodlandDeer",
+    "Woodland Deer",
+    "1790565814590-0ce3fa5cf33d",
+    "https://unsplash.com/photos/deer-in-misty-evergreen-meadow-iFWGdUOAHIA",
+    "Emma Swoboda",
+    "#638066,#283d44",
+    [
+      133,
+      162,
+      128
+    ]
+  ],
+  [
+    "animalSafariSunset",
+    "Safari Sunset",
+    "1597419957697-30385606b5b4",
+    "https://unsplash.com/photos/silhouette-of-giraffe-during-sunset-Y8cr-R_i1vg",
+    "Sean Robertson",
+    "#ae724c,#5d4655",
+    [
+      192,
+      148,
+      121
+    ]
+  ],
+  [
+    "animalAntarctica",
+    "Antarctica",
+    "1550757749-1a5d7b7b98a4",
+    "https://unsplash.com/photos/group-of-penguins-near-mountain-covered-with-snow-3eFEYj1wAhY",
+    "James Eades",
+    "#89a6b6,#133a52",
+    [
+      147,
+      179,
+      192
+    ]
+  ],
+  [
+    "animalGoldenLion",
+    "Golden Lion",
+    "1712609114105-9eed205ec6f2",
+    "https://unsplash.com/photos/a-lion-laying-in-a-field-of-tall-grass-dlDrVouG4jY",
+    "Hendrik Prinsloo",
+    "#b28b4f,#5a4333",
+    [
+      190,
+      162,
+      113
+    ]
+  ],
+  [
+    "animalBambooPanda",
+    "Bamboo Panda",
+    "1527118732049-c88155f2107c",
+    "https://unsplash.com/photos/panda-eating-bamboo-s-fD5Tpew2k",
+    "Jay Wennington",
+    "#4f7f51,#283d44",
+    [
+      134,
+      167,
+      131
+    ]
+  ],
+  [
+    "animalMountainHorses",
+    "Mountain Horses",
+    "1754922880146-825201b0fcd8",
+    "https://unsplash.com/photos/horses-grazing-in-a-lush-green-mountain-meadow-rBxcCPmHJYk",
+    "Alexandro Pasqualicchio",
+    "#638066,#283d44",
+    [
+      133,
+      162,
+      128
+    ]
+  ]
+];
+  window.DoWeoAnimalWallpapers = Object.freeze(licensedAnimals.map(function(row){
+    return Object.freeze(Object.assign(photo(row[0],row[1],"animals",row[2],row[5],row[6]),{
+      photoId:row[2],photoPage:row[3],photographer:row[4],license:"Unsplash License",licenseUrl:"https://unsplash.com/license"
+    }));
+  }));
   window.DoWeoBackdropCatalog = Object.freeze(catalog);
   window.DoWeoBackdropCategories = Object.freeze([
     {id:"all",label:"All"},
