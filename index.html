@@ -13,9 +13,9 @@ html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-au
  --dw-space-accent:var(--dw-space-dark-accent,#75d8cd);--dw-space-on:#092b30;
 }
 html.dw-personal-light body:not(.dw-robotics),html body:is(.dw-personal-light,[data-personal-theme=light]):not(.dw-robotics){--dw-space-accent:#087b76;--dw-space-on:#fff}
-html body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) :is(#trackers-page,#sq-nextgen) .dw-section-tabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:3px!important;background:var(--approved-soft)!important;padding:4px!important;border:0!important;border-radius:12px!important;margin:0 0 14px!important;width:100%!important;box-sizing:border-box!important}
-html body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) :is(#trackers-page,#sq-nextgen) .dw-section-tabs button{min-height:42px!important;min-width:0!important;padding:5px 3px!important;font-size:12px!important;font-weight:650!important;border:0!important;border-radius:9px!important;color:var(--approved-ink)!important;background:transparent!important;white-space:normal!important}
-html body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) :is(#trackers-page,#sq-nextgen) .dw-section-tabs button[aria-current=page]{background:var(--dw-space-accent)!important;color:var(--dw-space-on)!important}
+html body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) :is(#trackers-page,#sq-nextgen) .dw-section-tabs[aria-label="Tracker sections"]{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:3px!important;background:var(--approved-soft)!important;padding:4px!important;border:0!important;border-radius:12px!important;margin:0 0 14px!important;width:100%!important;box-sizing:border-box!important}
+html body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) :is(#trackers-page,#sq-nextgen) .dw-section-tabs[aria-label="Tracker sections"] button{min-height:42px!important;min-width:0!important;padding:5px 3px!important;font-size:12px!important;font-weight:650!important;border:0!important;border-radius:9px!important;color:var(--approved-ink)!important;background:transparent!important;white-space:normal!important}
+html body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) :is(#trackers-page,#sq-nextgen) .dw-section-tabs[aria-label="Tracker sections"] button[aria-current=page]{background:var(--dw-space-accent)!important;color:var(--dw-space-on)!important}
 html body.sq-finance-open:not(.dw-robotics) #sq-nextgen[data-dw-space-route]:not([hidden]){background:var(--approved-bg)!important;background-image:none!important;inset:0 0 calc(72px + env(safe-area-inset-bottom,0px))!important;overflow-y:auto!important;overscroll-behavior:contain!important}
 html body.sq-finance-open:not(.dw-robotics) #sq-nextgen[data-dw-space-route] .sq-ng-shell{padding:calc(max(12px,env(safe-area-inset-top,0px)) + 8px) 14px 24px!important;max-width:620px!important;min-height:0!important}
 html body.sq-finance-open:not(.dw-robotics) #sq-nextgen[data-dw-space-route] .sq-ng-shell>.sq-ng-header{display:none!important}
@@ -68,6 +68,12 @@ html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-au
 html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) .sq-mobile-nav>button.sq-add .sq-m-icon{background:var(--dw-space-accent)!important;color:var(--dw-space-on)!important;border-radius:13px!important}
 html:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) .sq-mobile-nav>button:is(.active,[aria-current=page]):not(.sq-add){color:var(--dw-space-accent)!important}
 html body:not(.dw-robotics) #sq-mobile-more-sheet #dw-more-tabbed-launcher .dw-launch-tabs{display:none!important}
+html body.sq-finance-open:not(.dw-robotics) #sq-nextgen[data-dw-space-route] .dw-space-native-header{position:sticky!important;top:0!important;z-index:10!important;display:flex!important;align-items:center!important;gap:6px!important;min-height:54px!important;margin:0 0 10px!important;padding:0 0 5px!important;background:var(--approved-bg)!important;color:var(--approved-ink)!important;border-bottom:1px solid var(--approved-line)!important;box-sizing:border-box!important}
+#sq-nextgen .dw-space-native-header button{width:36px!important;min-width:36px!important;height:42px!important;min-height:42px!important;display:grid!important;place-items:center!important;background:transparent!important;border:0!important;color:var(--approved-ink)!important;padding:4px!important;font-size:22px!important}
+#sq-nextgen .dw-space-native-header button svg{width:22px!important;height:22px!important}
+#sq-nextgen .dw-space-brand{flex:1;min-width:0;display:flex;align-items:center;gap:6px;font-size:19px;font-weight:750;color:var(--approved-ink)}
+#sq-nextgen .dw-space-brand img{width:29px;height:29px;object-fit:contain}
+#sq-nextgen:not([data-dw-space-route]) .dw-space-native-header{display:none!important}
 html body:not(.dw-robotics) #sq-mobile-more-sheet #dw-more-tabbed-launcher .dw-launch-tiles{gap:3px!important}
 html body:not(.dw-robotics) #sq-mobile-more-sheet #dw-more-tabbed-launcher .dw-launch-tile{min-height:44px!important;background:transparent!important;border:0!important;border-radius:8px!important;padding:7px 10px!important}
 #sq-mobile-more-sheet .dw-space-menu-group{font-size:11px!important;text-transform:uppercase;color:var(--approved-muted)!important;margin:12px 10px 3px!important;letter-spacing:.06em}
@@ -79,7 +85,7 @@ html body:not(.dw-robotics) #sq-mobile-more-sheet #dw-more-tabbed-launcher .dw-s
 #sq-mobile-more-sheet .dw-space-menu-add strong{color:var(--dw-space-on)!important;text-align:center!important}
 }
 }
-@media(min-width:901px){#sq-nextgen .dw-space-row-menu,#sq-nextgen .dw-space-heading-icon,#sq-nextgen .dw-space-detail-tabs{display:none}}
+@media(min-width:901px){#sq-nextgen .dw-space-row-menu,#sq-nextgen .dw-space-heading-icon,#sq-nextgen .dw-space-detail-tabs,#sq-nextgen .dw-space-native-header{display:none}}
 </style>
 
 
@@ -12717,7 +12723,7 @@ function desktopDestination(which){
 }
 document.addEventListener('click',event=>{
  const button=event.target.closest('.dw-section-tabs [data-dw-section]');
- if(button&&desktopSections.matches){if(button.dataset.dwSection==='trackers'){close();document.getElementById('nav-trackers')?.click()}else open(button.dataset.dwSection);}
+ if(!button)return;const section=button.dataset.dwSection;if(desktopSections.matches||['trackers','trip','home'].includes(section)){if(section==='trackers'){close();document.getElementById('nav-trackers')?.click()}else if(desktopSections.matches||root.hidden||tab!==section)open(section);}
 },false);
 function syncSectionTabs(){
  root.dataset.section=tab;root.toggleAttribute('data-personal-analytics',tab==='finance'&&financeOpenSource==='cashflow');
@@ -12818,7 +12824,7 @@ async function render(){
  syncSectionTabs();
  document.body.classList.toggle('dw-mobile-cashflow',!desktopSections.matches&&tab==='finance'&&financeOpenSource==='cashflow');
  if(document.body.classList.contains('dw-mobile-cashflow')){if(root.parentNode!==document.body){root._dwOriginalParent=root.parentNode;root._dwOriginalNext=root.nextSibling;document.body.appendChild(root);}root.style.setProperty('background','var(--am-bg,var(--mc-bg))','important');root.style.setProperty('position','fixed','important');root.style.setProperty('inset','0 0 calc(66px + env(safe-area-inset-bottom,0px))','important');root.style.setProperty('width','100%','important');root.style.setProperty('max-width','none','important');root.style.setProperty('height','auto','important');root.style.setProperty('transform','none','important');root.style.setProperty('opacity','1','important');root.style.setProperty('z-index','2147483000','important');}else{root.querySelector(':scope > .cf-nav')?.remove();for(const prop of ['background','position','inset','width','max-width','height','transform','opacity','z-index'])root.style.removeProperty(prop);if(root.parentNode===document.body&&root._dwOriginalParent&&!mobileSpace)root._dwOriginalParent.insertBefore(root,root._dwOriginalNext?.parentNode===root._dwOriginalParent?root._dwOriginalNext:null);}
- if(mobileSpace){if(root.parentNode!==document.body){root._dwOriginalParent=root.parentNode;root._dwOriginalNext=root.nextSibling;document.body.appendChild(root);}root.scrollTop=0;measureSpaceNav();requestAnimationFrame(measureSpaceNav);}
+ if(mobileSpace){mountSpaceHeader();if(root.parentNode!==document.body){root._dwOriginalParent=root.parentNode;root._dwOriginalNext=root.nextSibling;document.body.appendChild(root);}root.scrollTop=0;measureSpaceNav();requestAnimationFrame(measureSpaceNav);}
  document.getElementById('sq-ng-mobile-select').value=tab;
  root.querySelectorAll('[data-ng-tab]').forEach(b=>b.classList.toggle('selected',b.dataset.ngTab===tab));
  const labels={finance:['Personal Finance Hub','Private spending and income, separate from your shared trackers.'],wallet:['Wallet & Settlements','Your balances across existing trackers, without changing any debts.'],trip:['Trips','Your existing trips stay linked to their trackers.'],home:['Households','Build shared routines around your existing trackers.'],subscriptions:['Subscription Manager','Manage recurring bills in your existing billing center.'],currencies:['Multi-Currency','Understand how currency conversion works in DoWeo.'],insights:['Smart Insights','Useful answers calculated from your saved financial records.']};
@@ -12839,7 +12845,8 @@ async function render(){
   if(!stale()){content.innerHTML='<div class="sq-ng-empty dw-space-load-error"><p>'+esc(document.body.classList.contains('dw-mobile-cashflow')&&/backend not configured|service_role_key/i.test(String(e.message))?'Cash Flow is temporarily unavailable on this preview. Please try again later.':e.message||'Could not load this section')+'</p><button type="button">Try again</button></div>';content.querySelector('button').onclick=()=>render();}
  }
 }
-function measureSpaceNav(){if(!root.hasAttribute('data-dw-space-route'))return;const nav=document.querySelector('.sq-mobile-nav');const rect=nav?.getBoundingClientRect();if(rect&&rect.height>0)root.style.setProperty('--dw-space-nav-height',Math.ceil(Math.max(rect.height,window.innerHeight-rect.top))+'px');}
+function mountSpaceHeader(){const shell=root.querySelector('.sq-ng-shell');if(!shell||shell.querySelector('.dw-space-native-header'))return;const header=document.createElement('header');header.className='dw-space-native-header';const button=(id,label,fallback)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',label);const source=document.getElementById(id),icon=source?.querySelector('svg');if(icon)b.append(icon.cloneNode(true));else b.textContent=fallback;b.onclick=()=>document.getElementById(id)?.click();return b;};const brand=document.createElement('span');brand.className='dw-space-brand';const img=document.createElement('img');img.src='/images/logo.png?v=doweo-mobile-brand-v3';img.alt='';brand.append(img,document.createTextNode('DoWeo'));header.append(button('sq-mobile-header-menu','Open menu','☰'),brand,button('sq-mobile-search','Search DoWeo','⌕'),button('sq-mobile-notifications','Notifications','♧'),button('nav-profile','Account settings','◉'));shell.prepend(header);}
+ function measureSpaceNav(){if(!root.hasAttribute('data-dw-space-route'))return;const nav=document.querySelector('.sq-mobile-nav');const rect=nav?.getBoundingClientRect();if(rect&&rect.height>0)root.style.setProperty('--dw-space-nav-height',Math.ceil(Math.max(rect.height,window.innerHeight-rect.top))+'px');}
 window.addEventListener('resize',measureSpaceNav,{passive:true});window.visualViewport?.addEventListener('resize',measureSpaceNav,{passive:true});
 let cfPeriod='month',cfCategory='',cfAllCategories=false,cfAllActivity=false,cfView='summary';
 function drawMobileCashFlow(){
@@ -18993,7 +19000,7 @@ function restore(){for(const [el,props] of saved)for(const [key,[value,priority]
  function select(key){
   active=key;
   for(const [id,b] of buttons){b.setAttribute('aria-selected',String(id===key));b.tabIndex=id===key?0:-1}
-  tiles.setAttribute('aria-labelledby','dw-launch-tab-'+key);
+  tiles.removeAttribute('aria-labelledby');
   const rows=[makeTile('Overview','dw-space-overview')];for(const [,label,entries] of groups){const heading=document.createElement('h3');heading.className='dw-space-menu-group';heading.textContent=label;rows.push(heading,...entries.map(([name,target])=>makeTile(name,target)));}tiles.replaceChildren(...rows);
   document.dispatchEvent(new Event('doweo:uiupdated'));
  }
@@ -19029,7 +19036,7 @@ function restore(){for(const [el,props] of saved)for(const [key,[value,priority]
  },{passive:false});
  panel.addEventListener('touchcancel',()=>{swipeStart=null},{passive:true});
  const experienceSwitch=document.getElementById("dw-switch-robotics-mobile");if(experienceSwitch)host.append(experienceSwitch);
- const menuTop=document.createElement('div');menuTop.className='dw-space-menu-top';const trackerLabel=document.createElement('label');trackerLabel.textContent='Current tracker';const trackerPicker=document.createElement('select');trackerPicker.setAttribute('aria-label','Current tracker');trackerLabel.append(trackerPicker);trackerPicker.onchange=()=>{const original=document.getElementById('tracker-select');if(original&&trackerPicker.value){close();original.value=trackerPicker.value;original.dispatchEvent(new Event('change',{bubbles:true}));}};const add=makeTile('+ Add','dw-space-add');add.classList.add('dw-space-menu-add');menuTop.append(trackerLabel,add);host.append(menuTop,tabbar,tiles,footer);
+ const menuTop=document.createElement('div');menuTop.className='dw-space-menu-top';tiles.removeAttribute('role');const trackerLabel=document.createElement('label');trackerLabel.textContent='Current tracker';const trackerPicker=document.createElement('select');trackerPicker.setAttribute('aria-label','Current tracker');trackerLabel.append(trackerPicker);trackerPicker.onchange=()=>{const original=document.getElementById('tracker-select');if(original&&trackerPicker.value){close();original.value=trackerPicker.value;original.dispatchEvent(new Event('change',{bubbles:true}));}};const add=makeTile('+ Add','dw-space-add');add.classList.add('dw-space-menu-add');menuTop.append(trackerLabel,add);host.append(menuTop,tabbar,tiles,footer);
  head.after(host);
  // UI_RELEASE: doweo-mobile-beta-feedback-footer-20261128-v1
  let observedBeta=null;
