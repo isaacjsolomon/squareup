@@ -149,7 +149,8 @@ test('Personal uses desktop data and components at real phone widths',{timeout:2
     await page.locator('#sq-nextgen .dw-section-tabs [data-dw-section=trackers]').click();
     await page.locator('#trackers-gallery').waitFor({state:'visible'});
     await dock.locator('[data-destination=more]').click();
-    await page.locator('aside.sidebar details[data-dw-nav-group=more]>summary').click();
+    const moreTrigger=page.locator('#dw-clean-personal-rail [data-destination=more]:visible,aside.sidebar details[data-dw-nav-group=more]>summary:visible').first();
+    await moreTrigger.click();
     await page.locator('#dw-more-flyout').waitFor({state:'visible'});
     await page.locator('#dw-more-flyout #nav-about').click();
     await page.locator('#about-page').waitFor({state:'visible'});
