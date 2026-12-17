@@ -57,6 +57,28 @@ function fitMoney(){
 function queueMoney(){if(!moneyFrame)moneyFrame=requestAnimationFrame(fitMoney)}
 
 let currentPhoneRoute='',memberWatcher=null,memberContainer=null;
+let chromeAnchors=null,wallpaperObserver=null;
+function syncWallpaper(){
+ if(robot||!phone.matches)return;
+ const art=$('#backdrop');if(!art)return;
+ const image=art.style.backgroundImage;
+ const fallback=body.matches('.dw-personal-light,[data-personal-theme=light]')||doc.documentElement.classList.contains('dw-personal-light')?'none':'linear-gradient(155deg,#142c40,#0b1e2d)';
+ const value=image&&image!=='none'?image:fallback;
+ if(body.style.getPropertyValue('--dw-phone-wallpaper')!==value)body.style.setProperty('--dw-phone-wallpaper',value);
+ if(!wallpaperObserver){wallpaperObserver=new MutationObserver(syncWallpaper);wallpaperObserver.observe(art,{attributes:true,attributeFilter:['style','class']})}
+}
+function flowChrome(ready){
+ if(robot||!header)return;
+ const tabs=$('#dw-all-topbar');
+ if(!ready){
+  if(chromeAnchors){for(const [node,anchor] of chromeAnchors){if(anchor.parentNode)anchor.after(node);anchor.remove()}chromeAnchors=null}
+  return;
+ }
+ if(!tabs)return;
+ if(!chromeAnchors){chromeAnchors=[header,tabs].map(node=>{const marker=doc.createComment('phone-chrome-origin');node.before(marker);return [node,marker]});body.prepend(header,tabs)}
+ syncWallpaper()
+}
+
 function layoutMembers(){
  const box=$('#sq-tracker-profiles');if(!box)return;
  if(memberContainer!==box){memberWatcher?.disconnect();memberContainer=box;memberWatcher=new MutationObserver(queue);memberWatcher.observe(box,{childList:true,subtree:true})}
@@ -78,16 +100,16 @@ function routePhone(){
  if(robot){const page=$('#r-app main[data-page]')?.dataset.page||'overview';if(currentPhoneRoute&&currentPhoneRoute!==page)window.scrollTo(0,0);currentPhoneRoute=page;return page}
  const route=body.matches('.dw-chats-open,.chat-view')?'chat':body.classList.contains('sq-finance-open')?'finance':body.classList.contains('sq-bills-open')?'bills':body.classList.contains('trackers-view')?'trackers':body.matches('.settings-view,.analytics-view,.notifications-view,.friends-view,.about-view,.sqev-page-open,.dw-polls-open,.split-view,.sq-help-view')?'other':'workspace';
  const tab=$('#tracker-dashboard')?.className.match(/sq-tab-(overview|expenses|members)/)?.[1]||'overview';
- const key=route==='workspace'?route+':'+tab:route==='finance'?route+':'+($('#sq-nextgen')?.dataset.section||''):route;
+ const key=route==='workspace'?route+':'+tab:route==='finance'?route+':'+($('#sq-nextgen')?.dataset.section||''):route==='other'?route+':'+[...body.classList].filter(c=>/^(settings-view|analytics-view|notifications-view|friends-view|about-view|sqev-page-open|dw-polls-open|split-view|sq-help-view)$/.test(c)).join(','):route;
  if(body.dataset.phoneRoute!==route)body.dataset.phoneRoute=route;
  body.toggleAttribute('data-phone-workspace-tabs',route==='workspace'||route==='bills');
- if(currentPhoneRoute&&currentPhoneRoute!==key)window.scrollTo(0,0);currentPhoneRoute=key;
+ if(currentPhoneRoute&&currentPhoneRoute!==key){window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0))}currentPhoneRoute=key;
  if(route==='finance'){const n=$('#sq-nextgen');if(n&&!n.hidden){for(const prop of ['position','inset','height','z-index','transform'])if(n.style.getPropertyPriority(prop)==='important')n.style.removeProperty(prop);if(body.style.overflow==='hidden')body.style.removeProperty('overflow')}}
  if(route==='workspace'&&tab==='members')layoutMembers();
  return route;
 }
 let frame=0;function queue(){if(!frame)frame=requestAnimationFrame(sync)}
-function sync(){frame=0;const ready=phone.matches&&!!side()&&(robot?!!$('#r-app .r-app-shell'):!body.matches('.sq-auth-loading,.sq-auth-guest')&&!doc.documentElement.matches('.sq-auth-loading,.sq-auth-guest')&&!$('#onboarding-page:not([hidden])'));if(ready)mount();body.classList.toggle('dw-phone-ready',ready);if(header){header.hidden=!ready;dock.hidden=!ready;if(!ready)closeDrawer()}if(!ready){delete body.dataset.phoneRoute;body.removeAttribute('data-phone-workspace-tabs');currentPhoneRoute='';return}const route=routePhone();updateHeader();queueMoney();
+function sync(){frame=0;const ready=phone.matches&&!!side()&&(robot?!!$('#r-app .r-app-shell'):!body.matches('.sq-auth-loading,.sq-auth-guest')&&!doc.documentElement.matches('.sq-auth-loading,.sq-auth-guest')&&!$('#onboarding-page:not([hidden])'));if(ready)mount();body.classList.toggle('dw-phone-ready',ready);if(header){header.hidden=!ready;dock.hidden=!ready;if(!ready)closeDrawer()}flowChrome(ready);if(!ready){delete body.dataset.phoneRoute;body.removeAttribute('data-phone-workspace-tabs');currentPhoneRoute='';return}const route=routePhone();updateHeader();queueMoney();
  const page=robot?$('#r-app main[data-page]')?.dataset.page:body.matches('.dw-chats-open,.chat-view')?'chat':(route==='trackers'||route==='finance'&&['trip','home'].includes($('#sq-nextgen')?.dataset.section))?'primary':body.matches('.dw-all-secondary-view,.sq-bills-open,.sq-finance-open,.settings-view,.notifications-view,.analytics-view,.friends-view,.about-view,.sqev-page-open,.dw-polls-open,.split-view,.sq-help-view')?'more':'overview';const active=!robot&&(route==='workspace'||route==='bills')?'overview':page==='chat'?'chat':robot&&['budgets','allocations','purchases','approvals','reimbursements','dues','reports','reimbursement-approvals'].includes(page)?'primary':page==='primary'?'primary':page==='overview'?'overview':'more';for(const n of dock.querySelectorAll('[data-destination]'))if(n.dataset.destination===active)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current')
 }
 doc.addEventListener('click',event=>{if(!body.classList.contains('dw-phone-drawer-open'))return;const n=event.target.closest('button,a');if(n&&(side()?.contains(n)||n.closest('.dw-desktop-side-flyout,#dw-trackers-flyout'))&&!n.matches('.r-group-toggle,.dw-nav-social-trigger,[aria-haspopup=true],[aria-haspopup=menu],[aria-controls][aria-expanded]')&&!n.closest('summary')){requestAnimationFrame(()=>closeDrawer())}},true);doc.addEventListener('keydown',event=>{if(event.key==='Escape'&&body.classList.contains('dw-phone-drawer-open')){event.preventDefault();closeDrawer(true)}if(event.key==='Tab'&&body.classList.contains('dw-phone-drawer-open')){const items=[...side().querySelectorAll('button:not([disabled]),a[href],summary,select')].filter(n=>n.getClientRects().length&&getComputedStyle(n).visibility!=='hidden');if(!items.length)return;const first=items[0],last=items[items.length-1];if(event.shiftKey&&doc.activeElement===first){event.preventDefault();last.focus()}else if(!event.shiftKey&&doc.activeElement===last){event.preventDefault();first.focus()}}});
