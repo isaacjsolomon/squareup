@@ -420,8 +420,8 @@
 /* Tester: one account popover for Personal desktop and mobile headers. */
 (function(){
  'use strict';
- const selector='button[data-dw-all-tool="account"],button[data-ref-tool="account"],#dw-mc-mobile-account',media=matchMedia('(min-width:901px)');
- const allowed=trigger=>!!trigger&&(media.matches?trigger.id!=='dw-mc-mobile-account':trigger.id==='dw-mc-mobile-account')&&!document.body.matches('.dw-robotics,.sq-auth-guest,.sq-auth-loading');
+ const selector='button[data-dw-all-tool="account"],button[data-ref-tool="account"],#dw-mc-mobile-account,#dw-phone-header [data-phone-action="account"]',media=matchMedia('(min-width:901px)');
+ const allowed=trigger=>!!trigger&&(trigger.dataset.phoneAction==='account'?window.innerWidth<=760:media.matches?trigger.id!=='dw-mc-mobile-account':trigger.id==='dw-mc-mobile-account')&&!document.body.matches('.dw-robotics,.sq-auth-guest,.sq-auth-loading');
  if(document.body.classList.contains('dw-robotics')||document.getElementById('dw-profile-popover'))return;
  const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n;};
  const icons={person:'<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2Z"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="m9 3-1 3-3 1v3l-2 2 2 2v3l3 1 1 3h6l1-3 3-1v-3l2-2-2-2V7l-3-1-1-3Z"/>',moon:'<path d="M20 15a9 9 0 0 1-11-11A9 9 0 1 0 20 15Z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/>',globe:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',logout:'<path d="M10 4H4v16h6m4-12 4 4-4 4m-6-4h13"/>',chevron:'<path d="m9 5 7 7-7 7"/>'};

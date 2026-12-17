@@ -36,7 +36,16 @@ def css(text):
 
 def javascript(text):
     result = []
+    in_chat = False
     for line in text.splitlines(keepends=True):
+        if line.startswith('function initMobileChatInbox(){'):
+            in_chat = True
+        if in_chat:
+            # The shared inbox already has a native responsive list/thread lifecycle.
+            result.append(line)
+            if line.strip() == 'initMobileChatInbox();':
+                in_chat = False
+            continue
         # Physical device affordances, including the chat keyboard and Apple Cash.
         if any(marker in line for marker in ('var mobileAppleCash', 'var onMobileIOS', "const mobile=matchMedia('(max-width:760px)').matches;", 'dw-mobile-chat-attach', 'roboticsChatEmbedded||matchMedia')):
             result.append(line)
@@ -64,6 +73,9 @@ for path in [*root.glob('*.js'), *root.glob('robotics/*.js')]:
 viewport = '<meta name="viewport" content="width=1440, viewport-fit=cover">'
 for path in (root / 'index.html', root / 'robotics/index.html'):
     text = javascript(css(path.read_text()))
+    if path == root / 'index.html':
+        text = text.replace("const dock=nav.closest('.sq-mobile-nav');", "const dock=nav.closest('.sq-mobile-nav');")
+        text = text.replace("const dockRect=dock?.getBoundingClientRect(),footerTop=", "const phoneDock=document.getElementById('dw-phone-dock')||dock;const dockRect=phoneDock?.getBoundingClientRect(),footerTop=")
     assert text.count(viewport) == 1, path
     text = text.replace(viewport, '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<link rel="stylesheet" href="/' + names['doweo-responsive-desktop.css'] + '">\n' + helper, 1)
     assert text.count('</body>') >= 1, path
