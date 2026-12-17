@@ -766,3 +766,21 @@ html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics).sqev-page-open 
 html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) :is(#analytics-page,#sqev-view,#sq-nextgen) :is(input,select){max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
 html.dw-desktop-responsive body.dw-phone-ready #r-app :is(.r-finance-summary-grid,.r-fund-summary-grid,.r-doc-folder-grid){grid-template-columns:minmax(0,1fr)!important;align-content:start!important;min-height:0!important;height:auto!important}
 }}
+
+/* The mobile spaces route has one chrome and one document-flow workspace. */
+@layer dwPhoneGeometry {
+@media(max-width:760px){
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics)[data-phone-route=finance]:not([data-phone-workspace-tabs]){padding-top:env(safe-area-inset-top,0px)!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics)[data-phone-route=finance] >#sq-nextgen#sq-nextgen:not([hidden]){
+ display:block!important;position:relative!important;inset:auto!important;transform:none!important;translate:none!important;
+ box-sizing:border-box!important;width:100%!important;max-width:100%!important;margin:0!important;padding:4px 14px 16px!important;
+ min-height:0!important;height:auto!important;max-height:none!important;overflow:visible!important;background:transparent!important
+}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics)[data-phone-route=finance] >#sq-nextgen#sq-nextgen>.dw-approved-hub-brand{display:none!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics)[data-phone-route=finance] >#sq-nextgen#sq-nextgen>.sq-ng-shell{
+ display:block!important;position:relative!important;inset:auto!important;transform:none!important;translate:none!important;
+ width:100%!important;max-width:100%!important;box-sizing:border-box!important;padding:0!important;margin:0!important;min-height:0!important;height:auto!important;max-height:none!important;overflow:visible!important
+}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics)[data-phone-route=finance] >#sq-nextgen#sq-nextgen>.sq-ng-shell>.dw-section-tabs{position:static!important;inset:auto!important;transform:none!important;translate:none!important;margin:0 0 12px!important}
+}
+}
