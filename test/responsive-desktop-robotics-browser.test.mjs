@@ -134,6 +134,7 @@ test('Robotics desktop components adapt to real phone widths',{timeout:600000},a
       await page.evaluate(k=>{location.hash=k},key);
       const main=page.locator('main[data-page="'+key+'"]');await main.waitFor({state:'visible'});
       assert.ok(await main.evaluate(el=>{const b=el.getBoundingClientRect();return b.left>=0&&b.right<=innerWidth+1}),key+' fits the phone');
+      assert.ok(await main.evaluate(el=>getComputedStyle(el.parentElement).backgroundImage.includes('url(')&&getComputedStyle(el).backgroundColor==='rgba(0, 0, 0, 0)'&&getComputedStyle(el).backgroundImage==='none'),key+' reveals selected workspace wallpaper');
       if(key==='sponsors'){
         const rail=main.locator('.r-fund-tabs');
         await rail.waitFor({state:'visible'});
@@ -239,6 +240,10 @@ test('Robotics desktop components adapt to real phone widths',{timeout:600000},a
    if(desktop){assert.doesNotMatch(v.banner,/url\(/,'greeting shares continuous wallpaper');const geometry=await page.evaluate(()=>{const m=document.querySelector('main[data-page=overview]'),a=m.querySelector('.r-wide-upcoming').getBoundingClientRect(),b=m.querySelector('.r-wide-season-chart').getBoundingClientRect(),chart=m.querySelector('.r-wide-chart-svg').getBoundingClientRect();return {a:a.height,b:b.height,chart:chart.height,overflow:[...m.querySelectorAll('.r-wide-upcoming,.r-wide-season-chart')].map(e=>e.scrollHeight-e.clientHeight),wash:getComputedStyle(m.parentElement).getPropertyValue('--dw-overview-wash-top')}});console.log('Desktop overview geometry',JSON.stringify(geometry));assert.ok(Math.abs(geometry.a-geometry.b)<=2,'equal panel heights');assert.ok(geometry.a<=280,'overview panels stay compact');assert.ok(geometry.overflow.every(x=>x<=2),'panel content fits without clipping');assert.ok(geometry.chart<=116,'chart is compact');assert.match(geometry.wash,/70%/,'wallpaper uses shared finance wash');}
    assert.deepEqual(errors,[]);
    mkdirSync('mobile-preview-screenshots',{recursive:true});await page.screenshot({path:'mobile-preview-screenshots/overview-art-'+theme+'-'+viewport.width+'.png'});
+   await page.evaluate(()=>{location.hash='budgets'});
+   const financeCanvas=page.locator('main[data-page=budgets]');await financeCanvas.waitFor({state:'visible'});
+   assert.ok(await financeCanvas.evaluate(el=>getComputedStyle(el.parentElement).backgroundImage.includes('url(')&&getComputedStyle(el).backgroundColor==='rgba(0, 0, 0, 0)'),'desktop finance reveals selected workspace wallpaper');
+   await page.evaluate(()=>{location.hash='overview'});await page.locator(card).first().waitFor({state:'visible'});
    // The independent Home background preference must also reach the content column.
    await page.evaluate(uid=>{localStorage.removeItem('doweo-robotics-bg:'+uid);localStorage.setItem('doweo-lab:'+uid+':robotics:greeting-banner',JSON.stringify({kind:'photo',value:'forestCanopy'}))},uid);
    await page.reload({waitUntil:'domcontentloaded'});await page.locator(card).first().waitFor();

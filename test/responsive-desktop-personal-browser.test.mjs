@@ -29,7 +29,7 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
  try{
   for(const theme of ['light','dark'])for(const viewport of [{width:1440,height:900},{width:375,height:812},{width:390,height:844},{width:430,height:932}]){const ctx=await browser.newContext({viewport,serviceWorkers:'block',isMobile:viewport.width<901,hasTouch:viewport.width<901,deviceScaleFactor:1,...(viewport.width<901?{userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'}:{})});
   await ctx.addInitScript(({uid,theme})=>{localStorage.setItem('doweo-theme:'+uid,theme);localStorage.setItem('doweo-theme-device',theme)},{uid,theme});
-  if(viewport.width<761)await ctx.addInitScript(uid=>localStorage.setItem('doweo-personal-background:'+uid,'grid'),uid);
+  await ctx.addInitScript(uid=>localStorage.setItem('doweo-personal-background:'+uid,'grid'),uid);
   await ctx.addInitScript(()=>sessionStorage.setItem('squareup_instagram_invite_shown_session_v2','yes'));
   await ctx.route('https://esm.sh/**',route=>route.fulfill({contentType:'text/javascript',body:'export function createClient(){const user={id:"'+uid+'",email:"alex@example.test",email_confirmed_at:"2025-01-01",created_at:"2025-01-01",user_metadata:{full_name:"Alex"},app_metadata:{provider:"email"}};return {auth:{getUser:async()=>({data:{user}}),getSession:async()=>({data:{session:{user,access_token:"test"}}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},rpc:async()=>({data:[]})}}'}));
   await ctx.route(origin+'/api/**',async route=>{
@@ -65,6 +65,8 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
   if(viewport.width>=901){
     await page.locator('body > aside.sidebar').waitFor({state:'visible',timeout:30000});
     assert.equal(await page.locator('#dw-phone-dock').isVisible(),false,'desktop keeps its existing navigation');
+    await page.waitForFunction(()=>document.body.dataset.dwWallpaper==='grid');
+    assert.ok(await page.evaluate(()=>{const s=getComputedStyle(document.body);return s.backgroundImage.includes('linear-gradient')&&s.backgroundSize==='32px 32px'}),'desktop uses the saved grid rather than the default scene');
   }else{
     const dock=page.locator('#dw-phone-dock');await dock.waitFor({state:'visible',timeout:30000});
     assert.equal(await page.evaluate(()=>innerWidth),viewport.width,'real phone viewport');
@@ -276,6 +278,8 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
   }
   await page.evaluate(()=>document.getElementById('nav-profile')?.click());
   await page.locator('#settings-page').waitFor({state:'visible'});
+  assert.equal(await page.locator('#settings-page').evaluate(n=>getComputedStyle(n).backgroundImage),'none','settings canvas does not cover the saved wallpaper');
+  assert.equal(await page.evaluate(()=>document.body.dataset.dwWallpaper),'grid','account wallpaper survives route navigation');
   mkdirSync('mobile-preview-screenshots',{recursive:true});
   await page.screenshot({path:'mobile-preview-screenshots/personal-responsive-'+theme+'-'+viewport.width+'.png'});
   await ctx.close();}

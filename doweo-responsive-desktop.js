@@ -1,7 +1,21 @@
 /* Presentation only. The drawer contains the real desktop navigation. */
 (()=>{'use strict';
 const doc=document,body=doc.body,phone=matchMedia('(max-width:760px)'),robot=location.pathname.startsWith('/robotics/'),embedded=new URL(location.href).searchParams.get('roboticsEmbed')==='1';
-if(embedded)return;
+if(embedded){
+ // A same-origin Robotics chat iframe reveals its parent workspace wallpaper.
+ // No preference is written in the iframe and no cross-account state is copied.
+ try{
+  if(window.parent!==window&&window.parent.location.origin===location.origin){
+   const host=window.parent.document.body;
+   const sync=()=>doc.documentElement.toggleAttribute('data-dw-embedded-wallpaper',host.classList.contains('r-bg-selected'));
+   sync();
+   const observer=new MutationObserver(sync);
+   observer.observe(host,{attributes:true,attributeFilter:['class']});
+   window.addEventListener('pagehide',()=>observer.disconnect(),{once:true});
+  }
+ }catch(_){}
+ return;
+}
 const $=s=>doc.querySelector(s),icons={menu:'M4 6h16M4 12h16M4 18h16',home:'M3 10l9-7 9 7v10h-6v-7H9v7H3z',stack:'M3 7l9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4',plus:'M12 5v14M5 12h14',chat:'M21 11a8 8 0 0 1-8 8H9l-5 2 1.5-5A8 8 0 1 1 21 11z',search:'M21 21l-5-5M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0z',account:'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',bell:'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4',more:'M5 12h.01M12 12h.01M19 12h.01'};
 Object.assign(icons,{expense:'M12 5v14M5 12h14',payment:'M3 7h17m-4-4 4 4-4 4M21 17H4m4-4-4 4 4 4',pay:'M3 5h18v14H3zM3 10h18M6 15h4',calculator:'M5 2h14v20H5zM8 6h8M8 11h1m3 0h1m3 0h1M8 15h1m3 0h1m3 0h1M8 19h1m3 0h5',camera:'M3 6h4l2-3h6l2 3h4v15H3zM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0',split:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M22 21v-2a4 4 0 0 0-3-4M17 3a4 4 0 0 1 0 8',close:'M6 6l12 12M18 6 6 18',chevron:'M9 5l7 7-7 7'});
 const glyph=name=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[name]+'"/></svg>';

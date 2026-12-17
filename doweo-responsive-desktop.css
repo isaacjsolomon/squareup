@@ -1677,3 +1677,56 @@ html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready.dw-robotics #r-app
 html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready.dw-robotics #r-app main[data-page=resources] .r-doc-browser.r-doc-phone .r-doc-files[data-view=grid] .r-doc-file>.r-doc-menu{position:absolute!important;top:4px!important;right:4px!important}
 html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready.dw-robotics #r-app main[data-page=resources] .r-doc-browser.r-doc-phone .r-doc-files[data-view=grid] .r-doc-meta{display:none!important}
 }}
+
+/* One account-selected workspace wallpaper across physical desktop, phone and
+   standalone routes. Only canvases are transparent: cards, forms, dialogs,
+   navigation and tracker-specific cover art retain their own surfaces. */
+@layer dwPhoneGeometry {
+html.dw-desktop-responsive:not(.dw-robotics-chat-embedded) body[data-dw-wallpaper]:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading){
+ --reel-scene:var(--dw-wall-art,none)!important;
+ --reel-page-bg:var(--dw-wall-art,none)!important;
+ background-color:var(--dw-wall-base,var(--mc-bg))!important;
+ background-image:var(--dw-wall-art,none)!important;
+ background-size:var(--dw-wall-size,cover)!important;
+ background-position:center!important;
+ background-repeat:repeat!important;
+ background-attachment:fixed!important;
+}
+html.dw-desktop-responsive:not(.dw-robotics-chat-embedded) body[data-dw-wallpaper]:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) :is(.wrap,#tracker-dashboard,#dw-ref-home,#dw-expense-workspace,#trackers-page,#sq-bills-page,#sq-nextgen,#sqev-view,#dw-polls-page,#analytics-page,#settings-page,#notifications-page,#friends-page,#about-page,#dw-chats,#split-page,#dw-desktop-overview-shade,#dw-mobile-spotify-shade,#dw-bills-backdrop-shade){
+ background-color:transparent!important;background-image:none!important;
+}
+@media(min-width:761px){
+html.dw-desktop-responsive.dw-reel-preview:not(.dw-robotics-chat-embedded) body[data-dw-wallpaper]:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #backdrop#backdrop{
+ visibility:hidden!important;opacity:0!important;background:none!important;
+}
+}
+@media(max-width:760px){
+html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready[data-dw-wallpaper]:not(.dw-robotics){
+ background-image:none!important;
+}
+html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready[data-dw-wallpaper]:not(.dw-robotics) #backdrop#backdrop{
+ visibility:visible!important;opacity:1!important;
+}
+html.dw-desktop-responsive body.dw-phone-ready.dw-phone-ready[data-dw-wallpaper]:not(.dw-robotics) #backdrop#backdrop::after{
+ background-color:var(--dw-wall-base,var(--dw-phone-bg))!important;
+ background-image:var(--dw-wall-art,none)!important;
+ background-size:var(--dw-wall-size,cover)!important;
+}
+}
+html.dw-desktop-responsive body.dw-robotics.r-bg-selected #r-app .r-app-shell>.r-content:not(.dw-robotics-overview-canvas){
+ background-color:var(--rp-bg)!important;
+ background-image:linear-gradient(180deg,var(--dw-overview-wash-top,color-mix(in srgb,var(--rp-bg) 70%,transparent)),var(--dw-overview-wash-bottom,color-mix(in srgb,var(--rp-bg) 82%,transparent))),var(--dw-robotics-wall-art,var(--r-workspace-bg))!important;
+ background-size:cover!important;background-position:center top!important;background-repeat:no-repeat!important;
+}
+html.dw-desktop-responsive body.dw-robotics.r-bg-selected #r-app .r-content>main.r-page,
+html.dw-desktop-responsive body.dw-robotics.r-bg-selected #r-app .r-content>main.r-page>.dw-ref-content{
+ background-color:transparent!important;background-image:none!important;
+}
+html.dw-desktop-responsive[data-dw-embedded-wallpaper],
+html.dw-desktop-responsive[data-dw-embedded-wallpaper] body,
+html.dw-desktop-responsive[data-dw-embedded-wallpaper] body #dw-chats#dw-chats,
+html.dw-desktop-responsive[data-dw-embedded-wallpaper] body #dw-chats :is(#dw-chat-list,#dw-chat-thread,#dw-chat-rows,#dw-chat-messages){
+ background-color:transparent!important;background-image:none!important;
+}
+html.dw-desktop-responsive[data-dw-embedded-wallpaper] body #backdrop{visibility:hidden!important;opacity:0!important}
+}
