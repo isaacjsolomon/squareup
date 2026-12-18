@@ -1,6 +1,34 @@
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 const sb=createClient('https://pajrdqarszbnrlstoyly.supabase.co','sb_publishable_iyr6Jv8Xa4FjmkQNANtVUA_xaguZX5q');
 const app=document.getElementById('r-app'), loc=()=>window.DoWeoI18n?.resolve(window)||'en';
+const roboticsPublicPage=app.querySelector('#dw-robotics-public-home');
+function roboticsPublicEligible(){
+ const params=new URLSearchParams(location.search);
+ return !!roboticsPublicPage&&!pendingRobotInvite()&&!location.hash&&[...params.keys()].every(k=>k.startsWith('utm_')||['v','gclid','fbclid'].includes(k));
+}
+function openRoboticsPublicAuth(view){
+ authView=view;notice='';renderAuth();app.scrollTop=0;window.scrollTo(0,0);
+ const target=app.querySelector(view==='landing'?'[data-lp-auth]':'.ra26-card h2');
+ if(target){if(view!=='landing')target.tabIndex=-1;target.focus({preventScroll:true})}
+}
+function renderRoboticsPublic(){
+ if(!roboticsPublicPage)return false;
+ app.append(roboticsPublicPage);
+ const art=roboticsPublicPage.querySelector('.lp-device-art'),plane=art.querySelector('.lp-device-plane');
+ const size=()=>{const width=art.getBoundingClientRect().width;if(width>0)plane.style.setProperty('--dw-device-scale',String(width/1706))};
+ size();
+ if(!roboticsPublicPage.dataset.wired){
+  roboticsPublicPage.dataset.wired='1';
+  if(typeof ResizeObserver==='function')new ResizeObserver(size).observe(art);else addEventListener('resize',size);
+  roboticsPublicPage.addEventListener('click',ev=>{
+   const auth=ev.target.closest('[data-lp-auth]');if(auth){openRoboticsPublicAuth(auth.dataset.lpAuth);return}
+   const section=ev.target.closest('[data-lp-section]');if(section)document.getElementById(section.dataset.lpSection)?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  });
+ }
+ document.querySelector('meta[name="theme-color"]')?.setAttribute('content','#0a1b2e');
+ return true;
+}
+
 const t=k=>window.DoWeoRoboticsText?.(k)||k;
 /* Robotics-only loader: shared by startup, auth, data and dialog requests. */
 const loadingNode=document.getElementById('r-loading');
@@ -80,7 +108,7 @@ async function resolveRobotInvite(){
  const info=parse(data.name);invitationPreview={name:data.teamName||info?.name||data.name,program:data.program||info?.program,number:data.teamNumber||info?.number};return invitationPreview
  }catch{invitationError='Unable to verify the invitation. Please reload and try again.';return null}})();return invitationLookup
 }
-if(pendingRobotInvite())authView='signup';
+if(pendingRobotInvite())authView='signup';else if(query.get('auth')==='signup')authView='signup';else if(roboticsPublicEligible())authView='landing';
 const preferred=()=>['robotics','both'].includes(session?.user?.user_metadata?.doweo_experience)?session.user.user_metadata.doweo_experience:'personal';
 function experienceChoices(form,initial){
  const group=e('fieldset',undefined,'dw-mode-choices r-wide');group.append(e('legend',t('chooseMode')));
@@ -2416,6 +2444,9 @@ window.addEventListener('storage',event=>{if(session?.user?.id&&event.key==='dow
 function renderAuth(){
  app.replaceChildren();
  document.documentElement.dir=['he','ar'].includes(loc())?'rtl':'ltr';
+ if(authView==='landing'&&roboticsPublicEligible()&&renderRoboticsPublic())return;
+ if(authView==='landing')authView='login';
+ paintBackground();
  const signup=authView==='signup',reset=authView==='reset',invited=!!pendingRobotInvite(),joining=invitationPreview;
  const root=e('div',undefined,'ra26'),head=e('header',undefined,'ra26-head'),nav=e('nav',undefined,'ra26-nav'),menu=e('details',undefined,'ra26-menu'),menuTitle=e('summary','☰','ra26-menu-trigger');
  menuTitle.setAttribute('aria-label',t('Menu'));
@@ -2486,6 +2517,7 @@ function renderAuth(){
   }catch(err){msg(err.message,true)}finally{submitting=false;submit.disabled=false;google.disabled=false;back.disabled=false;done()}
  };
  card.append(form,switchRow);if(signup)card.append(legal);card.append(status);
+ if(!invited&&!reset&&roboticsPublicEligible())card.append(action('← Back to Robotics',()=>openRoboticsPublicAuth('landing'),'ra26-landing-back'));
  main.append(copy,card);root.append(head,main,back);app.append(root);
 }
 async function recovery(){const {d,f}=modal('Change password');const password=field(f,'Password',input('password','password',{required:true,minLength:8}),true);formActions(f,d,async()=>{const {error}=await sb.auth.updateUser({password:password.value});if(error)throw error;msg('Password updated.')})}
@@ -2523,7 +2555,7 @@ showLoading();
 paintBackground();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 sb.auth.onAuthStateChange((event,next)=>{setTimeout(async()=>{await onSession(next);if(event==='PASSWORD_RECOVERY')recovery()},0)});
-try{const {data,error}=await sb.auth.getSession();if(error)throw error;await onSession(data.session)}catch(err){renderAuth();msg(err.message,true)}finally{finishBoot()}
+try{const {data,error}=await sb.auth.getSession();if(error)throw error;await onSession(data.session)}catch(err){authView='login';renderAuth();msg(err.message,true)}finally{finishBoot()}
 
 function renderReports(main){main.classList.add('r-finance-page');heading(main,t('Analytics & Reports'),b('Export CSV',exportCSV,true),...(manage()?[b('Cost savings',()=>recordForm('saving'))]:[]));const s=stats(),g=e('div',undefined,'r-grid r-reference-finance-metrics');g.append(financeMetric('spent',money(s.spent),'purchases'),financeMetric('Funding received',money(s.funding),'sponsors',true),financeMetric('Cost savings',money(total('saving')),'reports'));main.classList.add('r-finance-organized');main.append(financeTabs('reports'),financeOverviewSubnav(),g);const layout=e('div',undefined,'r-finance-overview');const flow=homeCashFlow();flow.querySelector('.r-text-link')?.remove();layout.append(flow,breakdown());main.append(layout,departmentCard());const c=homeSection('Cost savings');c.classList.add('r-finance-panel');const rows=records.filter(r=>r.kind==='saving');c.append(rows.length?recordTable(rows):financeEmpty('reports','No cost savings yet','Record savings from reused parts and other cost reductions.','Add cost savings',manage()?()=>recordForm('saving'):null));main.append(c)}
 
