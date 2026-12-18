@@ -2566,14 +2566,14 @@ html body #sq-social-modal[data-wrapped-view=yearly] #sq-social-close{position:s
 <link rel="modulepreload" href="https://esm.sh/@supabase/supabase-js@2" crossorigin>
 <link rel="preconnect" href="https://pajrdqarszbnrlstoyly.supabase.co" crossorigin>
 
-<title>DoWeo: Split bills and track shared expenses with friends</title>
-<meta name="description" content="DoWeo makes it easy to split bills, track shared expenses and settle up with friends, roommates and groups. Free to use.">
+<title>DoWeo | Shared expenses and robotics team management</title>
+<meta name="description" content="DoWeo helps friends and groups split bills and track shared expenses. DoWeo Robotics helps teams manage budgets, sponsorships, tasks and events.">
 <link rel="canonical" href="https://doweo.app/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="DoWeo">
 <meta property="og:url" content="https://doweo.app/">
-<meta property="og:title" content="DoWeo: Split bills with friends">
-<meta property="og:description" content="Track shared expenses, split bills and settle up with friends. Free to use.">
+<meta property="og:title" content="DoWeo | Personal and Robotics">
+<meta property="og:description" content="Split shared expenses with DoWeo Personal or manage team finances, sponsorships and tasks with DoWeo Robotics.">
 <meta property="og:image" content="https://doweo.app/icons/icon-512.png">
 <meta name="twitter:card" content="summary">
 
@@ -4339,7 +4339,7 @@ html body #dw-household-create-dialog .dw-household-nav .dw-trip-create-feedback
      <p id="sq-auth-invite-error" role="alert" hidden></p>
     </form>
    </div>
-   <footer class="sq-auth-legal-footer">By continuing, review our <button type="button" data-open-legal="terms">Terms of Service</button> and <button type="button" data-open-legal="privacy">Privacy Policy</button>.</footer>
+   <footer class="sq-auth-legal-footer"><a href="/robotics/" style="color:inherit;text-decoration:underline">DoWeo Robotics</a> · By continuing, review our <button type="button" data-open-legal="terms">Terms of Service</button> and <button type="button" data-open-legal="privacy">Privacy Policy</button>.</footer>
   </section>
  </div>
 </div>
@@ -11029,7 +11029,7 @@ window.sqShowPaymentReceipt=function(d){modal('Payment recorded','DoWeo has reco
 document.addEventListener('click',function(event){var trigger=event.target.closest('[data-sq-detail]');if(!trigger)return;var id=trigger.getAttribute('data-sq-detail');var tracker=typeof current!=='undefined'?current:null;var entry=tracker&&Array.isArray(tracker.entries)?tracker.entries.find(function(e){return String(e.id)===id}):null;if(!entry)return;modal(entry.type==='payment'?'Payment details':'Expense details','Information saved in this tracker.',[['Amount','$'+Number(entry.amount||0).toFixed(2)],['From',entry.from||'—'],['To',entry.to||'—'],['Description',entry.note||'No description'],['Date',entry.date||'—'],['Status',entry.paymentStatus||'Confirmed'],['Due date',entry.dueDate||'Not set']],false)});
 })();
 </script>
-<nav class="sq-legal-footer" aria-label="Legal and support links"><span>© 2026 DoWeo</span><button type="button" data-open-legal="privacy">Privacy Policy</button><button type="button" data-open-legal="terms">Terms of Service</button><button type="button" data-open-legal="finance">Financial Disclaimer</button><a href="mailto:help@doweo.app" style="color:#ABC6D7">Contact</a></nav>
+<nav class="sq-legal-footer" aria-label="Legal and support links"><span>© 2026 DoWeo</span><a href="/robotics/" style="color:inherit">DoWeo Robotics</a><button type="button" data-open-legal="privacy">Privacy Policy</button><button type="button" data-open-legal="terms">Terms of Service</button><button type="button" data-open-legal="finance">Financial Disclaimer</button><a href="mailto:help@doweo.app" style="color:#ABC6D7">Contact</a></nav>
 <script>
 (function(){
  const overlay=document.getElementById('sq-legal-overlay');const content=document.getElementById('sq-legal-content');const title=document.getElementById('sq-legal-title');let previousFocus;
