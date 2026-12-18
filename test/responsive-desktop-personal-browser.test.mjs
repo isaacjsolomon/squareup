@@ -62,6 +62,18 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
   await page.locator('#auth-modal.open').waitFor({state:'hidden',timeout:30000});
   await page.evaluate(()=>document.getElementById('nav-home')?.click());
   await page.locator('#dw-ref-home').waitFor({state:'visible',timeout:30000});
+  const tour=page.locator('#dw-welcome-tour-host #dw-welcome-tour');
+  await tour.waitFor({state:'visible',timeout:30000});
+  assert.equal(await tour.locator('h2').textContent(),'Welcome to DoWeo');
+  assert.ok(await tour.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1}),'tour fits the visible screen');
+  await tour.getByRole('button',{name:'Next',exact:true}).click();
+  assert.equal(await tour.locator('h2').textContent(),'Trackers');
+  await tour.getByRole('button',{name:'Back',exact:true}).click();
+  assert.equal(await tour.locator('h2').textContent(),'Welcome to DoWeo');
+  if(theme==='dark'&&viewport.width===390){for(let i=0;i<10;i++)await tour.getByRole('button',{name:'Next',exact:true}).click();await tour.getByRole('button',{name:'Get started',exact:true}).click()}else await tour.getByRole('button',{name:'Skip tour',exact:true}).click();
+  await tour.waitFor({state:'hidden'});
+  assert.equal(await page.evaluate(uid=>localStorage.getItem('doweo-lab:'+uid+':personal:welcome-tour-v1'),uid),'done');
+
   if(viewport.width>=901){
     await page.locator('body > aside.sidebar').waitFor({state:'visible',timeout:30000});
     assert.equal(await page.locator('#dw-phone-dock').isVisible(),false,'desktop keeps its existing navigation');
@@ -289,6 +301,13 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
   }
   await page.evaluate(()=>document.getElementById('nav-profile')?.click());
   await page.locator('#settings-page').waitFor({state:'visible'});
+  assert.equal(await tour.isVisible(),false,'completed tour stays closed when navigating');
+  await page.locator('#dw-replay-welcome-tour').click();
+  await tour.waitFor({state:'visible'});
+  assert.equal(await tour.locator('h2').textContent(),'Welcome to DoWeo');
+  await tour.getByRole('button',{name:'Skip tour',exact:true}).click();
+  await tour.waitFor({state:'hidden'});
+
   assert.equal(await page.locator('#settings-page').evaluate(n=>getComputedStyle(n).backgroundImage),'none','settings canvas does not cover the saved wallpaper');
   assert.equal(await page.evaluate(()=>document.body.dataset.dwWallpaper),'grid','account wallpaper survives route navigation');
   mkdirSync('mobile-preview-screenshots',{recursive:true});
