@@ -1400,12 +1400,23 @@ function sponsorForm(existing=null,stage='pledged',initialIds=null,initialType='
  primarySection.box.classList.add('r-sponsor-v2-primary');
  const grid=primarySection.fields;
  grid.append(amountBox,status.closest('label'),when.closest('label'),tier.closest('label'));
+ // Decorative icons do not replace or change native form controls.
+ function adornSponsorField(control,kind){
+  const shell=e('span',undefined,'r-sponsor-v3-field r-sponsor-v3-field-'+kind);
+  const mark=e('span',undefined,'r-sponsor-v3-field-mark');
+  mark.setAttribute('aria-hidden','true');
+  if(kind==='amount')mark.textContent='$';
+  else if(kind==='status')mark.classList.add('r-sponsor-v3-status-dot');
+  else mark.append(icon(kind==='date'?'events':'approvals'));
+  control.replaceWith(shell);shell.append(mark,control);
+ }
+ for(const [control,kind] of [[amount,'amount'],[status,'status'],[when,'date'],[tier,'tier']])adornSponsorField(control,kind);
  const extra=e('details',undefined,'r-sponsor-v2-extra'),extraLabel=e('summary','More sponsorship details');
  amountBox.append(unknownRow);
  extra.append(extraLabel,identitySection.box,fundingSection.box,assetsSection.box);
  grid.append(selection);
  const preview=e('div',undefined,'r-sponsor-v2-quick-notes'),previewTitle=e('strong','Notes'),previewInput=Object.assign(e('textarea'),{placeholder:'Add notes, updates, or reminders…',rows:3,value:notes.value||'',maxLength:1000});
- preview.append(previewTitle,previewInput);previewInput.addEventListener('input',()=>{notes.value=previewInput.value});
+ const previewHeading=e('div',undefined,'r-sponsor-v3-notes-heading');previewHeading.append(icon('resources'),previewTitle);preview.append(previewHeading,previewInput);previewInput.addEventListener('input',()=>{notes.value=previewInput.value});
  notes.addEventListener('input',()=>{previewInput.value=notes.value});
  const historySection=section('Outreach history','Interactions and updates with this sponsor.');
  historySection.fields.append(touchBox);touchBox.open=true;
