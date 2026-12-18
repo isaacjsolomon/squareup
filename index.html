@@ -3808,6 +3808,92 @@ html body.sq-auth-guest #auth-modal.dw-public-eligible:not(.dw-public-mode) #dw-
 @media(max-width:510px){#dw-public-home .lp-product-list{grid-template-columns:1fr}#dw-public-home .lp-example{padding:15px}#dw-public-home .lp-feature{padding-right:9px}}
 
 @media(max-width:850px){#dw-public-home .lp-device-stage{padding-block:1% 4%}#dw-public-home .lp-hero{gap:22px}}
+
+/* Public landing page: responsive hardware product composition. */
+#dw-public-home .lp-nav{padding:17px 0;border-bottom-color:#abc6d71a}
+#dw-public-home .lp-nav-links{gap:27px}
+#dw-public-home .lp-nav-links button{color:#bfcfdb;font-weight:520}
+#dw-public-home :is(button,.lp-btn){border-radius:10px;transition:background .18s ease,border-color .18s ease,color .18s ease}
+#dw-public-home .lp-actions button:not(.lp-primary){border-color:#abc6d744}
+#dw-public-home .lp-actions button:not(.lp-primary):hover{background:#abc6d710;border-color:#abc6d77a}
+#dw-public-home .lp-primary:hover{background:#80f5bb;border-color:#80f5bb}
+#dw-public-home .lp-hero{grid-template-columns:minmax(0,.91fr) minmax(0,1.09fr);gap:38px;padding:56px 0 52px;min-height:460px}
+#dw-public-home .lp-hero>.lp-visual{align-self:center}
+#dw-public-home .lp-hero .lp-kicker{font-size:11px;letter-spacing:.085em;margin-bottom:18px;color:#81dcb9}
+#dw-public-home .lp-hero h1{font-size:clamp(36px,3.85vw,55px);line-height:1.075;letter-spacing:-.045em;font-weight:700;text-wrap:balance}
+#dw-public-home .lp-lead{line-height:1.65;margin:20px 0 26px}
+#dw-public-home .lp-note{font-size:12px;color:#a4b8c6;margin-top:18px}
+#dw-public-home .lp-visual{max-width:700px;overflow:visible}
+#dw-public-home .lp-device-stage{display:block;aspect-ratio:100 / 67;position:relative;padding:0;isolation:isolate}
+#dw-public-home .lp-device-stage::before{content:"";position:absolute;z-index:-2;inset:-8% -5% -9%;background:radial-gradient(ellipse at 50% 51%,#315b6770,transparent 65%);pointer-events:none}
+#dw-public-home .lp-device-stage::after{content:"";position:absolute;z-index:-1;left:2%;right:0;bottom:4%;height:9%;background:#030c14;filter:blur(2.3cqw);border-radius:50%;opacity:.75}
+#dw-public-home .lp-computer{position:absolute;top:4%;left:1%;width:80.5%;margin:0;min-width:0;transform:none}
+#dw-public-home .lp-laptop{position:relative;min-width:0;padding:1.3cqw .95cqw 1.05cqw;background:linear-gradient(145deg,#7d8c91 0%,#4c585e 17%,#141d23 46%,#48565e 100%);border:1px solid #82929a;border-radius:1.9cqw 1.9cqw .85cqw .85cqw;box-shadow:inset 0 0 0 .32cqw #10161a,inset 0 0 0 .62cqw #090e13,0 1.4cqw 3cqw #02080e8c}
+#dw-public-home .lp-laptop::after{content:"";position:absolute;inset:1.15cqw .82cqw .93cqw;background:linear-gradient(125deg,#ffffff15 0%,#fff0 35%,#fff0 65%,#cbe0ed10);border-radius:.75cqw;pointer-events:none;z-index:3}
+#dw-public-home .lp-laptop-camera{position:absolute;z-index:4;top:.45cqw;left:50%;transform:translateX(-50%);width:.52cqw;height:.52cqw;background:radial-gradient(circle at 40% 35%,#5686a1,#111e2a 42%,#020609 70%);border-radius:50%;box-shadow:0 0 0 .1cqw #202c34}
+#dw-public-home .lp-desktop-display{position:relative;min-height:0;aspect-ratio:16 / 10;grid-template-columns:24% minmax(0,1fr);border-radius:.72cqw;background:#eef4f5;box-shadow:0 0 0 .2cqw #030608;color:#102b40;overflow:hidden;font-size:1.53cqw}
+#dw-public-home .lp-side{padding:1.9cqw .8cqw;gap:.5cqw;background:#102b40}
+#dw-public-home .lp-side b{font-size:2.1cqw;margin-bottom:1.25cqw;gap:.65cqw}
+#dw-public-home .lp-side img{width:3.2cqw;height:3.2cqw}
+#dw-public-home .lp-side span{font-size:1.5cqw;padding:.85cqw .6cqw;gap:.6cqw}
+#dw-public-home .lp-side span:first-of-type{background:#245068;color:#effcfb}
+#dw-public-home .lp-device-stage svg{width:1.9cqw;height:1.9cqw}
+#dw-public-home .lp-screen{padding:1.2cqw 1.8cqw 1.5cqw;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+#dw-public-home .lp-demo-tabs{display:flex;align-items:center;gap:2cqw;border-bottom:1px solid #d7e2e5;padding-bottom:1cqw;margin-bottom:1.65cqw;color:#546e7b;font-size:1.35cqw;white-space:nowrap}
+#dw-public-home .lp-demo-tabs span:first-child{font-weight:700;color:#126b67}
+#dw-public-home .lp-demo-tabs>i{margin-left:auto;width:1.85cqw;height:1.85cqw;background:#cce5df;border-radius:50%;color:#186e63;font-style:normal;font-weight:700;display:grid;place-items:center;font-size:1cqw}
+#dw-public-home .lp-demo-toolbar{align-items:center}
+#dw-public-home .lp-screen h3{font-size:3cqw;line-height:1.15;letter-spacing:-.04em}
+#dw-public-home .lp-screen .lp-demo-caption{font-size:1.32cqw;margin:.45cqw 0 1.65cqw}
+#dw-public-home .lp-metrics{gap:.95cqw;margin-bottom:1.3cqw}
+#dw-public-home .lp-screen .lp-metric{border:1px solid #dfe8e8;border-radius:1.2cqw;padding:1.5cqw 1.35cqw}
+#dw-public-home .lp-screen .lp-metric:first-child{background:#e0f2eb;border-color:#cee7dc}
+#dw-public-home .lp-metric small{font-size:1.4cqw;line-height:1.3}
+#dw-public-home .lp-screen .lp-metric strong{font-size:3.45cqw}
+#dw-public-home .lp-screen .lp-metric:nth-child(2) strong{color:#173750}
+#dw-public-home .lp-screen-title{font-size:1.86cqw;margin:1cqw 0 .85cqw}
+#dw-public-home .lp-screen .lp-demo-row{background:#f9fcfc;border:1px solid #dfe8e8;border-radius:.95cqw;padding:.95cqw 1.1cqw;margin-bottom:.7cqw;font-size:1.55cqw}
+#dw-public-home .lp-screen .lp-demo-row strong{font-size:1.39cqw;color:#466472}
+#dw-public-home .lp-base{height:8.1cqw;margin:0 -4.2%;background:none;box-shadow:none;border-radius:0;position:relative}
+#dw-public-home .lp-base::before{content:"";position:absolute;inset:0 0 .95cqw;height:auto;width:auto;background:linear-gradient(180deg,#8b999e 0%,#6b7982 9%,#9eaeb5 70%,#74848d 100%);clip-path:polygon(3.9% 0,96.1% 0,100% 100%,0 100%);border-radius:0;box-shadow:none}
+#dw-public-home .lp-base::after{content:"";position:absolute;left:0;right:0;bottom:.25cqw;height:1cqw;background:linear-gradient(#b9c4ca 0%,#85949f 38%,#414d56 90%);border-radius:.25cqw .25cqw 42% 42% / .25cqw .25cqw 90% 90%;box-shadow:0 .3cqw .5cqw #02060b80}
+#dw-public-home .lp-keyboard{position:absolute;top:.6cqw;left:12%;right:12%;height:3.4cqw;clip-path:polygon(4% 0,96% 0,100% 100%,0 100%);background:#253036;border:.14cqw solid #9daab0;border-radius:.35cqw;overflow:hidden}
+#dw-public-home .lp-keyboard::after{content:"";position:absolute;inset:.27cqw .5cqw;background:repeating-linear-gradient(0deg,transparent 0 .57cqw,#75828a 0 .7cqw),repeating-linear-gradient(90deg,#222c33 0 3.1cqw,#75828a 3.1cqw 3.28cqw);opacity:.95}
+#dw-public-home .lp-trackpad{position:absolute;top:4.2cqw;left:34%;right:34%;height:2.15cqw;border:.12cqw solid #64757d;border-radius:.3cqw;background:linear-gradient(180deg,#a4b1b5,#87979e);box-shadow:inset 0 0 .18cqw #dce5e8}
+#dw-public-home .lp-phone{position:absolute;z-index:5;bottom:1%;right:.5%;width:22.5%;aspect-ratio:9 / 19.2;height:auto;margin:0;transform:none;padding:.43cqw;overflow:visible;background:linear-gradient(135deg,#b4c3ca 0%,#63747e 13%,#28323a 37%,#83949d 84%,#c0cbd0);border:.11cqw solid #bcc7cd;outline:0;border-radius:4.15cqw;box-shadow:0 2cqw 4cqw #02070ec0,inset 0 0 0 .14cqw #071016}
+#dw-public-home .lp-phone::before,#dw-public-home .lp-phone::after{content:"";position:absolute;left:-.35cqw;width:.3cqw;background:#82949d;border-radius:.25cqw}
+#dw-public-home .lp-phone::before{top:23%;height:8%}
+#dw-public-home .lp-phone::after{top:34%;height:12%}
+#dw-public-home .lp-phone-glass{position:relative;display:flex;flex-direction:column;height:100%;overflow:hidden;background:#f7fafb;border:.44cqw solid #080f15;border-radius:3.65cqw;padding:1.4cqw .83cqw .6cqw}
+#dw-public-home .lp-phone-camera{z-index:3;top:.62cqw;left:35%;width:30%;height:1.6cqw;background:#080f15;border-radius:2cqw;box-shadow:0 .1cqw .1cqw #0a192340}
+#dw-public-home .lp-phone-camera::after{content:"";position:absolute;right:.5cqw;top:.5cqw;width:.55cqw;height:.55cqw;border-radius:50%;background:radial-gradient(circle at 30% 30%,#30607e,#162536 55%,#03070b 80%)}
+#dw-public-home .lp-phone-top{font-size:1.1cqw;line-height:1;margin:.2cqw .45cqw 1.4cqw;align-items:center}
+#dw-public-home .lp-status-icons{display:flex;align-items:center;gap:.35cqw}
+#dw-public-home .lp-status-icons i{width:1.15cqw;height:.75cqw;background:#183342;clip-path:polygon(0 70%,23% 70%,23% 50%,49% 50%,49% 27%,74% 27%,74% 0,100% 0,100% 100%,0 100%)}
+#dw-public-home .lp-status-icons b{display:block!important;width:1.35cqw;height:.73cqw;margin:0!important;border:1px solid #183342;border-radius:.19cqw;background:linear-gradient(90deg,#183342 80%,transparent 80%)}
+#dw-public-home .lp-phone .lp-brand{font-size:1.95cqw;margin:0 0 1cqw;gap:.45cqw}
+#dw-public-home .lp-phone img{width:2.55cqw;height:2.55cqw;border-radius:.6cqw}
+#dw-public-home .lp-phone-glass>b{font-size:2.3cqw;letter-spacing:-.04em;margin-bottom:.85cqw}
+#dw-public-home .lp-phone .lp-metric{background:#e0f2eb;border:1px solid #d2e9e0;padding:1.1cqw .9cqw;border-radius:1.05cqw;margin-bottom:.95cqw}
+#dw-public-home .lp-phone .lp-metric small{font-size:1.28cqw}
+#dw-public-home .lp-phone .lp-metric strong{font-size:3.1cqw}
+#dw-public-home .lp-phone .lp-demo-row{font-size:1.35cqw;padding:.72cqw .6cqw;border:1px solid #e1e9eb;border-radius:.8cqw;margin-bottom:.55cqw}
+#dw-public-home .lp-phone .lp-demo-row svg{width:1.67cqw;height:1.67cqw}
+#dw-public-home .lp-phone-dock{margin-top:auto;padding-top:.9cqw;border-color:#dfe7ea}
+#dw-public-home .lp-phone-dock>span{width:3.65cqw;height:3.65cqw;border-radius:1.1cqw;background:#163e50}
+#dw-public-home .lp-phone-home{margin:.95cqw auto 0;height:.45cqw;background:#1a2c36}
+#dw-public-home .lp-section{border-top-color:#abc6d722;padding-block:34px}
+#dw-public-home .lp-feature{border-right-color:#abc6d71f}
+@media(max-width:850px){
+ #dw-public-home .lp-nav{padding:12px 0}
+ #dw-public-home .lp-nav-links{gap:20px;border-top-color:#abc6d71a}
+ #dw-public-home .lp-hero{grid-template-columns:1fr;gap:27px;padding:36px 0 30px;min-height:0}
+ #dw-public-home .lp-hero h1{font-size:clamp(34px,6.4vw,48px);text-wrap:initial}
+ #dw-public-home .lp-hero .lp-lead{margin:16px 0 22px}
+ #dw-public-home .lp-visual{width:min(100%,650px)}
+ #dw-public-home .lp-device-stage{padding:0}
+}
+@media(prefers-reduced-motion:reduce){#dw-public-home :is(button,.lp-btn){transition:none}}
 </style>
 </head>
 <body>
@@ -4395,6 +4481,7 @@ html body.sq-auth-guest #auth-modal.dw-public-eligible:not(.dw-public-mode) #dw-
         <div class="lp-desktop-display">
           <div class="lp-side"><b><img src="/icons/icon-192.png" alt="" width="24" height="24">DoWeo</b><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-7h6v7"/></svg>Overview</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 10h18m-6 4h3"/></svg>Expenses</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>Bills</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h7l2 3h9v10H3z"/></svg>Documents</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 1-8 8H4l2-5a8 8 0 1 1 14-3Z"/></svg>Chat</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>Settings</span></div>
           <div class="lp-screen">
+            <div class="lp-demo-tabs"><span>Overview</span><span>Expenses</span><span>Bills</span><i>DW</i></div>
             <div class="lp-demo-toolbar"><div><h3>Good afternoon</h3><p class="lp-demo-caption">Personal · Sample dashboard</p></div><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18h14l-2-3v-5a5 5 0 0 0-10 0v5zM10 21h4"/></svg></span></div>
             <div class="lp-metrics"><div class="lp-metric"><small>Net balance</small><strong>+$42.50</strong></div><div class="lp-metric"><small>Upcoming bills</small><strong>2</strong></div></div>
             <div class="lp-screen-title">My trackers</div>
@@ -4404,9 +4491,9 @@ html body.sq-auth-guest #auth-modal.dw-public-eligible:not(.dw-public-mode) #dw-
             <div class="lp-demo-row"><span>Group dinner</span><strong>$86.00</strong></div>
           </div>
         </div>
-      </div><div class="lp-base"></div>
+      </div><div class="lp-base"><div class="lp-keyboard"></div><div class="lp-trackpad"></div></div>
     </div>
-    <div class="lp-phone"><div class="lp-phone-camera"></div><div class="lp-phone-top"><span>9:41</span><span>•••</span></div><div class="lp-brand"><img src="/icons/icon-192.png" alt="" width="24" height="24">DoWeo</div><b>Overview</b><div class="lp-metric"><small>Net balance</small><strong>+$42.50</strong></div><div class="lp-demo-row"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 10h18m-6 4h3"/></svg>Expenses</span><span>›</span></div><div class="lp-demo-row"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>Bills</span><span>›</span></div><div class="lp-demo-row"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h7l2 3h9v10H3z"/></svg>Documents</span><span>›</span></div><div class="lp-demo-row"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 1-8 8H4l2-5a8 8 0 1 1 14-3Z"/></svg>Chat</span><span>›</span></div><div class="lp-phone-dock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-7h6v7"/></svg><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 1-8 8H4l2-5a8 8 0 1 1 14-3Z"/></svg></div><div class="lp-phone-home"></div></div>
+    <div class="lp-phone"><div class="lp-phone-glass"><div class="lp-phone-camera"></div><div class="lp-phone-top"><span>9:41</span><span class="lp-status-icons"><i></i><b></b></span></div><div class="lp-brand"><img src="/icons/icon-192.png" alt="" width="24" height="24">DoWeo</div><b>Overview</b><div class="lp-metric"><small>Net balance</small><strong>+$42.50</strong></div><div class="lp-demo-row"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 10h18m-6 4h3"/></svg>Expenses</span><span>›</span></div><div class="lp-demo-row"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>Bills</span><span>›</span></div><div class="lp-demo-row"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h7l2 3h9v10H3z"/></svg>Documents</span><span>›</span></div><div class="lp-demo-row"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 1-8 8H4l2-5a8 8 0 1 1 14-3Z"/></svg>Chat</span><span>›</span></div><div class="lp-phone-dock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-7h6v7"/></svg><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 1-8 8H4l2-5a8 8 0 1 1 14-3Z"/></svg></div><div class="lp-phone-home"></div></div></div>
   </div>
 </div></section>
 <section class="lp-section" id="dw-public-features"><h2>Tools for managing shared finances and plans</h2><div class="lp-features"><article class="lp-feature"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18m-14 5h4"/></svg><h3>Track expenses</h3><p>Split bills, record payments and see who owes what.</p></article><article class="lp-feature"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></svg><h3>Manage bills</h3><p>Keep recurring payments and subscriptions organized.</p></article><article class="lp-feature"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 1-8 8H4l2-5a8 8 0 1 1 14-3Z"/><path d="M8 11h8"/></svg><h3>Stay connected</h3><p>Chat, share documents and keep everyone informed.</p></article><article class="lp-feature"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg><h3>Plan together</h3><p>Organize trips, events, shared budgets and group plans.</p></article></div></section>
