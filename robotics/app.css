@@ -2773,3 +2773,18 @@ html body.dw-robotics dialog.r-dialog.r-sponsor-edit-dialog.r-sponsor-sidebar-ed
 html body.dw-robotics dialog.r-dialog.r-sponsor-edit-dialog.r-sponsor-sidebar-editor:has(.r-sponsor-v2-layout) .r-sponsor-editor-content nav.r-sponsor-v2-tabs > button.r-sponsor-editor-nav:focus-visible{
  outline:2px solid #65efdd!important;outline-offset:-3px!important;
 }
+
+/* Sponsorship contact and action spacing */
+html body.dw-robotics dialog.r-dialog.r-sponsor-edit-dialog.r-sponsor-sidebar-editor:has(.r-sponsor-v2-layout) .r-sponsor-v2-tabs{position:relative!important;top:auto!important;flex-shrink:0!important;margin-bottom:20px!important}
+html body.dw-robotics dialog.r-dialog.r-sponsor-edit-dialog.r-sponsor-sidebar-editor:has(.r-sponsor-v2-layout) .r-sponsor-editor-pane:not([hidden]){margin-top:0!important;min-width:0!important}
+html body.dw-robotics dialog.r-dialog.r-sponsor-edit-dialog.r-sponsor-sidebar-editor:has(.r-sponsor-v2-layout) .r-sponsor-section-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;flex-wrap:wrap!important;margin-bottom:14px!important}
+html body.dw-robotics dialog.r-dialog.r-sponsor-edit-dialog.r-sponsor-sidebar-editor:has(.r-sponsor-v2-layout) .r-sponsor-v2-primary>.r-sponsor-section-head{display:none!important}
+html body.dw-robotics dialog.r-dialog.r-sponsor-edit-dialog.r-sponsor-sidebar-editor:has(.r-sponsor-v2-layout) .r-sponsor-contact-list{display:grid!important;gap:16px!important}
+html body.dw-robotics dialog.r-dialog.r-sponsor-edit-dialog.r-sponsor-sidebar-editor:has(.r-sponsor-v2-layout) .r-sponsor-contact-card{padding:16px!important}
+html body.dw-robotics dialog.r-dialog.r-sponsor-edit-dialog.r-sponsor-sidebar-editor:has(.r-sponsor-v2-layout) .r-sponsor-contact-head{display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap!important;gap:12px!important;margin-bottom:14px!important}
+html body.dw-robotics dialog.r-dialog.r-sponsor-edit-dialog.r-sponsor-sidebar-editor:has(.r-sponsor-v2-layout) .r-sponsor-contact-actions{display:flex!important;gap:8px!important;flex-wrap:wrap!important}
+html body.dw-robotics dialog.r-dialog.r-sponsor-edit-dialog.r-sponsor-sidebar-editor:has(.r-sponsor-v2-layout) .r-sponsor-contact-card .r-sponsor-fields{gap:14px 18px!important}
+html body.dw-robotics dialog.r-dialog.r-sponsor-edit-dialog.r-sponsor-sidebar-editor:has(.r-sponsor-v2-layout) .r-actions{gap:12px!important}
+html body.dw-robotics dialog.r-dialog.r-sponsor-edit-dialog.r-sponsor-sidebar-editor:has(.r-sponsor-v2-layout) .r-actions :is(.r-sponsor-delete,.r-sponsor-archive){display:inline-flex!important;align-items:center!important;gap:8px!important;border-radius:10px!important}
+html body.dw-robotics dialog.r-dialog.r-sponsor-edit-dialog.r-sponsor-sidebar-editor:has(.r-sponsor-v2-layout) .r-actions :is(.r-sponsor-delete,.r-sponsor-archive) svg{width:17px!important;height:17px!important;flex:none!important}
+@media(max-width:700px){html body.dw-robotics dialog.r-dialog.r-sponsor-edit-dialog.r-sponsor-sidebar-editor:has(.r-sponsor-v2-layout) .r-actions{gap:8px!important}html body.dw-robotics dialog.r-dialog.r-sponsor-edit-dialog.r-sponsor-sidebar-editor:has(.r-sponsor-v2-layout) .r-sponsor-contact-card{padding:12px!important}}
