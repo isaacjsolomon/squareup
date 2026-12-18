@@ -3737,7 +3737,18 @@ html body.sq-auth-guest #auth-modal.dw-public-mode>#dw-public-home:not([hidden])
 #dw-public-home .lp-footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:20px 0 34px;color:var(--lp-muted);font-size:13px}
 #dw-public-home .lp-footer a{text-decoration:underline;text-underline-offset:3px}
 #auth-modal #dw-public-back{display:none!important}
-html body.sq-auth-guest #auth-modal.dw-public-eligible:not(.dw-public-mode) #dw-public-back:not([hidden]){display:inline-flex!important;align-self:flex-start;background:none!important;color:inherit!important;border:0!important;padding:6px 0!important;min-height:44px;font:inherit;cursor:pointer;text-decoration:underline}
+html body.sq-auth-guest #auth-modal.dw-public-eligible:not(.dw-public-mode) #dw-public-back:not([hidden]){
+  display:inline-flex!important;align-self:flex-start;align-items:center;justify-content:center;gap:9px;
+  width:max-content!important;max-width:100%;min-width:0!important;min-height:44px!important;height:auto!important;
+  margin:16px 0 0!important;padding:10px 15px!important;border:1px solid #355e72!important;border-radius:10px!important;
+  background:#173750!important;background-image:none!important;color:#f3f8fc!important;-webkit-text-fill-color:currentColor!important;
+  font:600 14px/1.2 Inter,system-ui,sans-serif!important;letter-spacing:0;text-decoration:none!important;box-shadow:none!important;
+  white-space:normal;cursor:pointer;transition:background .18s ease,border-color .18s ease;
+}
+html body.sq-auth-guest #auth-modal.dw-public-eligible:not(.dw-public-mode) #dw-public-back:not([hidden]):hover{background:#204158!important;border-color:#60f1ad!important}
+html body.sq-auth-guest #auth-modal.dw-public-eligible:not(.dw-public-mode) #dw-public-back:not([hidden]):focus-visible{outline:2px solid #60f1ad!important;outline-offset:3px!important}
+#auth-modal #dw-public-back .lp-back-icon{display:block;width:18px;height:18px;flex:none;color:#60f1ad!important;stroke:currentColor;fill:none}
+@media(prefers-reduced-motion:reduce){html body.sq-auth-guest #auth-modal.dw-public-eligible:not(.dw-public-mode) #dw-public-back:not([hidden]){transition:none}}
 @media(max-width:850px){#dw-public-home .lp-wrap{width:calc(100% - 36px)}#dw-public-home .lp-nav{gap:10px;padding:14px 0}#dw-public-home .lp-nav{flex-wrap:wrap}#dw-public-home .lp-nav-links{display:flex;order:3;flex:1 0 100%;gap:20px;border-top:1px solid #355e7266;padding-top:6px}#dw-public-home .lp-nav .lp-actions{gap:6px}#dw-public-home .lp-nav .lp-actions button{padding:9px 12px;font-size:13px}#dw-public-home .lp-brand{font-size:21px}#dw-public-home .lp-brand img{width:32px;height:32px}#dw-public-home .lp-hero{grid-template-columns:1fr;gap:25px;padding:30px 0 30px}#dw-public-home .lp-visual{width:min(100%,600px);margin:auto}#dw-public-home .lp-features{grid-template-columns:1fr 1fr;gap:12px}#dw-public-home .lp-modes{grid-template-columns:1fr}#dw-public-home .lp-lead{margin:15px 0 22px}}
 @media(max-width:380px){#dw-public-home .lp-wrap{width:calc(100% - 24px)}#dw-public-home .lp-nav .lp-actions button{padding-inline:8px}#dw-public-home .lp-nav .lp-brand{font-size:18px}}
 
@@ -3797,6 +3808,37 @@ html body.sq-auth-guest #auth-modal.dw-public-eligible:not(.dw-public-mode) #dw-
  #dw-public-home .lp-visual{width:min(100%,650px)}
 }
 @media(prefers-reduced-motion:reduce){#dw-public-home :is(button,.lp-btn){transition:none}}
+
+/* Public landing: full-width bands, aligned to the existing content grid. */
+#dw-public-home{--lp-gutter:max(32px,calc((100% - 1240px) / 2))}
+#dw-public-home .lp-wrap{width:100%;margin:0}
+#dw-public-home :is(.lp-nav,.lp-hero,.lp-section,.lp-footer){padding-inline:var(--lp-gutter)}
+#dw-public-home .lp-section{padding-block:clamp(44px,5vw,72px);border-top:0;scroll-margin-top:0}
+#dw-public-home #dw-public-features{
+  --lp-ink:#102b40;--lp-muted:#375764;--lp-accent:#087465;--lp-line:#aacfc8;
+  background:#e6f4f0;color:var(--lp-ink)
+}
+#dw-public-home #dw-public-features .lp-feature{border-right-color:#b8d8d2}
+#dw-public-home #dw-public-personal{background:#102b40;color:var(--lp-ink)}
+#dw-public-home #dw-public-personal .lp-example{background:#0a1b2e}
+#dw-public-home #dw-public-robotics{
+  --lp-ink:#102b40;--lp-muted:#375764;--lp-accent:#087465;--lp-line:#aac8ce;
+  background:#e8f2f5;color:var(--lp-ink)
+}
+#dw-public-home #dw-public-robotics .lp-example{background:#fff;border-color:var(--lp-line);color:var(--lp-ink)}
+#dw-public-home #dw-public-robotics .lp-example-foot{border-color:var(--lp-line)}
+#dw-public-home #dw-public-robotics .lp-btn{background:#102b40;border-color:#102b40;color:#f3f8fc}
+#dw-public-home #dw-public-robotics .lp-btn:hover{background:#204158;border-color:#204158}
+#dw-public-home #dw-public-robotics .lp-budget-item progress{background:#dbeae8;accent-color:#087465}
+#dw-public-home #dw-public-robotics .lp-budget-item progress::-webkit-progress-bar{background:#dbeae8}
+#dw-public-home #dw-public-robotics .lp-budget-item progress::-webkit-progress-value{background:#087465}
+#dw-public-home #dw-public-robotics .lp-budget-item progress::-moz-progress-bar{background:#087465}
+#dw-public-home .lp-footer{background:#0a1b2e}
+@media(max-width:850px){
+  #dw-public-home{--lp-gutter:18px}
+  #dw-public-home .lp-section{padding-block:36px}
+}
+@media(max-width:380px){#dw-public-home{--lp-gutter:12px}}
 </style>
 </head>
 <body>
@@ -4417,7 +4459,7 @@ html body.sq-auth-guest #auth-modal.dw-public-eligible:not(.dw-public-mode) #dw-
   <section class="sq-auth-right" aria-label="Sign in or create your DoWeo account">
    <button type="button" class="doweo-close-control close" id="auth-close" aria-label="Close account screen">×</button>
    <div class="sq-auth-brand"><img src="/icons/icon-512.png?v=doweo-mobile-brand-v3" width="46" height="46" alt="DoWeo logo"><strong>DoWeo</strong></div>
-   <button type="button" id="dw-public-back" hidden>← Back to DoWeo</button>
+   <button type="button" id="dw-public-back" hidden><svg class="lp-back-icon" aria-hidden="true" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7-7-7 7 7 7"/></svg><span>Back to DoWeo</span></button>
    <div class="sq-auth-form-panel">
     <h1 id="auth-title">Welcome to DoWeo</h1>
     <p id="sq-auth-subtitle">Sign in to your account or create a new one to get started.</p>
