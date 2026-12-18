@@ -1435,11 +1435,35 @@ function sponsorForm(existing=null,stage='pledged',initialIds=null,initialType='
  ['followups','Follow-ups','events',[followSection.box,benefitsSection.box]],
  ['notes','Notes','tasks',[notesSection.box]]
  ];
- const nav=e('nav',undefined,'r-sponsor-v2-tabs');nav.setAttribute('aria-label','Sponsor editor sections');
+ const nav=e('nav',undefined,'r-sponsor-v2-tabs');nav.setAttribute('aria-label','Sponsor editor sections');nav.style.setProperty('background','#062b3c','important');nav.style.setProperty('border-radius','999px','important');nav.style.setProperty('border','1px solid #135562','important');
  const panels=new Map(),buttons=new Map();let currentSection='details';
  for(const [key,label,glyph,sections] of entries){const p=e('div',undefined,'r-sponsor-editor-pane'),n=b(label,()=>showEditorSection(key));p.id='r-sponsor-pane-'+key;p.dataset.section=key;p.append(...sections);n.classList.add('r-sponsor-editor-nav');n.prepend(icon(glyph));n.setAttribute('aria-controls',p.id);buttons.set(key,n);panels.set(key,p);nav.append(n);content.append(p)}
  content.prepend(nav);
- function showEditorSection(key){if(!panels.has(key))return;currentSection=key;for(const [k,p] of panels)p.hidden=k!==key;for(const [k,n] of buttons){n.setAttribute('aria-current',k===key?'page':'false');n.setAttribute('aria-pressed',String(k===key));}content.scrollTop=0;}
+ function showEditorSection(key){
+  if(!panels.has(key))return;
+  currentSection=key;
+  for(const [k,p] of panels)p.hidden=k!==key;
+  for(const [k,n] of buttons){
+   const active=k===key;
+   n.setAttribute('aria-current',active?'page':'false');
+   n.setAttribute('aria-pressed',String(active));
+   // Apply the selected state directly so older generic button rules cannot
+   // render every tab as a separate gray box in production.
+   for(const [prop,val] of Object.entries({
+    background:active?'#079f96':'transparent',
+    'background-image':'none',
+    'border-color':'transparent',
+    'border-style':'solid',
+    'border-width':'0px',
+    'border-radius':'999px',
+    'box-shadow':'none',
+    color:active?'#ffffff':'#c2d6df',
+    'font-weight':active?'700':'500',
+    outline:'none'
+   }))n.style.setProperty(prop,val,'important');
+  }
+  content.scrollTop=0;
+ }
  editor.append(rail,content);f.insertBefore(editor,actions);syncSummary();
  // Make native validation reveal the first invalid control even on a different section.
  let invalidQueued=false;f.addEventListener('invalid',ev=>{const p=ev.target.closest('.r-sponsor-editor-pane');if(!p||invalidQueued)return;invalidQueued=true;showEditorSection(p.dataset.section);if(ev.target.closest('details'))ev.target.closest('details').open=true;queueMicrotask(()=>{invalidQueued=false;ev.target.focus()});},true);
