@@ -1322,7 +1322,7 @@ function sponsorForm(existing=null,stage='pledged',initialIds=null,initialType='
  const vendor=field(f,'Sponsor',input('vendor','text',{maxLength:120,value:existing?.vendor||''}),true);
  const logo=sponsorLogoField(f,existing);
  const amount=field(f,'Amount',input('amount','number',{required:true,min:'0.01',step:'0.01',max:'10000000000',value:meta.amount_unknown?'':existing?.amount??''}));
- const unknown=input('amount-unknown','checkbox',{checked:meta.amount_unknown===true}),unknownRow=e('label',undefined,'r-sponsor-unknown-amount'),amountBox=e('div',undefined,'r-sponsor-amount-box');unknownRow.append(unknown,e('span',t('Amount not yet known')));const amountLabel=amount.closest('label');amountLabel.before(amountBox);amountBox.append(amountLabel,unknownRow);
+ const unknown=input('amount-unknown','checkbox',{checked:meta.amount_unknown===true}),unknownRow=e('label',undefined,'r-sponsor-unknown-amount'),amountBox=e('div',undefined,'r-sponsor-amount-box');unknownRow.append(unknown,e('span',t('No amount specified')));const amountLabel=amount.closest('label');amountLabel.before(amountBox);amountBox.append(amountLabel,unknownRow);
  const status=field(f,'Status',select('status',existing?sponsorStatuses:stages));status.value=reopen?(stages.some(([key])=>key===sponsorClosure(existing).previousStage)&&sponsorClosure(existing).previousStage!=='received'?sponsorClosure(existing).previousStage:'contacted'):(existing?.status||stage);
  const when=field(f,'Date',input('date','date',{required:true,value:existing?.date||date()}));
  const type=field(f,'Type',select('type',[['sponsor','Sponsor'],['grant','Grant']]));type.value=meta.type||initialType;
@@ -1401,7 +1401,7 @@ function sponsorForm(existing=null,stage='pledged',initialIds=null,initialType='
  const grid=primarySection.fields;
  grid.append(amountBox,status.closest('label'),when.closest('label'),tier.closest('label'));
  const extra=e('details',undefined,'r-sponsor-v2-extra'),extraLabel=e('summary','More sponsorship details');
- fundingSection.fields.prepend(unknownRow);
+ amountBox.append(unknownRow);
  extra.append(extraLabel,identitySection.box,fundingSection.box,assetsSection.box);
  grid.append(selection);
  const preview=e('div',undefined,'r-sponsor-v2-quick-notes'),previewTitle=e('strong','Notes'),previewInput=Object.assign(e('textarea'),{placeholder:'Add notes, updates, or reminders…',rows:3,value:notes.value||'',maxLength:1000});
