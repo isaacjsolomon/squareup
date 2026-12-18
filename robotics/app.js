@@ -1383,8 +1383,7 @@ function sponsorForm(existing=null,stage='pledged',initialIds=null,initialType='
  subtitle.textContent=t(existing?'Update funding, contacts and next steps.':'Add funding details and manage your sponsor relationship.');
  copy.append(heading,subtitle);const close=b('Close',()=>d.close());close.className='r-button r-sponsor-header-close';close.textContent='×';close.setAttribute('aria-label',t('Close'));header.append(copy,close);d.insertBefore(header,f);
  const actions=f.querySelector(':scope > .r-actions'),save=actions.querySelector('button[type=submit]'),cancel=actions.querySelector('button[type=button]');save.textContent=t(reopen?'Reopen sponsorship':existing?'Save changes':'Add sponsorship');cancel.textContent=t('Cancel');cancel.className='r-button r-sponsor-cancel';actions.replaceChildren(cancel,save);
- if(existing&&existing.status!=='rejected'){const closeAction=b('Close sponsorship',()=>{status.value='rejected';paintClosure();showEditorSection('details');closureSection.box.scrollIntoView({block:'nearest'});closeReason.focus()});closeAction.classList.add('r-sponsor-close-action','r-wide');const closeGroup=e('div',undefined,'r-wide r-sponsor-editor-close-group');closeGroup.append(e('small',t('No longer pursuing this sponsorship?')),closeAction);fundingSection.fields.append(closeGroup);}
- if(existing){const remove=b('Delete sponsorship',()=>{if(confirm(t('Delete')+'?')){d.close();task(async()=>{await api(sponsorPath(existing),'DELETE');await refreshSponsorships()})}});remove.classList.add('r-sponsor-delete');actions.prepend(remove);
+  if(existing){const remove=b('Delete sponsorship',()=>{if(confirm(t('Delete')+'?')){d.close();task(async()=>{await api(sponsorPath(existing),'DELETE');await refreshSponsorships()})}});remove.classList.add('r-sponsor-delete');actions.prepend(remove);
  const archive=b(existing.status==='rejected'?'Already closed':'Add to Closed',()=>{if(existing.status==='rejected')return;status.value='rejected';paintClosure();showEditorSection('details');closureSection.box.scrollIntoView({block:'nearest'});closeReason.focus();});archive.classList.add('r-sponsor-archive');archive.disabled=existing.status==='rejected';actions.insertBefore(archive,cancel);
 }
  // Keep one form and its original save path: changing sections never resets fields.
@@ -1395,19 +1394,36 @@ function sponsorForm(existing=null,stage='pledged',initialIds=null,initialType='
  benefitsSection.fields.append(benefitBox);benefitBox.open=true;
  touchBox.open=false;touchBox.classList.add('r-sponsor-touch-history');
  const orderActions=f.querySelector(':scope > .r-sponsor-order-actions');if(orderActions)fundingSection.fields.append(orderActions);
+
+ // Main view matches the approved compact two-column mockup. Less common fields remain editable.
+ const primarySection=section('Sponsorship details','Funding, status and supported teams.');
+ primarySection.box.classList.add('r-sponsor-v2-primary');
+ const grid=primarySection.fields;
+ grid.append(amountBox,status.closest('label'),when.closest('label'),tier.closest('label'));
+ const extra=e('details',undefined,'r-sponsor-v2-extra'),extraLabel=e('summary','More sponsorship details');
+ fundingSection.fields.prepend(unknownRow);
+ extra.append(extraLabel,identitySection.box,fundingSection.box,assetsSection.box);
+ grid.append(selection);
+ const preview=e('div',undefined,'r-sponsor-v2-quick-notes'),previewTitle=e('strong','Notes'),previewInput=Object.assign(e('textarea'),{placeholder:'Add notes, updates, or reminders…',rows:3,value:notes.value||'',maxLength:1000});
+ preview.append(previewTitle,previewInput);previewInput.addEventListener('input',()=>{notes.value=previewInput.value});
+ notes.addEventListener('input',()=>{previewInput.value=notes.value});
+ const historySection=section('Outreach history','Interactions and updates with this sponsor.');
+ historySection.fields.append(touchBox);
  const editor=e('div',undefined,'r-sponsor-editor-body r-sponsor-v2-layout'),rail=e('aside',undefined,'r-sponsor-v2-summary'),content=e('div',undefined,'r-sponsor-editor-content');
- const summaryLogo=sponsorLogo(existing||{},true),summaryName=e('h3'),summaryStatus=e('span',undefined,'r-sponsor-v2-status'),summaryAmount=e('strong'),summaryTier=e('small'),summaryDate=e('strong'),summaryTeams=e('strong');
- const summaryTop=e('div',undefined,'r-sponsor-v2-top'),summaryFunding=e('div',undefined,'r-sponsor-v2-stat'),summaryWhen=e('div',undefined,'r-sponsor-v2-stat'),summaryScope=e('div',undefined,'r-sponsor-v2-stat');
- summaryTop.append(summaryLogo,summaryName,summaryStatus);summaryFunding.append(icon('sponsors'),e('div',undefined,'r-sponsor-v2-stat-copy'));summaryFunding.lastChild.append(summaryAmount,summaryTier);
- summaryWhen.append(icon('events'),summaryDate);summaryScope.append(icon('teams'),summaryTeams);rail.append(summaryTop,summaryFunding,summaryWhen,summaryScope);
- const syncSummary=()=>{summaryName.textContent=vendor.value.trim()||title.value.trim()||'New sponsor';summaryStatus.textContent=sponsorStatuses.find(x=>x[0]===status.value)?.[1]||status.value;summaryStatus.dataset.state=status.value;summaryAmount.textContent=unknown.checked?'Amount not yet known':sponsorMoney(Number(amount.value)||0);summaryTier.textContent=tier.value==='__auto'?(automaticSponsorTier(tierCfg,Number(amount.value))?.name||'Automatic tier'):(tierCfg.tiers.find(x=>x.id===tier.value)?.name||customTier.value||'No tier');summaryDate.textContent=when.value||'No date';summaryTeams.textContent=selectedIds().length+' '+(selectedIds().length===1?'team':'teams');};
+ const summaryLogo=sponsorLogo(existing||{},true),summaryName=e('h3'),summaryStatus=e('span',undefined,'r-sponsor-v2-status'),summaryAmount=e('strong'),summaryTier=e('small'),summaryDate=e('strong'),summaryTeams=e('strong'),summaryTeamNames=e('small');
+ const summaryTop=e('div',undefined,'r-sponsor-v2-top'),summaryFunding=e('div',undefined,'r-sponsor-v2-stat'),summaryWhen=e('div',undefined,'r-sponsor-v2-stat'),summaryScope=e('div',undefined,'r-sponsor-v2-stat'),summaryFundingCopy=e('div',undefined,'r-sponsor-v2-stat-copy'),summaryScopeCopy=e('div',undefined,'r-sponsor-v2-stat-copy');
+ summaryTop.append(summaryLogo,summaryName,summaryStatus);
+ summaryFundingCopy.append(summaryAmount,summaryTier);summaryFunding.append(icon('budgets'),summaryFundingCopy);
+ summaryWhen.append(icon('events'),summaryDate);
+ summaryScopeCopy.append(summaryTeams,summaryTeamNames);summaryScope.append(icon('teams'),summaryScopeCopy);rail.append(summaryTop,summaryFunding,summaryWhen,summaryScope);
+ const syncSummary=()=>{const activeTeams=scopeTeams().filter(x=>selectedIds().includes(x.id));summaryName.textContent=vendor.value.trim()||title.value.trim()||'New sponsor';summaryStatus.textContent=sponsorStatuses.find(x=>x[0]===status.value)?.[1]||status.value;summaryStatus.dataset.state=status.value;summaryAmount.textContent=unknown.checked?'Amount not yet known':sponsorMoney(Number(amount.value)||0);summaryTier.textContent=tier.value==='__auto'?(automaticSponsorTier(tierCfg,Number(amount.value))?.name||'Automatic tier'):(tierCfg.tiers.find(x=>x.id===tier.value)?.name||customTier.value||'No tier');summaryDate.textContent=when.value?new Date(when.value+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'No date';summaryTeams.textContent=activeTeams.length+' '+(activeTeams.length===1?'Team':'Teams');summaryTeamNames.textContent=activeTeams.map(x=>x.name||teamLabel(x)).join(', ');};
  for(const control of [vendor,title,amount,unknown,status,when,tier,customTier,...checks.values()]){control.addEventListener('input',syncSummary);control.addEventListener('change',syncSummary)}
  const entries=[
- ['details','Details','more',[fundingSection.box,closureSection.box,identitySection.box]],
+ ['details','Details','more',[primarySection.box,closureSection.box,preview,extra]],
  ['contacts','Contacts','teams',[contactSection.box]],
  ['followups','Follow-ups','events',[followSection.box,benefitsSection.box]],
  ['notes','Notes','tasks',[notesSection.box]],
- ['history','History','events',[assetsSection.box]]
+ ['history','History','events',[historySection.box]]
  ];
  const nav=e('nav',undefined,'r-sponsor-v2-tabs');nav.setAttribute('aria-label','Sponsor editor sections');
  const panels=new Map(),buttons=new Map();let currentSection='details';
@@ -1417,10 +1433,8 @@ function sponsorForm(existing=null,stage='pledged',initialIds=null,initialType='
  editor.append(rail,content);f.insertBefore(editor,actions);syncSummary();
  // Make native validation reveal the first invalid control even on a different section.
  let invalidQueued=false;f.addEventListener('invalid',ev=>{const p=ev.target.closest('.r-sponsor-editor-pane');if(!p||invalidQueued)return;invalidQueued=true;showEditorSection(p.dataset.section);if(ev.target.closest('details'))ev.target.closest('details').open=true;queueMicrotask(()=>{invalidQueued=false;ev.target.focus()});},true);
- const sponsorIdentity=e('div',undefined,'r-sponsor-editor-identity'),avatar=sponsorLogo(existing||{},true),nameLine=e('strong',undefined,'r-sponsor-editor-name'),statusLine=e('span',undefined,'r-sponsor-editor-status');
- const updateHeader=()=>{nameLine.textContent=vendor.value.trim()||title.value.trim()||(existing?'Sponsor':'New sponsor');statusLine.textContent=t(sponsorStatuses.find(x=>x[0]===status.value)?.[1]||status.value||'Draft');statusLine.dataset.state=status.value;};
- sponsorIdentity.append(nameLine,heading,subtitle);copy.replaceChildren(avatar,sponsorIdentity);copy.classList.add('r-sponsor-header-copy');header.insertBefore(statusLine,close);
- for(const n of [vendor,title,status])n.addEventListener(n===status?'change':'input',updateHeader);updateHeader();
+ copy.classList.add('r-sponsor-header-copy','r-sponsor-v2-header-copy');
+ header.classList.add('r-sponsor-v2-header');
  showEditorSection('details');
 }
 
