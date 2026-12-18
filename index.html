@@ -3698,6 +3698,72 @@ html body #dw-household-create-dialog #dw-household-back{flex:0 0 90px;min-heigh
 html body #dw-household-create-dialog .dw-household-nav .dw-trip-create-feedback{flex:0 0 100%;order:-1}
 @media(max-width:600px){html body #dw-household-create-dialog .dw-household-step:not([hidden]){gap:15px}html body #dw-household-create-dialog .dw-household-step[data-household-step="1"] .dw-trip-form-row{grid-template-columns:minmax(0,1fr)!important;gap:15px!important}}
 </style>
+<style id="dw-public-home-style">
+#auth-modal #dw-public-home{display:none!important}
+html body.sq-auth-guest #auth-modal.dw-public-mode{display:block!important;position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;max-height:none!important;padding:0!important;overflow:auto!important;background:#0a1b2e!important;color:#f3f8fc!important}
+html body.sq-auth-guest #auth-modal.dw-public-mode>.sq-auth-layout{display:none!important}
+html body.sq-auth-guest #auth-modal.dw-public-mode>#dw-public-home:not([hidden]){display:block!important}
+#dw-public-home{--lp-bg:#0a1b2e;--lp-panel:#102b40;--lp-ink:#f3f8fc;--lp-muted:#abc6d7;--lp-accent:#60f1ad;--lp-line:#355e72;position:relative;width:100%;min-height:100dvh;box-sizing:border-box;background:var(--lp-bg);color:var(--lp-ink);font-family:Inter,system-ui,-apple-system,sans-serif;line-height:1.5;overflow:hidden;text-align:left}
+#dw-public-home *,#dw-public-home *::before,#dw-public-home *::after{box-sizing:border-box}
+#dw-public-home :is(h1,h2,h3,p){margin:0;color:inherit}
+#dw-public-home a{color:inherit;text-decoration:none}
+#dw-public-home :is(button,.lp-btn){appearance:none;font:inherit;cursor:pointer;min-height:44px;padding:11px 20px;border-radius:9px;border:1px solid var(--lp-line);background:transparent;color:var(--lp-ink);display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-weight:650;line-height:1.2;white-space:normal}
+#dw-public-home :is(button,a):focus-visible{outline:2px solid var(--lp-accent);outline-offset:4px}
+#dw-public-home .lp-primary{background:var(--lp-accent);color:#0a1b2e;border-color:var(--lp-accent)}
+#dw-public-home .lp-wrap{width:min(calc(100% - 64px),1240px);margin-inline:auto}
+#dw-public-home .lp-nav{display:flex;align-items:center;gap:24px;justify-content:space-between;padding:20px 0;border-bottom:1px solid #355e7266}
+#dw-public-home .lp-brand{display:flex;align-items:center;gap:10px;font-size:25px;font-weight:750;letter-spacing:-.04em}
+#dw-public-home .lp-brand img{width:38px;height:38px;border-radius:9px}
+#dw-public-home .lp-nav-links,#dw-public-home .lp-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#dw-public-home .lp-nav-links button{border:0;padding-inline:8px;color:var(--lp-muted);font-weight:550}
+#dw-public-home .lp-hero{position:relative;isolation:isolate;display:grid;grid-template-columns:1fr 1.12fr;align-items:center;gap:42px;padding:75px 0 65px}
+#dw-public-home .lp-hero:before{content:"";position:absolute;z-index:-1;inset:5% -25% -5% 45%;background:#123a4b;border-radius:52% 0 0 50%;transform:rotate(-12deg);opacity:.65;pointer-events:none}
+#dw-public-home .lp-kicker{font-size:12px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--lp-accent);margin-bottom:14px}
+#dw-public-home h1{font-size:clamp(39px,4.5vw,66px);font-weight:760;letter-spacing:-.05em;line-height:1.07;max-width:620px}
+#dw-public-home h1 em{color:var(--lp-accent);font-style:normal}
+#dw-public-home .lp-lead{font-size:clamp(16px,1.5vw,20px);line-height:1.6;color:var(--lp-muted);max-width:540px;margin:22px 0 26px}
+#dw-public-home .lp-note{font-size:13px;color:var(--lp-muted);margin-top:16px}
+#dw-public-home .lp-visual{position:relative;padding:12px 52px 25px 0;min-width:0}
+#dw-public-home .lp-laptop{border:7px solid #314656;border-radius:17px;background:#eaf2f6;overflow:hidden;box-shadow:0 22px 55px #0006;display:grid;grid-template-columns:28% 72%;min-height:310px;color:#102b40;font-size:12px}
+#dw-public-home .lp-side{background:#102b40;color:#abc6d7;padding:14px 9px;display:flex;flex-direction:column;gap:10px;min-width:0}
+#dw-public-home .lp-side b{display:flex;align-items:center;gap:5px;color:white;font-size:15px;margin-bottom:9px}
+#dw-public-home .lp-side img{width:23px;height:23px;border-radius:5px}
+#dw-public-home .lp-side span{padding:6px;border-radius:5px}
+#dw-public-home .lp-side span:first-of-type{background:#204158;color:#fff}
+#dw-public-home .lp-screen{padding:17px 13px;min-width:0}
+#dw-public-home .lp-screen h3{font-size:19px;letter-spacing:-.04em;line-height:1.2}
+#dw-public-home .lp-demo-caption{font-size:10px;color:#58717e;margin:3px 0 15px}
+#dw-public-home .lp-metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:13px}
+#dw-public-home .lp-metric{padding:10px;background:#fff;border-radius:8px;min-width:0}
+#dw-public-home .lp-metric small{display:block;color:#526976;font-size:10px}
+#dw-public-home .lp-metric strong{font-size:clamp(14px,1.7vw,23px);color:#147451}
+#dw-public-home .lp-screen-title{font-size:12px;font-weight:700;margin-bottom:6px}
+#dw-public-home .lp-demo-row{display:flex;align-items:center;justify-content:space-between;gap:5px;background:#fff;padding:8px;border-radius:6px;margin-bottom:5px;font-size:11px}
+#dw-public-home .lp-demo-row strong{white-space:nowrap}
+#dw-public-home .lp-base{height:10px;background:#9badb6;border-radius:2px 2px 40% 40%;margin:0 -10px}
+#dw-public-home .lp-phone{position:absolute;right:0;bottom:4px;width:31%;min-width:120px;max-width:155px;border:5px solid #1e303d;border-radius:22px;background:#f3f8fc;color:#102b40;padding:16px 9px 12px;box-shadow:0 12px 28px #0006}
+#dw-public-home .lp-phone .lp-brand{font-size:13px;gap:4px;margin:6px 0 12px}
+#dw-public-home .lp-phone img{width:19px;height:19px}
+#dw-public-home .lp-phone .lp-metric{margin:8px 0;background:#e1f2ec;padding:8px}
+#dw-public-home .lp-phone .lp-metric strong{font-size:18px}
+#dw-public-home .lp-phone .lp-demo-row{border:1px solid #dbe5e9;font-size:10px;padding:7px 4px}
+#dw-public-home .lp-section{padding:38px 0;border-top:1px solid #355e7266}
+#dw-public-home .lp-section h2{font-size:clamp(25px,3vw,38px);letter-spacing:-.035em;font-weight:740;line-height:1.15;margin-bottom:22px}
+#dw-public-home .lp-features{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+#dw-public-home .lp-feature{padding:18px 0 12px;border-top:2px solid var(--lp-line)}
+#dw-public-home .lp-feature svg{width:26px;height:26px;display:block;color:var(--lp-accent);margin-bottom:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#dw-public-home .lp-feature h3,#dw-public-home .lp-mode h3{font-size:19px;font-weight:700;margin-bottom:6px}
+#dw-public-home .lp-feature p,#dw-public-home .lp-mode p{color:var(--lp-muted);font-size:15px}
+#dw-public-home .lp-modes{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#dw-public-home .lp-mode{background:var(--lp-panel);border:1px solid var(--lp-line);border-radius:14px;padding:24px;display:grid;gap:12px;align-content:start}
+#dw-public-home .lp-mode :is(.lp-btn,button){justify-self:start;margin-top:4px}
+#dw-public-home .lp-footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:20px 0 34px;color:var(--lp-muted);font-size:13px}
+#dw-public-home .lp-footer a{text-decoration:underline;text-underline-offset:3px}
+#auth-modal #dw-public-back{display:none!important}
+html body.sq-auth-guest #auth-modal.dw-public-eligible:not(.dw-public-mode) #dw-public-back:not([hidden]){display:inline-flex!important;align-self:flex-start;background:none!important;color:inherit!important;border:0!important;padding:6px 0!important;min-height:44px;font:inherit;cursor:pointer;text-decoration:underline}
+@media(max-width:850px){#dw-public-home .lp-wrap{width:calc(100% - 36px)}#dw-public-home .lp-nav{gap:10px;padding:14px 0}#dw-public-home .lp-nav-links{display:none}#dw-public-home .lp-nav .lp-actions{gap:6px}#dw-public-home .lp-nav .lp-actions button{padding:9px 12px;font-size:13px}#dw-public-home .lp-brand{font-size:21px}#dw-public-home .lp-brand img{width:32px;height:32px}#dw-public-home .lp-hero{grid-template-columns:1fr;gap:25px;padding:43px 0 36px}#dw-public-home .lp-visual{width:min(100%,560px);margin:auto}#dw-public-home .lp-features{grid-template-columns:1fr 1fr;gap:12px}#dw-public-home .lp-modes{grid-template-columns:1fr}#dw-public-home .lp-laptop{min-height:260px}#dw-public-home .lp-lead{margin:15px 0 22px}}
+@media(max-width:380px){#dw-public-home .lp-wrap{width:calc(100% - 24px)}#dw-public-home .lp-nav .lp-actions button{padding-inline:8px}#dw-public-home .lp-nav .lp-brand{font-size:18px}#dw-public-home .lp-visual{padding-right:38px}#dw-public-home .lp-side{padding:10px 5px;font-size:10px}#dw-public-home .lp-screen{padding:12px 7px}#dw-public-home .lp-phone{min-width:105px}#dw-public-home .lp-screen h3{font-size:16px}}
+</style>
 </head>
 <body>
 <div id="sq-startup-overlay" role="status" aria-live="polite" aria-label="Loading DoWeo">
@@ -4273,6 +4339,13 @@ html body #dw-household-create-dialog .dw-household-nav .dw-trip-create-feedback
 
 <!-- DEDICATED DOWEO AUTHENTICATION EXPERIENCE -->
 <div class="modal-bg" id="auth-modal">
+<div id="dw-public-home" hidden><div class="lp-wrap">
+<header class="lp-nav"><div class="lp-brand"><img src="/icons/icon-192.png" alt="" width="38" height="38">DoWeo</div><nav class="lp-nav-links" aria-label="Explore DoWeo"><button type="button" data-lp-section="dw-public-features">Features</button><button type="button" data-lp-section="dw-public-modes">Personal &amp; Robotics</button></nav><div class="lp-actions"><button type="button" data-lp-auth="login">Log in</button><button type="button" class="lp-primary" data-lp-auth="signup">Get started</button></div></header>
+<main><section class="lp-hero" aria-labelledby="dw-public-title"><div><div class="lp-kicker">Finance &amp; organization for groups</div><h1 id="dw-public-title">Keep your group on the <em>same page.</em></h1><p class="lp-lead">Track expenses, manage bills, organize plans and stay connected — all in one place. Built for friends, households and robotics teams.</p><div class="lp-actions"><button type="button" class="lp-primary" data-lp-auth="signup">Create an account <span aria-hidden="true">→</span></button><button type="button" data-lp-auth="login">Log in</button></div><p class="lp-note">One account · Web and mobile · Personal and Robotics</p></div>
+<div class="lp-visual" role="img" aria-label="Illustrative DoWeo dashboard on desktop and mobile"><div class="lp-laptop" aria-hidden="true"><div class="lp-side"><b><img src="/icons/icon-192.png" alt="">DoWeo</b><span>Overview</span><span>Expenses</span><span>Bills</span><span>Documents</span><span>Chat</span><span>Settings</span></div><div class="lp-screen"><h3>Good afternoon</h3><p class="lp-demo-caption">Personal · Sample dashboard</p><div class="lp-metrics"><div class="lp-metric"><small>Net balance</small><strong>+$42.50</strong></div><div class="lp-metric"><small>Upcoming bills</small><strong>2</strong></div></div><div class="lp-screen-title">My trackers</div><div class="lp-demo-row"><span>Weekend trip</span><strong>4 members</strong></div><div class="lp-demo-row"><span>Household</span><strong>3 members</strong></div><div class="lp-screen-title">Recent activity</div><div class="lp-demo-row"><span>Group dinner</span><strong>$86.00</strong></div></div></div><div class="lp-base" aria-hidden="true"></div><div class="lp-phone" aria-hidden="true"><div class="lp-brand"><img src="/icons/icon-192.png" alt="">DoWeo</div><b>Overview</b><div class="lp-metric"><small>Net balance</small><strong>+$42.50</strong></div><div class="lp-demo-row">Expenses <span>›</span></div><div class="lp-demo-row">Bills <span>›</span></div><div class="lp-demo-row">Documents <span>›</span></div><div class="lp-demo-row">Chat <span>›</span></div></div></div></section>
+<section class="lp-section" id="dw-public-features"><h2>Everything your group needs.</h2><div class="lp-features"><article class="lp-feature"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18m-14 5h4"/></svg><h3>Track expenses</h3><p>Split bills, record payments and see who owes what.</p></article><article class="lp-feature"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></svg><h3>Manage bills</h3><p>Keep recurring payments and subscriptions organized.</p></article><article class="lp-feature"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 1-8 8H4l2-5a8 8 0 1 1 14-3Z"/><path d="M8 11h8"/></svg><h3>Stay connected</h3><p>Chat, share documents and keep everyone informed.</p></article><article class="lp-feature"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg><h3>Plan together</h3><p>Organize trips, events, shared budgets and group plans.</p></article></div></section>
+<section class="lp-section" id="dw-public-modes"><h2>Two experiences. One DoWeo account.</h2><div class="lp-modes"><article class="lp-mode"><div class="lp-kicker">Personal</div><h3>For life outside the team.</h3><p>Split expenses with friends, manage bills, track balances, and plan trips or household activities.</p><button type="button" data-lp-auth="signup">Get started with DoWeo</button></article><article class="lp-mode"><div class="lp-kicker">FTC · FRC · FLL</div><h3>Team finance, built for robotics.</h3><p>Manage season budgets, sponsorships, reimbursements, tasks, documents and team members.</p><a class="lp-btn" href="/robotics/">Explore DoWeo Robotics →</a></article></div></section></main>
+<footer class="lp-footer"><span>DoWeo · Keep everyone on the same page.</span><span><a href="/terms/">Terms of Service</a> · <a href="/privacy/">Privacy Policy</a> · <a href="mailto:help.doweo@gmail.com">Contact</a></span></footer></div></div>
  <div class="sq-auth-layout" role="dialog" aria-modal="true" aria-labelledby="auth-title">
   <section class="sq-auth-hero" aria-label="Discover DoWeo">
    <div class="sq-auth-aura sq-auth-aura-top" aria-hidden="true"></div>
@@ -4303,6 +4376,7 @@ html body #dw-household-create-dialog .dw-household-nav .dw-trip-create-feedback
   <section class="sq-auth-right" aria-label="Sign in or create your DoWeo account">
    <button type="button" class="doweo-close-control close" id="auth-close" aria-label="Close account screen">×</button>
    <div class="sq-auth-brand"><img src="/icons/icon-512.png?v=doweo-mobile-brand-v3" width="46" height="46" alt="DoWeo logo"><strong>DoWeo</strong></div>
+   <button type="button" id="dw-public-back" hidden>← Back to DoWeo</button>
    <div class="sq-auth-form-panel">
     <h1 id="auth-title">Welcome to DoWeo</h1>
     <p id="sq-auth-subtitle">Sign in to your account or create a new one to get started.</p>
@@ -5281,6 +5355,7 @@ function setAuthMode(m) {
   $("auth-password").autocomplete = m === "login" ? "current-password" : "new-password";
   $("auth-forgot").hidden = m !== "login";
   $("auth-join").hidden = !pendingJoin() || m === "forgot" || m === "reset";
+  $("dw-public-back").hidden = !dwPublicEligible() || m === "forgot" || m === "reset";
   showMsg("");
 }
 $("dw-google-signin").addEventListener("click", async function(){
@@ -5290,8 +5365,30 @@ $("dw-google-signin").addEventListener("click", async function(){
   try { await loginWithGoogle(); }
   catch(err) { showMsg("Google sign-in is unavailable. Please use email sign-in or try again. "+errorText(err),"error"); this.disabled=false; }
 });
+function dwPublicEligible() {
+  const params=new URLSearchParams(location.search);
+  return !currentUser && !roboticsChatRoute && !pendingJoin() && !location.hash && [...params.keys()].every(k=>k.startsWith("utm_") || ["v","gclid","fbclid"].includes(k));
+}
+function dwPublicMode(show) {
+  const modal=$("auth-modal"),landing=$("dw-public-home");
+  const eligible=dwPublicEligible(), active=!!show&&eligible;
+  modal.classList.toggle("dw-public-eligible",eligible);
+  modal.classList.toggle("dw-public-mode",active);
+  landing.hidden=!active;
+  modal.querySelector(".sq-auth-layout").inert=active;
+  $("dw-public-back").hidden=!eligible||authMode==="forgot"||authMode==="reset";
+  if(active)modal.scrollTop=0;
+}
+$("dw-public-home").addEventListener("click",function(e){
+  const auth=e.target.closest("[data-lp-auth]");
+  if(auth){openAuth(auth.dataset.lpAuth);return;}
+  const section=e.target.closest("[data-lp-section]");
+  if(section)document.getElementById(section.dataset.lpSection)?.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+});
+$("dw-public-back").addEventListener("click",function(){closeAuth();$("dw-public-home").querySelector("[data-lp-auth]").focus();});
 function openAuth(m) {
   setAuthMode(m);
+  dwPublicMode(false);
   $("auth-modal").classList.add("open");
   if (m === "login") {
     $("auth-title").setAttribute("tabindex","-1");
@@ -5303,6 +5400,7 @@ function openAuth(m) {
 function closeAuth() {
   $("auth-modal").classList.remove("open");
   $("auth-form").reset();
+  dwPublicMode(dwPublicEligible());
 }
 
 
@@ -5438,6 +5536,7 @@ function showUser(user) {
   syncExperienceSwitches(user);
   applyExperience(user);
   document.body.classList.toggle("sq-auth-guest",!loggedIn);
+  dwPublicMode(!loggedIn && !$("auth-modal").classList.contains("open"));
   document.documentElement.classList.remove("sq-auth-loading");
   $("guest-auth-button").hidden = loggedIn;
   $("btn-change-pw").hidden = !loggedIn;
