@@ -5664,7 +5664,13 @@ $('dw-tester-unlock').addEventListener('submit',async event=>{
   finally{btn.disabled=false;}
 });
 
-async function maybeShowOnboarding(user) {
+let welcomeOnboardingPending=0;
+async function maybeShowOnboarding(user){
+  welcomeOnboardingPending++;
+  try{return await runAccountOnboarding(user)}
+  finally{welcomeOnboardingPending--;window.dispatchEvent(new Event('dw-welcome-ready'))}
+}
+async function runAccountOnboarding(user) {
   if (testerPreview || !user || !user.id || onboardingUserId === user.id) return;
   var params = new URLSearchParams(location.search);
   var emailLink = params.get('setup') === '1';
@@ -5928,6 +5934,7 @@ window.squareUpApi = api;
 window.dwSearchAccess = {
   snapshot: () => ({
     userId: currentUser?.id || null,
+    tourReady: !!currentUser && !welcomeOnboardingPending && !onboardingUserId && !onboardCompleting && !testerPreview && !experienceRedirecting && !roboticsChatRoute,
     trackers: Array.isArray(trackers) ? trackers.slice() : [],
     active: current || null,
     notifications: Array.isArray(inbox) ? inbox.slice() : []
