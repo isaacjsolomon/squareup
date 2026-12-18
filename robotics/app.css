@@ -2402,35 +2402,283 @@ html body.dw-robotics dialog.r-sponsor-compact [hidden]{display:none!important;}
 .r-event-month-grid .r-event-today{font-weight:800}.r-event-day small{font-size:11px;overflow-wrap:anywhere}.r-event-month-results{display:grid;gap:8px;margin-top:16px}
 @media(max-width:760px){.r-events-view-controls{flex-wrap:wrap}.r-events-view-controls input{max-width:none;flex-basis:100%}.r-event-month-grid .r-event-day,.r-event-month-grid .r-event-day-blank{min-height:48px;padding:4px}.r-event-day small{font-size:9px}}
 
-/* Sponsorship editor v2: compact sponsor overview + horizontal navigation. */
-html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout){width:min(1160px,96vw)!important;max-width:1160px!important;max-height:min(92dvh,950px)!important;overflow:hidden!important;background:#0b2233;color:#f0f8fc;border:1px solid #315368;border-radius:18px;box-shadow:0 25px 90px #0008}
-html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-organized-header{padding:22px 30px;background:#102c40;border-bottom:1px solid #315368}
-html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-header-copy>.r-sponsor-logo,html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-editor-identity{display:none!important}
-html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-form{display:flex!important;flex-direction:column!important;padding:0!important;gap:0!important;min-height:0}
-html body.dw-robotics .r-sponsor-v2-layout{display:grid!important;grid-template-columns:minmax(210px,27%) minmax(0,1fr)!important;min-height:0;flex:1;overflow:hidden;gap:0!important;padding:18px 24px!important}
-html body.dw-robotics .r-sponsor-v2-summary{background:#102d40;border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:0;min-width:0}
-html body.dw-robotics .r-sponsor-v2-top{display:flex;align-items:center;flex-direction:column;gap:12px;padding:12px 0 28px;text-align:center}
-html body.dw-robotics .r-sponsor-v2-top .r-sponsor-logo{width:92px!important;height:92px!important;max-width:92px!important;object-fit:contain;border-radius:14px}
-html body.dw-robotics .r-sponsor-v2-top h3{font-size:23px;margin:0}
-html body.dw-robotics .r-sponsor-v2-status{padding:6px 13px;border:1px solid #2bbd9d;border-radius:18px;color:#75e7c9;font-size:13px}
-html body.dw-robotics .r-sponsor-v2-stat{display:flex;gap:14px;align-items:center;padding:17px 0;border-top:1px solid #315064;min-width:0}
-html body.dw-robotics .r-sponsor-v2-stat>svg{flex-shrink:0}
-html body.dw-robotics .r-sponsor-v2-stat-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
-html body.dw-robotics .r-sponsor-v2-stat strong{font-size:16px;overflow-wrap:anywhere}
-html body.dw-robotics .r-sponsor-v2-stat small{color:#a7c2d0}
-html body.dw-robotics .r-sponsor-v2-layout>.r-sponsor-editor-content{padding:0 0 0 24px!important;min-width:0;overflow:auto!important;display:block!important}
-html body.dw-robotics .r-sponsor-v2-tabs{position:sticky;top:0;z-index:2;display:flex;gap:3px;padding:4px;background:#102d40;border:1px solid #315368;border-radius:12px;margin-bottom:20px}
-html body.dw-robotics .r-sponsor-v2-tabs .r-sponsor-editor-nav{flex:1;min-width:0;display:flex;justify-content:center;align-items:center;gap:8px;padding:12px 8px!important;border:0!important;border-radius:9px!important;background:transparent;color:#e3f0f5;white-space:nowrap;font-size:13px}
-html body.dw-robotics .r-sponsor-v2-tabs .r-sponsor-editor-nav[aria-pressed=true]{background:#176a75!important;color:white!important}
-html body.dw-robotics .r-sponsor-v2-layout .r-sponsor-editor-pane{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-content:start}
-html body.dw-robotics .r-sponsor-v2-layout .r-sponsor-editor-pane[hidden]{display:none!important}
-html body.dw-robotics .r-sponsor-v2-layout .r-sponsor-section{grid-column:1/-1;background:transparent!important;border:0!important;padding:0!important;margin:0!important}
-html body.dw-robotics .r-sponsor-v2-layout .r-sponsor-section-head{margin-bottom:12px}
-html body.dw-robotics .r-sponsor-v2-layout .r-sponsor-fields{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px!important}
-html body.dw-robotics .r-sponsor-v2-layout .r-sponsor-fields .r-wide,html body.dw-robotics .r-sponsor-v2-layout .r-sponsor-fields fieldset,html body.dw-robotics .r-sponsor-v2-layout .r-sponsor-amount-box{grid-column:1/-1}
-html body.dw-robotics .r-sponsor-v2-layout input,html body.dw-robotics .r-sponsor-v2-layout select,html body.dw-robotics .r-sponsor-v2-layout textarea{max-width:100%;min-width:0}
-html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-actions{display:flex!important;align-items:center;gap:10px;padding:16px 24px!important;border-top:1px solid #315368;background:#102b3e;margin:0!important}
-html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-actions .r-sponsor-delete{margin-right:0!important}
-html body.dw-robotics .r-sponsor-archive{border:1px solid #527185!important;background:#17394c!important;color:#eaf6fa!important}
-html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-actions .r-sponsor-cancel{margin-left:auto}
-@media(max-width:760px){html body.dw-robotics .r-sponsor-v2-layout{grid-template-columns:minmax(0,1fr)!important;padding:12px!important;overflow:auto!important}html body.dw-robotics .r-sponsor-v2-summary{padding:12px;flex-direction:row;flex-wrap:wrap;gap:12px}html body.dw-robotics .r-sponsor-v2-top{padding:0;flex-direction:row;flex:1 1 100%;text-align:left}html body.dw-robotics .r-sponsor-v2-top .r-sponsor-logo{width:48px!important;height:48px!important}html body.dw-robotics .r-sponsor-v2-stat{flex:1;padding:6px;border:0}html body.dw-robotics .r-sponsor-v2-layout>.r-sponsor-editor-content{padding:12px 0 0!important;overflow:visible!important}html body.dw-robotics .r-sponsor-v2-tabs{overflow-x:auto}html body.dw-robotics .r-sponsor-v2-tabs .r-sponsor-editor-nav{flex:0 0 auto}html body.dw-robotics .r-sponsor-v2-layout .r-sponsor-fields{grid-template-columns:1fr!important}html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-actions{flex-wrap:wrap}}
+
+/* Sponsorship editor: authoritative responsive layout for both Robotics themes.
+   Older inline sponsor-layout layers were retired; do not duplicate these rules elsewhere. */
+html body.dw-robotics dialog.r-dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout){
+ --sv-bg:#f4f8fb;--sv-header:#eef6f8;--sv-summary:#e0eff4;--sv-panel:#f6fafc;--sv-field:#fff;
+ --sv-text:#102b40;--sv-muted:#5a7586;--sv-line:#c9d9e2;--sv-accent:#0e847e;--sv-tile:#e6f7f4;
+ --sv-teal:#0e847e;--sv-save:#0c998a;--sv-save-text:#fff;
+ display:flex!important;flex-direction:column!important;
+ width:min(1160px,calc(100vw - 36px))!important;max-width:calc(100vw - 36px)!important;
+ height:min(810px,calc(100dvh - 36px))!important;max-height:calc(100dvh - 36px)!important;
+ min-width:0!important;min-height:0!important;box-sizing:border-box!important;margin:auto!important;
+ padding:0!important;overflow:hidden!important;color:var(--sv-text)!important;background:var(--sv-bg)!important;
+ border:1px solid var(--sv-line)!important;border-radius:18px!important;box-shadow:0 25px 88px #05172477!important;
+}
+html body.dw-robotics.r-theme-dark dialog.r-dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout){
+ --sv-bg:#071f30;--sv-header:#0f2a3c;--sv-summary:#102d3f;--sv-panel:#0d2a3c;--sv-field:#143548;
+ --sv-text:#f3f8fc;--sv-muted:#adc5d2;--sv-line:#305469;--sv-accent:#3fe6c6;--sv-tile:#08373c;
+ --sv-teal:#19a99f;--sv-save:#55e6c6;--sv-save-text:#082332;color-scheme:dark;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout):not([open]){display:none!important}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout)>.r-sponsor-v2-header{
+ display:flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:space-between!important;
+ gap:20px!important;padding:21px 28px!important;background:var(--sv-header)!important;
+ border-bottom:1px solid var(--sv-line)!important;position:relative!important;top:auto!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-header-copy{
+ display:grid!important;gap:4px!important;min-width:0!important;flex:1!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-header h2{
+ margin:0!important;padding:0!important;font-size:28px!important;line-height:1.2!important;
+ font-weight:750!important;letter-spacing:-.02em!important;color:var(--sv-text)!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-header .r-dialog-subtitle{
+ margin:0!important;font-size:14px!important;line-height:1.35!important;color:var(--sv-muted)!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-header-close{
+ display:grid!important;place-items:center!important;flex:0 0 40px!important;width:40px!important;height:40px!important;
+ min-width:40px!important;min-height:40px!important;padding:0!important;border:0!important;box-shadow:none!important;
+ background:transparent!important;color:var(--sv-muted)!important;font-size:30px!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout)>.r-form{
+ flex:1 1 0!important;display:flex!important;flex-direction:column!important;gap:0!important;
+ margin:0!important;padding:0!important;min-height:0!important;min-width:0!important;
+ overflow:hidden!important;background:var(--sv-bg)!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-layout{
+ display:grid!important;grid-template-columns:minmax(260px,29%) minmax(0,1fr)!important;
+ flex:1 1 0!important;gap:22px!important;padding:22px!important;min-height:0!important;min-width:0!important;
+ overflow:hidden!important;box-sizing:border-box!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-summary{
+ display:flex!important;flex-direction:column!important;position:relative!important;isolation:isolate;
+ background:var(--sv-summary)!important;border-radius:14px!important;overflow:hidden!important;
+ min-width:0!important;min-height:0!important;padding:26px 25px 88px!important;box-sizing:border-box!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-summary::after{
+ content:'';position:absolute;inset:auto 0 0;height:82px;pointer-events:none;z-index:-1;
+ background:linear-gradient(110deg,#0c7584,#148f87);opacity:.35;
+ clip-path:polygon(0 37%,18% 32%,40% 50%,60% 74%,80% 33%,100% 11%,100% 100%,0 100%);
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-top{
+ display:flex!important;align-items:center!important;flex-direction:column!important;
+ gap:12px!important;padding:4px 0 24px!important;text-align:center!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-top .r-sponsor-logo{
+ display:grid!important;place-items:center!important;flex:0 0 98px!important;
+ width:98px!important;min-width:98px!important;max-width:98px!important;height:98px!important;min-height:98px!important;
+ background:#fff!important;color:#79346d!important;border:1px solid #ccdce4!important;border-radius:15px!important;
+ padding:8px!important;box-sizing:border-box!important;overflow:hidden!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-top .r-sponsor-logo img{
+ width:100%!important;height:100%!important;object-fit:contain!important;padding:0!important;background:transparent!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-top .r-sponsor-logo svg{width:36px!important;height:36px!important}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-top h3{
+ margin:0!important;color:var(--sv-text)!important;font-size:24px!important;font-weight:750!important;line-height:1.2!important;
+ max-width:100%!important;overflow-wrap:anywhere!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-status{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;
+ padding:7px 13px!important;color:var(--sv-accent)!important;border:1px solid var(--sv-accent)!important;
+ background:var(--sv-tile)!important;border-radius:999px!important;font-size:13px!important;line-height:1.2!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-status::before{
+ content:'';display:block;width:8px;height:8px;border-radius:50%;background:currentColor;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-stat{
+ display:flex!important;align-items:center!important;gap:15px!important;min-width:0!important;max-width:100%!important;
+ padding:17px 0!important;border-top:1px solid var(--sv-line)!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-stat>svg{
+ width:25px!important;height:25px!important;max-width:25px!important;max-height:25px!important;
+ min-width:25px!important;min-height:25px!important;flex:0 0 25px!important;color:var(--sv-text)!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-stat-copy{
+ display:flex!important;flex-direction:column!important;gap:4px!important;flex:1 1 auto!important;min-width:0!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-stat strong{
+ font-size:16px!important;line-height:1.3!important;color:var(--sv-text)!important;
+ overflow-wrap:break-word!important;word-break:normal!important;min-width:0!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-stat small{
+ color:var(--sv-muted)!important;font-size:13px!important;line-height:1.3!important;overflow-wrap:break-word!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-editor-content{
+ display:block!important;flex:1!important;min-width:0!important;min-height:0!important;
+ max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;
+ padding:0!important;scrollbar-gutter:stable;overscroll-behavior:contain;background:transparent!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-tabs{
+ display:flex!important;align-items:stretch!important;gap:2px!important;position:sticky!important;top:0!important;z-index:5!important;
+ padding:3px!important;margin:0 0 23px!important;min-width:0!important;border-radius:12px!important;
+ border:1px solid var(--sv-line)!important;background:var(--sv-panel)!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-tabs button.r-sponsor-editor-nav{
+ display:inline-flex!important;justify-content:center!important;align-items:center!important;gap:8px!important;
+ flex:1 1 0!important;min-width:0!important;width:auto!important;min-height:48px!important;
+ padding:10px 8px!important;margin:0!important;border:0!important;border-radius:9px!important;
+ background:transparent!important;color:var(--sv-text)!important;box-shadow:none!important;
+ font-size:13px!important;font-weight:600!important;line-height:1.2!important;white-space:nowrap!important;cursor:pointer!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-tabs button.r-sponsor-editor-nav svg{
+ display:block!important;width:19px!important;height:19px!important;flex:0 0 19px!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-tabs button.r-sponsor-editor-nav[aria-pressed=true]{
+ background:var(--sv-teal)!important;color:#fff!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-editor-pane{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:19px!important;min-width:0!important;align-content:start!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-editor-pane[hidden],
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-section[hidden]{display:none!important}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-section{
+ display:grid!important;grid-column:1/-1!important;gap:14px!important;min-width:0!important;
+ margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+ box-shadow:none!important;background:transparent!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-section-head{margin:0!important}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-section-head h3{
+ color:var(--sv-text)!important;font-size:18px!important;margin:0!important;line-height:1.3!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-section-head p{
+ margin:3px 0 0!important;color:var(--sv-muted)!important;font-size:12px!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-primary>.r-sponsor-section-head{display:none!important}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-fields{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:16px 20px!important;min-width:0!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-fields>label,
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-amount-box>label{
+ display:grid!important;gap:7px!important;align-content:start!important;min-width:0!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-fields label>span{
+ font-size:14px!important;font-weight:600!important;color:var(--sv-text)!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-fields :is(input:not([type=checkbox],[type=radio]),select,textarea),
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-quick-notes textarea{
+ display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;
+ min-height:47px!important;padding:11px 13px!important;border:1px solid var(--sv-line)!important;
+ border-radius:10px!important;background:var(--sv-field)!important;color:var(--sv-text)!important;
+ -webkit-text-fill-color:currentColor!important;box-shadow:none!important;font-size:14px!important;font-family:inherit!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-fields textarea{min-height:95px!important;resize:vertical}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-fields :is(input,textarea)::placeholder,
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-quick-notes textarea::placeholder{
+ color:var(--sv-muted)!important;opacity:1!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-primary .r-sponsor-amount-box{
+ display:grid!important;grid-column:auto!important;align-content:start!important;min-width:0!important;gap:0!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-primary .r-sponsor-amount-tier{display:none!important}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-fields>.r-wide{grid-column:1/-1!important}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-primary .dw-mode-choices{
+ display:grid!important;grid-column:1/-1!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:10px 14px!important;min-width:0!important;margin:5px 0 0!important;padding:0!important;
+ border:0!important;background:transparent!important;border-radius:0!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-primary .dw-mode-choices legend{
+ font-weight:700!important;font-size:16px!important;color:var(--sv-text)!important;padding:0!important;margin-bottom:12px!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-primary .dw-mode-check{
+ display:flex!important;align-items:center!important;gap:12px!important;padding:12px 14px!important;
+ min-width:0!important;min-height:51px!important;box-sizing:border-box!important;
+ border-radius:10px!important;background:var(--sv-tile)!important;border:1px solid var(--sv-accent)!important;
+ color:var(--sv-text)!important;cursor:pointer!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .dw-mode-check input[type=checkbox]{
+ appearance:auto!important;width:19px!important;height:19px!important;min-height:19px!important;
+ flex:0 0 19px!important;margin:0!important;padding:0!important;accent-color:var(--sv-teal)!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-quick-notes{
+ display:grid!important;gap:10px!important;padding:15px!important;margin:0!important;
+ border-radius:12px!important;border:1px solid var(--sv-line)!important;background:var(--sv-panel)!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-quick-notes strong{
+ font-size:16px!important;font-weight:700!important;color:var(--sv-text)!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-quick-notes textarea{
+ min-height:100px!important;resize:vertical!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-extra{
+ border-top:1px solid var(--sv-line)!important;margin:0!important;padding:12px 0 0!important;color:var(--sv-text)!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-extra>summary{
+ cursor:pointer!important;font-weight:650!important;font-size:13px!important;color:var(--sv-muted)!important;
+ padding:9px 0!important;list-style:revert!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-extra[open]>.r-sponsor-section{
+ margin:14px 0 22px!important;gap:14px!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-extra .r-logo-upload,
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-contact-card{
+ padding:12px!important;border:1px solid var(--sv-line)!important;border-radius:10px!important;background:var(--sv-panel)!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-editor-pane .r-note{
+ color:var(--sv-muted)!important;font-size:12px!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout)>.r-form>.r-actions{
+ display:flex!important;flex:0 0 auto!important;flex-wrap:nowrap!important;align-items:center!important;
+ gap:10px!important;justify-content:flex-start!important;min-width:0!important;
+ position:relative!important;bottom:auto!important;z-index:2!important;
+ margin:0!important;padding:15px 22px!important;border:0!important;border-top:1px solid var(--sv-line)!important;
+ background:var(--sv-header)!important;box-shadow:none!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout)>.r-form>.r-actions>.r-button{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ flex:0 0 auto!important;min-height:43px!important;width:auto!important;min-width:0!important;
+ padding:10px 16px!important;white-space:nowrap!important;font-size:13px!important;font-weight:650!important;
+ border-radius:9px!important;box-shadow:none!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout)>.r-form>.r-actions>.r-sponsor-delete{
+ margin:0!important;background:#e9515e18!important;color:#e56d7b!important;border:1px solid #e9515e55!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout)>.r-form>.r-actions>.r-sponsor-archive{
+ margin:0!important;background:var(--sv-panel)!important;color:var(--sv-text)!important;border:1px solid var(--sv-line)!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout)>.r-form>.r-actions>.r-sponsor-cancel{
+ margin-left:auto!important;background:transparent!important;color:var(--sv-text)!important;border:1px solid var(--sv-line)!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout)>.r-form>.r-actions>button[type=submit]{
+ background:var(--sv-save)!important;color:var(--sv-save-text)!important;-webkit-text-fill-color:var(--sv-save-text)!important;
+ border:1px solid transparent!important;
+}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout)>.r-message:empty{display:none!important}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout)>.r-message:not(:empty){
+ flex:0 0 auto!important;padding:8px 22px!important;margin:0!important;
+ border-top:1px solid var(--sv-line)!important;color:var(--sv-text)!important;background:var(--sv-header)!important;
+}
+@media(max-width:920px){
+ html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-layout{grid-template-columns:minmax(200px,29%) minmax(0,1fr)!important;gap:13px!important;padding:14px!important}
+ html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-summary{padding:18px 16px 80px!important}
+ html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-tabs button.r-sponsor-editor-nav{gap:5px!important;padding:8px 5px!important;font-size:12px!important}
+}
+@media(max-width:700px){
+ html body.dw-robotics dialog.r-dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout){width:calc(100vw - 16px)!important;max-width:calc(100vw - 16px)!important;height:calc(100dvh - 18px)!important;max-height:calc(100dvh - 18px)!important}
+ html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout)>.r-sponsor-v2-header{padding:13px 16px!important}
+ html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-header h2{font-size:20px!important}
+ html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-dialog-subtitle{font-size:12px!important}
+ html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-layout{display:block!important;overflow-y:auto!important;overflow-x:hidden!important;padding:12px!important}
+ html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-summary{display:flex!important;flex-direction:row!important;align-items:center!important;flex-wrap:wrap!important;gap:10px 16px!important;padding:14px!important;margin:0 0 14px!important;min-height:0!important}
+ html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-summary::after{height:38px!important;opacity:.12!important}
+ html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-top{flex:1 1 100%!important;flex-direction:row!important;gap:12px!important;padding:0!important;text-align:left!important}
+ html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-top .r-sponsor-logo{flex:0 0 50px!important;width:50px!important;height:50px!important;min-height:50px!important;min-width:50px!important}
+ html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-top h3{font-size:18px!important}
+ html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-stat{flex:1 1 140px!important;padding:8px 0!important;gap:8px!important}
+ html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-stat>svg{width:20px!important;height:20px!important;min-width:20px!important;flex-basis:20px!important}
+ html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-editor-content{overflow:visible!important}
+ html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-tabs{overflow-x:auto!important;position:sticky!important;top:0!important}
+ html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-tabs button.r-sponsor-editor-nav{flex:0 0 auto!important;padding:10px 13px!important}
+ html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-fields{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout)>.r-form>.r-actions{flex-wrap:wrap!important;gap:7px!important;padding:10px 12px max(10px,env(safe-area-inset-bottom))!important}
+ html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout)>.r-form>.r-actions>.r-button{min-height:37px!important;padding:8px 10px!important;font-size:12px!important}
+}
+@media(max-width:460px){
+ html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-fields,
+ html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-v2-primary .dw-mode-choices{grid-template-columns:minmax(0,1fr)!important}
+ html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout)>.r-form>.r-actions>.r-sponsor-cancel{margin-left:0!important}
+ html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout)>.r-form>.r-actions>button[type=submit]{margin-left:auto!important}
+}
