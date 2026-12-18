@@ -1795,3 +1795,121 @@ html.dw-desktop-responsive body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading
  border-radius:12px!important;box-shadow:none!important;
 }
 }}
+
+
+/* Public guest landing pages: use the actual phone width, not the workspace's
+   desktop-derived media layout. These rules never target authenticated UI. */
+@media (max-width:760px){
+  html body :is(#dw-public-home,#dw-robotics-public-home){
+    --lp-gutter:clamp(18px,5.4vw,30px);
+    background:radial-gradient(ellipse at 100% 16%,#103e49 0,transparent 32%),#0a1b2e;
+    color-scheme:dark;
+  }
+  html body :is(#dw-public-home,#dw-robotics-public-home) .lp-wrap{width:100%;max-width:none;margin:0}
+  html body :is(#dw-public-home,#dw-robotics-public-home) .lp-nav{
+    display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:12px;
+    padding:calc(max(14px,env(safe-area-inset-top,0px)) + 3px) var(--lp-gutter) 14px;
+    border:0;min-height:64px;
+  }
+  html body :is(#dw-public-home,#dw-robotics-public-home) .lp-brand{
+    flex:0 1 auto;min-width:0;gap:8px;font-size:clamp(21px,6vw,27px);white-space:nowrap;line-height:1.15;
+  }
+  html body #dw-robotics-public-home .lp-brand{font-size:clamp(17px,4.8vw,23px)}
+  html body :is(#dw-public-home,#dw-robotics-public-home) .lp-brand img{width:34px;height:34px;flex:none}
+  html body :is(#dw-public-home,#dw-robotics-public-home) .lp-nav-links,
+  html body :is(#dw-public-home,#dw-robotics-public-home) .lp-nav .lp-primary{display:none}
+  html body :is(#dw-public-home,#dw-robotics-public-home) .lp-nav .lp-actions{flex:none;flex-wrap:nowrap;gap:0}
+  html body :is(#dw-public-home,#dw-robotics-public-home) .lp-nav [data-lp-auth="login"]{
+    min-height:44px;min-width:72px;padding:10px 13px;font-size:14px;white-space:nowrap;border:1px solid #668497;
+    background:transparent;color:#f3f8fc;
+  }
+  html body :is(#dw-public-home,#dw-robotics-public-home) .lp-hero{
+    display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"kicker" "title" "lead" "visual" "action" "note";
+    gap:0;min-height:0;padding:24px var(--lp-gutter) 28px;align-items:start;width:100%;max-width:none;
+  }
+  html body :is(#dw-public-home,#dw-robotics-public-home) .lp-hero>div:first-child{display:contents}
+  html body :is(#dw-public-home,#dw-robotics-public-home) .lp-hero .lp-kicker{
+    grid-area:kicker;max-width:none;color:#60f1ad;font-size:12px;letter-spacing:.08em;line-height:1.45;margin:0 0 15px;
+  }
+  html body :is(#dw-public-home,#dw-robotics-public-home) .lp-hero h1{
+    grid-area:title;font-size:clamp(34px,8.7vw,47px);font-weight:730;letter-spacing:-.045em;line-height:1.07;
+    margin:0;max-width:570px;min-width:0;text-wrap:initial;
+  }
+  html body :is(#dw-public-home,#dw-robotics-public-home) .lp-hero .lp-lead{
+    grid-area:lead;max-width:570px;font-size:16px;line-height:1.55;margin:17px 0 10px;
+  }
+  html body :is(#dw-public-home,#dw-robotics-public-home) .lp-hero .lp-visual{
+    grid-area:visual;width:100%;max-width:570px;margin:0 auto 12px;align-self:center;
+  }
+  html body :is(#dw-public-home,#dw-robotics-public-home) .lp-hero .lp-actions{
+    grid-area:action;display:grid;grid-template-columns:minmax(0,1fr);width:100%;margin:0;gap:0;
+  }
+  html body :is(#dw-public-home,#dw-robotics-public-home) .lp-hero .lp-actions [data-lp-auth="login"],
+  html body :is(#dw-public-home,#dw-robotics-public-home) .lp-cta-desktop{display:none}
+  html body :is(#dw-public-home,#dw-robotics-public-home) .lp-cta-mobile{display:inline}
+  html body :is(#dw-public-home,#dw-robotics-public-home) :is(.lp-hero,.lp-mobile-end) .lp-primary{
+    width:100%;min-height:52px;padding:13px 16px;font-size:16px;font-weight:700;border-radius:13px;
+    background:#60f1ad;color:#0a1b2e;border:1px solid #60f1ad;
+  }
+  html body :is(#dw-public-home,#dw-robotics-public-home) .lp-hero .lp-note{
+    grid-area:note;font-size:12px;line-height:1.5;text-align:center;margin:11px 0 0;
+  }
+  html body #dw-public-home .lp-mode-picker{
+    display:grid;gap:12px;padding:30px var(--lp-gutter) 34px;background:#0d2335;
+  }
+  html body #dw-public-home .lp-mode-picker h2{
+    font-size:clamp(27px,7vw,35px);line-height:1.12;letter-spacing:-.032em;text-align:center;
+  }
+  html body #dw-public-home .lp-mode-picker>p{font-size:15px;color:#abc6d7;line-height:1.45;text-align:center;margin-bottom:13px}
+  html body #dw-public-home .lp-mode-choices{display:grid;gap:13px;min-width:0}
+  html body #dw-public-home .lp-mode-choice{
+    display:grid;grid-template-columns:48px minmax(0,1fr) 18px;align-items:center;gap:12px;
+    min-width:0;width:100%;min-height:106px;text-align:left;padding:16px;
+    background:#102b40;border:1px solid #355e72;border-radius:14px;color:#f3f8fc;
+    line-height:1.35;font-weight:400;
+  }
+  html body #dw-public-home .lp-mode-choice:active{background:#173b50}
+  html body #dw-public-home .lp-mode-icon{
+    display:grid;place-items:center;width:48px;height:48px;background:#1b4450;border-radius:12px;
+  }
+  html body #dw-public-home .lp-mode-choice:nth-child(2) .lp-mode-icon{background:#1c3b54}
+  html body #dw-public-home .lp-mode-icon img{width:34px;height:34px;object-fit:contain}
+  html body #dw-public-home .lp-mode-choice strong{display:block;font-size:19px;letter-spacing:-.025em;margin-bottom:4px}
+  html body #dw-public-home .lp-mode-choice small{display:block;color:#abc6d7;font-size:13px;line-height:1.45}
+  html body #dw-public-home .lp-mode-arrow{font-size:28px;line-height:1;text-align:center}
+  html body :is(#dw-public-home,#dw-robotics-public-home) :is(#dw-public-features,#dw-robotics-features){
+    --lp-ink:#f3f8fc;--lp-muted:#abc6d7;--lp-accent:#60f1ad;background:#0a1b2e;color:#f3f8fc;
+  }
+  html body :is(#dw-public-home,#dw-robotics-public-home) .lp-section{padding:32px var(--lp-gutter)}
+  html body :is(#dw-public-home,#dw-robotics-public-home) .lp-section h2{
+    font-size:clamp(26px,7vw,34px);line-height:1.15;letter-spacing:-.03em;margin-bottom:20px;
+  }
+  html body :is(#dw-public-home,#dw-robotics-public-home) .lp-features{display:grid;grid-template-columns:minmax(0,1fr);gap:23px}
+  html body :is(#dw-public-home,#dw-robotics-public-home) .lp-feature{
+    display:grid;grid-template-columns:36px minmax(0,1fr);grid-template-rows:auto auto;column-gap:14px;row-gap:3px;
+    padding:0;border:0;align-items:start;min-width:0;
+  }
+  html body :is(#dw-public-home,#dw-robotics-public-home) .lp-feature svg{grid-row:1/3;width:32px;height:32px;margin:2px 0 0}
+  html body :is(#dw-public-home,#dw-robotics-public-home) .lp-feature:nth-child(even) svg{color:#79d6ef}
+  html body :is(#dw-public-home,#dw-robotics-public-home) .lp-feature h3{grid-column:2;font-size:18px;line-height:1.2;margin:0}
+  html body :is(#dw-public-home,#dw-robotics-public-home) .lp-feature p{grid-column:2;font-size:15px;line-height:1.45;margin:0}
+  html body :is(#dw-public-home,#dw-robotics-public-home) .lp-product-section{grid-template-columns:minmax(0,1fr);gap:24px}
+  html body :is(#dw-public-home,#dw-robotics-public-home) .lp-product-robotics :is(.lp-product-copy,.lp-example){grid-column:auto;grid-row:auto}
+  html body :is(#dw-public-home,#dw-robotics-public-home) .lp-product-list{grid-template-columns:minmax(0,1fr)}
+  html body :is(#dw-public-home,#dw-robotics-public-home) .lp-product-copy :is(.lp-btn,button){width:100%}
+  html body :is(#dw-public-home,#dw-robotics-public-home) .lp-example{padding:15px;min-width:0}
+  html body :is(#dw-public-home,#dw-robotics-public-home) .lp-example-row{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) auto;gap:6px;overflow-wrap:anywhere}
+  html body :is(#dw-public-home,#dw-robotics-public-home) .lp-mobile-end{
+    display:grid;gap:22px;text-align:center;padding:38px var(--lp-gutter) 40px;
+    background:radial-gradient(ellipse at 50% 0,#153d48 0,transparent 75%),#0a1b2e;
+  }
+  html body :is(#dw-public-home,#dw-robotics-public-home) .lp-mobile-end h2{font-size:clamp(28px,7.8vw,38px);line-height:1.12;letter-spacing:-.035em;margin:0}
+  html body :is(#dw-public-home,#dw-robotics-public-home) .lp-footer{padding:20px var(--lp-gutter) calc(24px + env(safe-area-inset-bottom,0px));gap:10px;font-size:12px;background:#0a1b2e;border-top:1px solid #355e7266}
+}
+@media (max-width:350px){
+  html body :is(#dw-public-home,#dw-robotics-public-home) .lp-brand img{width:28px;height:28px}
+  html body #dw-robotics-public-home .lp-brand{letter-spacing:-.05em;gap:5px}
+  html body :is(#dw-public-home,#dw-robotics-public-home) .lp-hero h1{font-size:32px}
+  html body #dw-public-home .lp-mode-choice{grid-template-columns:38px minmax(0,1fr) 14px;padding:12px;gap:9px}
+  html body #dw-public-home .lp-mode-icon{width:38px;height:38px}
+}

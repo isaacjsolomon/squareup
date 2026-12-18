@@ -72,7 +72,13 @@ for path in [*root.glob('*.js'), *root.glob('robotics/*.js')]:
     path.write_text(javascript(css(path.read_text())))
 viewport = '<meta name="viewport" content="width=1440, viewport-fit=cover">'
 for path in (root / 'index.html', root / 'robotics/index.html'):
-    text = javascript(css(path.read_text()))
+    # Guest landing pages are genuinely responsive, not desktop-derived app
+    # screens. Preserve their physical-width media queries in the release.
+    raw = path.read_text()
+    landing_style = re.compile(r'(<style id="dw-(?:robotics-)?public-home-style">[\s\S]*?</style>)')
+    parts = landing_style.split(raw)
+    assert len(parts) == 3, f'Expected one public landing stylesheet in {path}'
+    text = javascript(css(parts[0])) + parts[1] + javascript(css(parts[2]))
     if path == root / 'index.html':
         # A normal-flow phone chat page must allow page scrolling. Keep the
         # existing gesture guard for embedded chat and desktop overlays.
