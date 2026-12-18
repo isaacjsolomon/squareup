@@ -1782,3 +1782,16 @@ html.dw-desktop-responsive body.dw-chats-open section#dw-chats#dw-chats #dw-chat
 html.dw-desktop-responsive body.dw-chats-open section#dw-chats#dw-chats #dw-chat-thread>header>div{min-width:0!important;overflow:hidden!important}
 }
 }
+
+/* Personal desktop: one rounded navigation surface. The nested tab strip
+   must not paint a square panel over the rounded parent. */
+@layer dwPhoneGeometry {
+@media(min-width:761px){
+html.dw-desktop-responsive body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-all-topbar#dw-all-topbar{
+ border-radius:16px!important;
+}
+html.dw-desktop-responsive body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-all-topbar#dw-all-topbar>#dw-all-top-tabs{
+ background:transparent!important;background-image:none!important;
+ border-radius:12px!important;box-shadow:none!important;
+}
+}}

@@ -77,6 +77,8 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
   if(viewport.width>=901){
     await page.locator('body > aside.sidebar').waitFor({state:'visible',timeout:30000});
     assert.equal(await page.locator('#dw-phone-dock').isVisible(),false,'desktop keeps its existing navigation');
+    await page.locator('#dw-all-topbar').waitFor({state:'visible'});
+    assert.ok(await page.locator('#dw-all-topbar').evaluate(el=>{const outer=getComputedStyle(el),tabs=getComputedStyle(el.querySelector('#dw-all-top-tabs'));return ['borderTopLeftRadius','borderTopRightRadius','borderBottomLeftRadius','borderBottomRightRadius'].every(k=>parseFloat(outer[k])>=12)&&tabs.backgroundColor==='rgba(0, 0, 0, 0)'&&tabs.backgroundImage==='none'}),'desktop top bar has rounded corners and no rectangular tab background');
     await page.waitForFunction(()=>document.body.dataset.dwWallpaper==='grid');
     const desktopWallpaper=await page.evaluate(()=>{
       const body=document.body,actual=getComputedStyle(body),probe=document.createElement('div');
