@@ -11,7 +11,7 @@ export function decodeResourceFile(raw){
  return {name,bytes:Uint8Array.from(decoded,c=>c.charCodeAt(0))};
 }
 const validResourcePath=(id,path)=>typeof path==='string'&&path.startsWith(id+'/')&&uuid(path.slice(id.length+1));
-const kinds=new Set(['task','campaign','correspondence','announcement','resource','archive','meeting','competition_prep','inventory','activity']);
+const kinds=new Set(['task','campaign','correspondence','announcement','resource','archive','meeting','competition_prep','activity']);
 const uuid=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 const text=(v,n=2000)=>String(v??'').trim().slice(0,n);
 const number=v=>Math.max(0,Math.min(1e9,Number(v)||0));
@@ -53,12 +53,12 @@ export function cleanOperation(kind,raw,memberIds,deptNames){
  case 'campaign':return {notes:desc,goal:number(d.goal),raised:number(d.raised),due:day(d.due),status:choice(d.status,['active','completed','paused'],'active'),url:https(d.url)};
  case 'correspondence':return {notes:desc,organization:text(d.organization,160),assignee,status:choice(d.status,['open','waiting','closed'],'open'),due:day(d.due),category:choice(d.category,['sponsor','supplier','outreach','other'],'other')};
  case 'announcement':return {notes:desc,department,pinned:d.pinned===true,publish_at:iso(d.publish_at)};
- case 'inventory':{const quantity=Number(d.quantity),minimum=Number(d.minimum??0),unit_cost=Number(d.unit_cost??0);if(!Number.isSafeInteger(quantity)||quantity<0||quantity>1000000||!Number.isSafeInteger(minimum)||minimum<0||minimum>1000000||!Number.isFinite(unit_cost)||unit_cost<0||unit_cost>1e8)throw Error('Enter valid stock quantities and unit cost');return {notes:desc,department,quantity,minimum,unit_cost:Math.round(unit_cost*100)/100,location:text(d.location,160),category:choice(d.category,['parts','tools','electronics','consumables','other'],'other'),source_id:uuid(d.source_id)?d.source_id:''};}
  case 'resource':if(d.folder!==undefined&&!(typeof d.folder==='string'&&validFolderPath(d.folder.trim(),true)))throw Error('Invalid folder path');return {notes:desc,url:https(d.url),category:choice(d.category,['sponsorship','finance','engineering','receipts','outreach','policies','other'],'other'),folder:text(d.folder,80),department,...(d.is_folder===true?{is_folder:true}:{})};
  default:throw Error('Unsupported record');
  }
 }
 export function visibleOperation(row,manager,departments,now=Date.now()){
+ if(row.kind==='inventory'||(row.kind==='activity'&&row.data?.entity==='inventory'))return false;
  if(row.kind!=='announcement'||manager)return true;
  const d=row.data||{};return (!d.publish_at||Date.parse(d.publish_at)<=now)&&(!d.department||departments.has(d.department));
 }
@@ -192,7 +192,7 @@ export async function onRequest({request,env}){
   const rows=await rowsFor(id,kind);const restrictions=kind==='resource'&&!access.manage?await restrictedFolders():[];return response(rows.filter(r=>visibleOperation(r,access.manage,myDepts)&&(kind!=='resource'||resourceVisible(r,restrictions))&&(kind!=='activity'||access.manage||r.data?.entity!=='resource')));
  }
  if(kind==='activity')return response({error:'Activity is read only'},405);
- const audit=async(action,row)=>{if(!row||!['task','resource','inventory','campaign'].includes(kind))return;try{await db(TABLE,{},'POST',{tracker_id:id,created_by:me.id,kind:'activity',title:text(row.title,160),data:{action,entity:kind,entity_id:row.id}})}catch(err){console.error('Activity write failed',err.message)}};
+ const audit=async(action,row)=>{if(!row||!['task','resource','campaign'].includes(kind))return;try{await db(TABLE,{},'POST',{tracker_id:id,created_by:me.id,kind:'activity',title:text(row.title,160),data:{action,entity:kind,entity_id:row.id}})}catch(err){console.error('Activity write failed',err.message)}};
  const canWrite=kind==='task'||kind==='correspondence'?access.edit:access.manage;
  if(!canWrite)return response({error:'Permission denied'},403);
  if(kind==='resource'&&body.folder_action==='permissions'){
@@ -221,7 +221,7 @@ export async function onRequest({request,env}){
  if(m==='DELETE'){if(!uuid(rowId))return response({error:'Invalid record'},400);if(kind==='archive')return response({error:'Archives are immutable'},400);if(kind==='resource'){const prior=(await db(TABLE,{...filter,limit:1}))[0];if(!prior)return response({error:'Document not found'},404);if(prior.data?.is_folder)return response({error:'Use the folder menu to delete folders.'},400);if(body.expected_updated_at&&body.expected_updated_at!==prior.updated_at)return response({error:'Document changed. Refresh and try again.'},409);filter.updated_at='eq.'+prior.updated_at;}const removed=await db(TABLE,filter,'DELETE');if(kind==='resource'&&!removed.length)return response({error:'Document changed or not found'},409);if(kind==='resource'){await removeFile(id,removed[0]?.data?.file);for(const v of removed[0]?.data?.versions||[])await removeFile(id,v)}await audit('deleted',removed[0]);return response({ok:true})}
  if(!['POST','PATCH'].includes(m))return response({error:'Method not allowed'},405);
  let existing=null;
- if(['task','meeting','competition_prep','inventory'].includes(kind)&&m==='PATCH'){
+ if(['task','meeting','competition_prep'].includes(kind)&&m==='PATCH'){
   if(!uuid(rowId))return response({error:'Invalid record'},400);
   existing=(await db(TABLE,filter))[0];if(!existing)return response({error:'Record not found'},404);
   if(body.expected_updated_at&&body.expected_updated_at!==existing.updated_at)return response({error:'Task was changed by another member. Reopen it and try again.'},409);
@@ -239,7 +239,7 @@ export async function onRequest({request,env}){
   return response((await db(TABLE,{},'POST',{tracker_id:id,created_by:me.id,kind,title,data:snapshot}))[0],201);
  }
  const memberIds=new Set([access.tracker.owner_id,...(await membersFor(id)).map(x=>x.user_id)]);let data;
- try{data=cleanOperation(kind,['task','meeting','competition_prep','inventory'].includes(kind)?{...existing?.data,...body.data}:body.data,memberIds,deptNames)}catch(err){return response({error:err.message},400)}
+ try{data=cleanOperation(kind,['task','meeting','competition_prep'].includes(kind)?{...existing?.data,...body.data}:body.data,memberIds,deptNames)}catch(err){return response({error:err.message},400)}
  if(kind==='task'){
   if(data.stage){const columns=await rowsFor(id,'task_column');if(!columns.some(c=>c.id===data.stage))return response({error:'Choose a column in this team'},400);data.status='doing'}
   data.comments=Array.isArray(existing?.data?.comments)?existing.data.comments:[];if(existing?.data?.sponsor_source){data.sponsor_source=existing.data.sponsor_source;data.sponsor_cancelled=existing.data.sponsor_cancelled===true;}
@@ -260,8 +260,6 @@ export async function onRequest({request,env}){
   if(!data.is_folder&&!data.url&&!data.file)return response({error:'Enter an HTTPS resource link or upload a file'},400);
   data.versions=[...(newFile&&priorFile?[{...priorFile,uploaded_at:priorFile.uploaded_at||null}]:[]),...priorVersions].slice(0,10);
  }
- if(kind==='inventory'&&existing&&(existing.data?.source_id||'')!==data.source_id)return response({error:'Purchase link cannot change'},400);
- if(kind==='inventory'&&data.source_id&&!existing){const source=(await db('doweo_robotics_records',{id:'eq.'+data.source_id,tracker_id:'eq.'+id,select:'id,kind,status',limit:1}))[0];if(!source||!(source.kind==='purchase'||source.kind==='request'&&source.status==='completed'))return response({error:'Link a recorded purchase or completed request from this team'},400);if(m==='POST'&&(await db(TABLE,{tracker_id:'eq.'+id,kind:'eq.inventory','data->>source_id':'eq.'+data.source_id,limit:1})).length)return response({error:'This purchase is already linked to inventory'},409);}
  if(kind==='campaign'&&!(data.goal>0))return response({error:'Enter a positive fundraising goal'},400);
  if(kind==='task'&&data.dependency){
   if(data.dependency===rowId)return response({error:'A task cannot depend on itself'},400);

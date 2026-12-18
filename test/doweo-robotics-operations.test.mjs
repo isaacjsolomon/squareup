@@ -81,3 +81,32 @@ test('document folders move descendants without modifying files or versions, rej
  assert.throws(()=>planDocumentFolder(rows,'A','','delete'));
  assert.equal(planDocumentFolder(rows,'B','','delete').remove.length,1);
 });
+
+
+test('retired inventory operations and history cannot be accessed', async()=>{
+ assert.throws(()=>cleanOperation('inventory',{quantity:1},new Set(),new Set()),/Unsupported record/);
+ for(const manager of [true,false]){
+  assert.equal(visibleOperation({kind:'inventory',data:{}},manager,new Set()),false);
+  assert.equal(visibleOperation({kind:'activity',data:{entity:'inventory'}},manager,new Set()),false);
+  assert.equal(visibleOperation({kind:'activity',data:{entity:'purchase'}},manager,new Set()),true);
+ }
+ const app=readFileSync(new URL('../robotics/app.js',import.meta.url),'utf8');
+ const html=readFileSync(new URL('../robotics/index.html',import.meta.url),'utf8');
+ assert.doesNotMatch(app,/openFinanceInventory|appendFinanceInventory|inventoryPanel|inventoryForm|Add to inventory|Inventory & equipment/i);
+ assert.doesNotMatch(html,/r-finance-inventory/);
+ const {onRequest}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+ const user='11111111-1111-4111-8111-111111111111',tracker='22222222-2222-4222-8222-222222222222';
+ const originalFetch=globalThis.fetch;
+ globalThis.fetch=async(url)=>{
+  const path=new URL(url).pathname;
+  if(path==='/auth/v1/user')return Response.json({id:user});
+  if(path==='/rest/v1/trackers')return Response.json([{id:tracker,owner_id:user,name:'FTC #1 · Team · 2026–27'}]);
+  throw Error('Unexpected database access: '+path);
+ };
+ try{
+  for(const method of ['GET','POST','PATCH','DELETE']){
+   const res=await onRequest({request:new Request('https://doweo.app/api/robotics-operations?tracker_id='+tracker+'&kind=inventory',{method,headers:{Authorization:'Bearer test'},...(method==='GET'?{}:{body:'{}'})}),env:{SUPABASE_SERVICE_ROLE_KEY:'test'}});
+   assert.equal(res.status,400);assert.equal((await res.json()).error,'Unknown section');
+  }
+ }finally{globalThis.fetch=originalFetch;}
+});
