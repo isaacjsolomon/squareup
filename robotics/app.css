@@ -2744,3 +2744,32 @@ html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-
  display:block!important;width:21px!important;height:21px!important;flex:0 0 21px!important;
  color:var(--sv-text)!important;
 }
+
+/* Final sponsorship editor tab treatment: single connected navy rail, one teal
+   active pill, and unfilled inactive labels. Override legacy generic buttons. */
+html body.dw-robotics dialog.r-dialog.r-sponsor-edit-dialog.r-sponsor-sidebar-editor:has(.r-sponsor-v2-layout) .r-sponsor-editor-content nav.r-sponsor-v2-tabs{
+ display:flex!important;align-items:stretch!important;justify-content:space-between!important;
+ gap:4px!important;padding:4px!important;min-height:52px!important;
+ border:1px solid #135562!important;border-radius:999px!important;
+ background:#062b3c!important;box-shadow:none!important;overflow-x:auto!important;
+}
+html body.dw-robotics dialog.r-dialog.r-sponsor-edit-dialog.r-sponsor-sidebar-editor:has(.r-sponsor-v2-layout) .r-sponsor-editor-content nav.r-sponsor-v2-tabs > button.r-sponsor-editor-nav,
+html body.dw-robotics dialog.r-dialog.r-sponsor-edit-dialog.r-sponsor-sidebar-editor:has(.r-sponsor-v2-layout) .r-sponsor-editor-content nav.r-sponsor-v2-tabs > button.r-sponsor-editor-nav:not([aria-pressed=true]):hover{
+ flex:1 1 0!important;min-width:max-content!important;min-height:44px!important;
+ margin:0!important;padding:10px 17px!important;border:0!important;
+ border-radius:999px!important;outline:none!important;
+ background:transparent!important;background-image:none!important;
+ box-shadow:none!important;color:#c2d6df!important;
+ font-size:15px!important;font-weight:500!important;
+ transform:none!important;
+}
+html body.dw-robotics dialog.r-dialog.r-sponsor-edit-dialog.r-sponsor-sidebar-editor:has(.r-sponsor-v2-layout) .r-sponsor-editor-content nav.r-sponsor-v2-tabs > button.r-sponsor-editor-nav[aria-pressed=true],
+html body.dw-robotics dialog.r-dialog.r-sponsor-edit-dialog.r-sponsor-sidebar-editor:has(.r-sponsor-v2-layout) .r-sponsor-editor-content nav.r-sponsor-v2-tabs > button.r-sponsor-editor-nav[aria-pressed=true]:hover{
+ border:0!important;border-radius:999px!important;
+ background:#069e96!important;background-image:none!important;
+ color:#fff!important;font-weight:700!important;
+ box-shadow:none!important;outline:none!important;
+}
+html body.dw-robotics dialog.r-dialog.r-sponsor-edit-dialog.r-sponsor-sidebar-editor:has(.r-sponsor-v2-layout) .r-sponsor-editor-content nav.r-sponsor-v2-tabs > button.r-sponsor-editor-nav:focus-visible{
+ outline:2px solid #65efdd!important;outline-offset:-3px!important;
+}
