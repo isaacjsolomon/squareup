@@ -65,6 +65,17 @@ test('Robotics desktop components adapt to real phone widths',{timeout:600000},a
    const errors=[];page.on('pageerror',err=>errors.push(err.message));
    releaseStartup();
    await navigateRelease(page,origin+'/robotics/?team='+id+'#overview',live);
+   const tour=page.locator('#dw-welcome-tour-host #dw-welcome-tour');
+   await tour.waitFor({state:'visible',timeout:30000});
+   assert.equal(await tour.locator('h2').textContent(),'Welcome to DoWeo Robotics');
+   assert.ok(await tour.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1}),'Robotics tour fits the visible screen');
+   await tour.getByRole('button',{name:'Next',exact:true}).click();
+   assert.equal(await tour.locator('h2').textContent(),'My teams and directory');
+   await tour.getByRole('button',{name:'Back',exact:true}).click();
+   if(theme==='dark'&&viewport.width===390){for(let i=0;i<10;i++)await tour.getByRole('button',{name:'Next',exact:true}).click();await tour.getByRole('button',{name:'Get started',exact:true}).click()}else await tour.getByRole('button',{name:'Skip tour',exact:true}).click();
+   await tour.waitFor({state:'hidden'});
+   assert.equal(await page.evaluate(uid=>localStorage.getItem('doweo-lab:'+uid+':robotics:welcome-tour-v1'),uid),'done');
+
    if(viewport.width<761){
     const dock=page.locator('#dw-phone-dock');await dock.waitFor({state:'visible',timeout:30000});
     await page.locator('.r-editorial-desktop .r-wide-metric').first().waitFor({state:'visible'});
@@ -274,6 +285,13 @@ test('Robotics desktop components adapt to real phone widths',{timeout:600000},a
     await page.evaluate(()=>window.scrollTo(0,0));
    }
    await page.evaluate(()=>{location.hash='settings'});await page.locator('main[data-page=settings]').waitFor();
+   assert.equal(await tour.isVisible(),false,'completed Robotics tour stays closed across reloads and routes');
+   await page.locator('#dw-replay-welcome-tour').click();
+   await tour.waitFor({state:'visible'});
+   assert.equal(await tour.locator('h2').textContent(),'Welcome to DoWeo Robotics');
+   await tour.getByRole('button',{name:'Skip tour',exact:true}).click();
+   await tour.waitFor({state:'hidden'});
+
    assert.equal(await page.locator('.dw-robotics-overview-canvas').count(),0,'overview art does not leak to other pages');
    if(!desktop){
     await page.evaluate(()=>{location.hash='tasks'});await page.locator('.r-task-board .r-task-column').first().waitFor({state:'visible'});
