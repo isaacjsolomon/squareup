@@ -2401,3 +2401,36 @@ html body.dw-robotics dialog.r-sponsor-compact [hidden]{display:none!important;}
 .r-event-month-grid .r-event-day{cursor:pointer}.r-event-month-grid .r-event-day[aria-pressed=true]{background:color-mix(in srgb,#7777f0 24%,transparent);outline:2px solid #7777f0;outline-offset:-2px}
 .r-event-month-grid .r-event-today{font-weight:800}.r-event-day small{font-size:11px;overflow-wrap:anywhere}.r-event-month-results{display:grid;gap:8px;margin-top:16px}
 @media(max-width:760px){.r-events-view-controls{flex-wrap:wrap}.r-events-view-controls input{max-width:none;flex-basis:100%}.r-event-month-grid .r-event-day,.r-event-month-grid .r-event-day-blank{min-height:48px;padding:4px}.r-event-day small{font-size:9px}}
+
+/* Sponsorship editor v2: compact sponsor overview + horizontal navigation. */
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout){width:min(1160px,96vw)!important;max-width:1160px!important;max-height:min(92dvh,950px)!important;overflow:hidden!important;background:#0b2233;color:#f0f8fc;border:1px solid #315368;border-radius:18px;box-shadow:0 25px 90px #0008}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-organized-header{padding:22px 30px;background:#102c40;border-bottom:1px solid #315368}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-header-copy>.r-sponsor-logo,html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-sponsor-editor-identity{display:none!important}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-form{display:flex!important;flex-direction:column!important;padding:0!important;gap:0!important;min-height:0}
+html body.dw-robotics .r-sponsor-v2-layout{display:grid!important;grid-template-columns:minmax(210px,27%) minmax(0,1fr)!important;min-height:0;flex:1;overflow:hidden;gap:0!important;padding:18px 24px!important}
+html body.dw-robotics .r-sponsor-v2-summary{background:#102d40;border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:0;min-width:0}
+html body.dw-robotics .r-sponsor-v2-top{display:flex;align-items:center;flex-direction:column;gap:12px;padding:12px 0 28px;text-align:center}
+html body.dw-robotics .r-sponsor-v2-top .r-sponsor-logo{width:92px!important;height:92px!important;max-width:92px!important;object-fit:contain;border-radius:14px}
+html body.dw-robotics .r-sponsor-v2-top h3{font-size:23px;margin:0}
+html body.dw-robotics .r-sponsor-v2-status{padding:6px 13px;border:1px solid #2bbd9d;border-radius:18px;color:#75e7c9;font-size:13px}
+html body.dw-robotics .r-sponsor-v2-stat{display:flex;gap:14px;align-items:center;padding:17px 0;border-top:1px solid #315064;min-width:0}
+html body.dw-robotics .r-sponsor-v2-stat>svg{flex-shrink:0}
+html body.dw-robotics .r-sponsor-v2-stat-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
+html body.dw-robotics .r-sponsor-v2-stat strong{font-size:16px;overflow-wrap:anywhere}
+html body.dw-robotics .r-sponsor-v2-stat small{color:#a7c2d0}
+html body.dw-robotics .r-sponsor-v2-layout>.r-sponsor-editor-content{padding:0 0 0 24px!important;min-width:0;overflow:auto!important;display:block!important}
+html body.dw-robotics .r-sponsor-v2-tabs{position:sticky;top:0;z-index:2;display:flex;gap:3px;padding:4px;background:#102d40;border:1px solid #315368;border-radius:12px;margin-bottom:20px}
+html body.dw-robotics .r-sponsor-v2-tabs .r-sponsor-editor-nav{flex:1;min-width:0;display:flex;justify-content:center;align-items:center;gap:8px;padding:12px 8px!important;border:0!important;border-radius:9px!important;background:transparent;color:#e3f0f5;white-space:nowrap;font-size:13px}
+html body.dw-robotics .r-sponsor-v2-tabs .r-sponsor-editor-nav[aria-pressed=true]{background:#176a75!important;color:white!important}
+html body.dw-robotics .r-sponsor-v2-layout .r-sponsor-editor-pane{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-content:start}
+html body.dw-robotics .r-sponsor-v2-layout .r-sponsor-editor-pane[hidden]{display:none!important}
+html body.dw-robotics .r-sponsor-v2-layout .r-sponsor-section{grid-column:1/-1;background:transparent!important;border:0!important;padding:0!important;margin:0!important}
+html body.dw-robotics .r-sponsor-v2-layout .r-sponsor-section-head{margin-bottom:12px}
+html body.dw-robotics .r-sponsor-v2-layout .r-sponsor-fields{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px!important}
+html body.dw-robotics .r-sponsor-v2-layout .r-sponsor-fields .r-wide,html body.dw-robotics .r-sponsor-v2-layout .r-sponsor-fields fieldset,html body.dw-robotics .r-sponsor-v2-layout .r-sponsor-amount-box{grid-column:1/-1}
+html body.dw-robotics .r-sponsor-v2-layout input,html body.dw-robotics .r-sponsor-v2-layout select,html body.dw-robotics .r-sponsor-v2-layout textarea{max-width:100%;min-width:0}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-actions{display:flex!important;align-items:center;gap:10px;padding:16px 24px!important;border-top:1px solid #315368;background:#102b3e;margin:0!important}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-actions .r-sponsor-delete{margin-right:0!important}
+html body.dw-robotics .r-sponsor-archive{border:1px solid #527185!important;background:#17394c!important;color:#eaf6fa!important}
+html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-actions .r-sponsor-cancel{margin-left:auto}
+@media(max-width:760px){html body.dw-robotics .r-sponsor-v2-layout{grid-template-columns:minmax(0,1fr)!important;padding:12px!important;overflow:auto!important}html body.dw-robotics .r-sponsor-v2-summary{padding:12px;flex-direction:row;flex-wrap:wrap;gap:12px}html body.dw-robotics .r-sponsor-v2-top{padding:0;flex-direction:row;flex:1 1 100%;text-align:left}html body.dw-robotics .r-sponsor-v2-top .r-sponsor-logo{width:48px!important;height:48px!important}html body.dw-robotics .r-sponsor-v2-stat{flex:1;padding:6px;border:0}html body.dw-robotics .r-sponsor-v2-layout>.r-sponsor-editor-content{padding:12px 0 0!important;overflow:visible!important}html body.dw-robotics .r-sponsor-v2-tabs{overflow-x:auto}html body.dw-robotics .r-sponsor-v2-tabs .r-sponsor-editor-nav{flex:0 0 auto}html body.dw-robotics .r-sponsor-v2-layout .r-sponsor-fields{grid-template-columns:1fr!important}html body.dw-robotics dialog.r-sponsor-edit-dialog:has(.r-sponsor-v2-layout) .r-actions{flex-wrap:wrap}}
