@@ -1725,8 +1725,60 @@ html.dw-desktop-responsive body.dw-robotics.r-bg-selected #r-app .r-content>main
 html.dw-desktop-responsive[data-dw-embedded-wallpaper],
 html.dw-desktop-responsive[data-dw-embedded-wallpaper] body,
 html.dw-desktop-responsive[data-dw-embedded-wallpaper] body #dw-chats#dw-chats,
-html.dw-desktop-responsive[data-dw-embedded-wallpaper] body #dw-chats :is(#dw-chat-list,#dw-chat-thread,#dw-chat-rows,#dw-chat-messages){
+html.dw-desktop-responsive[data-dw-embedded-wallpaper] body #dw-chats :is(#dw-chat-thread,#dw-chat-messages){
  background-color:transparent!important;background-image:none!important;
 }
 html.dw-desktop-responsive[data-dw-embedded-wallpaper] body #backdrop{visibility:hidden!important;opacity:0!important}
+}
+
+/* Shared inbox: never reveal the underlying Personal workspace inside a
+   Robotics iframe, even when the message canvas is transparent. Navigation,
+   list, conversation and composer are independent surfaces. */
+@layer dwPhoneGeometry {
+html.dw-desktop-responsive.dw-robotics-chat-embedded body :is(aside.sidebar,.dw-chat-site-nav,#dw-all-topbar,#dw-all-top-tabs,.sq-mobile-nav,#dw-phone-header,#dw-phone-dock,#dw-global-back){
+ display:none!important;visibility:hidden!important;pointer-events:none!important;
+}
+html.dw-desktop-responsive.dw-robotics-chat-embedded body.dw-chats-open>.wrap:not(:has(#dw-chats)){
+ display:none!important;
+}
+html.dw-desktop-responsive body.dw-chats-open section#dw-chats#dw-chats:not([hidden]){
+ isolation:isolate!important;box-sizing:border-box!important;
+}
+html.dw-desktop-responsive body.dw-chats-open section#dw-chats#dw-chats #dw-chat-list{
+ background:var(--cp-side,var(--dw-slate-nav,#102b40))!important;
+ background-image:none!important;opacity:1!important;min-width:0!important;box-sizing:border-box!important;
+}
+html.dw-desktop-responsive body.dw-chats-open section#dw-chats#dw-chats :is(.dw-chat-brand,#dw-chat-thread>header,#dw-chat-details-v4){
+ background:var(--cp-side,var(--dw-slate-nav,#102b40))!important;background-image:none!important;
+}
+html.dw-desktop-responsive body.dw-chats-open section#dw-chats#dw-chats :is(#tracker-chat-form,#dw-dm-form){
+ background:var(--cp-panel,var(--dw-slate-panel,#173750))!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;
+}
+html.dw-desktop-responsive body.dw-chats-open section#dw-chats#dw-chats :is(#tracker-chat-input,#dw-dm-input){
+ min-width:0!important;flex:1 1 0!important;
+}
+html.dw-desktop-responsive body.dw-chats-open section#dw-chats#dw-chats #dw-chat-rows{min-width:0!important;max-width:100%!important;overflow-x:hidden!important}
+html.dw-desktop-responsive body.dw-chats-open section#dw-chats#dw-chats #dw-chat-rows>button:not(.dw-chat-more) :is(b,small,span){
+ min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
+html.dw-desktop-responsive.dw-robotics-chat-embedded body.dw-chats-open section#dw-chats#dw-chats:not([hidden]){
+ position:fixed!important;inset:0!important;width:100%!important;max-width:none!important;margin:0!important;border:0!important;border-radius:0!important;z-index:2147482200!important;
+}
+@media(min-width:761px){
+html.dw-desktop-responsive.dw-robotics-chat-embedded body.dw-chats-open section#dw-chats#dw-chats:not([hidden]){
+ display:grid!important;height:100dvh!important;grid-template:48px minmax(0,1fr)/clamp(220px,24vw,290px) minmax(0,1fr)!important;gap:0!important;overflow:hidden!important;
+}
+html.dw-desktop-responsive.dw-robotics-chat-embedded body.dw-chats-open section#dw-chats#dw-chats .dw-chat-brand{grid-area:1/1!important}
+html.dw-desktop-responsive.dw-robotics-chat-embedded body.dw-chats-open section#dw-chats#dw-chats #dw-chat-list{grid-area:2/1!important;overflow:hidden!important}
+html.dw-desktop-responsive.dw-robotics-chat-embedded body.dw-chats-open section#dw-chats#dw-chats :is(#dw-chat-thread,.dw-chat-empty){grid-area:1/2/3/3!important;min-width:0!important;min-height:0!important;overflow:hidden!important}
+html.dw-desktop-responsive.dw-robotics-chat-embedded body.dw-chats-open section#dw-chats#dw-chats #dw-chat-details-v4:not([hidden]){position:absolute!important;inset:0 0 0 auto!important;width:min(290px,42%)!important;z-index:12!important;overflow-y:auto!important;box-shadow:-8px 0 20px #0003!important}
+}
+@media(max-width:760px){
+html.dw-desktop-responsive.dw-robotics-chat-embedded body.dw-chats-open section#dw-chats#dw-chats:not([hidden]){
+ height:var(--dw-inbox-height,100dvh)!important;min-height:0!important;max-height:100dvh!important;
+ grid-template:minmax(0,1fr)/minmax(0,1fr)!important;
+}
+html.dw-desktop-responsive body.dw-chats-open section#dw-chats#dw-chats #dw-chat-thread>header{min-width:0!important}
+html.dw-desktop-responsive body.dw-chats-open section#dw-chats#dw-chats #dw-chat-thread>header>div{min-width:0!important;overflow:hidden!important}
+}
 }

@@ -304,6 +304,16 @@ test('Robotics desktop components adapt to real phone widths',{timeout:600000},a
     await rail.getByRole('tab',{name:'Community',exact:true}).click();assert.ok(await page.locator('.r-more-tiles [data-more-destination=directory]').isVisible());
    }
 
+   // Real embedded chat must not expose the Personal navigation behind its list.
+   await page.evaluate(()=>{location.hash='chat'});
+   const chatFrame=page.locator('iframe.r-shared-chat-frame');
+   await chatFrame.waitFor({state:'visible'});
+   const embedded=page.frameLocator('iframe.r-shared-chat-frame');
+   await embedded.locator('#dw-chats:not([hidden])').waitFor({state:'visible',timeout:30000});
+   assert.equal(await embedded.locator('body>aside.sidebar').isVisible(),false,'embedded Personal rail stays hidden');
+   assert.equal(await embedded.locator('#dw-chats .dw-chat-site-nav').isVisible(),false,'no duplicate chat navigation');
+   assert.ok(await embedded.locator('#dw-chat-list').evaluate(el=>{const s=getComputedStyle(el);return s.backgroundColor!=='rgba(0, 0, 0, 0)'&&s.backgroundColor!=='transparent'}),'chat list remains opaque over a custom background');
+   if(viewport.width>760)assert.ok(await embedded.locator('#dw-chats').evaluate(el=>{const a=el.querySelector('#dw-chat-list').getBoundingClientRect(),b=el.querySelector('#dw-chat-thread').getBoundingClientRect();return b.width===0||a.right<=b.left+2}),'conversation list and thread do not overlap');
    await ctx.close();
   }
  }finally{await browser.close();await new Promise(r=>server.close(r))}

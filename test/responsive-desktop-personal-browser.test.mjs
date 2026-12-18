@@ -241,6 +241,7 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
     await page.locator('#dw-chats:not([hidden]) #dw-chat-list').waitFor({state:'visible'});
     assert.equal(await page.locator('#dw-all-topbar').isVisible(),false,'workspace tabs do not cover chat');
     await page.locator('#dw-chat-compose').waitFor({state:'visible'});
+    assert.ok(await page.locator('#dw-chat-list').evaluate(el=>{const s=getComputedStyle(el);return s.backgroundColor!=='rgba(0, 0, 0, 0)'&&s.backgroundColor!=='transparent'&&el.scrollWidth<=el.clientWidth+2}),'Personal chat list remains solid and fits the phone');
     await page.waitForFunction(()=>{const pane=document.getElementById('dw-chats'),legal=document.querySelector('.sq-legal-footer'),header=document.getElementById('dw-phone-header');if(!pane||!legal||!header)return false;const r=pane.getBoundingClientRect(),h=header.getBoundingClientRect();return !!(pane.compareDocumentPosition(legal)&Node.DOCUMENT_POSITION_FOLLOWING)&&r.top>=h.bottom-1&&r.top-h.bottom<40});
 
     assert.ok(await page.locator('#dw-chat-compose').evaluate(n=>{const r=n.getBoundingClientRect(),h=document.getElementById('dw-phone-header').getBoundingClientRect();return r.top>=h.bottom-1&&r.right<=innerWidth+1}),'compose button below header');
