@@ -1328,7 +1328,7 @@ function sponsorForm(existing=null,stage='pledged',initialIds=null,initialType='
  const type=field(f,'Type',select('type',[['sponsor','Sponsor'],['grant','Grant']]));type.value=meta.type||initialType;
  function section(title,description){const box=e('section',undefined,'r-sponsor-section r-wide'),head=e('div',undefined,'r-sponsor-section-head'),copy=e('div'),fields=e('div',undefined,'r-sponsor-fields');copy.append(e('h3',t(title)),e('p',t(description)));head.append(copy);box.append(head,fields);return {box,head,fields}}
  const identitySection=section('Sponsor details','Organization, sponsorship name and logo.'),fundingSection=section('Funding & status','Contribution, pipeline stage and supported teams.'),contactSection=section('Contacts','Add the people you work with at this organization.'),followSection=section('Follow-up & notes','Keep track of deadlines and next steps.');
- const closureSection=section('Closure details','Keep a record of why this opportunity ended. Revisit it later if appropriate.');
+ const closureSection=section('Closure details','Choose a reason, then save changes to move this sponsor to Closed.');
  const oldClosure=sponsorClosure(existing||{}),closeReason=field(closureSection.fields,'Reason',select('closure-reason',[['','Choose a reason'],...sponsorCloseReasons])),revisit=field(closureSection.fields,'Revisit date (optional)',input('closure-revisit','date',{value:oldClosure.revisit||''})),closureNote=field(closureSection.fields,'Additional notes (optional)',Object.assign(e('textarea'),{name:'closure-note',maxLength:500,value:oldClosure.note||''}),true);
  closeReason.value=oldClosure.reason||'';
  function paintClosure(){const closed=status.value==='rejected';closureSection.box.hidden=!closed;closeReason.required=closed;for(const control of [closeReason,revisit,closureNote])control.disabled=!closed;}
@@ -1383,7 +1383,7 @@ function sponsorForm(existing=null,stage='pledged',initialIds=null,initialType='
  subtitle.textContent=t(existing?'Update funding, contacts and next steps.':'Add funding details and manage your sponsor relationship.');
  copy.append(heading,subtitle);const close=b('Close',()=>d.close());close.className='r-button r-sponsor-header-close';close.textContent='×';close.setAttribute('aria-label',t('Close'));header.append(copy,close);d.insertBefore(header,f);
  const actions=f.querySelector(':scope > .r-actions'),save=actions.querySelector('button[type=submit]'),cancel=actions.querySelector('button[type=button]');save.textContent=t(reopen?'Reopen sponsorship':existing?'Save changes':'Add sponsorship');cancel.textContent=t('Cancel');cancel.className='r-button r-sponsor-cancel';actions.replaceChildren(cancel,save);
-  if(existing){const remove=b('Delete sponsorship',()=>{if(confirm(t('Delete')+'?')){d.close();task(async()=>{await api(sponsorPath(existing),'DELETE');await refreshSponsorships()})}});remove.classList.add('r-sponsor-delete');actions.prepend(remove);
+  if(existing){const remove=b('Delete sponsorship',()=>{if(!confirm(t('Delete')+'?'))return;remove.disabled=true;task(async()=>{try{await api(sponsorPath(existing),'DELETE');d.close();await refreshSponsorships()}catch(err){remove.disabled=false;const feedback=d.querySelector(':scope > .r-message');if(feedback)feedback.textContent=err.message||'Could not delete sponsorship.'}})});remove.classList.add('r-sponsor-delete');actions.prepend(remove);
  const archive=b(existing.status==='rejected'?'Already closed':'Add to Closed',()=>{if(existing.status==='rejected')return;status.value='rejected';status.dispatchEvent(new Event('change',{bubbles:true}));showEditorSection('details');closureSection.box.scrollIntoView({block:'nearest'});closeReason.focus();});archive.classList.add('r-sponsor-archive');archive.disabled=existing.status==='rejected';actions.insertBefore(archive,cancel);
 }
  // Keep one form and its original save path: changing sections never resets fields.
@@ -1408,7 +1408,7 @@ function sponsorForm(existing=null,stage='pledged',initialIds=null,initialType='
  preview.append(previewTitle,previewInput);previewInput.addEventListener('input',()=>{notes.value=previewInput.value});
  notes.addEventListener('input',()=>{previewInput.value=notes.value});
  const historySection=section('Outreach history','Interactions and updates with this sponsor.');
- historySection.fields.append(touchBox);
+ historySection.fields.append(touchBox);touchBox.open=true;
  const editor=e('div',undefined,'r-sponsor-editor-body r-sponsor-v2-layout'),rail=e('aside',undefined,'r-sponsor-v2-summary'),content=e('div',undefined,'r-sponsor-editor-content');
  const summaryLogo=sponsorLogo(existing||{},true),summaryName=e('h3'),summaryStatus=e('span',undefined,'r-sponsor-v2-status'),summaryAmount=e('strong'),summaryTier=e('small'),summaryDate=e('strong'),summaryTeams=e('strong'),summaryTeamNames=e('small');
  const summaryTop=e('div',undefined,'r-sponsor-v2-top'),summaryFunding=e('div',undefined,'r-sponsor-v2-stat'),summaryWhen=e('div',undefined,'r-sponsor-v2-stat'),summaryScope=e('div',undefined,'r-sponsor-v2-stat'),summaryFundingCopy=e('div',undefined,'r-sponsor-v2-stat-copy'),summaryScopeCopy=e('div',undefined,'r-sponsor-v2-stat-copy');
