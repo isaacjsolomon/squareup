@@ -1433,8 +1433,7 @@ function sponsorForm(existing=null,stage='pledged',initialIds=null,initialType='
  ['details','Details','more',[primarySection.box,closureSection.box,preview,extra]],
  ['contacts','Contacts','teams',[contactSection.box]],
  ['followups','Follow-ups','events',[followSection.box,benefitsSection.box]],
- ['notes','Notes','tasks',[notesSection.box]],
- ['history','History','events',[historySection.box]]
+ ['notes','Notes','tasks',[notesSection.box]]
  ];
  const nav=e('nav',undefined,'r-sponsor-v2-tabs');nav.setAttribute('aria-label','Sponsor editor sections');
  const panels=new Map(),buttons=new Map();let currentSection='details';
