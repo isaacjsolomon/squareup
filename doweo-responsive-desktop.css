@@ -64,7 +64,7 @@ body.dw-phone-ready #r-app .r-overview-has-team:has(.fp-dashboard) .r-wide-recen
 #dw-ref-home .dw-ref-stats:has(.fp-flow){
  box-sizing:border-box!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:auto auto!important;
  grid-template-areas:"balance balance balance" "income spending cash"!important;gap:0!important;
- border:1px solid var(--fp-edge)!important;border-radius:15px!important;overflow:hidden!important;
+ padding:0!important;border:0!important;outline:1px solid var(--fp-edge)!important;outline-offset:-1px!important;border-radius:15px!important;overflow:hidden!important;
  background:var(--fp-panel)!important;
 }
 #dw-ref-home .dw-ref-stats:has(.fp-flow)>.dw-ref-stat{

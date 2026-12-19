@@ -105,7 +105,10 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
     assert.deepEqual(await dock.locator('button span').allTextContents(),['Overview','Expenses','Bills','Friends','More']);
     await page.locator('.fp-dashboard .fp-row').first().waitFor({state:'visible'});
     assert.equal(await page.locator('.fp-flow strong').innerText(),'$6.40');
-    await page.waitForFunction(()=>document.querySelector('.fp-dashboard progress')?.value===80);
+    mkdirSync('mobile-preview-screenshots',{recursive:true});
+    await page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-'+viewport.width+'-first.png'});
+    await page.waitForFunction(()=>document.querySelector('.fp-dashboard progress')?.position===0.4);
+    assert.equal(await page.locator('.fp-dashboard progress + small').innerText(),'40% used');
     await page.locator('.fp-spending select').selectOption('1');
     assert.equal(await page.locator('.fp-spending select').inputValue(),'1');
     await page.locator('.fp-spending select').selectOption('0');

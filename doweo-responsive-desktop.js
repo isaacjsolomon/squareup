@@ -305,7 +305,7 @@ function plot(points,money,line=false){
  const chart=node('div','fp-plot');chart.setAttribute('role','img');
  chart.setAttribute('aria-label',points.map(([k,v])=>k+' '+money(v)).join(', '));
  const values=points.map(p=>p[1]),low=Math.min(0,...values),high=Math.max(0,...values);
- const step=Math.max(1,Math.ceil((high-low)/3)),max=low+step*3;
+ const step=high===low?100:Math.max(1,Math.ceil((high-low)/3)),max=low+step*3;
  const y=v=>100*(max-v)/(max-low);
  const axis=node('div','fp-axis'),area=node('div','fp-area'),labels=node('div','fp-labels');
  const compact=new Intl.NumberFormat(undefined,{notation:'compact',maximumFractionDigits:1});
