@@ -96,6 +96,15 @@ test('Robotics desktop components adapt to real phone widths',{timeout:600000},a
     assert.equal(await page.locator('.r-mobile-nav').isVisible(),false);
     assert.equal(await page.locator('#dw-global-back').isVisible(),false,'no floating back on Robotics mobile');
     assert.equal(await page.locator('.r-approved-phone-balance').isVisible(),false,'use the current desktop overview');
+    assert.deepEqual(await dock.locator('button span').allTextContents(),['Home','Finance','Tasks','Team','More']);
+    const overview=page.locator('main[data-page=overview] .fp-dashboard');
+    await overview.waitFor({state:'visible'});
+    assert.equal(await overview.locator('.fp-team .fp-metric').count(),7);
+    assert.match(await overview.locator('.fp-team .fp-metric').nth(5).textContent(),/500/);
+    assert.ok(await overview.evaluate(n=>[n,...n.querySelectorAll('.fp-box')].every(el=>el.scrollWidth<=el.clientWidth+2)),'finance cards fit the team overview');
+    await overview.locator('select').selectOption('3');
+    assert.equal(await overview.locator('.fp-labels span').count(),3);
+    await overview.locator('select').selectOption('6');
     assert.ok(await page.locator('.r-wide-metrics').evaluate(el=>{const r=el.getBoundingClientRect(),a=el.querySelector('.r-wide-remaining').getBoundingClientRect(),b=el.querySelector('.r-wide-budget').getBoundingClientRect(),c=el.querySelector('.r-wide-spent').getBoundingClientRect();return Math.abs(a.width-r.width)<2&&Math.abs(b.width-c.width)<2&&Math.abs(b.left-r.left)<2&&Math.abs(c.right-r.right)<2&&Math.abs(b.top-c.top)<2}),'robotics overview metrics span the full width');
     assert.equal(await page.locator('main[data-page=overview] .r-approved-quick').count(),0,'Quick Actions removed from overview');
     await page.waitForFunction(()=>{const h=document.getElementById('dw-phone-header'),g=document.querySelector('.r-overview-greeting'),c=document.querySelector('#r-app .r-content');if(!h||!g||!c)return false;const a=h.getBoundingClientRect(),b=g.getBoundingClientRect(),r=c.getBoundingClientRect(),title=g.querySelector('.r-greeting-title').getBoundingClientRect(),date=g.querySelector('.r-greeting-date').getBoundingClientRect();return a.top>=0&&b.top>=a.bottom&&b.top-a.bottom<40&&r.top<=a.top+1&&title.top>=b.top-1&&date.bottom<=b.bottom+1},null,{timeout:15000});
@@ -128,17 +137,21 @@ test('Robotics desktop components adapt to real phone widths',{timeout:600000},a
     await page.locator('#r-app .r-side').getByRole('button',{name:'Directory',exact:true}).click();await page.locator('dialog[open]').waitFor({state:'visible'});await page.locator('dialog[open]').getByRole('button',{name:'Close',exact:true}).click();
     await page.waitForFunction(()=>!document.body.classList.contains('dw-phone-drawer-open'));
     await dock.locator('[data-destination=overview]').click();await page.locator('main[data-page=overview]').waitFor({state:'visible'});
-    await dock.locator('.dw-phone-create').click();
+    await page.locator('#dw-phone-header .dw-phone-create').click();
     const dialog=page.locator('dialog[open]');await dialog.waitFor({state:'visible'});
     await dialog.getByRole('button',{name:'Create task',exact:true}).click();
     await page.locator('main[data-page=tasks]').waitFor({state:'visible'});
     await page.locator('dialog[open]').waitFor({state:'visible'});
     await page.locator('dialog[open]').evaluate(el=>el.close());
-    await dock.locator('.dw-phone-create').click();
+    await page.locator('#dw-phone-header .dw-phone-create').click();
     await page.locator('dialog[open]').getByRole('button',{name:'New document',exact:true}).click();
     await page.locator('main[data-page=resources]').waitFor({state:'visible'});
     await page.locator('dialog[open]').waitFor({state:'visible'});
     await page.locator('dialog[open]').evaluate(el=>el.close());
+    for(const key of ['tasks','members']){
+      await dock.locator('[data-destination='+key+']').click();
+      await page.locator('main[data-page='+key+']').waitFor({state:'visible'});
+    }
     await dock.locator('[data-destination=primary]').click();
     await page.locator('main[data-page=budgets]').waitFor({state:'visible'});
     for(const key of ['budgets','sponsors','tasks','resources','events','members','settings','teams','purchases','approvals','reimbursements','dues','allocations','reports']){

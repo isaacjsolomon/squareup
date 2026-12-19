@@ -466,21 +466,35 @@
   document.dispatchEvent(new Event('doweo:uiupdated'));
  }
 
- let financeBusy=false,lastFinanceAt=0,lastProfile='null';
+ let financeBusy=false,lastFinanceAt=0,lastProfile='null',financeOwner='',phoneRows=null;
+ // The phone view consumes the same private rows as the wallet summary.
+ root.phoneFinance=()=>account()&&account()===financeOwner?phoneRows:null;
+ root.refreshPhoneFinance=()=>refreshFinance(false);
  async function refreshFinance(force){
   if(financeBusy||!desktop.matches||typeof window.squareUpApi!=='function')return;
-  const profile=document.getElementById('who')?.textContent?.trim()||'';
+  const owner=account();if(!owner)return;
+  const profile=owner;
+  if(financeOwner!==owner){
+   phoneRows=null;lastChartRows=[];financeOwner=owner;
+   incomeAmount.textContent=spendAmount.textContent='—';
+  }
   if(!force&&lastFinanceAt&&Date.now()-lastFinanceAt<30000&&lastProfile===profile)return;
   financeBusy=true;lastFinanceAt=Date.now();lastProfile=profile;
   try{
    const rows=await window.squareUpApi('finance/transactions');
-   if(Array.isArray(rows))showChart(rows);
+   if(owner!==account())return;
+   if(Array.isArray(rows)){phoneRows=rows;showChart(rows);}
    else throw new Error('Unexpected finance response');
   }catch(_){
+   if(owner!==account())return;phoneRows=false;lastChartRows=[];
    incomeAmount.textContent='—';spendAmount.textContent='—';
    chartPeriod.textContent='';chartBody.dataset.dwShellKey='chartUnavailable';
    chartBody.textContent=tr('chartUnavailable','Cash flow is unavailable right now. You can still open Cash Flow from the sidebar.');
-  }finally{financeBusy=false;}
+  }finally{
+   financeBusy=false;
+   if(owner!==account()){lastFinanceAt=0;refreshFinance(true)}
+   else document.dispatchEvent(new Event('doweo:wallet-ready'));
+  }
  }
  // The finance endpoint is read-only. Recheck when records are edited elsewhere.
  const moneySource=document.getElementById('sq-clean-net');

@@ -257,6 +257,16 @@ function decorateTeamSwitcher(switcher){const info=team?parse(team.name):null,co
 
 
 window.dwRobotPreferences={
+ phoneDocuments:()=>{
+  if(!team||!session)return null;
+  const id=team.id,owner=session.user.id,path=operationPath('resource',id);
+  const check=()=>{if(team?.id!==id||session?.user?.id!==owner)throw Error('Team changed. Reopen this page.')};
+  return {editable:operationWrite('resource'),
+   list:async()=>{check();const rows=await api(path);check();return rows},
+   save:async payload=>{check();if(!operationWrite('resource'))throw Error('Team manager permission required.');
+    const result=await api(path,payload.id?'PATCH':'POST',payload);check();return result}
+  };
+ },
  owner:()=>session?.user?.id||null,
  paintOverview:appearance=>paintRoboticsOverview(undefined,appearance),
  openPhoneAccount:anchor=>toggleCornerAccount(anchor),
@@ -1161,6 +1171,13 @@ function renderOverview(main){
  if(!team){const budget=homeSection('budget','View all',createTeam);budget.classList.add('r-budget-focus');budget.append(e('div','—','r-hero-metric'),e('small',t('remaining')));main.append(budget,homeTeamRail());if(main.classList.contains('r-editorial-desktop'))paintRoboticsOverview(main);return}
  const compactMobile=matchMedia('(max-width:760px)').matches;
  const top=e('div',undefined,'r-reference-metrics r-wide-metrics'),use=e('button',undefined,'r-card r-wide-metric r-wide-use'),copy=e('div',undefined,'r-wide-metric-copy');use.type='button';copy.append(e('small',t('Budget Used')),e('strong',s.budget>0?Math.round(s.spent/s.budget*100)+'%':'—','r-value'));use.append(budgetRing(s),copy);use.onclick=()=>go('budgets');
+ // Keep private team details within the active view and reuse its permissions.
+ top.phoneFinance=()=>top.isConnected&&team?{
+  currency:currency(),name:parse(team.name)?.name,stats:stats(),dues:duesSummary(),loading:duesLoading,
+  rows:records.filter(r=>['funding','purchase','request','reimbursement'].includes(r.kind)).map(r=>({
+   kind:r.kind,status:r.status,amount:Number(r.amount),date:r.date||r.created_at,title:r.title
+  })),go
+ }:null;
  top.append(wideMetric('remaining',money(s.remaining),'budgets','remaining'));if(!compactMobile)top.append(wideMetric('Funding received',money(s.funding),'budgets','budget'),wideMetric('spent',money(s.spent),'purchases','spent'));main.append(top);
  const grid=e('div',undefined,'r-wide-home-grid r-compact-overview-grid'),events=wideSection(upcomingCard(),'events'),season=seasonChart(s),recent=wideSection(homeRecent(),'overview');events.classList.add('r-wide-upcoming');recent.classList.add('r-wide-recent');grid.append(events,season,recent);main.append(grid);const history=workspaceActivityPanel(false,true);history.classList.add('r-approved-activity-history');main.append(history);paintRoboticsOverview(main);
 }
@@ -1640,7 +1657,7 @@ function breakdown(){const c=homeSection('Spending by Category'),values=spending
 let duesSnapshot=null,duesLoading=false,duesTicket=0,duesError='',duesFee='season',duesQuery='',duesFilter='all';
 function duesSummary(){return team&&duesSnapshot&&duesSnapshot.team===team.id?duesSnapshot.value?.summary||null:null}
 function duesCollected(){return (duesSummary()?.collected||0)/100}
-async function loadDuesSummary(id=team?.id,who=session?.user?.id){if(!id)return;const ticket=++duesTicket;duesLoading=true;duesError='';try{const value=await api(operationPath('dues',id));if(!value||!value.summary||typeof value.summary.collected!=='number')throw Error('Team dues are temporarily unavailable.');if(ticket!==duesTicket||team?.id!==id||session?.user?.id!==who)return;duesSnapshot={team:id,value}}catch(err){if(ticket===duesTicket)duesError=err.message}finally{if(ticket===duesTicket){duesLoading=false;if(team?.id===id&&session?.user?.id===who&&['dues','budgets','reports'].includes(page)&&!dialog?.open)render()}}}
+async function loadDuesSummary(id=team?.id,who=session?.user?.id){if(!id)return;const ticket=++duesTicket;duesLoading=true;duesError='';try{const value=await api(operationPath('dues',id));if(!value||!value.summary||typeof value.summary.collected!=='number')throw Error('Team dues are temporarily unavailable.');if(ticket!==duesTicket||team?.id!==id||session?.user?.id!==who)return;duesSnapshot={team:id,value}}catch(err){if(ticket===duesTicket)duesError=err.message}finally{if(ticket===duesTicket){duesLoading=false;if(page==='overview')document.dispatchEvent(new Event('doweo:wallet-ready'));if(team?.id===id&&session?.user?.id===who&&['dues','budgets','reports'].includes(page)&&!dialog?.open)render()}}}
 function duesFinanceCard(){const c=homeSection('Team funding','Team Dues',()=>go('dues')),s=duesSummary(),grid=e('div',undefined,'r-dues-funding');for(const [label,value] of [['Sponsorships and grants',money(total('funding',r=>r.status==='received'))],['Collected team dues',s?money(s.collected/100):'—'],['Total received',s?money(stats().funding):'—']]){const cell=e('div');cell.append(e('small',label),e('strong',value));grid.append(cell)}c.append(grid);return c}
 function duesMemberName(id){return (team.members||[]).find(m=>m.id===id)?.name|| (id===session?.user?.id?(profile?.displayName||'You'):'Former or unavailable member')}
 function duesPaid(data,fee,member){return data.payments.filter(p=>p.fee===fee&&p.member===member).reduce((sum,p)=>sum+p.cents,0)}

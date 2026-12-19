@@ -43,6 +43,7 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
      data=trip?[{id:'trip-profile-fixture',tracker_id:tid,item_type:'Trip details',title:'Trip profile',notes:JSON.stringify({city:'Tokyo',country:'Japan',start:'2027-01-29',end:'2027-02-12',travelers:2})},{id:'trip-budget-fixture',tracker_id:tid,item_type:'Trip budget',title:'Budget',amount:2000},{id:'trip-plan-fixture',tracker_id:tid,item_type:'Reservation',title:'Hotel',amount:480}]:[{id:'home-profile-fixture',tracker_id:tid,item_type:'Household details',title:'Household profile',notes:JSON.stringify({household_type:'Apartment',household_size:2})},{id:'home-budget-fixture',tracker_id:tid,item_type:'Household budget',title:'Budget',amount:1500}];
    }
    else if(path==='profile')data={id:uid,username:'alex_test',displayName:'Alex'};
+   else if(path==='finance-plus/budgets')data={budgets:[{category:'Food',limit_amount:200,spent:80}]};
    else if(path==='finance/transactions')data=[{id:'income-fixture',kind:'income',amount:427.71,occurred_on:'2026-12-16'},{id:'spending-fixture',kind:'expense',amount:421.31,occurred_on:'2026-12-16'}];
    await route.fulfill({json:data});
   });
@@ -101,9 +102,16 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
     assert.ok(await dock.locator('button').evaluateAll(nodes=>nodes.every(n=>{const s=n.querySelector('span');return !s||s.scrollWidth<=n.clientWidth+1})),'dock labels fit their buttons');
     await page.waitForFunction(()=>document.querySelector('#dw-ref-stat-income .dw-ref-stat-amount')?.textContent.includes('427.71')&&document.querySelector('#dw-ref-stat-spend .dw-ref-stat-amount')?.textContent.includes('421.31'));
     await page.waitForFunction(()=>{const a=document.querySelector('#dw-ref-stat-income .dw-ref-stat-amount');return a&&a.style.getPropertyValue('--dw-money-font')});
-    const stats=page.locator('#dw-ref-home .dw-ref-stats');const cardGeometry=await stats.evaluate(el=>[...el.querySelectorAll('.dw-ref-stat')].filter(n=>n.getClientRects().length).map(n=>({id:n.id,width:n.getBoundingClientRect().width,scroll:n.scrollWidth,client:n.clientWidth})));console.log('phone card geometry',theme,viewport.width,JSON.stringify(cardGeometry));assert.ok(cardGeometry.length>=3&&cardGeometry.every(n=>n.width>100&&n.scroll<=n.client+2),'finance cards have readable width');
-    const layout=await stats.evaluate(el=>{const r=el.getBoundingClientRect(),net=el.querySelector('#dw-ref-stat-net').getBoundingClientRect(),inc=el.querySelector('#dw-ref-stat-income').getBoundingClientRect(),spend=el.querySelector('#dw-ref-stat-spend').getBoundingClientRect();const amounts=[...el.querySelectorAll('.dw-ref-stat-amount')].map(n=>{const range=document.createRange();range.selectNodeContents(n);const text=range.getBoundingClientRect(),box=n.getBoundingClientRect();return {fits:text.width<=box.width+2,oneLine:text.height<=parseFloat(getComputedStyle(n).lineHeight)+3}});return {width:r.width,net:net.width,income:inc.width,spend:spend.width,alignment:Math.abs(inc.left-r.left)<2&&Math.abs(spend.right-r.right)<2&&Math.abs(inc.top-spend.top)<2&&Math.abs(inc.height-spend.height)<2,amounts,details:[...el.querySelectorAll('.dw-ref-stat-detail')].every(n=>!n.getClientRects().length)}});
-    console.log('Phone finance layout',theme,viewport.width,JSON.stringify(layout));assert.ok(layout.alignment&&Math.abs(layout.net-layout.width)<2&&Math.abs(layout.income-layout.spend)<2&&layout.income>layout.width*.44&&layout.details&&layout.amounts.every(n=>n.fits&&n.oneLine),'full-width balance and equal, single-line income/spending cards without subtitles');
+    assert.deepEqual(await dock.locator('button span').allTextContents(),['Overview','Expenses','Bills','Friends','More']);
+    await page.locator('.fp-dashboard .fp-row').first().waitFor({state:'visible'});
+    assert.equal(await page.locator('.fp-flow strong').innerText(),'$6.40');
+    await page.waitForFunction(()=>document.querySelector('.fp-dashboard progress')?.value===80);
+    await page.locator('.fp-spending select').selectOption('1');
+    assert.equal(await page.locator('.fp-spending select').inputValue(),'1');
+    await page.locator('.fp-spending select').selectOption('0');
+    const stats=page.locator('#dw-ref-home .dw-ref-stats');const cardGeometry=await stats.evaluate(el=>[...el.querySelectorAll('.dw-ref-stat')].filter(n=>n.getClientRects().length).map(n=>({id:n.id,width:n.getBoundingClientRect().width,scroll:n.scrollWidth,client:n.clientWidth})));console.log('phone card geometry',theme,viewport.width,JSON.stringify(cardGeometry));assert.ok(cardGeometry.length===4&&cardGeometry.every(n=>n.width>=100&&n.scroll<=n.client+2),'finance cards have readable width');
+    const layout=await stats.evaluate(el=>{const r=el.getBoundingClientRect(),net=el.querySelector('#dw-ref-stat-net').getBoundingClientRect(),inc=el.querySelector('#dw-ref-stat-income').getBoundingClientRect(),spend=el.querySelector('#dw-ref-stat-spend').getBoundingClientRect(),cash=el.querySelector('.fp-flow').getBoundingClientRect();const amounts=[...el.querySelectorAll('.dw-ref-stat-amount')].map(n=>{const range=document.createRange();range.selectNodeContents(n);const text=range.getBoundingClientRect(),box=n.getBoundingClientRect();return {fits:text.width<=box.width+2,oneLine:text.height<=parseFloat(getComputedStyle(n).lineHeight)+3}});return {width:r.width,net:net.width,income:inc.width,spend:spend.width,alignment:Math.abs(inc.left-r.left)<2&&Math.abs(cash.right-r.right)<2&&Math.abs(cash.width-spend.width)<2&&Math.abs(cash.top-inc.top)<2&&Math.abs(inc.top-spend.top)<2&&Math.abs(inc.height-spend.height)<2,amounts,details:[...el.querySelectorAll('.dw-ref-stat-detail')].every(n=>!n.getClientRects().length)}});
+    console.log('Phone finance layout',theme,viewport.width,JSON.stringify(layout));assert.ok(layout.alignment&&Math.abs(layout.net-layout.width)<2&&Math.abs(layout.income-layout.spend)<2&&layout.income>layout.width*.31&&layout.details&&layout.amounts.every(n=>n.fits&&n.oneLine),'full-width balance and equal, single-line income, spending and cash flow without subtitles');
     assert.ok(await page.locator('#dw-phone-header').evaluate(el=>parseFloat(getComputedStyle(el).borderRadius)>=10),'rounded mobile header');
     assert.ok(await page.locator('#dw-phone-dock').evaluate(el=>parseFloat(getComputedStyle(el).borderRadius)>=10),'rounded mobile dock');
     assert.equal(await page.locator('.dw-lab-personal-customize').isVisible(),false,'no mobile customize button');
@@ -111,7 +119,7 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
     assert.ok(await trackers.evaluate(el=>{const rail=el.querySelector('.dw-ref-trackers-rail'),stats=document.querySelector('.dw-ref-stats'),activity=document.querySelector('.dw-ref-activity');const r=el.getBoundingClientRect(),s=stats.getBoundingClientRect(),a=activity.getBoundingClientRect();return Math.abs(s.left-r.left)<2&&Math.abs(s.right-r.right)<2&&r.top>=s.bottom-1&&r.bottom<=a.top+1&&rail.scrollWidth>rail.clientWidth+10&&getComputedStyle(rail).flexDirection==='row'}),'full-width tracker carousel above recent activity');
     assert.equal(await page.locator('#dw-ref-home .dw-ref-status-flip').isVisible(),false,'overview no longer displays the On track badge');
     const colors=await page.evaluate(()=>({nav:getComputedStyle(document.getElementById('dw-phone-header')).backgroundColor,dock:getComputedStyle(document.getElementById('dw-phone-dock')).backgroundColor,panel:getComputedStyle(document.body).getPropertyValue('--dw-phone-panel').trim(),token:getComputedStyle(document.body).getPropertyValue('--dw-slate-panel').trim()}));
-    assert.equal(colors.nav,theme==='dark'?'rgb(53, 68, 90)':'rgb(230, 238, 246)','navigation uses shared slate palette');
+    assert.equal(colors.nav,theme==='dark'?'rgb(3, 29, 41)':'rgb(230, 238, 246)','navigation uses shared phone palette');
     assert.equal(colors.dock,colors.nav,'top and bottom bars share the same color');
     assert.equal(colors.panel,colors.token,'phone panels use the shared palette');
     const surfaceColors=()=>page.evaluate(()=>{const color=id=>getComputedStyle(document.getElementById(id)).backgroundColor;return {header:color('dw-phone-header'),dock:color('dw-phone-dock'),card:color('dw-ref-stat-net'),tabs:color('dw-all-topbar')}});
@@ -136,10 +144,10 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
     assert.deepEqual(await readWallpaper(),originalWallpaper,'Navy accent leaves saved wallpaper intact');
     await page.evaluate(key=>{localStorage.removeItem(key);window.dispatchEvent(new Event('resize'))},accentKey);
     await page.waitForFunction(()=>!document.body.hasAttribute('data-dw-tinted-surfaces'));
-    assert.deepEqual(await surfaceColors(),originalSurfaces,'default restores approved slate surfaces');
+    assert.deepEqual(await surfaceColors(),originalSurfaces,'default restores phone surfaces');
 
     await page.locator('#sq-return-activity .sq-return-row').first().waitFor({state:'visible'});
-    const flow=await page.locator('#dw-ref-home').evaluate(el=>{const names=['.dw-ref-intro','.dw-ref-stats','#dw-ref-trackers','.dw-ref-activity','.dw-ref-upcoming-bills','.dw-ref-settle'];const boxes=names.map(s=>{const n=el.querySelector(s);if(!n||!n.getClientRects().length)return null;const r=n.getBoundingClientRect();return {name:s,top:r.top,bottom:r.bottom}}).filter(Boolean);const a=el.querySelector('.dw-ref-activity').getBoundingClientRect();const rows=[...el.querySelectorAll('#sq-return-activity .sq-return-row')].map(n=>n.getBoundingClientRect());return {boxes,ordered:boxes.every((b,i)=>i===0||b.top>=boxes[i-1].bottom-1),contained:rows.every(r=>r.top>=a.top&&r.bottom<=a.bottom+1)}});console.log('Populated overview flow',JSON.stringify(flow));assert.ok(flow.ordered&&flow.contained,'populated overview sections do not overlap');
+    const flow=await page.locator('#dw-ref-home').evaluate(el=>{const names=['.dw-ref-intro','.dw-ref-stats','.fp-dashboard','.dw-ref-upcoming-bills','#dw-ref-trackers','.dw-ref-activity','.dw-ref-settle'];const boxes=names.map(s=>{const n=el.querySelector(s);if(!n||!n.getClientRects().length)return null;const r=n.getBoundingClientRect();return {name:s,top:r.top,bottom:r.bottom}}).filter(Boolean);const a=el.querySelector('.dw-ref-activity').getBoundingClientRect();const rows=[...el.querySelectorAll('#sq-return-activity .sq-return-row')].map(n=>n.getBoundingClientRect());return {boxes,ordered:boxes.every((b,i)=>i===0||b.top>=boxes[i-1].bottom-1),contained:rows.every(r=>r.top>=a.top&&r.bottom<=a.bottom+1)}});console.log('Populated overview flow',JSON.stringify(flow));assert.ok(flow.ordered&&flow.contained,'populated overview sections do not overlap');
     assert.equal(await page.locator('#dw-global-back').isVisible(),false);
     assert.equal(await page.locator('#dw-phone-header').evaluate(n=>getComputedStyle(n).position),'fixed','header stays pinned at a consistent height');
     assert.equal(await page.locator('#dw-all-topbar').evaluate(n=>getComputedStyle(n).position),'fixed','workspace tabs stay directly under header');
@@ -150,6 +158,10 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
     await page.evaluate(()=>window.scrollTo(0,0));
     mkdirSync('mobile-preview-screenshots',{recursive:true});
     await page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-'+viewport.width+'-overview.png'});
+    await dock.locator('[data-destination=friends]').click();
+    await page.locator('body.friends-view').waitFor({state:'attached'});
+    await dock.locator('[data-destination=overview]').click();
+    await page.locator('#dw-ref-home').waitFor({state:'visible'});
     await page.locator('#dw-phone-header [aria-label="Open menu"]').click();
     await page.locator('body > aside.sidebar').waitFor({state:'visible'});
     const drawer=page.locator('#dw-phone-personal-drawer');
@@ -196,17 +208,18 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
     await dock.locator('[data-destination=overview]').click();
     await page.locator('#dw-ref-home').waitFor({state:'visible'});
     const tab=key=>page.locator('#dw-all-top-tabs:visible [data-dw-all-tab="'+key+'"],#tracker-dashboard>.sq-workspace-tabs:visible [data-sq-tab="'+key+'"]').first();
-    await tab('expenses').click();await page.locator('#tracker-dashboard.sq-tab-expenses').waitFor({state:'visible'});
+    await dock.locator('[data-destination=expenses]').click();await page.locator('#tracker-dashboard.sq-tab-expenses').waitFor({state:'visible'});
+    await page.locator('#dw-all-topbar').waitFor({state:'visible'});
     await tab('members').click();await page.locator('#tracker-dashboard.sq-tab-members #sq-tracker-profiles-card').waitFor({state:'visible'});
     await page.waitForFunction(()=>{const r=document.querySelector('dw-desktop-members')?.shadowRoot;return !!r?.getElementById('dw-phone-member-layout')||!!document.querySelector('dw-member-surface')});
     assert.ok(await page.locator('#sq-tracker-profiles').evaluate(n=>{const r=n.querySelector('dw-desktop-members')?.shadowRoot;if(!r)return true;const table=r.querySelector('.table').getBoundingClientRect();return [...r.querySelectorAll('.controls button,.row:not(.labels) .role,.row:not(.labels) .more')].every(n=>{const b=n.getBoundingClientRect();return b.right<=table.right+2&&b.left>=table.left-2})}),'member controls fit viewport');
-    await tab('bills').click();await page.locator('#sq-bills-page').waitFor({state:'visible'});
+    await dock.locator('[data-destination=bills]').click();await page.locator('#sq-bills-page').waitFor({state:'visible'});
     await page.waitForFunction(()=>document.body.dataset.phoneRoute==='bills');
     assert.equal(await page.locator('#trackers-gallery').isVisible(),false,'tracker gallery stays off bills');
     const billGeometry=await page.locator('#sq-bills-page').evaluate(n=>{const h=n.querySelector('.sq-bills-title h2').getBoundingClientRect(),s=n.querySelector('#sq-bills-tracker').getBoundingClientRect(),m=n.querySelector('.dw-bills-stats').getBoundingClientRect();return {title:h.top,selector:s.top,gap:s.top-h.bottom,metricTop:m.top,metricGap:m.top-s.bottom}});console.log('Bills flow',JSON.stringify(billGeometry));assert.ok(billGeometry.gap>=-2&&billGeometry.gap<90&&billGeometry.metricGap<120&&billGeometry.title>=0,'billing selector and summary follow title without blank screen');
     await page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-'+viewport.width+'-bills.png'});
     await tab('overview').click();await page.locator('#dw-ref-home').waitFor({state:'visible'});
-    await dock.locator('.dw-phone-create').click();
+    await page.locator('#dw-phone-header .dw-phone-create').click();
     await page.locator('#dw-phone-create-dialog[open]').waitFor({state:'visible'});
     const createRows=page.locator('#dw-phone-create-dialog .dw-create-row');
     assert.deepEqual(await createRows.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-label'))),['Create tracker','Add expense','Log payment','Pay now','Quick split calculator','Scan receipt','Split a bill']);
@@ -215,14 +228,14 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
     await page.locator('#dw-phone-create-dialog').getByRole('button',{name:'Create tracker',exact:true}).click();
     await page.locator('#tracker-start-choice[open]').waitFor({state:'visible'});
     await page.locator('#tracker-start-choice').evaluate(el=>el.close());
-    await dock.locator('.dw-phone-create').click();
+    await page.locator('#dw-phone-header .dw-phone-create').click();
     await page.locator('#dw-phone-create-dialog').getByRole('button',{name:'Add expense',exact:true}).click();
     await page.locator('#sq-expense-dialog:not([hidden])').waitFor({state:'visible'});
     assert.ok(await page.locator('#form').evaluate(n=>{const a=n.querySelector('#person1').getBoundingClientRect(),b=n.querySelector('#person2').getBoundingClientRect(),c=n.querySelector('#note').getBoundingClientRect();return a.width>200&&b.top>=a.bottom&&c.width>200}),'expense fields use readable full-width rows');
     await page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-'+viewport.width+'-add-expense.png'});
     await page.locator('#sq-entry-x').click();
     await page.locator('#sq-expense-dialog').waitFor({state:'hidden'});
-    await dock.locator('.dw-phone-create').click();
+    await page.locator('#dw-phone-header .dw-phone-create').click();
     await page.locator('#dw-phone-create-dialog').getByRole('button',{name:'Log payment',exact:true}).click();
     await page.locator('#sq-expense-dialog:not([hidden])').waitFor({state:'visible'});
     assert.equal(await page.locator('#mode-payment').getAttribute('aria-pressed'),'true');
@@ -230,7 +243,7 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
     await page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-'+viewport.width+'-log-payment.png'});
     await page.locator('#sq-entry-x').click();
     await page.locator('#sq-expense-dialog').waitFor({state:'hidden'});
-    await dock.locator('.dw-phone-create').click();
+    await page.locator('#dw-phone-header .dw-phone-create').click();
     await page.locator('#dw-phone-create-dialog').getByRole('button',{name:'Quick split calculator',exact:true}).click();
     await page.locator('#sq-quick-calculator:not([hidden])').waitFor({state:'visible'});
     await page.locator('#sq-calc-total').fill('24');await page.locator('#sq-calc-people').fill('3');await page.waitForFunction(()=>document.getElementById('sq-calc-result').textContent.includes('$8.00'));
@@ -239,7 +252,8 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
     assert.equal(await page.locator('#dw-calc-add').isEnabled(),true);
     await page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-'+viewport.width+'-quick-split.png'});
     await page.locator('#sq-calc-close').click();
-    await dock.locator('[data-destination=chat]').click();
+    await dock.locator('[data-destination=more]').click();
+    await drawer.locator('[data-route=chat]').click();
     await page.locator('#dw-chats:not([hidden]) #dw-chat-list').waitFor({state:'visible'});
     assert.equal(await page.locator('#dw-all-topbar').isVisible(),false,'workspace tabs do not cover chat');
     await page.locator('#dw-chat-compose').waitFor({state:'visible'});
@@ -251,7 +265,8 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
     await page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-'+viewport.width+'-chat.png'});
     await dock.locator('[data-destination=overview]').click();
     await page.locator('#dw-chats').waitFor({state:'hidden'});
-    await dock.locator('[data-destination=primary]').click();
+    await dock.locator('[data-destination=more]').click();
+    await drawer.locator('[data-route=trackers]').click();
     await page.locator('#trackers-page').waitFor({state:'visible'});
     await page.waitForFunction(()=>document.body.dataset.phoneRoute==='trackers');
     assert.equal(await page.locator('#dw-all-topbar').isVisible(),false,'no workspace toolbar on trackers');
