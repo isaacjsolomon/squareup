@@ -2,6 +2,25 @@
 <html lang="en"><head>
 <!-- Dedicated mobile interface retired; phones use the desktop workspace. -->
 <meta name="viewport" content="width=1440, viewport-fit=cover">
+<style id="r-circle-person-avatars">
+/* Keep the declared avatar size: a legacy 53px minimum stretched smaller profile photos. */
+@layer rCirclePersonAvatars {
+html body.dw-robotics .r-person-avatar{
+ box-sizing:border-box!important;min-width:0!important;min-height:0!important;
+ aspect-ratio:1/1!important;flex-shrink:0!important;padding:0!important;
+ border-radius:50%!important;overflow:hidden!important;
+}
+html body.dw-robotics .r-person-avatar img{
+ display:block!important;width:100%!important;height:100%!important;
+ min-width:0!important;min-height:0!important;max-width:100%!important;max-height:100%!important;
+ object-fit:cover!important;object-position:center!important;border-radius:50%!important;
+}
+html body.dw-robotics #r-app main[data-page=members] .r-team-dashboard-person .r-person-avatar{
+ width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;
+ max-width:34px!important;max-height:34px!important;flex:0 0 34px!important;
+}
+}
+</style>
 <link rel="stylesheet" href="/doweo-mobile-components.css">
 <link rel="stylesheet" href="/doweo-mobile-system.css?v=20261216-1">
 <style id="r-editorial-desktop-20261216">
