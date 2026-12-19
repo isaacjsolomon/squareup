@@ -2,6 +2,75 @@
    Nest the phone overrides so their important rules win inside that layer
    regardless of which declaration loads first. */
 @layer dwPhoneGeometry, dwDesktopResponsive;
+/* Restore the Personal desktop layout from the personal-ui-rebuild preview.
+   Phone rules and Robotics remain on their existing responsive design. */
+@layer dwPhoneGeometry.dwClassicDesktop {
+@media(min-width:901px){
+html.dw-desktop-responsive.dw-reel-preview:not(.dw-robotics-chat-embedded,.dw-personal-light) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading,.dw-personal-light,[data-personal-theme=light]){
+ --reel-nav:linear-gradient(#16151f,#16151f)!important;
+ --reel-line:hsl(var(--reel-h,278) 45% 86% / .23)!important;
+ --reel-ink:#fcfaff!important;
+ --reel-muted:hsl(var(--reel-h,278) 26% 80%)!important;
+ --reel-panel:hsl(var(--reel-h,278) 23% 24%)!important;
+ --reel-raised:hsl(var(--reel-h,278) 23% 33%)!important;
+}
+html.dw-desktop-responsive.dw-reel-preview[data-dw-reel-accent="default"]:not(.dw-robotics-chat-embedded,.dw-personal-light) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading,.dw-personal-light,[data-personal-theme=light]){
+ --reel-h:278!important;--reel-h2:330!important;--reel-s:54%!important;
+ --reel-button:linear-gradient(#79d9d0,#79d9d0)!important;
+}
+html.dw-desktop-responsive.dw-reel-preview:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-all-topbar#dw-all-topbar{
+ background:var(--reel-top)!important;border:1px solid var(--reel-line)!important;
+ border-radius:16px!important;backdrop-filter:blur(12px)!important;
+}
+html.dw-desktop-responsive.dw-reel-preview:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-all-topbar #dw-all-top-tabs{
+ background:transparent!important;background-image:none!important;box-shadow:none!important;
+}
+html.dw-desktop-responsive.dw-reel-preview:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-all-top-tabs>button:is([aria-selected=true],[aria-current=page],.active){
+ background:var(--reel-selected)!important;color:var(--reel-ink)!important;
+}
+html.dw-desktop-responsive.dw-reel-preview:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-ref-home :is(.dw-ref-paper,.dw-ref-stat,#dw-ref-trackers){
+ background-color:transparent!important;background-image:var(--reel-glass)!important;border:1px solid var(--reel-line)!important;
+ border-radius:16px!important;box-shadow:var(--reel-shadow)!important;color:var(--reel-ink)!important;
+}
+html.dw-desktop-responsive.dw-reel-preview:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-ref-home #dw-ref-stat-net{
+ background-color:transparent!important;background-image:var(--reel-hero)!important;
+}
+html.dw-desktop-responsive.dw-reel-preview:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-ref-home .dw-ref-status-flip:not([hidden]){display:block!important}
+html.dw-desktop-responsive.dw-reel-preview:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-ref-home .dw-ref-balance-status:not([hidden]){display:flex!important}
+html.dw-desktop-responsive.dw-reel-preview:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-ref-home .dw-ref-greeting{
+ background:none!important;border:0!important;box-shadow:none!important;min-height:58px!important;
+}
+html.dw-desktop-responsive.dw-reel-preview:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #tracker-dashboard.sq-tab-overview #dw-ref-home.dw-overview-without-cashflow:not([data-tracker-overview=trip],[data-tracker-overview=household])>.dw-ref-stats{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:auto!important;
+ gap:14px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;overflow:visible!important;
+}
+html.dw-desktop-responsive.dw-reel-preview:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #tracker-dashboard.sq-tab-overview #dw-ref-home.dw-overview-without-cashflow:not([data-tracker-overview=trip],[data-tracker-overview=household])>.dw-ref-stats>.dw-ref-stat{
+ grid-row:auto!important;grid-column:auto!important;min-height:115px!important;height:auto!important;padding:16px 17px!important;
+}
+}
+@media(min-width:1101px){
+html.dw-desktop-responsive:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #tracker-dashboard.sq-tab-overview #dw-ref-home.dw-overview-without-cashflow:not([data-tracker-overview=trip],[data-tracker-overview=household]){
+ display:grid!important;grid-template-columns:minmax(0,2fr) minmax(0,1fr)!important;grid-template-rows:auto auto minmax(292px,auto) auto!important;
+ gap:14px!important;align-items:stretch!important;align-content:start!important;max-width:none!important;
+}
+html.dw-desktop-responsive:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #tracker-dashboard.sq-tab-overview #dw-ref-home.dw-overview-without-cashflow:not([data-tracker-overview=trip],[data-tracker-overview=household])>.dw-ref-intro{grid-area:1/1/2/-1!important;margin:0 0 18px!important}
+html.dw-desktop-responsive:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #tracker-dashboard.sq-tab-overview #dw-ref-home.dw-overview-without-cashflow:not([data-tracker-overview=trip],[data-tracker-overview=household])>.dw-ref-stats{grid-area:2/1/3/-1!important}
+html.dw-desktop-responsive:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #tracker-dashboard.sq-tab-overview #dw-ref-home.dw-overview-without-cashflow:not([data-tracker-overview=trip],[data-tracker-overview=household])>.dw-ref-lower{display:contents!important}
+html.dw-desktop-responsive:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #tracker-dashboard.sq-tab-overview #dw-ref-home.dw-overview-without-cashflow:not([data-tracker-overview=trip],[data-tracker-overview=household]) .dw-ref-activity{grid-area:3/1!important}
+html.dw-desktop-responsive:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #tracker-dashboard.sq-tab-overview #dw-ref-home.dw-overview-without-cashflow:not([data-tracker-overview=trip],[data-tracker-overview=household])>#dw-ref-trackers{grid-area:3/2!important}
+html.dw-desktop-responsive:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #tracker-dashboard.sq-tab-overview #dw-ref-home.dw-overview-without-cashflow:not([data-tracker-overview=trip],[data-tracker-overview=household]) .dw-ref-upcoming-bills{grid-area:4/1!important}
+html.dw-desktop-responsive:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #tracker-dashboard.sq-tab-overview #dw-ref-home.dw-overview-without-cashflow:not([data-tracker-overview=trip],[data-tracker-overview=household]) .dw-ref-settle{grid-area:4/2!important}
+html.dw-desktop-responsive:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #tracker-dashboard.sq-tab-overview #dw-ref-home.dw-overview-without-cashflow:not([data-tracker-overview=trip],[data-tracker-overview=household]) :is(.dw-ref-paper,#dw-ref-trackers){
+ align-self:stretch!important;height:auto!important;min-height:0!important;max-height:none!important;width:100%!important;box-sizing:border-box!important;margin:0!important;
+}
+html.dw-desktop-responsive:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-ref-trackers .dw-ref-trackers-rail{
+ display:flex!important;flex-direction:column!important;gap:8px!important;max-height:220px!important;overflow-y:auto!important;overflow-x:hidden!important;scroll-snap-type:none!important;
+}
+html.dw-desktop-responsive:not(.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-ref-trackers .dw-ref-trackers-rail>.dw-ref-tracker-tile{
+ flex:0 0 auto!important;width:100%!important;max-width:none!important;min-width:0!important;
+}
+}
+}
 @layer dwPhoneGeometry.dwPhoneScreens {
 @media(max-width:760px){
 body.dw-phone-ready{
@@ -1724,46 +1793,6 @@ html.dw-desktop-responsive body.dw-phone-ready.dw-robotics dialog.r-profile-v3 .
 html.dw-desktop-responsive body.dw-phone-ready.dw-robotics dialog.r-profile-v3 .r-profile-link-grid{grid-template-columns:minmax(0,1fr)!important}
 html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app main[data-page=public-profile] :is(.r-pp-layout,.r-pp-editor-grid,.r-pp-grid){grid-template-columns:minmax(0,1fr)!important;min-width:0!important}
 }}
-
-/* Approved Personal web dark palette — color tokens only.
-   This file is copied unmodified by the responsive build, so the physical
-   desktop breakpoint does not apply the palette to phones. */
-@layer dwPhoneGeometry {
-@media (min-width:761px) {
-html.dw-desktop-responsive.dw-reel-preview[data-dw-reel-accent="default"]:not(.dw-personal-light,.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading,.dw-personal-light,[data-personal-theme=light],[data-dw-tinted-surfaces]){
- --dw-slate-panel:#194B5B!important;
- --dw-slate-nav:#0B303C!important;
- --dw-slate-raised:#24596A!important;
- --dw-slate-line:#356374!important;
- --dw-slate-selected:#15988F!important;
- --dw-slate-drawer:#194B5B!important;
- --reel-h:178!important;
- --reel-h2:197!important;
- --reel-s:52%!important;
- --reel-base:#08313D!important;
- --reel-nav:linear-gradient(#0B303C,#0B303C)!important;
- --reel-top:#0B303C!important;
- --reel-glass:linear-gradient(#194B5B,#194B5B)!important;
- --reel-hero:linear-gradient(#194B5B,#194B5B)!important;
- --reel-card-solid:linear-gradient(#194B5B,#194B5B)!important;
- --reel-card-alt:#24596A!important;
- --reel-icon:#24596A!important;
- --reel-selected:linear-gradient(#15988F,#15988F)!important;
- --reel-button:linear-gradient(#60E6C6,#60E6C6)!important;
- --reel-accent:#60E6C6!important;
- --reel-secondary:#75C8DB!important;
- --reel-on:#08313D!important;
-}
-html.dw-desktop-responsive.dw-reel-preview[data-dw-reel-accent="default"]:not(.dw-personal-light,.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading,.dw-personal-light,[data-personal-theme=light],[data-dw-tinted-surfaces],[data-dw-wallpaper]){
- --reel-scene:linear-gradient(135deg,#0B3945 0%,#08313D 55%,#082B35 100%)!important;
-}
-@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
-html.dw-desktop-responsive.dw-reel-preview[data-dw-reel-accent="default"]:not(.dw-personal-light,.dw-robotics-chat-embedded) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading,.dw-personal-light,[data-personal-theme=light],[data-dw-tinted-surfaces],[data-dw-wallpaper]){
- --reel-scene:linear-gradient(#08313D,#08313D)!important;
-}
-}
-}
-}
 
 /* No active Robotics team: use the same phone banner, palette and card geometry
    as a populated overview. Keep the onboarding actions below the full-width copy. */

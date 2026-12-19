@@ -89,6 +89,18 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
     assert.equal(await page.locator('#dw-phone-dock').isVisible(),false,'desktop keeps its existing navigation');
     await page.locator('#dw-all-topbar').waitFor({state:'visible'});
     assert.ok(await page.locator('#dw-all-topbar').evaluate(el=>{const outer=getComputedStyle(el),tabs=getComputedStyle(el.querySelector('#dw-all-top-tabs'));return ['borderTopLeftRadius','borderTopRightRadius','borderBottomLeftRadius','borderBottomRightRadius'].every(k=>parseFloat(outer[k])>=12)&&tabs.backgroundColor==='rgba(0, 0, 0, 0)'&&tabs.backgroundImage==='none'}),'desktop top bar has rounded corners and no rectangular tab background');
+    const classic=await page.locator('#dw-ref-home').evaluate(el=>{
+      const rect=s=>el.querySelector(s).getBoundingClientRect();
+      const cards=['#dw-ref-stat-net','#dw-ref-stat-income','#dw-ref-stat-spend'].map(rect);
+      const activity=rect('.dw-ref-activity'),trackers=rect('#dw-ref-trackers'),bills=rect('.dw-ref-upcoming-bills'),settle=rect('.dw-ref-settle');
+      return {cards:cards.map(c=>({x:c.x,y:c.y,width:c.width})),activity:{x:activity.x,y:activity.y,right:activity.right,bottom:activity.bottom},trackers:{x:trackers.x,y:trackers.y,bottom:trackers.bottom},bills:{x:bills.x,y:bills.y},settle:{x:settle.x,y:settle.y}};
+    });
+    console.log('Classic desktop geometry',theme,JSON.stringify(classic));
+    assert.ok(classic.cards.every(c=>Math.abs(c.y-classic.cards[0].y)<3&&Math.abs(c.width-classic.cards[0].width)<3),'three equal desktop balance cards');
+    assert.ok(classic.activity.right<=classic.trackers.x+2&&Math.abs(classic.activity.y-classic.trackers.y)<3&&Math.abs(classic.activity.bottom-classic.trackers.bottom)<3,'recent activity left and my trackers right in a shared row');
+    assert.ok(classic.bills.y>=classic.activity.bottom-2&&Math.abs(classic.bills.y-classic.settle.y)<3,'bills and settlement are on the next row');
+    mkdirSync('mobile-preview-screenshots',{recursive:true});
+    await page.screenshot({path:'mobile-preview-screenshots/classic-desktop-'+theme+'.png'});
     await page.waitForFunction(()=>document.body.dataset.dwWallpaper==='grid');
     const desktopWallpaper=await page.evaluate(()=>{
       const body=document.body,actual=getComputedStyle(body),probe=document.createElement('div');
