@@ -56,6 +56,15 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
     await ctx.route('**/*',route=>{const url=new URL(route.request().url());return url.origin===origin||url.hostname==='esm.sh'?route.fallback():route.abort()});
     if(viewport.width===430)await ctx.addInitScript(()=>Object.defineProperty(navigator,'standalone',{get:()=>true,configurable:true}));
    }
+   // Exercise the layer order that the production-only interaction script
+   // prepends, including when checking a build on localhost.
+   if(!live&&viewport.width<761)await ctx.addInitScript(()=>{
+    document.addEventListener('DOMContentLoaded',()=>{
+      const style=document.createElement('style');
+      style.textContent='@layer dwPhoneGeometry, dwDesktopResponsive;';
+      document.head.prepend(style);
+    },{once:true});
+   });
    const page=await ctx.newPage();
   await navigateRelease(page,origin,live);
   if(live)assert.ok(await page.locator('meta[name=doweo-release]').getAttribute('content'),'published release marker missing');

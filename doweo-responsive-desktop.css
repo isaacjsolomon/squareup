@@ -1,6 +1,8 @@
-/* Physical phone viewport. Load before legacy important layers in the release. */
-@layer dwPhoneScreens, dwPhoneGeometry, dwDesktopResponsive;
-@layer dwPhoneScreens {
+/* The live site prepends a declaration of dwPhoneGeometry before this sheet.
+   Nest the phone overrides so their important rules win inside that layer
+   regardless of which declaration loads first. */
+@layer dwPhoneGeometry, dwDesktopResponsive;
+@layer dwPhoneGeometry.dwPhoneScreens {
 @media(max-width:760px){
 body.dw-phone-ready{
  --fp-accent:var(--dw-phone-accent,#4ce3cf);--fp-panel:var(--dw-slate-panel);
@@ -2094,7 +2096,7 @@ html.dw-desktop-responsive body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading
   html body #dw-public-home .lp-mode-icon{width:38px;height:38px}
 }
 
-@layer dwPhoneScreens{
+@layer dwPhoneGeometry.dwPhoneScreens{
 @media(max-width:760px){
 /* Shared account, calendar, messages, task board and directory surfaces. */
 #auth-modal.open:not(:has(#dw-public-home:not([hidden]))),#auth-modal .sq-auth-layout,#r-app>.ra26{background:#021824!important;color:#f3fbff!important}
