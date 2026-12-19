@@ -2529,7 +2529,7 @@ function renderAuth(){
  const status=e('p',notice,'ra26-status r-message');status.id='r-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
  const switchView=view=>{authView=view;notice='';renderAuth();window.scrollTo(0,0)};
  const back=action('←',()=>switchView('login'),'ra26-back');back.setAttribute('aria-label',t('Back to sign in'));back.title=t('Back to sign in');back.hidden=!signup&&!reset;
- card.append(heading,subtitle);
+ card.append(heading,subtitle);const tabs=e('div',undefined,'ra26-auth-tabs');if(!reset){for(const [view,label] of [['login','Sign in'],['signup','Create account']]){const tab=action(label,()=>switchView(view),'ra26-auth-tab');tab.setAttribute('aria-pressed',String(authView===view));tabs.append(tab)}card.append(tabs)}
  if(invited){const banner=e('div',undefined,'ra26-invite-context'),copy=e('div'),glyph=e('span',undefined,'ra26-feature-icon');glyph.append(icon('teams'));copy.append(e('strong',joining?joining.name:t('Robotics team invitation')),e('small',joining?joining.program+' #'+joining.number+' · Robotics workspace':invitationError||t('Checking invitation…')));banner.append(glyph,copy);card.insertBefore(banner,heading);if(!joining&&!invitationError)void resolveRobotInvite().then(()=>{if(root.isConnected&&!session)renderAuth()});heading.textContent=t(reset?'Reset your password':signup?'Join your team':'Sign in to join your team');subtitle.textContent=t(reset?'Enter your email to reset your password.':signup?'Create a Robotics account to accept your invitation.':'Use your existing DoWeo account to accept the invitation.');}
  const google=action('Continue with Google',()=>task(async()=>{const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:roboticsAuthRedirect()}});if(error)throw error}),'ra26-button ra26-google');
  if(invited&&!joining)google.disabled=true;
@@ -2556,7 +2556,7 @@ function renderAuth(){
  const switchRow=e('div',undefined,'ra26-switch');switchRow.append(e('span',t(signup||reset?'Already have an account?':'New to DoWeo?')),action(signup||reset?'Sign in':'Create account',()=>switchView(signup||reset?'login':'signup'),'ra26-link'));
  const legal=e('p',undefined,'ra26-legal');legal.append(document.createTextNode(t('By creating an account, you agree to DoWeo’s')+' '),link('Terms of Service','/terms/'),document.createTextNode(' '+t('and')+' '),link('Privacy Policy','/privacy/'),document.createTextNode('.'));
  function setStep(next){
-  step=next;const more=step===2;credentials.hidden=more;details.hidden=!more;name.disabled=!more;google.hidden=more;divider.hidden=more;switchRow.hidden=more;
+  step=next;const more=step===2;credentials.hidden=more;details.hidden=!more;name.disabled=!more;google.hidden=more;divider.hidden=more;switchRow.hidden=more;tabs.hidden=more;
   heading.textContent=t(more?'Finish setting up your account':invited?'Join your team':'Create your account');subtitle.textContent=t(invited?(more?'Choose the display name your teammates will see.':'Create a Robotics account to accept your invitation.'):(more?'Choose your display name and how you want to use DoWeo.':'Join DoWeo Robotics to manage your team.'));
   submit.textContent=t('Create account');back.onclick=more?()=>{msg('');setStep(1);email.focus()}:()=>switchView('login');
   back.setAttribute('aria-label',t(more?'Back to account details':'Back to sign in'));back.title=back.getAttribute('aria-label');
@@ -2580,7 +2580,7 @@ function renderAuth(){
  };
  card.append(form,switchRow);if(signup)card.append(legal);card.append(status);
  if(!invited&&!reset&&roboticsPublicEligible())card.append(action('← Back to Robotics',()=>openRoboticsPublicAuth('landing'),'ra26-landing-back'));
- main.append(copy,card);root.append(head,main,back);app.append(root);
+ const pronunciation=e('small','(doo-wee-oh)','ra26-pronunciation');head.append(pronunciation);main.append(card);root.append(head,main,back);app.append(root);
 }
 async function recovery(){const {d,f}=modal('Change password');const password=field(f,'Password',input('password','password',{required:true,minLength:8}),true);formActions(f,d,async()=>{const {error}=await sb.auth.updateUser({password:password.value});if(error)throw error;msg('Password updated.')})}
 async function finishRobotInvite(token,departmentId,owner){
