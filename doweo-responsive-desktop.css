@@ -44,6 +44,7 @@ body.dw-phone-ready #dw-phone-dock{
 #dw-phone-dock>button[data-destination=overview][aria-current=page] svg{fill:currentColor!important}
 body.dw-phone-ready:not([data-phone-workspace-tabs]) #dw-all-topbar,
 body.dw-phone-ready #tracker-dashboard>.sq-workspace-tabs{display:none!important}
+body.dw-phone-ready #dw-ref-home .dw-ref-balance-status,
 body.dw-phone-ready #dw-ref-home .dw-ref-time-icon,body.dw-phone-ready #r-app .r-overview-greeting .r-greeting-icon{display:none!important}
 body.dw-phone-ready #dw-ref-home .dw-ref-greeting,body.dw-phone-ready #r-app .r-overview-greeting{
  display:flex!important;align-items:center!important;gap:6px!important;padding:6px 3px!important;min-height:0!important;height:auto!important;
@@ -59,6 +60,16 @@ body.dw-phone-ready #r-app .r-overview-has-team .r-wide-hero .r-actions{width:au
 body.dw-phone-ready #r-app .r-overview-has-team .r-wide-hero .r-actions button{min-height:36px!important;padding:6px 12px!important;width:auto!important}
 body.dw-phone-ready #r-app .r-overview-has-team .r-editorial-banner{gap:0!important;min-height:0!important;padding:0!important}
 body.dw-phone-ready #r-app .r-overview-has-team:has(.fp-dashboard) .r-wide-recent{display:none!important}
+
+#dw-ref-home .dw-ref-intro,#dw-ref-home .dw-ref-greeting,#dw-ref-home .dw-ref-greeting-copy{
+ width:100%!important;max-width:none!important;box-sizing:border-box!important;flex:0 0 auto!important;
+}
+#dw-ref-home .dw-ref-greeting{display:block!important;margin:0!important}
+#dw-ref-home>.dw-home-context{order:3!important;background:var(--fp-panel)!important;border-color:var(--fp-edge)!important;margin:0!important}
+#dw-ref-home>.dw-home-context .dw-context-copy :is(small,span,strong){color:var(--fp-text)!important;-webkit-text-fill-color:currentColor!important}
+#dw-ref-home>.dw-home-context .dw-context-arrow{color:var(--fp-accent)!important}
+dialog.fp-dialog #dw-planning-pane .dw-plan-fields{grid-template-columns:minmax(0,1fr)!important}
+dialog.fp-dialog #dw-planning-pane .dw-plan-tabs{display:flex!important;flex-wrap:wrap!important}
 
 /* Shared and private balances have separate labels and retain their own actions. */
 #dw-ref-home .dw-ref-stats:has(.fp-flow){

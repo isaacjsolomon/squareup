@@ -109,6 +109,13 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
     await page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-'+viewport.width+'-first.png'});
     await page.waitForFunction(()=>document.querySelector('.fp-dashboard progress')?.position===0.4);
     assert.equal(await page.locator('.fp-dashboard progress + small').innerText(),'40% used');
+    await page.locator('.fp-personal .fp-metric').first().click();
+    const planning=page.locator('dialog.fp-dialog[open]');
+    await planning.locator('#dw-plan-budget-list').getByText('Food',{exact:true}).waitFor({state:'visible'});
+    await planning.locator('#dw-plan-goals-tab').click();
+    assert.equal(await planning.locator('#dw-plan-tracker').inputValue(),tid);
+    await planning.locator('#dw-plan-close').click();
+    await planning.waitFor({state:'detached'});
     await page.locator('.fp-spending select').selectOption('1');
     assert.equal(await page.locator('.fp-spending select').inputValue(),'1');
     await page.locator('.fp-spending select').selectOption('0');
@@ -153,7 +160,8 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
     const flow=await page.locator('#dw-ref-home').evaluate(el=>{const names=['.dw-ref-intro','.dw-ref-stats','.fp-dashboard','.dw-ref-upcoming-bills','#dw-ref-trackers','.dw-ref-activity','.dw-ref-settle'];const boxes=names.map(s=>{const n=el.querySelector(s);if(!n||!n.getClientRects().length)return null;const r=n.getBoundingClientRect();return {name:s,top:r.top,bottom:r.bottom}}).filter(Boolean);const a=el.querySelector('.dw-ref-activity').getBoundingClientRect();const rows=[...el.querySelectorAll('#sq-return-activity .sq-return-row')].map(n=>n.getBoundingClientRect());return {boxes,ordered:boxes.every((b,i)=>i===0||b.top>=boxes[i-1].bottom-1),contained:rows.every(r=>r.top>=a.top&&r.bottom<=a.bottom+1)}});console.log('Populated overview flow',JSON.stringify(flow));assert.ok(flow.ordered&&flow.contained,'populated overview sections do not overlap');
     assert.equal(await page.locator('#dw-global-back').isVisible(),false);
     assert.equal(await page.locator('#dw-phone-header').evaluate(n=>getComputedStyle(n).position),'fixed','header stays pinned at a consistent height');
-    assert.equal(await page.locator('#dw-all-topbar').evaluate(n=>getComputedStyle(n).position),'fixed','workspace tabs stay directly under header');
+    assert.equal(await page.locator('#dw-all-topbar').isVisible(),false,'overview uses the dock without duplicate navigation');
+    assert.ok(await page.locator('#dw-ref-greeting').evaluate(n=>n.offsetWidth>innerWidth*.7&&n.offsetHeight<65),'the greeting uses the full phone width');
     assert.equal(await dock.evaluate(n=>getComputedStyle(n).position),'fixed','bottom navigation stays pinned');
     const pinnedTop=await page.locator('#dw-phone-header').evaluate(n=>n.getBoundingClientRect().top);
     await page.evaluate(()=>window.scrollTo(0,400));
@@ -213,6 +221,7 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
     const tab=key=>page.locator('#dw-all-top-tabs:visible [data-dw-all-tab="'+key+'"],#tracker-dashboard>.sq-workspace-tabs:visible [data-sq-tab="'+key+'"]').first();
     await dock.locator('[data-destination=expenses]').click();await page.locator('#tracker-dashboard.sq-tab-expenses').waitFor({state:'visible'});
     await page.locator('#dw-all-topbar').waitFor({state:'visible'});
+    assert.equal(await page.locator('#dw-all-topbar').evaluate(n=>getComputedStyle(n).position),'fixed','workspace tabs stay directly under header');
     await tab('members').click();await page.locator('#tracker-dashboard.sq-tab-members #sq-tracker-profiles-card').waitFor({state:'visible'});
     await page.waitForFunction(()=>{const r=document.querySelector('dw-desktop-members')?.shadowRoot;return !!r?.getElementById('dw-phone-member-layout')||!!document.querySelector('dw-member-surface')});
     assert.ok(await page.locator('#sq-tracker-profiles').evaluate(n=>{const r=n.querySelector('dw-desktop-members')?.shadowRoot;if(!r)return true;const table=r.querySelector('.table').getBoundingClientRect();return [...r.querySelectorAll('.controls button,.row:not(.labels) .role,.row:not(.labels) .more')].every(n=>{const b=n.getBoundingClientRect();return b.right<=table.right+2&&b.left>=table.left-2})}),'member controls fit viewport');

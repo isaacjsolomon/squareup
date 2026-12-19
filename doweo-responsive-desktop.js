@@ -356,7 +356,9 @@ function openBudgets(){
   marker.replaceWith(pane);dialog.remove();if(dashboard&&!robot)loadBudget(dashboard);
  };
  $('#dw-plan-month').value=monthKey(new Date());
- pane.hidden=false;dialog.showModal();$('#dw-plan-budget-tab').click();
+ // Select the month before opening. The normal launcher populates the
+ // shared goals tracker list and then refreshes the selected tab once.
+ pane.hidden=true;$('#dw-plan-budget-tab').click();launch.click();dialog.showModal();
 }
 async function loadBudget(state){
  const month=monthKey(new Date()),money=format(),target=state.budget;
