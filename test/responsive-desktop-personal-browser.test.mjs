@@ -114,6 +114,29 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
     assert.ok(desktopWallpaper.expectedSize.split(',').every(layer=>layer.trim()==='32px 32px'),'saved grid repeats at the configured spacing');
     assert.equal(desktopWallpaper.actualImage,desktopWallpaper.expectedImage,'desktop displays the exact selected wallpaper instead of the default scene');
     assert.equal(desktopWallpaper.actualSize,desktopWallpaper.expectedSize,'desktop preserves the size of every wallpaper layer');
+    await page.evaluate(()=>document.getElementById('nav-analytics')?.click());
+    const analyticsPage=page.locator('#analytics-page');
+    await analyticsPage.locator('#analytics-stats>.analytics-stat').first().waitFor({state:'visible',timeout:30000});
+    await analyticsPage.locator('#analytics-range').selectOption('all');
+    await page.waitForFunction(()=>document.querySelector('#analytics-stats>.analytics-stat:first-child strong')?.textContent.includes('118.50'));
+    const desktopAnalytics=await analyticsPage.evaluate(el=>{
+      const rect=s=>el.querySelector(s).getBoundingClientRect();
+      const cards=[...el.querySelectorAll('#analytics-stats>.analytics-stat')].map(n=>({x:n.getBoundingClientRect().x,y:n.getBoundingClientRect().y,width:n.clientWidth,overflow:n.scrollWidth-n.clientWidth}));
+      const a=rect('#analytics-stats'),b=rect('.sq-analytics-charts'),c=rect('.dw-analytics-insights');
+      return {cards,stats:{left:a.left,right:a.right},charts:{left:b.left,right:b.right},insights:{left:c.left,right:c.right},columns:getComputedStyle(el.querySelector('#analytics-stats')).gridTemplateColumns};
+    });
+    console.log('Desktop Analytics layout',theme,JSON.stringify(desktopAnalytics));
+    assert.ok(desktopAnalytics.cards.length===4&&desktopAnalytics.cards.every(c=>c.width>120&&c.overflow<3&&Math.abs(c.y-desktopAnalytics.cards[0].y)<3),'desktop analytics uses four readable cards on a single row');
+    assert.ok(Math.abs(desktopAnalytics.stats.left-desktopAnalytics.charts.left)<3&&Math.abs(desktopAnalytics.stats.right-desktopAnalytics.charts.right)<3&&Math.abs(desktopAnalytics.stats.right-desktopAnalytics.insights.right)<3,'analytics panels align to the same outer grid');
+    await analyticsPage.locator('[data-analytics-grain="week"]').click();
+    assert.match(await analyticsPage.locator('#dw-analytics-trend-caption').innerText(),/Weekly/);
+    await analyticsPage.locator('[data-analytics-grain="month"]').click();
+    await analyticsPage.locator('#sq-recap-month').fill('2026-12');
+    assert.match(await analyticsPage.locator('#sq-recap-summary .sq-recap-stat:first-child strong').innerText(),/118\.50/);
+    await page.screenshot({path:'mobile-preview-screenshots/personal-analytics-desktop-'+theme+'.png',fullPage:false});
+    await page.evaluate(()=>document.getElementById('nav-home')?.click());
+    await page.locator('#dw-ref-home').waitFor({state:'visible'});
+
   }else{
     const dock=page.locator('#dw-phone-dock');await dock.waitFor({state:'visible',timeout:30000});
     assert.equal(await page.evaluate(()=>innerWidth),viewport.width,'real phone viewport');
