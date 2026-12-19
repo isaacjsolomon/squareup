@@ -114,6 +114,25 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
     assert.ok(desktopWallpaper.expectedSize.split(',').every(layer=>layer.trim()==='32px 32px'),'saved grid repeats at the configured spacing');
     assert.equal(desktopWallpaper.actualImage,desktopWallpaper.expectedImage,'desktop displays the exact selected wallpaper instead of the default scene');
     assert.equal(desktopWallpaper.actualSize,desktopWallpaper.expectedSize,'desktop preserves the size of every wallpaper layer');
+    if(await page.evaluate(()=>document.documentElement.classList.contains('dw-desktop-responsive'))){
+      await page.evaluate(()=>document.getElementById('nav-chat')?.click());
+      const inbox=page.locator('#dw-chats:not([hidden])');
+      await inbox.waitFor({state:'visible'});
+      await inbox.locator('#dw-chat-list').waitFor({state:'visible'});
+      await page.waitForFunction(()=>{
+        const pane=document.getElementById('dw-chats'),brand=pane.querySelector('.dw-chat-brand'),list=pane.querySelector('#dw-chat-list'),thread=pane.querySelector('#dw-chat-thread'),empty=pane.querySelector('.dw-chat-empty');
+        const conversation=thread.hidden?empty:thread;
+        const a=pane.getBoundingClientRect(),b=brand.getBoundingClientRect(),c=list.getBoundingClientRect(),d=conversation.getBoundingClientRect(),s=getComputedStyle(pane);
+        return parseFloat(s.paddingTop)===0&&parseFloat(s.paddingLeft)===0&&parseFloat(s.columnGap)===0&&parseFloat(s.rowGap)===0&&parseFloat(s.borderRadius)>=16
+          &&Math.abs(b.left-a.left)<=2&&Math.abs(b.top-a.top)<=2&&Math.abs(c.top-b.bottom)<=2&&Math.abs(c.bottom-a.bottom)<=2
+          &&Math.abs(d.left-c.right)<=2&&Math.abs(d.top-a.top)<=2&&Math.abs(d.right-a.right)<=2&&Math.abs(d.bottom-a.bottom)<=2
+          &&getComputedStyle(brand).backgroundColor===getComputedStyle(list).backgroundColor;
+      },{},{timeout:15000});
+      assert.equal(await inbox.locator('#dw-chat-compose').isVisible(),true,'desktop composer action remains visible');
+      await page.screenshot({path:'mobile-preview-screenshots/classic-desktop-chat-'+theme+'.png'});
+      await page.evaluate(()=>document.getElementById('nav-home')?.click());
+      await page.locator('#dw-chats').waitFor({state:'hidden'});
+    }
     await page.evaluate(()=>document.getElementById('nav-analytics')?.click());
     const analyticsPage=page.locator('#analytics-page');
     await analyticsPage.locator('#analytics-stats>.analytics-stat').first().waitFor({state:'visible',timeout:30000});
