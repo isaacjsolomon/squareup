@@ -2,6 +2,60 @@
    Nest the phone overrides so their important rules win inside that layer
    regardless of which declaration loads first. */
 @layer dwPhoneGeometry, dwDesktopResponsive;
+/* Personal desktop inbox: fill the floating workspace frame without generic page padding. */
+@layer dwPhoneGeometry.dwDesktopChat {
+@media(min-width:901px){
+html.dw-desktop-responsive:not(.dw-robotics-chat-embedded,.dw-robotics-chat-route) body.dw-chats-open:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading,.dw-phone-ready) section#dw-chats#dw-chats:not([hidden]){
+ --dw-chat-list-surface:var(--cp-side,var(--mc-nav,#102b40));
+ --dw-chat-conversation-surface:color-mix(in srgb,var(--dw-chat-list-surface) 94%,var(--cp-ink,var(--mc-ink,#f3f8fc)) 6%);
+ --cp-bg:var(--dw-chat-conversation-surface)!important;
+ position:fixed!important;inset:10px 12px 10px var(--reel-page-left,calc(var(--dw-personal-chat-left,240px) + 10px))!important;
+ display:grid!important;grid-template:48px minmax(0,1fr)/clamp(240px,22vw,320px) minmax(0,1fr)!important;
+ width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+ box-sizing:border-box!important;transform:none!important;translate:none!important;margin:0!important;padding:0!important;gap:0!important;
+ overflow:hidden!important;isolation:isolate!important;border:1px solid var(--cp-line,var(--reel-line))!important;border-radius:18px!important;
+ background:var(--dw-chat-list-surface)!important;box-shadow:none!important;
+}
+html.dw-desktop-responsive:not(.dw-robotics-chat-embedded,.dw-robotics-chat-route) body.dw-chats-open:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading,.dw-phone-ready) #dw-chats#dw-chats :is(.dw-chat-brand,#dw-chat-list){
+ min-width:0!important;min-height:0!important;margin:0!important;border-radius:0!important;
+ background:var(--dw-chat-list-surface)!important;border-right:1px solid var(--cp-line,var(--reel-line))!important;box-shadow:none!important;
+}
+html.dw-desktop-responsive:not(.dw-robotics-chat-embedded,.dw-robotics-chat-route) body.dw-chats-open:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading,.dw-phone-ready) #dw-chats#dw-chats .dw-chat-brand{
+ grid-area:1/1!important;display:flex!important;align-items:center!important;padding:0 16px!important;border-bottom:1px solid var(--cp-line,var(--reel-line))!important;
+}
+html.dw-desktop-responsive:not(.dw-robotics-chat-embedded,.dw-robotics-chat-route) body.dw-chats-open:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading,.dw-phone-ready) #dw-chats#dw-chats #dw-chat-list{
+ grid-area:2/1!important;height:auto!important;max-height:none!important;overflow:hidden!important;padding:14px 16px!important;
+}
+html.dw-desktop-responsive:not(.dw-robotics-chat-embedded,.dw-robotics-chat-route) body.dw-chats-open:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading,.dw-phone-ready) #dw-chats#dw-chats :is(#dw-chat-thread,.dw-chat-empty){
+ grid-area:1/2/3/3!important;min-width:0!important;min-height:0!important;height:100%!important;margin:0!important;border:0!important;border-radius:0!important;
+}
+html.dw-desktop-responsive:not(.dw-robotics-chat-embedded,.dw-robotics-chat-route) body.dw-chats-open:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading,.dw-phone-ready) #dw-chats#dw-chats .dw-chat-empty{
+ background:var(--dw-chat-conversation-surface)!important;color:var(--cp-muted,var(--mc-muted))!important;
+}
+html.dw-desktop-responsive:not(.dw-robotics-chat-embedded,.dw-robotics-chat-route) body.dw-chats-open:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading,.dw-phone-ready) #dw-chats#dw-chats #dw-chat-thread{
+ background:var(--dw-chat-wall,var(--dw-chat-conversation-surface))!important;overflow:hidden!important;
+}
+html.dw-desktop-responsive:not(.dw-robotics-chat-embedded,.dw-robotics-chat-route) body.dw-chats-open:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading,.dw-phone-ready) #dw-chats#dw-chats :is(#dw-chat-host,#chat-card,#dw-dm-panel,#tracker-chat-messages,#dw-dm-messages){
+ background:transparent!important;min-height:0!important;box-shadow:none!important;
+}
+html.dw-desktop-responsive:not(.dw-robotics-chat-embedded,.dw-robotics-chat-route) body.dw-chats-open:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading,.dw-phone-ready) #dw-chats#dw-chats :is(#dw-chat-thread>header,#tracker-chat-form,#dw-dm-form,#dw-chat-details-v4){
+ background:var(--dw-chat-list-surface)!important;border-color:var(--cp-line,var(--reel-line))!important;
+}
+html.dw-desktop-responsive:not(.dw-robotics-chat-embedded,.dw-robotics-chat-route) body.dw-chats-open:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading,.dw-phone-ready) #dw-chats#dw-chats #dw-chat-rows{
+ min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+}
+}
+@media(min-width:1251px){
+html.dw-desktop-responsive:not(.dw-robotics-chat-embedded,.dw-robotics-chat-route) body.dw-chats-open:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading,.dw-phone-ready) section#dw-chats#dw-chats.dw-chat-details-open:not([hidden]){
+ grid-template-columns:clamp(240px,22vw,320px) minmax(0,1fr) clamp(220px,20vw,290px)!important;
+}
+}
+@media(min-width:901px) and (max-width:1250px){
+html.dw-desktop-responsive:not(.dw-robotics-chat-embedded,.dw-robotics-chat-route) body.dw-chats-open:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading,.dw-phone-ready) #dw-chats#dw-chats #dw-chat-details-v4:not([hidden]){
+ position:absolute!important;inset:0 0 0 auto!important;width:min(290px,70%)!important;z-index:12!important;
+}
+}
+}
 /* Personal Analytics workspace: desktop-only presentation, existing controls and data. */
 @layer dwPhoneGeometry.dwAnalyticsDesktop {
 @media(min-width:901px){
