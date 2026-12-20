@@ -2482,3 +2482,24 @@ html body.dw-robotics dialog.r-dialog.r-sponsor-edit-dialog.r-sponsor-phone-edit
     html body :where(.sq-category-row,.sq-ng-workspace-create-form,.sq-ng-workspace-link-form,.r-op-tools,.r-ftc-filters,.r-prep-edit,.r-finance-toolbar,.r-roster-tools,.r-dues-tools) > :is(input:not([type=hidden],[type=checkbox],[type=radio],[type=range],[type=color],[type=button],[type=submit],[type=reset],[type=image]),textarea,select){min-width:0!important;max-width:100%!important}
   }
 }
+
+/* Finance search contains an absolutely positioned icon and one real field.
+   Allocate a shrinkable grid cell so input intrinsic sizing never extends
+   past the search container when the finance toolbar wraps. */
+@layer dwPhoneGeometry.dwPhoneScreens {
+ html body.dw-robotics #r-app .r-finance-toolbar .r-finance-search {
+   display:grid!important;
+   grid-template-columns:minmax(0,1fr)!important;
+   min-width:0!important;
+   box-sizing:border-box!important;
+ }
+ html body.dw-robotics #r-app .r-finance-toolbar .r-finance-search > input {
+   display:block!important;
+   width:100%!important;
+   max-width:100%!important;
+   min-width:0!important;
+   margin-inline:0!important;
+   box-sizing:border-box!important;
+   justify-self:stretch!important;
+ }
+}
