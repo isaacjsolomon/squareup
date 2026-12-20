@@ -1331,7 +1331,7 @@ function moveSponsor(r,status){
 function sponsorForm(existing=null,stage='pledged',initialIds=null,initialType='sponsor',reopen=false){
  if(!team)return;
  const {d,f}=modal(existing?'Edit sponsorship':stage==='potential'?'Add prospect':'Add sponsorship'),meta=fundMeta(existing||{});
- const phoneEditor=matchMedia('(max-width:760px)').matches;
+ const phoneEditor=window.innerWidth<=760; // Real viewport; do not use the desktop layout media-query adapter.
  if(phoneEditor)d.classList.add('r-sponsor-phone-editor');
  let appearance=meta.appearance?{...meta.appearance}:null;d.classList.add('r-sponsor-edit-dialog','r-sponsor-organized','r-polished-dialog','r-sponsor-sidebar-editor');d.insertBefore(e('p',t('Track funding, sponsor details and team assignments.'),'r-dialog-subtitle'),f);
  if(existing&&sponsorTab==='kanban'&&editableSponsor(existing)&&stages.some(([key])=>key===existing.status)){
