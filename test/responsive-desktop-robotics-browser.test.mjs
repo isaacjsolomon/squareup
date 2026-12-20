@@ -226,6 +226,8 @@ test('Robotics desktop components adapt to real phone widths',{timeout:600000},a
     // the actual page, survives navigation, and is not replaced by Home art.
     await page.evaluate(()=>{location.hash='settings'});
     await page.locator('main[data-page=settings]').getByRole('tab',{name:'Customization',exact:true}).click();
+    const backgroundFold=page.locator('.r-customization-background > details.dw-compact-fold');
+    await backgroundFold.locator('summary').click();
     await page.locator('.r-customization-background-actions button').first().click();
     await page.locator('dialog.r-bg-dialog[open] [data-preset=oceanGradient]').click();
     await page.locator('dialog.r-bg-dialog[open]').getByRole('button',{name:'Apply',exact:true}).click();
