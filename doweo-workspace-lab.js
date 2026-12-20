@@ -131,7 +131,7 @@ function applyGreeting(){
   return;
  }
  const choice=read('greeting-banner',null),workspaceSelected=robot()&&body.classList.contains('r-bg-selected');
- const a=!choice&&workspaceSelected?{bg:greetingDefault,ink:'#ffffff',image:'var(--r-workspace-bg)'}:greetingAppearance(greetingChoice());
+ const a=workspaceSelected?{bg:greetingDefault,ink:'#ffffff',image:'var(--r-workspace-bg)'}:greetingAppearance(greetingChoice());
  for(const el of d.querySelectorAll(greetingSelector)){
   const desktop=robot()&&el.closest('.r-editorial-desktop');
   paintGreeting(el,desktop?{bg:'transparent',ink:'#ffffff',image:'none'}:a);

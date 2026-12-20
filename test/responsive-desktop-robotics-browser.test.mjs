@@ -26,7 +26,7 @@ test('Robotics desktop components adapt to real phone widths',{timeout:600000},a
    const records=[{id:'department-mechanics',tracker_id:id,kind:'department',title:'Mechanics',amount:0,status:'recorded',member_ids:[],date:'2026-12-01'}];let empty=false,multi=false;const events=[],taskRows=[],taskColumns=[],documentRows=[{id:'fixture-folder',title:'Purchase Receipts',data:{folder:'Purchase Receipts',is_folder:true}},{id:'fixture-file',title:'Example receipt.pdf',data:{folder:'Purchase Receipts',file:{name:'Example receipt.pdf',size:1024}},updated_at:'2026-12-14T12:00:00Z'}],duesData={fees:[{id:'season',name:'Season participation fee',cents:55000}],payments:[],waivers:[]};let duesRevision=0;const joinRequests=[{id:'request-one',direction:'incoming',status:'pending',team_name:tracker.name,applicant_name:'Example applicant',unread:true},{id:'request-other',direction:'incoming',status:'pending',team_name:'FTC #5678 · Second Team · 2026–27',applicant_name:'Other applicant',unread:true}];const second={...tracker,id:'33333333-3333-4333-8333-333333333333',name:'FTC #5678 · Second Team · 2026–27',budget:2000};
    if(viewport.width<761)records.push({id:'mobile-sponsor',tracker_id:id,kind:'funding',title:'Example Sponsorship',vendor:'Example Sponsor',amount:500,status:'pledged',date:'2026-12-14',funding_meta:{type:'sponsor'}});
    const ctx=await browser.newContext({viewport,locale:'en-US',serviceWorkers:'block',isMobile:viewport.width<761,hasTouch:viewport.width<761,deviceScaleFactor:1,...(live&&viewport.width<761?{userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'}:{})});
-   await ctx.addInitScript(({uid,theme})=>{localStorage.setItem('doweo-theme:'+uid,theme);localStorage.setItem('doweo-theme-device',theme);localStorage.setItem('doweo-robotics-bg:'+uid,'forestCanopy')},{uid,theme});
+   await ctx.addInitScript(({uid,theme})=>{localStorage.setItem('doweo-theme:'+uid,theme);localStorage.setItem('doweo-theme-device',theme);if(!sessionStorage.getItem('dw-test-wallpaper-seeded')){sessionStorage.setItem('dw-test-wallpaper-seeded','1');localStorage.setItem('doweo-robotics-bg:'+uid,'forestCanopy');localStorage.setItem('doweo-lab:'+uid+':robotics:greeting-banner',JSON.stringify({kind:'solid',value:'#173653'}))}},{uid,theme});
    let releaseStartup;const startupGate=new Promise(resolve=>{releaseStartup=resolve});let firstTrackers=true;
    await ctx.route('https://esm.sh/**',r=>r.fulfill({contentType:'text/javascript',body:'export function createClient(){const user={id:"'+uid+'",email:"test@example.test",email_confirmed_at:"2025-01-01",created_at:"2025-01-01",user_metadata:{doweo_experience:"both",full_name:"Test"}};let token="expired-test",signedOut=false;return {auth:{getUser:async()=>({data:{user}}),getSession:async()=>({data:{session:signedOut?null:{user,access_token:token}}}),refreshSession:async()=>{if(sessionStorage.getItem("dw-test-invalid-session"))return {data:{session:null},error:{status:400,code:"session_not_found"}};token="test";return {data:{session:{user,access_token:token}}}},onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signOut:async()=>{signedOut=true;return {error:null}}},rpc:async()=>({data:[]})}}'}));
    await ctx.route('https://photon.komoot.io/api/**',r=>r.fulfill({json:{features:[{properties:{name:'Example High School',housenumber:'100',street:'Example Avenue',city:'Brooklyn',state:'New York',postcode:'11223',country:'United States'}}]}}));
@@ -83,7 +83,7 @@ test('Robotics desktop components adapt to real phone widths',{timeout:600000},a
     await page.waitForFunction(()=>document.body.classList.contains('r-bg-selected')&&getComputedStyle(document.querySelector('#r-app .r-content')).backgroundImage.includes('url('));
     const wallpaper=()=>page.evaluate(()=>({image:getComputedStyle(document.querySelector('#r-app .r-content')).backgroundImage,stored:document.body.style.getPropertyValue('--r-workspace-bg'),main:getComputedStyle(document.querySelector('main[data-page=overview]')).backgroundColor}));
     const originalWallpaper=await wallpaper();
-    assert.match(originalWallpaper.image,/url\(/,'saved Robotics photo is rendered on mobile');
+    assert.match(originalWallpaper.image,/1441974231531-c6227db76b6e/,'selected workspace photo takes priority over a saved Home color');
     const accentKey='doweo-lab:'+uid+':robotics:accent';
     const originalHeader=await page.locator('#dw-phone-header').evaluate(el=>getComputedStyle(el).backgroundColor);
     await page.evaluate(key=>{localStorage.setItem(key,JSON.stringify('navy'));window.dispatchEvent(new Event('resize'))},accentKey);
@@ -115,6 +115,8 @@ test('Robotics desktop components adapt to real phone widths',{timeout:600000},a
     await page.screenshot({path:'mobile-preview-screenshots/robotics-'+theme+'-'+viewport.width+'-overview.png'});
     await page.locator('#dw-phone-header [aria-label="Open menu"]').click();
     await page.locator('#r-app .r-side').waitFor({state:'visible'});
+    assert.equal(await page.locator('#r-app .r-side').getByRole('button',{name:'Robot projects',exact:true}).count(),0,'Robot Projects is removed from the feature menu');
+    assert.equal(await page.locator('#r-app .r-side').getByRole('button',{name:'Scouting',exact:true}).count(),1,'Scouting remains available');
     await page.screenshot({path:'mobile-preview-screenshots/robotics-'+theme+'-'+viewport.width+'-menu.png'});
     await page.locator('#dw-phone-drawer-scrim').click({position:{x:viewport.width-8,y:150}});
     await page.locator('#dw-phone-header [data-phone-action=search]').click();
@@ -220,12 +222,26 @@ test('Robotics desktop components adapt to real phone widths',{timeout:600000},a
       if(key==='tasks'){assert.ok(await main.locator('.r-task-hero').evaluate(el=>{const a=el.getBoundingClientRect(),b=document.querySelector('.r-task-tabs').getBoundingClientRect();return a.height<120&&b.top-a.bottom<40}),'task tabs follow compact heading');const board=main.locator('.r-task-board');await board.locator('.r-task-column').first().waitFor({state:'visible'});assert.ok(await board.evaluate(el=>el.scrollWidth>el.clientWidth),'board remains swipeable')}
       await page.screenshot({path:'mobile-preview-screenshots/robotics-'+theme+'-'+viewport.width+'-'+key+'.png'});
     }
+    // Pick a new workspace design in Settings and verify it is rendered on
+    // the actual page, survives navigation, and is not replaced by Home art.
+    await page.evaluate(()=>{location.hash='settings'});
+    await page.locator('main[data-page=settings]').getByRole('tab',{name:'Customization',exact:true}).click();
+    await page.getByRole('button',{name:'Change background',exact:true}).click();
+    await page.locator('dialog.r-bg-dialog[open] [data-preset=oceanGradient]').click();
+    await page.locator('dialog.r-bg-dialog[open]').getByRole('button',{name:'Apply',exact:true}).click();
+    await page.waitForFunction(uid=>localStorage.getItem('doweo-robotics-bg:'+uid)==='oceanGradient',uid);
+    await page.evaluate(()=>{location.hash='overview'});
+    await page.waitForFunction(()=>{const c=document.querySelector('.r-content');return c?.classList.contains('dw-robotics-overview-artwork')&&getComputedStyle(c).backgroundImage.includes('radial-gradient')&&!getComputedStyle(c).backgroundImage.includes('url(')});
+    await page.evaluate(()=>{location.hash='budgets'});
+    await page.locator('main[data-page=budgets]').waitFor({state:'visible'});
+    await page.waitForFunction(()=>getComputedStyle(document.querySelector('.r-content')).backgroundImage.includes('radial-gradient'));
     // A signed-in user without an active team uses the same phone chrome and canvas.
     empty=true;
     await navigateRelease(page,origin+'/robotics/#overview',live);
     const noTeam=page.locator('main.r-overview-no-team[data-page=overview]');
     await noTeam.waitFor({state:'visible'});
     await page.waitForFunction(()=>document.body.classList.contains('dw-phone-ready'));
+    assert.match(await noTeam.evaluate(el=>getComputedStyle(el.parentElement).backgroundImage),/radial-gradient/,'picked design survives a full navigation');
     assert.ok(await noTeam.locator('.r-editorial-banner').isVisible(),'empty overview uses the same banner');
     assert.ok(await noTeam.evaluate(el=>{
       const hero=el.querySelector('.r-wide-hero'),copy=hero.querySelector('.r-home-copy'),actions=hero.querySelector('.r-actions'),rail=el.querySelector('.r-team-rail'),greeting=el.querySelector('.r-overview-greeting');
@@ -290,8 +306,8 @@ test('Robotics desktop components adapt to real phone widths',{timeout:600000},a
     assert.equal(header.nav,'rgba(0, 0, 0, 0)','navigation is not a separate surface');
     assert.equal(header.controls.length,6);assert.ok(header.controls.every(Boolean),'desktop navigation remains visible and usable');
    }
-   assert.match(v.gradient,/linear-gradient/,'cards retain their gradient');assert.equal(v.radius,desktop?16:17,'desktop cards use the shared finance card radius');
-   if(desktop){assert.doesNotMatch(v.banner,/url\(/,'greeting shares continuous wallpaper');const geometry=await page.evaluate(()=>{const m=document.querySelector('main[data-page=overview]'),a=m.querySelector('.r-wide-upcoming').getBoundingClientRect(),b=m.querySelector('.r-wide-season-chart').getBoundingClientRect(),chart=m.querySelector('.r-wide-chart-svg').getBoundingClientRect();return {a:a.height,b:b.height,chart:chart.height,overflow:[...m.querySelectorAll('.r-wide-upcoming,.r-wide-season-chart')].map(e=>e.scrollHeight-e.clientHeight),wash:getComputedStyle(m.parentElement).getPropertyValue('--dw-overview-wash-top')}});console.log('Desktop overview geometry',JSON.stringify(geometry));assert.ok(Math.abs(geometry.a-geometry.b)<=2,'equal panel heights');assert.ok(geometry.a<=280,'overview panels stay compact');assert.ok(geometry.overflow.every(x=>x<=2),'panel content fits without clipping');assert.ok(geometry.chart<=116,'chart is compact');assert.match(geometry.wash,/70%/,'wallpaper uses shared finance wash');}
+   assert.match(v.image,/1441974231531-c6227db76b6e/,'workspace artwork takes precedence on desktop and phone');assert.match(v.gradient,/linear-gradient/,'cards retain their gradient');assert.equal(v.radius,desktop?16:17,'desktop cards use the shared finance card radius');
+   if(desktop){assert.doesNotMatch(v.banner,/url\(/,'greeting shares continuous wallpaper');const geometry=await page.evaluate(()=>{const m=document.querySelector('main[data-page=overview]'),a=m.querySelector('.r-wide-upcoming').getBoundingClientRect(),b=m.querySelector('.r-wide-season-chart').getBoundingClientRect(),chart=m.querySelector('.r-wide-chart-svg').getBoundingClientRect();return {a:a.height,b:b.height,chart:chart.height,overflow:[...m.querySelectorAll('.r-wide-upcoming,.r-wide-season-chart')].map(e=>e.scrollHeight-e.clientHeight),wash:getComputedStyle(m.parentElement).getPropertyValue('--dw-overview-wash-top')}});console.log('Desktop overview geometry',JSON.stringify(geometry));assert.ok(Math.abs(geometry.a-geometry.b)<=2,'equal panel heights');assert.ok(geometry.a<=280,'overview panels stay compact');assert.ok(geometry.overflow.every(x=>x<=2),'panel content fits without clipping');assert.ok(geometry.chart<=116,'chart is compact');assert.match(geometry.wash,theme==='dark'?/18%/:/45%/,'wallpaper wash preserves the artwork');}
    assert.deepEqual(errors,[]);
    mkdirSync('mobile-preview-screenshots',{recursive:true});await page.screenshot({path:'mobile-preview-screenshots/overview-art-'+theme+'-'+viewport.width+'.png'});
    await page.evaluate(()=>{location.hash='budgets'});

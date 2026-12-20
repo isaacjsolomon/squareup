@@ -1115,7 +1115,7 @@ function paintRoboticsOverview(main=app.querySelector('main[data-page=overview]'
  if(!content?.classList.contains('r-content'))return;
  const set=(el,key,value)=>{if(!el)return;if(value===null){if(el.style.getPropertyValue(key))el.style.removeProperty(key)}else if(el.style.getPropertyValue(key)!==value||el.style.getPropertyPriority(key)!=='important')el.style.setProperty(key,value,'important')};
  const chosen=roboticsBg(),selected=chosen?.id!==DEFAULT_ROBOTICS_BACKGROUND&&!!chosen?.css;
- const art=custom?(custom.image==='none'?'linear-gradient('+custom.bg+','+custom.bg+')':custom.image):(selected?chosen.css:null);
+ const art=selected?chosen.css:(custom?(custom.image==='none'?'linear-gradient('+custom.bg+','+custom.bg+')':custom.image):null);
  const hasArt=!!art;
  if(!content.classList.contains('dw-robotics-overview-canvas'))content.classList.add('dw-robotics-overview-canvas');
  if(content.classList.contains('dw-robotics-overview-artwork')!==hasArt)content.classList.toggle('dw-robotics-overview-artwork',hasArt);

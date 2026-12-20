@@ -242,7 +242,7 @@ function refreshPersonalDrawer(){
 function ensureDrawerClose(){const sidebar=side();if(!sidebar)return;if(!robot){mountPersonalDrawer();if(body.classList.contains('dw-phone-drawer-open'))refreshPersonalDrawer();return;}if(sidebar.querySelector('.dw-phone-drawer-close'))return;const close=doc.createElement('button');close.type='button';close.className='dw-phone-drawer-close';close.setAttribute('aria-label','Close navigation menu');close.innerHTML='<span>Menu</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';close.addEventListener('click',()=>closeDrawer(true));sidebar.prepend(close);
  if(robot&&window.dwRobotPreferences?.phoneDocuments?.()){
   const group=sidebar.querySelector('.r-sidebar-section');
-  for(const [label,icon,projects] of [['Robot projects','stack',true],['Scouting','chart',false]]){
+  for(const [label,icon,projects] of [['Scouting','chart',false]]){
    const item=button(icon,label,()=>teamTools(projects),true);
    item.className='r-nav-item fp-extra';group?.append(item);
   }
