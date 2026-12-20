@@ -171,6 +171,25 @@ test('Robotics desktop components adapt to real phone widths',{timeout:600000},a
         await rail.locator('[data-sponsor-tab=summary]').click();
         await rail.locator('[data-sponsor-tab=summary][aria-current=page]').waitFor({state:'visible'});
         const recent=main.locator('.r-recent-sponsor-row').first();await recent.waitFor({state:'visible'});assert.match(await recent.textContent(),/Example Sponsor/);assert.ok(await recent.evaluate(el=>{const r=el.getBoundingClientRect(),status=el.querySelector('.r-tag');return r.right<=innerWidth+1&&el.scrollWidth<=el.clientWidth+2&&status&&getComputedStyle(status).whiteSpace==='nowrap'}),'recent sponsor names, amounts and statuses fit without horizontal table scrolling');
+        await recent.click();const sponsorEditor=page.locator('dialog.r-sponsor-phone-editor[open]');await sponsorEditor.waitFor({state:'visible'});
+        assert.ok(await sponsorEditor.evaluate(d=>{const r=d.getBoundingClientRect(),list=d.querySelector('.r-sponsor-v2-layout'),footer=d.querySelector('.r-actions');return r.width>=innerWidth-1&&r.height>=innerHeight-1&&getComputedStyle(list).overflowY==='auto'&&footer.getBoundingClientRect().bottom<=innerHeight+1&&list.scrollHeight>list.clientHeight&&d.scrollWidth<=d.clientWidth+2}),'mobile sponsor editor occupies viewport with one scroll area and reachable actions');
+        await sponsorEditor.locator('[name=vendor]').fill('Updated Sponsor');
+        await sponsorEditor.locator('[name=amount]').fill('625');
+        await sponsorEditor.getByLabel('Quick status').selectOption('contacted');
+        assert.equal(await sponsorEditor.locator('[name=status]').inputValue(),'contacted');
+        await sponsorEditor.getByRole('button',{name:'Card color: purple'}).click();
+        await sponsorEditor.getByRole('button',{name:'Card style: solid'}).click();
+        await sponsorEditor.locator('.r-sponsor-v2-quick-notes textarea').fill('Mobile editor notes');
+        await sponsorEditor.locator('.r-sponsor-phone-disclosure').filter({hasText:'Contacts'}).locator('summary').first().click();
+        await sponsorEditor.getByRole('button',{name:'+ Add contact',exact:true}).click();
+        await sponsorEditor.locator('[name=contact-name]').fill('Test contact');
+        await sponsorEditor.getByRole('button',{name:'Save changes',exact:true}).click();
+        await sponsorEditor.waitFor({state:'detached'});
+        const edited=records.find(x=>x.id==='mobile-sponsor');assert.equal(edited.vendor,'Updated Sponsor');assert.equal(edited.amount,625);assert.equal(edited.status,'contacted');assert.equal(edited.notes,'Mobile editor notes');assert.equal(edited.funding_meta.contacts[0].name,'Test contact');assert.deepEqual(edited.funding_meta.appearance,{color:'purple',style:'solid'});
+        await main.locator('.r-recent-sponsor-row').first().click();await sponsorEditor.waitFor({state:'visible'});assert.equal(await sponsorEditor.locator('[data-swatch=purple]').getAttribute('aria-pressed'),'true');
+        await sponsorEditor.getByRole('button',{name:'Add to Closed',exact:true}).click();assert.equal(await sponsorEditor.locator('[name=status]').inputValue(),'rejected');assert.ok(await sponsorEditor.locator('[name=closure-reason]').isVisible());
+        await sponsorEditor.getByRole('button',{name:'Close',exact:true}).click();await sponsorEditor.waitFor({state:'detached'});
+
       }
       if(key==='members'){assert.equal(await main.locator('.r-roster-line .r-roster-role-cell select').count(),0,'mobile roles are read-only outside the menu');assert.ok(await main.locator('.r-member-row-menu').first().isVisible(),'member options remain accessible');const metrics=main.locator('.r-team-dashboard-metrics');await metrics.waitFor({state:'visible'});assert.ok(await metrics.evaluate(el=>{const b=el.getBoundingClientRect();return [...el.querySelectorAll('.r-team-dashboard-stat')].every(n=>{const r=n.getBoundingClientRect(),copy=n.querySelector('.r-team-stat-copy');return r.left>=b.left-1&&r.right<=b.right+1&&copy.scrollWidth<=copy.clientWidth+2&&copy.getBoundingClientRect().right<=r.right+1})}),'member metrics stay within their cards')}
       if(key==='allocations'){const legend=main.locator('.r-finance-allocation-legend');await legend.waitFor({state:'visible'});assert.ok(await legend.evaluate(el=>{const r=el.getBoundingClientRect();return [...el.children].every(n=>{const b=n.getBoundingClientRect(),label=n.querySelector('span');return b.width>=r.width-2&&label.getBoundingClientRect().width>=40&&n.scrollWidth<=n.clientWidth+2})}),'allocation legend uses readable full-width rows')}

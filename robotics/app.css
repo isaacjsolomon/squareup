@@ -2788,3 +2788,12 @@ html body.dw-robotics dialog.r-dialog.r-sponsor-edit-dialog.r-sponsor-sidebar-ed
 html body.dw-robotics dialog.r-dialog.r-sponsor-edit-dialog.r-sponsor-sidebar-editor:has(.r-sponsor-v2-layout) .r-actions :is(.r-sponsor-delete,.r-sponsor-archive){display:inline-flex!important;align-items:center!important;gap:8px!important;border-radius:10px!important}
 html body.dw-robotics dialog.r-dialog.r-sponsor-edit-dialog.r-sponsor-sidebar-editor:has(.r-sponsor-v2-layout) .r-actions :is(.r-sponsor-delete,.r-sponsor-archive) svg{width:17px!important;height:17px!important;flex:none!important}
 @media(max-width:700px){html body.dw-robotics dialog.r-dialog.r-sponsor-edit-dialog.r-sponsor-sidebar-editor:has(.r-sponsor-v2-layout) .r-actions{gap:8px!important}html body.dw-robotics dialog.r-dialog.r-sponsor-edit-dialog.r-sponsor-sidebar-editor:has(.r-sponsor-v2-layout) .r-sponsor-contact-card{padding:12px!important}}
+
+/* Explicit, persisted sponsor card appearance. No changes to uncustomized cards. */
+html body.dw-robotics [data-sponsor-color=teal]{--sponsor-card-tint:#32c6b4}
+html body.dw-robotics [data-sponsor-color=blue]{--sponsor-card-tint:#6299d9}
+html body.dw-robotics [data-sponsor-color=purple]{--sponsor-card-tint:#9a78ce}
+html body.dw-robotics [data-sponsor-color=rose]{--sponsor-card-tint:#c28ba9}
+html body.dw-robotics [data-sponsor-color=slate]{--sponsor-card-tint:#8392ab}
+html body.dw-robotics :is(.r-sponsor-tile,.r-kanban-tile,.r-sponsor-record,.r-recent-sponsor-row,.r-sponsor-v2-summary)[data-sponsor-style=glass]{background-image:linear-gradient(140deg,color-mix(in srgb,var(--sponsor-card-tint) 23%,transparent),transparent 76%)!important;border-color:color-mix(in srgb,var(--sponsor-card-tint) 64%,transparent)!important}
+html body.dw-robotics :is(.r-sponsor-tile,.r-kanban-tile,.r-sponsor-record,.r-recent-sponsor-row,.r-sponsor-v2-summary)[data-sponsor-style=solid]{background-image:none!important;background-color:color-mix(in srgb,var(--sponsor-card-tint) 18%,var(--sv-panel,var(--dw-slate-panel,#27344a)))!important;border-color:color-mix(in srgb,var(--sponsor-card-tint) 64%,transparent)!important}

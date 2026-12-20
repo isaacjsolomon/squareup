@@ -3556,6 +3556,7 @@ if (sub === 'robotics') {
     }
     if(raw.automation!==undefined){const x=raw.automation;if(!x||typeof x!=='object'||Array.isArray(x)||typeof x.followup!=='boolean'||!Array.isArray(x.benefits)||x.benefits.some(k=>!['logo','social','event','thanks'].includes(k))||x.assignee&& !uuid.test(x.assignee))return null;result.automation={followup:x.followup,assignee:x.assignee||'',benefits:[...new Set(x.benefits)]};}
     if(raw.amount_unknown!==undefined){if(typeof raw.amount_unknown!=='boolean')return null;result.amount_unknown=raw.amount_unknown;}
+    if(raw.appearance!==undefined){const look=raw.appearance;if(!look||typeof look!=='object'||Array.isArray(look)||!['teal','blue','purple','rose','slate'].includes(look.color)||!['glass','solid'].includes(look.style))return null;result.appearance={color:look.color,style:look.style};}
     result.type=raw.type==='grant'?'grant':'sponsor';
     if(typeof raw.tier_id==='string'&&/^[a-z0-9_-]{1,64}$/.test(raw.tier_id))result.tier_id=raw.tier_id;
     if(raw.tier_mode==='auto'||raw.tier_mode==='manual')result.tier_mode=raw.tier_mode;
@@ -3698,7 +3699,7 @@ if (sub === 'robotics') {
           if(contacts.length){contacts[0]={...contacts[0],name:meta.contact,email:meta.email};}else if(meta.contact||meta.email){contacts.push({name:meta.contact,email:meta.email,role:'',phone:''});}
           meta.contacts=contacts.filter(c=>c.name||c.email||c.role||c.phone);meta.contact=meta.contacts[0]?.name||'';meta.email=meta.contacts[0]?.email||'';
         }
-        if(!meta.closure&&row.funding_meta?.closure)meta.closure={...row.funding_meta.closure};if(meta.automation===undefined&&row.funding_meta?.automation)meta.automation=row.funding_meta.automation;if(meta.amount_unknown===undefined&&row.funding_meta?.amount_unknown===true)meta.amount_unknown=body.amount!==undefined&&Number(body.amount)>0?false:true;if(typeof row.funding_meta?.board_rank==='number')meta.board_rank=row.funding_meta.board_rank;patch.funding_meta=meta;}
+        if(meta.appearance===undefined&&row.funding_meta?.appearance)meta.appearance=row.funding_meta.appearance;if(!meta.closure&&row.funding_meta?.closure)meta.closure={...row.funding_meta.closure};if(meta.automation===undefined&&row.funding_meta?.automation)meta.automation=row.funding_meta.automation;if(meta.amount_unknown===undefined&&row.funding_meta?.amount_unknown===true)meta.amount_unknown=body.amount!==undefined&&Number(body.amount)>0?false:true;if(typeof row.funding_meta?.board_rank==='number')meta.board_rank=row.funding_meta.board_rank;patch.funding_meta=meta;}
       if(status==='rejected'){
         const meta={...(patch.funding_meta||row.funding_meta||{})};const closure=meta.closure;
         if(!closure||!closureReasons.includes(closure.reason))return fail('Choose a closure reason.',400);

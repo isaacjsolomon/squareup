@@ -110,3 +110,14 @@ test('retired inventory operations and history cannot be accessed', async()=>{
   }
  }finally{globalThis.fetch=originalFetch;}
 });
+
+
+test('sponsor appearance accepts only supported colors and styles',()=>{
+ const api=readFileSync(new URL('../functions/api/[[path]].js',import.meta.url),'utf8');
+ const start=api.indexOf('  function fundingMeta(raw){'),end=api.indexOf('  async function syncSponsorTasks(',start);
+ const sanitize=new Function('clean','validDate','closureReasons','uuid',api.slice(start,end)+';return fundingMeta')((v,max)=>String(v).slice(0,max),()=>true,[],/./);
+ assert.deepEqual(sanitize({appearance:{color:'purple',style:'solid'}}).appearance,{color:'purple',style:'solid'});
+ assert.equal(sanitize({appearance:{color:'url(bad)',style:'glass'}}),null);
+ assert.equal(sanitize({appearance:{color:'teal',style:'unknown'}}),null);
+ assert.equal(sanitize({}).appearance,undefined);
+});
