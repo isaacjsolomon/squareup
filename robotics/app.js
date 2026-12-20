@@ -1516,7 +1516,7 @@ function sponsorForm(existing=null,stage='pledged',initialIds=null,initialType='
   // The release contains legacy important dialog rules in multiple cascade layers.
   // The physical mobile dialog owns its height and scroll area explicitly.
   const phoneStyle=(node,values)=>{for(const [key,value] of Object.entries(values))node.style.setProperty(key,value,'important')};
-  phoneStyle(d,{position:'fixed',inset:'0',width:'100vw','max-width':'100vw',height:'100dvh','max-height':'100dvh','min-height':'0','min-width':'0',margin:'0',padding:'0',border:'0','border-radius':'0','box-sizing':'border-box',display:'flex','flex-direction':'column',overflow:'hidden'});
+  phoneStyle(d,{position:'fixed',inset:'0',width:'100vw','max-width':'100vw',height:'100dvh','max-height':'100dvh','min-height':'0','min-width':'0',margin:'0',padding:'0',border:'0','border-radius':'0','box-sizing':'border-box',display:'flex','flex-direction':'column',overflow:'hidden',scale:'1',transform:'none'});
   phoneStyle(f,{position:'relative',display:'flex','flex-direction':'column',flex:'1 1 0','min-height':'0','min-width':'0',width:'100%','max-width':'100%',height:'auto','max-height':'none',margin:'0',padding:'0',overflow:'hidden','box-sizing':'border-box'});
   phoneStyle(editor,{display:'block',flex:'1 1 0','min-height':'0','min-width':'0',width:'100%','max-width':'100%',height:'auto','max-height':'none','overflow-y':'auto','overflow-x':'hidden','box-sizing':'border-box'});
   phoneStyle(content,{display:'block',height:'auto','max-height':'none','min-height':'0','min-width':'0',overflow:'visible'});
