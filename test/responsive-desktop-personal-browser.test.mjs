@@ -129,6 +129,15 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
           &&getComputedStyle(brand).backgroundColor===getComputedStyle(list).backgroundColor;
       },{},{timeout:15000});
       assert.equal(await inbox.locator('#dw-chat-compose').isVisible(),true,'desktop composer action remains visible');
+      const chatLook=await inbox.evaluate(pane=>{
+        const list=pane.querySelector('#dw-chat-list'),thread=pane.querySelector('#dw-chat-thread'),empty=pane.querySelector('.dw-chat-empty'),canvas=thread.hidden?empty:thread;
+        return {surface:getComputedStyle(list).backgroundColor,frame:getComputedStyle(pane).backgroundColor,canvas:getComputedStyle(canvas).backgroundColor,compose:getComputedStyle(pane.querySelector('#dw-chat-compose')).backgroundColor,listWidth:list.getBoundingClientRect().width};
+      });
+      assert.equal(chatLook.surface,theme==='dark'?'rgb(16, 30, 45)':'rgb(252, 250, 246)','Personal inbox matches Robotics theme');
+      assert.equal(chatLook.compose,theme==='dark'?'rgb(96, 230, 175)':'rgb(93, 231, 172)','Robotics mint compose button');
+      assert.equal(chatLook.frame,'rgba(0, 0, 0, 0)','selected workspace wallpaper visible through chat frame');
+      assert.equal(chatLook.canvas,'rgba(0, 0, 0, 0)','default conversation reveals selected workspace wallpaper');
+      assert.ok(chatLook.listWidth>=219&&chatLook.listWidth<=291,'Robotics conversation list width');
       await page.screenshot({path:'mobile-preview-screenshots/classic-desktop-chat-'+theme+'.png'});
       await page.evaluate(()=>document.getElementById('nav-home')?.click());
       await page.locator('#dw-chats').waitFor({state:'hidden'});
