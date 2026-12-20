@@ -33,12 +33,16 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
   await ctx.addInitScript(({uid,theme})=>{localStorage.setItem('doweo-theme:'+uid,theme);localStorage.setItem('doweo-theme-device',theme)},{uid,theme});
   await ctx.addInitScript(uid=>localStorage.setItem('doweo-personal-background:'+uid,'grid'),uid);
   await ctx.addInitScript(()=>sessionStorage.setItem('squareup_instagram_invite_shown_session_v2','yes'));
-  await ctx.route('https://esm.sh/**',route=>route.fulfill({contentType:'text/javascript',body:'export function createClient(){const user={id:"'+uid+'",email:"alex@example.test",email_confirmed_at:"2025-01-01",created_at:"2025-01-01",user_metadata:{full_name:"Alex"},app_metadata:{provider:"email"}};return {auth:{getUser:async()=>({data:{user}}),getSession:async()=>({data:{session:{user,access_token:"test"}}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},rpc:async()=>({data:[]})}}'}));
+  await ctx.route('https://esm.sh/**',route=>route.fulfill({contentType:'text/javascript',body:'export function createClient(){const user={id:"'+uid+'",email:"alex@example.test",email_confirmed_at:"2025-01-01",created_at:"2025-01-01",user_metadata:{full_name:"Alex"},app_metadata:{provider:"email"}};return {auth:{getUser:async()=>({data:{user}}),getSession:async()=>({data:{session:{user,access_token:"test"}}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},rpc:async(name)=>({data:name==="sq_list_friends"?[{user_id:"friend-fixture",display_name:"Example Friend With a Long Display Name",username:"example_friend",status:"accepted"},{user_id:"pending-fixture",display_name:"Pending Example Friend",username:"pending_example",status:"pending",direction:"received"}]:[]})}}'}));
   await ctx.route(origin+'/api/**',async route=>{
    let path=new URL(route.request().url()).pathname.slice(5),data=[];
    if(path==='trackers')data=[tracker,{...tracker,id:'44444444-4444-4444-8444-444444444444',name:'FTC #18657 · Example Robotics Team · 2026–27'},other];
    else if(path==='trackers/'+tid)data=tracker;
    else if(path==='trackers/'+other.id)data=other;
+   else if(path==='trackers/'+tid+'/bills')data=[
+     {id:'layout-bill',name:'Gas bill with a longer description',amount:14,frequency:'monthly',due:'2027-01-14',kind:'bill',recurring_enabled:true,active:true},
+     {id:'layout-bill-2',name:'Water bill',amount:48,frequency:'monthly',due:'2027-01-12',kind:'bill',recurring_enabled:true,active:true}
+   ];
    else if(path==='events')data=[{id:'event-fixture-1',title:'Regional robotics competition',location:'Competition venue',tracker_id:tid,tracker_name:tracker.name,starts_at:new Date(Date.now()+86400000*20).toISOString(),ends_at:new Date(Date.now()+86400000*21).toISOString(),created_by:uid,going_count:2},{id:'event-fixture-2',title:'Team planning session',location:'Meeting room',tracker_id:tid,tracker_name:tracker.name,starts_at:new Date(Date.now()+86400000*22).toISOString(),ends_at:new Date(Date.now()+86400000*23).toISOString(),created_by:uid,going_count:1}];
    else if(path==='finance/workspace-links')data=[{tracker_id:tid}];
    else if(path==='finance/workspace'){
@@ -346,6 +350,25 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
     await page.waitForFunction(()=>document.body.dataset.phoneRoute==='bills');
     assert.equal(await page.locator('#trackers-gallery').isVisible(),false,'tracker gallery stays off bills');
     const billGeometry=await page.locator('#sq-bills-page').evaluate(n=>{const h=n.querySelector('.sq-bills-title h2').getBoundingClientRect(),s=n.querySelector('#sq-bills-tracker').getBoundingClientRect(),m=n.querySelector('.dw-bills-stats').getBoundingClientRect();return {title:h.top,selector:s.top,gap:s.top-h.bottom,metricTop:m.top,metricGap:m.top-s.bottom}});console.log('Bills flow',JSON.stringify(billGeometry));assert.ok(billGeometry.gap>=-2&&billGeometry.gap<90&&billGeometry.metricGap<120&&billGeometry.title>=0,'billing selector and summary follow title without blank screen');
+    const billRow=page.locator('#sq-bills-bill-list [data-dw-bill-id=layout-bill]');
+    await billRow.waitFor({state:'attached'});
+    if(!await billRow.isVisible()){
+      const recurring=page.locator('#dw-bills-recurring-toggle');
+      if(await recurring.isVisible()&&await recurring.getAttribute('aria-expanded')==='false')await recurring.click();
+      const filter=page.locator('.dw-bills-filter').getByRole('button',{name:/^Bills/});
+      if(await filter.isVisible())await filter.click();
+    }
+    await billRow.waitFor({state:'visible'});
+    if(!await billRow.getByRole('button',{name:'Details',exact:true}).isVisible())await billRow.getByRole('button',{name:'Show bill actions'}).click();
+    assert.ok(await billRow.evaluate(row=>{
+      const r=row.getBoundingClientRect(),cs=getComputedStyle(row),left=r.left+parseFloat(cs.paddingLeft),right=r.right-parseFloat(cs.paddingRight);
+      const buttons=[...row.querySelectorAll('.sq-premium-actions>button')].map(b=>b.getBoundingClientRect());
+      const info=row.querySelector('.sq-bill-info').getBoundingClientRect();
+      return buttons.length===3&&buttons.every(b=>b.left>=left-2&&b.right<=right+2&&b.height>=43&&Math.abs(b.width-buttons[0].width)<=2&&Math.abs(b.top-buttons[0].top)<=2)&&buttons[0].top>=info.bottom-1&&row.scrollWidth<=row.clientWidth+1;
+    }),'populated bill has three equal, contained action buttons');
+    await billRow.getByRole('button',{name:'Details',exact:true}).click();
+    await page.locator('.sq-premium-modal .sq-premium-dialog').waitFor({state:'visible'});
+    await page.locator('.sq-premium-modal').getByRole('button',{name:'Close',exact:true}).click();
     await page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-'+viewport.width+'-bills.png'});
     await dock.locator('[data-destination=friends]').click();
     await page.locator('#friends-page').waitFor({state:'visible'});
@@ -353,6 +376,23 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
     assert.equal(await page.locator('#dw-all-topbar').isVisible(),false,'friends never inherits Bills tabs');
     assert.equal(await page.locator('#sq-bills-page').isVisible(),false,'leaving Bills hides its content');
     await assertInputMargins(page,"#friends-page","Friends after Bills");
+    const friend=page.locator('#sq-friends-results .sq-friend-row').first();
+    await friend.getByRole('button',{name:'View profile',exact:true}).waitFor({state:'visible'});
+    assert.ok(await friend.evaluate(row=>{
+      const r=row.getBoundingClientRect(),remove=row.querySelector('.sq-friend-actions button').getBoundingClientRect(),profile=row.querySelector('.sq-friend-profile-toggle').getBoundingClientRect();
+      const card=row.closest('.card').getBoundingClientRect(),social=document.getElementById('sq-social-launch').getBoundingClientRect();
+      return Math.abs(remove.top-profile.top)<=2&&Math.abs(remove.width-profile.width)<=2&&remove.height>=43&&profile.height>=43&&remove.left>=r.left&&profile.right<=r.right+1&&Math.abs(social.left-card.left)<=2&&Math.abs(social.right-card.right)<=2;
+    }),'friend profile and remove actions align, and Social matches the card margins');
+    await friend.getByRole('button',{name:'View profile',exact:true}).click();
+    await friend.locator('.sq-friend-profile-details').waitFor({state:'visible'});
+    await friend.getByRole('button',{name:'Hide profile',exact:true}).click();
+    await friend.locator('.sq-friend-profile-details').waitFor({state:'hidden'});
+    await page.locator('#friends-page [data-friends-tab=pending]').click();
+    const pending=page.locator('#sq-friends-results .sq-friend-row').first();
+    await pending.getByRole('button',{name:'Accept',exact:true}).waitFor({state:'visible'});
+    assert.ok(await pending.evaluate(row=>{const r=row.getBoundingClientRect(),a=[...row.querySelectorAll('.sq-friend-actions button')].map(b=>b.getBoundingClientRect());return a.length===2&&a.every(b=>b.left>=r.left&&b.right<=r.right+1&&b.height>=43)&&Math.abs(a[0].width-a[1].width)<=2}),'pending request actions fit the card');
+    await page.locator('#friends-page [data-friends-tab=friends]').click();
+    await page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-'+viewport.width+'-friends.png'});
     await dock.locator('[data-destination=bills]').click();
     await page.locator('#sq-bills-page').waitFor({state:'visible'});
     await tab('overview').click();await page.locator('#dw-ref-home').waitFor({state:'visible'});
