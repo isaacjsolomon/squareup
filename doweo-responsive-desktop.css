@@ -2,6 +2,96 @@
    Nest the phone overrides so their important rules win inside that layer
    regardless of which declaration loads first. */
 @layer dwPhoneGeometry, dwDesktopResponsive;
+
+/* Mobile Personal page contracts. Shared real controls, one responsive route at a time. */
+@layer dwPhoneGeometry.dwPersonalPhoneRepair {
+@media(max-width:760px){
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics){--personal-mobile-gutter:14px!important;}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics):not([data-phone-workspace-tabs]) #dw-all-topbar{display:none!important;visibility:hidden!important;height:0!important;margin:0!important;padding:0!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics):not([data-phone-route=workspace]) #tracker-dashboard{display:none!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics):not([data-phone-route=bills]) #sq-bills-page{display:none!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics):not([data-phone-route=chat]) #dw-chats{display:none!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics):is(.friends-view,.settings-view,.sqev-page-open,.dw-polls-open) #dw-all-topbar{display:none!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) :is(#sq-bills-page,#friends-page,#sqev-view,#dw-polls-page,#settings-page):not([hidden]){
+  box-sizing:border-box!important;min-width:0!important;width:100%!important;max-width:560px!important;margin-inline:auto!important;
+  padding-inline:var(--personal-mobile-gutter)!important;position:relative!important;inset:auto!important;
+}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) .wrap :is(#sq-bills-page,#friends-page,#sqev-view,#dw-polls-page,#settings-page):not([hidden]){padding-inline:0!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) :is(#sq-bills-page,#friends-page,#sqev-view,#dw-polls-page,#settings-page) :is(input:not([type=checkbox],[type=radio],[type=file]),select,textarea){min-width:0!important;max-width:100%!important;box-sizing:border-box!important;font-size:16px!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) :is(#sq-bills-page,#friends-page,#sqev-view,#dw-polls-page,#settings-page) :is(h2,h3,h4){min-width:0!important;overflow-wrap:break-word!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) :is(#sq-bills-page,#friends-page,#sqev-view,#dw-polls-page,#settings-page) :is(button[aria-selected=true],button[aria-pressed=true],button.active){color:var(--dw-phone-on)!important;background:var(--dw-phone-action)!important;-webkit-text-fill-color:currentColor!important;border-color:transparent!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #sq-bills-page :is(.dw-bills-mobile-shell,.dw-bills-workspace,.sq-premium-overview,.dw-bills-stats,.dw-bills-columns,.sq-bills-card,.sq-premium-calendar){min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #sq-bills-page .sq-bills-title{margin:0!important;padding:0!important;gap:12px!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #sq-bills-page .sq-bills-tracker-compact{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:6px!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #sq-bills-page .dw-bills-stats{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #sq-bills-page .dw-bills-stat{padding:12px!important;min-width:0!important;position:relative!important;min-height:84px!important;overflow-wrap:break-word!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #sq-bills-page .dw-bills-stat-icon{color:var(--dw-phone-ink)!important;width:28px!important;height:28px!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #sq-bills-page .dw-bills-stat strong{white-space:normal!important;font-size:clamp(17px,5vw,23px)!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #sq-bills-page .dw-bills-columns{grid-template-columns:minmax(0,1fr)!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #sq-bills-page #sq-premium-days{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:3px!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #sq-bills-page #sq-premium-days button{width:100%!important;min-width:0!important;padding:3px!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #friends-page :is(.sq-friends-layout,.card,.sq-friend-list,.sq-friend-row){width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #friends-page .sq-feature-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;margin:0 0 12px!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #friends-page .sq-friend-tabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #friends-page .sq-friend-tabs>button{white-space:normal!important;min-width:0!important;font-size:12px!important;line-height:1.25!important;padding:8px 3px!important;min-height:44px!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #friends-page .sq-friend-row{display:grid!important;grid-template-columns:38px minmax(0,1fr)!important;gap:8px 10px!important;padding:12px 0!important;align-items:center!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #friends-page .sq-friend-avatar{width:38px!important;height:38px!important;aspect-ratio:1!important;border-radius:50%!important;overflow:hidden!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #friends-page .sq-friend-info{min-width:0!important;overflow-wrap:anywhere!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #friends-page :is(.sq-friend-actions,.sq-friend-profile-details){grid-column:2/-1!important;min-width:0!important;max-width:100%!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #friends-page .sq-friend-actions{display:flex!important;flex-wrap:wrap!important;gap:6px!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #friends-page .sq-friend-actions button{min-height:40px!important;flex:1 1 auto!important;font-size:13px!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #sqev-view :is(.sqev-dashboard,.sqev-layout,.sqev-feed,.sqev-calendar-panel,.sqev-shell,.sqev-events-grid,.sqev-grid){min-width:0!important;max-width:100%!important;box-sizing:border-box!important;grid-template-columns:minmax(0,1fr)!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #sqev-view .sqev-feed{padding:12px!important;gap:12px!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #sqev-view .sqev-filters{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #sqev-view .sqev-searchrow{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;width:100%!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #sqev-view .sqev-searchrow :is(input,select:first-of-type){grid-column:1/-1!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #sqev-view .sqev-searchrow :is(input,select){width:100%!important;min-height:44px!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #sqev-view :is(.sqev-headrow,.sqev-toolbar,.sqev-toolbar-actions){min-width:0!important;flex-wrap:wrap!important;gap:8px!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #dw-polls-page :is(#dw-poll-workspace,.dw-poll-toolbar,.dw-poll-toolbar-extra,.dw-poll-dashboard-stats,.dw-poll-dashboard-grid,.dw-poll-dashboard-main,.dw-poll-dashboard-aside,.dw-poll-dashboard-surface,#dw-poll-cards){width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #dw-polls-page .dw-poll-toolbar{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;height:auto!important;min-height:0!important;margin:12px 0!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #dw-polls-page .dw-poll-filters{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important;width:100%!important;min-width:0!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #dw-polls-page .dw-poll-filters button{min-width:0!important;min-height:40px!important;font-size:12px!important;padding:6px 2px!important;white-space:normal!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #dw-polls-page .dw-poll-toolbar-extra{display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap!important;gap:8px!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #dw-polls-page .dw-poll-dashboard-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;margin:12px 0!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #dw-polls-page .dw-poll-dashboard-stat{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;min-width:0!important;min-height:100px!important;padding:9px!important;gap:6px!important;background:var(--dw-phone-panel)!important;border:1px solid var(--dw-phone-line)!important;border-radius:12px!important;}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #dw-polls-page .dw-poll-dashboard-stat>div{min-width:0!important;max-width:100%!important;font-size:12px!important;overflow-wrap:anywhere!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #dw-polls-page .dw-poll-dashboard-stat strong{display:block!important;font-size:22px!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #dw-polls-page .dw-poll-dashboard-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #dw-polls-page :is(.dw-poll-dashboard-main,.dw-poll-dashboard-aside){display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #dw-polls-page .dw-poll-dashboard-surface:not([hidden]){display:block!important;padding:14px!important;border-radius:12px!important;background:var(--dw-phone-panel)!important;border:1px solid var(--dw-phone-line)!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #dw-polls-page .dw-poll-dashboard-heading{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:7px!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #dw-polls-page .dw-poll-quick-panel button{display:flex!important;align-items:center!important;gap:8px!important;width:100%!important;min-height:44px!important;margin-top:8px!important;text-align:left!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #dw-polls-page :is(.dw-poll-stat-icon,.dw-poll-action-icon,.dw-poll-recent-icon){display:inline-flex!important;flex:0 0 24px!important;width:24px!important;height:24px!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #dw-polls-page :is(.dw-poll-stat-icon,.dw-poll-action-icon,.dw-poll-recent-icon) svg{width:100%!important;height:100%!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #dw-polls-page .dw-poll-recent-empty svg{width:24px!important;height:24px!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #settings-page :is(.settings-tab-layout,.settings-tab-grid,.settings-panel,.dw-account-layout,.dw-account-left,.dw-account-right){min-width:0!important;max-width:100%!important;box-sizing:border-box!important;grid-template-columns:minmax(0,1fr)!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #settings-page .settings-tabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;width:100%!important;overflow:visible!important;height:auto!important;margin:12px 0!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #settings-page .settings-tab{width:100%!important;min-width:0!important;min-height:44px!important;font-size:13px!important;white-space:normal!important;padding:8px 4px!important;border-radius:8px!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #settings-page .settings-tab-content:not([hidden]){min-width:0!important;max-width:100%!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #settings-page .settings-tab-content[hidden]{display:none!important}
+/* Conversation view has independent message scrolling and a real, visible composer. */
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics)[data-phone-route=chat]:has(#dw-chat-thread:not([hidden])){overflow:hidden!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics)[data-phone-route=chat] #dw-chats:has(#dw-chat-thread:not([hidden])){position:fixed!important;inset:var(--personal-chat-top,calc(env(safe-area-inset-top,0px) + 62px)) 14px var(--personal-chat-bottom,calc(var(--dw-phone-dock,76px) + 8px))!important;width:auto!important;max-width:560px!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0 auto!important;padding:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;border-radius:14px!important;border:1px solid var(--dw-phone-line)!important;background:transparent!important;box-sizing:border-box!important;z-index:30!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics)[data-phone-route=chat].dw-phone-keyboard #dw-chats:has(#dw-chat-thread:not([hidden])){top:calc(var(--dw-phone-visual-top,0px) + 6px)!important;bottom:auto!important;height:calc(var(--dw-phone-visual-height,100dvh) - 12px)!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics)[data-phone-route=chat] #dw-chats:has(#dw-chat-thread:not([hidden])) :is(.dw-chat-brand,.dw-chat-empty,#dw-chat-list){display:none!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics)[data-phone-route=chat] #dw-chat-thread:not([hidden]){display:flex!important;flex:1 1 0!important;flex-direction:column!important;min-height:0!important;height:100%!important;max-height:100%!important;min-width:0!important;width:100%!important;overflow:hidden!important;background:transparent!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics)[data-phone-route=chat] #dw-chat-thread>header{display:flex!important;align-items:center!important;gap:6px!important;flex:0 0 auto!important;min-width:0!important;padding:8px!important;background:var(--dw-phone-panel)!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics)[data-phone-route=chat] #dw-chat-thread>header>div{min-width:0!important;flex:1 1 0!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics)[data-phone-route=chat] #dw-chat-name{overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics)[data-phone-route=chat] #dw-chat-thread>header button{flex:0 0 auto!important;min-width:32px!important;min-height:38px!important;padding:6px!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics)[data-phone-route=chat] #dw-chat-thread :is(#dw-chat-host,#dw-dm-panel,#chat-card,.tracker-collapsible-body):not([hidden]){display:flex!important;flex:1 1 0!important;flex-direction:column!important;min-height:0!important;height:auto!important;max-height:none!important;min-width:0!important;overflow:hidden!important;background:transparent!important;margin:0!important;padding:0!important;border:0!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics)[data-phone-route=chat] #dw-chat-thread :is(#dw-chat-host,#dw-dm-panel)[hidden]{display:none!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics)[data-phone-route=chat] #dw-chat-thread #chat-card>summary{display:none!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics)[data-phone-route=chat] #dw-chat-thread :is(#tracker-chat-messages,#dw-dm-messages){flex:1 1 0!important;min-height:0!important;height:auto!important;max-height:none!important;overflow:auto!important;overscroll-behavior:contain!important;min-width:0!important;max-width:100%!important;padding:12px!important;background:transparent!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics)[data-phone-route=chat] #dw-chat-thread :is(#tracker-chat-form,#dw-dm-form){display:flex!important;flex:0 0 auto!important;align-items:center!important;min-width:0!important;width:auto!important;max-width:100%!important;margin:6px 8px 8px!important;padding:6px!important;gap:6px!important;background:var(--dw-phone-panel)!important;border:1px solid var(--dw-phone-line)!important;border-radius:12px!important;box-sizing:border-box!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics)[data-phone-route=chat] #dw-chat-thread :is(#tracker-chat-input,#dw-dm-input){flex:1 1 0!important;min-width:0!important;width:0!important;max-width:100%!important;font-size:16px!important;min-height:40px!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics)[data-phone-route=chat] #dw-chat-thread :is(#tracker-chat-form,#dw-dm-form) button[type=submit]{flex:0 0 auto!important;min-height:40px!important;padding:8px 12px!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics)[data-phone-route=chat] #dw-chat-thread :is(.chat-bubble,#dw-dm-messages p,.sq-chat-linked-card){max-width:100%!important;min-width:0!important;overflow-wrap:anywhere!important;box-sizing:border-box!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics)[data-phone-route=chat] #dw-chat-thread .chat-bubble img{max-width:100%!important;height:auto!important;object-fit:contain!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics)[data-phone-route=chat]:has(#dw-chat-thread:not([hidden]))>.sq-legal-footer{display:none!important}
+}
+}
+
 /* The inbox has its own navigation/header; the global workspace bar must not
    cover the conversation controls in the full-height desktop inbox. */
 @layer dwPhoneGeometry.dwDesktopChat {

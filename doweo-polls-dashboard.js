@@ -1,7 +1,7 @@
-/* Desktop-only Group Polls dashboard; preserves the original poll event handlers. */
+/* Responsive Group Polls dashboard; preserves the original poll event handlers. */
 (function(){
  'use strict';
- const desktop=window.matchMedia('(min-width:901px)');
+ const supported=()=>!document.body.classList.contains('dw-robotics');
  const page=document.getElementById('dw-polls-page');
  const workspace=document.getElementById('dw-poll-workspace');
  const cards=workspace?.querySelector('#dw-poll-cards');
@@ -46,7 +46,7 @@
  const completed=()=>rows.filter(p=>!p.archived&&closed(p));
  const selectFilter=name=>filters.find(b=>b.dataset.pollFilter===name)?.click();
  function render(payload){
-  if(!desktop.matches)return;
+  if(!supported())return;
   rows=Array.isArray(payload?.polls)?payload.polls:[];filter=payload?.filter||'all';
   const open=live(),done=completed();
   const totalMembers=open.reduce((n,p)=>n+count(p.totalMembers),0);
@@ -85,7 +85,7 @@
  }
  workspace.addEventListener('click',async event=>{
   const btn=event.target.closest('[data-poll-dashboard-action]');
-  if(!btn||!desktop.matches)return;
+  if(!btn||!supported())return;
   const action=btn.dataset.pollDashboardAction;
   if(action==='all-results'){selectFilter('closed');workspace.querySelector('.dw-poll-live-panel')?.scrollIntoView({block:'start',behavior:'smooth'});return;}
   if(action==='results'){selectFilter('all');workspace.querySelector('.dw-poll-recent-panel')?.scrollIntoView({block:'center',behavior:'smooth'});return;}

@@ -347,6 +347,14 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
     assert.equal(await page.locator('#trackers-gallery').isVisible(),false,'tracker gallery stays off bills');
     const billGeometry=await page.locator('#sq-bills-page').evaluate(n=>{const h=n.querySelector('.sq-bills-title h2').getBoundingClientRect(),s=n.querySelector('#sq-bills-tracker').getBoundingClientRect(),m=n.querySelector('.dw-bills-stats').getBoundingClientRect();return {title:h.top,selector:s.top,gap:s.top-h.bottom,metricTop:m.top,metricGap:m.top-s.bottom}});console.log('Bills flow',JSON.stringify(billGeometry));assert.ok(billGeometry.gap>=-2&&billGeometry.gap<90&&billGeometry.metricGap<120&&billGeometry.title>=0,'billing selector and summary follow title without blank screen');
     await page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-'+viewport.width+'-bills.png'});
+    await dock.locator('[data-destination=friends]').click();
+    await page.locator('#friends-page').waitFor({state:'visible'});
+    await page.waitForFunction(()=>document.body.dataset.phoneRoute==='other'&&document.querySelector('#dw-phone-dock [data-destination=friends]')?.getAttribute('aria-current')==='page');
+    assert.equal(await page.locator('#dw-all-topbar').isVisible(),false,'friends never inherits Bills tabs');
+    assert.equal(await page.locator('#sq-bills-page').isVisible(),false,'leaving Bills hides its content');
+    await assertInputMargins(page,"#friends-page","Friends after Bills");
+    await dock.locator('[data-destination=bills]').click();
+    await page.locator('#sq-bills-page').waitFor({state:'visible'});
     await tab('overview').click();await page.locator('#dw-ref-home').waitFor({state:'visible'});
     await page.locator('#dw-phone-header .dw-phone-create').click();
     await page.locator('#dw-phone-create-dialog[open]').waitFor({state:'visible'});
@@ -395,6 +403,14 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
     assert.ok(await page.locator('#dw-chat-compose').evaluate(n=>{const r=n.getBoundingClientRect(),h=document.getElementById('dw-phone-header').getBoundingClientRect();return r.top>=h.bottom-1&&r.right<=innerWidth+1}),'compose button below header');
     assert.equal(await page.locator('#dw-global-back').isVisible(),false);
     await page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-'+viewport.width+'-chat.png'});
+    await page.locator('#dw-chat-rows').getByText(tracker.name,{exact:true}).click({timeout:30000});
+    await page.locator('#tracker-chat-form').waitFor({state:'visible'});
+    await page.waitForFunction(()=>{
+      const form=document.getElementById('tracker-chat-form'),dock=document.getElementById('dw-phone-dock'),messages=document.getElementById('tracker-chat-messages');
+      const r=form.getBoundingClientRect(),d=dock.getBoundingClientRect(),m=messages.getBoundingClientRect();
+      return r.bottom<=d.top+1&&r.right<=innerWidth+1&&m.bottom<=r.top+2&&m.height>50;
+    });
+    await page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-'+viewport.width+'-conversation.png'});
     await dock.locator('[data-destination=overview]').click();
     await page.locator('#dw-chats').waitFor({state:'hidden'});
     await dock.locator('[data-destination=more]').click();
@@ -449,6 +465,23 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
     await page.locator('#sqev-list .sqev-event-card').first().waitFor({state:'visible'});
     const eventLayout=await page.locator('#sqev-view').evaluate(n=>{const rows=[...n.querySelectorAll('#sqev-list .sqev-event-card')];return {cards:rows.map(x=>({width:x.getBoundingClientRect().width,top:x.getBoundingClientRect().top,copy:x.querySelector('.sqev-card-copy').clientWidth})),filters:[...n.querySelectorAll('.sqev-searchrow input,.sqev-searchrow select')].map(x=>x.clientWidth)}});console.log('Events layout',JSON.stringify(eventLayout));assert.ok(eventLayout.cards.length>=2&&eventLayout.cards.every(x=>x.width>220&&x.copy>130)&&eventLayout.cards[1].top>eventLayout.cards[0].top&&eventLayout.filters.every(x=>x>100),'events use full-width readable cards and filters');
     await page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-'+viewport.width+'-events.png'});
+    await page.evaluate(()=>window.dwOpenPollsPage?.());
+    await page.locator('#dw-polls-page:not([hidden])').waitFor({state:'visible'});
+    await page.waitForFunction(()=>{
+      const p=document.getElementById('dw-polls-page'),g=p.querySelector('.dw-poll-dashboard-grid'),toolbar=p.querySelector('.dw-poll-toolbar');
+      return g&&toolbar&&g.getBoundingClientRect().right<=innerWidth+1&&toolbar.getBoundingClientRect().right<=innerWidth+1&&getComputedStyle(g).gridTemplateColumns.split(' ').length===1;
+    });
+    await page.locator('[data-poll-dashboard-action=remind]').click();
+    await page.waitForFunction(()=>document.getElementById('dw-poll-feedback')?.textContent.includes('No open polls'));
+    await page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-'+viewport.width+'-polls.png'});
+    await dock.locator('[data-destination=overview]').click();
+    await page.locator('#dw-ref-home').waitFor({state:'visible'});
+    await dock.locator('[data-destination=expenses]').click();
+    await tab('members').click();
+    await page.locator('#tracker-dashboard.sq-tab-members #sq-tracker-profiles-card').waitFor({state:'visible'});
+    await page.evaluate(()=>document.getElementById('nav-profile')?.click());
+    await page.locator('#settings-page').waitFor({state:'visible'});
+    assert.equal(await page.locator('#tracker-dashboard').isVisible(),false,'Members cannot overlap Account Settings');
     await dock.locator('[data-destination=overview]').click();
     await page.locator('#dw-ref-home').waitFor({state:'visible'});
   }
