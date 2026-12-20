@@ -27,6 +27,7 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
  const browser=await chromium.launch({headless:true});
  const uid='22222222-2222-4222-8222-222222222222',tid='11111111-1111-4111-8111-111111111111';
  const tracker={id:tid,name:'Test expenses',role:'owner',memberCount:2,members:[{id:uid,name:'Alex',isYou:true},{id:'33333333-3333-4333-8333-333333333333',name:'Jordan'}],entries:Array.from({length:6},(_,i)=>({id:'fixture-entry-'+i,type:'debt',from:'Jordan',to:'Alex',amount:17.25+i,note:'Example shared expense '+(i+1),date:'2026-12-'+String(10+i).padStart(2,'0')})),currency:'USD'};
+ const other={...tracker,id:'55555555-5555-4555-8555-555555555555',name:'An exceptionally long shared workspace title for layout verification',entries:[]};
  try{
   for(const theme of ['light','dark'])for(const viewport of [{width:1440,height:900},{width:375,height:812},{width:390,height:844},{width:430,height:932}]){const ctx=await browser.newContext({viewport,serviceWorkers:'block',isMobile:viewport.width<901,hasTouch:viewport.width<901,deviceScaleFactor:1,...(viewport.width<901?{userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'}:{})});
   await ctx.addInitScript(({uid,theme})=>{localStorage.setItem('doweo-theme:'+uid,theme);localStorage.setItem('doweo-theme-device',theme)},{uid,theme});
@@ -35,8 +36,9 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
   await ctx.route('https://esm.sh/**',route=>route.fulfill({contentType:'text/javascript',body:'export function createClient(){const user={id:"'+uid+'",email:"alex@example.test",email_confirmed_at:"2025-01-01",created_at:"2025-01-01",user_metadata:{full_name:"Alex"},app_metadata:{provider:"email"}};return {auth:{getUser:async()=>({data:{user}}),getSession:async()=>({data:{session:{user,access_token:"test"}}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},rpc:async()=>({data:[]})}}'}));
   await ctx.route(origin+'/api/**',async route=>{
    let path=new URL(route.request().url()).pathname.slice(5),data=[];
-   if(path==='trackers')data=[tracker,{...tracker,id:'44444444-4444-4444-8444-444444444444',name:'FTC #18657 · Example Robotics Team · 2026–27'},{...tracker,id:'55555555-5555-4555-8555-555555555555',name:'An exceptionally long shared workspace title for layout verification'}];
+   if(path==='trackers')data=[tracker,{...tracker,id:'44444444-4444-4444-8444-444444444444',name:'FTC #18657 · Example Robotics Team · 2026–27'},other];
    else if(path==='trackers/'+tid)data=tracker;
+   else if(path==='trackers/'+other.id)data=other;
    else if(path==='events')data=[{id:'event-fixture-1',title:'Regional robotics competition',location:'Competition venue',tracker_id:tid,tracker_name:tracker.name,starts_at:new Date(Date.now()+86400000*20).toISOString(),ends_at:new Date(Date.now()+86400000*21).toISOString(),created_by:uid,going_count:2},{id:'event-fixture-2',title:'Team planning session',location:'Meeting room',tracker_id:tid,tracker_name:tracker.name,starts_at:new Date(Date.now()+86400000*22).toISOString(),ends_at:new Date(Date.now()+86400000*23).toISOString(),created_by:uid,going_count:1}];
    else if(path==='finance/workspace-links')data=[{tracker_id:tid}];
    else if(path==='finance/workspace'){
@@ -84,6 +86,25 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
   if(theme==='dark'&&viewport.width===390){for(let i=0;i<10;i++)await tour.getByRole('button',{name:'Next',exact:true}).click();await tour.getByRole('button',{name:'Get started',exact:true}).click()}else await tour.getByRole('button',{name:'Skip tour',exact:true}).click();
   await tour.waitFor({state:'hidden'});
   assert.equal(await page.evaluate(uid=>localStorage.getItem('doweo-lab:'+uid+':personal:welcome-tour-v1'),uid),'done');
+  // Open a different saved tracker from the gallery, then switch back.
+  await page.evaluate(()=>document.getElementById('nav-trackers')?.click());
+  await page.locator('#trackers-page').waitFor({state:'visible'});
+  await page.locator('#trackers-gallery [data-tracker-id="'+other.id+'"] .tile-open').click();
+  await page.waitForFunction(id=>window.sqLastOpenedTrackerDetail?.id===id&&document.getElementById('tracker-select')?.value===id,other.id);
+  await page.locator('#dw-ref-home').waitFor({state:'visible'});
+  if(viewport.width<761){
+    await page.locator('#dw-phone-header [aria-label="Open menu"]').click();
+    const menu=page.locator('#dw-phone-personal-drawer');
+    await menu.waitFor({state:'visible'});
+    assert.equal(await menu.locator('[data-route=tasks]').count(),0,'Personal mobile Tasks is removed');
+    await menu.getByLabel('Current tracker',{exact:true}).selectOption(tid);
+  }else{
+    await page.evaluate(()=>document.getElementById('nav-trackers')?.click());
+    await page.locator('#trackers-gallery [data-tracker-id="'+tid+'"] .tile-open').click();
+  }
+  await page.waitForFunction(id=>window.sqLastOpenedTrackerDetail?.id===id&&document.getElementById('tracker-select')?.value===id,tid);
+  await page.locator('#dw-ref-home').waitFor({state:'visible'});
+
 
   if(viewport.width>=901){
     await page.locator('body > aside.sidebar').waitFor({state:'visible',timeout:30000});

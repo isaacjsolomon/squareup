@@ -23,7 +23,7 @@ test('Robotics desktop components adapt to real phone widths',{timeout:600000},a
  try{
   for(const theme of ['light','dark'])for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
    const tracker={id,name:'FTC #1234 · Test Team · 2026–27',currency:'USD',budget:3000,role:'owner',members:[{id:uid,name:'Test',role:'owner'}],memberCount:1};
-   const records=[{id:'department-mechanics',tracker_id:id,kind:'department',title:'Mechanics',amount:0,status:'recorded',member_ids:[],date:'2026-12-01'}];let empty=false,multi=false;const events=[],taskRows=[],taskColumns=[],documentRows=[{id:'fixture-folder',title:'Purchase Receipts',data:{folder:'Purchase Receipts',is_folder:true}},{id:'fixture-file',title:'Example receipt.pdf',data:{folder:'Purchase Receipts',file:{name:'Example receipt.pdf',size:1024}},updated_at:'2026-12-14T12:00:00Z'}],duesData={fees:[{id:'season',name:'Season participation fee',cents:55000}],payments:[],waivers:[]};let duesRevision=0;const joinRequests=[{id:'request-one',direction:'incoming',status:'pending',team_name:tracker.name,applicant_name:'Example applicant',unread:true},{id:'request-other',direction:'incoming',status:'pending',team_name:'FTC #5678 · Second Team · 2026–27',applicant_name:'Other applicant',unread:true}];const second={...tracker,id:'33333333-3333-4333-8333-333333333333',name:'FTC #5678 · Second Team · 2026–27',budget:2000};
+   const records=[{id:'department-mechanics',tracker_id:id,kind:'department',title:'Mechanics',amount:0,status:'recorded',member_ids:[],date:'2026-12-01'}];let empty=false,multi=true;const events=[],taskRows=[],taskColumns=[],documentRows=[{id:'fixture-folder',title:'Purchase Receipts',data:{folder:'Purchase Receipts',is_folder:true}},{id:'fixture-file',title:'Example receipt.pdf',data:{folder:'Purchase Receipts',file:{name:'Example receipt.pdf',size:1024}},updated_at:'2026-12-14T12:00:00Z'}],duesData={fees:[{id:'season',name:'Season participation fee',cents:55000}],payments:[],waivers:[]};let duesRevision=0;const joinRequests=[{id:'request-one',direction:'incoming',status:'pending',team_name:tracker.name,applicant_name:'Example applicant',unread:true},{id:'request-other',direction:'incoming',status:'pending',team_name:'FTC #5678 · Second Team · 2026–27',applicant_name:'Other applicant',unread:true}];const second={...tracker,id:'33333333-3333-4333-8333-333333333333',name:'FTC #5678 · Second Team · 2026–27',budget:2000};
    if(viewport.width<761)records.push({id:'mobile-sponsor',tracker_id:id,kind:'funding',title:'Example Sponsorship',vendor:'Example Sponsor',amount:500,status:'pledged',date:'2026-12-14',funding_meta:{type:'sponsor'}});
    const ctx=await browser.newContext({viewport,locale:'en-US',serviceWorkers:'block',isMobile:viewport.width<761,hasTouch:viewport.width<761,deviceScaleFactor:1,...(live&&viewport.width<761?{userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'}:{})});
    await ctx.addInitScript(({uid,theme})=>{localStorage.setItem('doweo-theme:'+uid,theme);localStorage.setItem('doweo-theme-device',theme);if(!sessionStorage.getItem('dw-test-wallpaper-seeded')){sessionStorage.setItem('dw-test-wallpaper-seeded','1');localStorage.setItem('doweo-robotics-bg:'+uid,'forestCanopy');localStorage.setItem('doweo-lab:'+uid+':robotics:greeting-banner',JSON.stringify({kind:'solid',value:'#173653'}))}},{uid,theme});
@@ -52,6 +52,7 @@ test('Robotics desktop components adapt to real phone widths',{timeout:600000},a
     else if(path==='trackers/'+id&&method==='DELETE'){empty=true;data={ok:true}}
     else if(path==='trackers/'+id)data=tracker;
     else if(path==='trackers/'+second.id)data=second;
+    else if(path==='trackers/'+second.id+'/permissions')data={members:[{id:uid,role:'owner',permissions:{}}]};
     else if(path==='trackers/'+second.id+'/robotics')data=records.filter(x=>x.funding_team_ids?.includes(second.id));
     else if(path==='trackers/'+id+'/invite'&&method==='POST'){tracker.inviteToken='test-robotics-invite-token';data={token:tracker.inviteToken};}
     else if(path==='trackers/'+id+'/permissions')data={members:[{id:uid,role:'owner',permissions:{}}]};
@@ -76,6 +77,32 @@ test('Robotics desktop components adapt to real phone widths',{timeout:600000},a
    if(theme==='dark'&&viewport.width===390){for(let i=0;i<10;i++)await tour.getByRole('button',{name:'Next',exact:true}).click();await tour.getByRole('button',{name:'Get started',exact:true}).click()}else await tour.getByRole('button',{name:'Skip tour',exact:true}).click();
    await tour.waitFor({state:'hidden'});
    assert.equal(await page.evaluate(uid=>localStorage.getItem('doweo-lab:'+uid+':robotics:welcome-tour-v1'),uid),'done');
+   // Verify the team tracker directory can actually load a different team,
+   // and switch back through the native team picker on both layouts.
+   await page.evaluate(()=>{location.hash='teams'});
+   await page.locator('main[data-page=teams] .r-manage-team-list').waitFor({state:'visible'});
+   await page.locator('main[data-page=teams] .r-team-record').filter({hasText:'Second Team'}).locator('button.r-card').click();
+   await page.waitForFunction(({id,uid})=>document.querySelector('main[data-page=overview]')&&document.querySelector('.r-team-switch select')?.value===id&&localStorage.getItem('doweo-robotics-team:'+uid)===id,{id:second.id,uid});
+   if(viewport.width<761)await page.locator('#dw-phone-header [aria-label="Open menu"]').click();
+   await page.locator('.r-team-switch select').selectOption(id);
+   await page.waitForFunction(({id,uid})=>document.querySelector('main[data-page=overview]')&&document.querySelector('.r-team-switch select')?.value===id&&localStorage.getItem('doweo-robotics-team:'+uid)===id,{id,uid});
+   if(viewport.width<761){
+     await page.waitForFunction(()=>!document.body.classList.contains('dw-phone-drawer-open'));
+   }
+   // Use the same stored match on desktop and mobile and test its analytics.
+   const match={id:'fixture-match',title:'Qualification 24',data:{folder:'Scouting',file:{name:'match.json'},notes:JSON.stringify({type:'doweo-match-v1',name:'Qualification 24',notes:'Fixture match',team:1234,opponent:5678,score:142,other:118,auto:42,teleop:86,endgame:14})}};
+   documentRows.push(match);
+   if(viewport.width<761)await page.locator('#dw-phone-header [aria-label="Open menu"]').click();
+   await page.locator('#r-app .r-side').getByRole('button',{name:'Scouting',exact:true}).click();
+   const scouting=page.locator('dialog.fp-scouting[open]');
+   await scouting.getByText('Qualification 24',{exact:true}).waitFor({state:'visible'});
+   await scouting.getByRole('button',{name:'Analytics',exact:true}).click();
+   await scouting.getByText('Average score 142.0',{exact:true}).waitFor({state:'visible'});
+   assert.ok(await scouting.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1}),'Scouting dialog fits viewport');
+   await scouting.getByRole('button',{name:'Close',exact:true}).click();
+   await scouting.waitFor({state:'hidden'});
+   documentRows.splice(documentRows.indexOf(match),1);
+
 
    if(viewport.width<761){
     const dock=page.locator('#dw-phone-dock');await dock.waitFor({state:'visible',timeout:30000});

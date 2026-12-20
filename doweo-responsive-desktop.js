@@ -205,7 +205,6 @@ function mountPersonalDrawer(){
  row(workspace,'Trackers','stack','trackers',()=>go('#nav-trackers'));
  row(workspace,'Analytics','analytics','analytics',()=>go('#nav-analytics'));
  const utilities=section('Utilities','bolt');
- row(utilities,'Tasks','tasks','tasks',personalTasks);
  row(utilities,'Chat','chat','chat',()=>go('#nav-chat'));
  row(utilities,'Events','calendar','events',()=>go('#sqev-nav'));
  submenu(utilities,'Social','users','social',[
@@ -240,13 +239,6 @@ function refreshPersonalDrawer(){
 }
 
 function ensureDrawerClose(){const sidebar=side();if(!sidebar)return;if(!robot){mountPersonalDrawer();if(body.classList.contains('dw-phone-drawer-open'))refreshPersonalDrawer();return;}if(sidebar.querySelector('.dw-phone-drawer-close'))return;const close=doc.createElement('button');close.type='button';close.className='dw-phone-drawer-close';close.setAttribute('aria-label','Close navigation menu');close.innerHTML='<span>Menu</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';close.addEventListener('click',()=>closeDrawer(true));sidebar.prepend(close);
- if(robot&&window.dwRobotPreferences?.phoneDocuments?.()){
-  const group=sidebar.querySelector('.r-sidebar-section');
-  for(const [label,icon,projects] of [['Scouting','chart',false]]){
-   const item=button(icon,label,()=>teamTools(projects),true);
-   item.className='r-nav-item fp-extra';group?.append(item);
-  }
- }
  }
 function syncDrawerTracker(){if(robot)return;const select=$('#dw-phone-current-tracker'),source=$('#tracker-select');if(!select)return;const options=Array.from(source?.options||[]);select.replaceChildren(...options.map(o=>new Option(o.textContent,o.value,o.defaultSelected,o.selected)));select.disabled=!options.length;if(source)select.value=source.value;}
 let chatPlacement=null;
@@ -446,9 +438,9 @@ function teamSummary(host,data){
 }
 // Personal tasks stay on the current device. Robotics records use the existing
 // versioned team document store, including folder access and write permissions.
-function phoneSheet(title){
+function phoneSheet(title,extraClass=''){
  closeDrawer();
- const d=node('dialog','fp-sheet'),head=node('header'),main=node('div','fp-body');
+ const d=node('dialog','fp-sheet'+(extraClass?' '+extraClass:'')),head=node('header'),main=node('div','fp-body');
  head.append(node('h2','',title),action('fp-close',()=>d.close(),'Close'));
  d.append(head,main);d.setAttribute('aria-label',title);body.append(d);
  d.onclose=()=>d.remove();d.showModal();return {d,main};
@@ -502,7 +494,9 @@ function personalTasks(){
 }
 function teamTools(projects){
  const store=window.dwRobotPreferences?.phoneDocuments?.();if(!store)return;
- const {d,main}=phoneSheet(projects?'Robot projects':'Scouting');
+ const open=doc.querySelector('dialog.fp-scouting[open]');if(open)return;
+ const {d,main}=phoneSheet(projects?'Robot projects':'Scouting',projects?'':'fp-scouting');
+ d.dataset.teamId=store.teamId;d.dataset.ownerId=store.ownerId;
  const folder=projects?'Robot projects':'Scouting',kind=projects?'robot':'match';
  const status=node('p','fp-note','Loading…');status.setAttribute('role','status');main.append(status);
  let items=[],tab='Matches';
@@ -587,6 +581,8 @@ function teamTools(projects){
  load();
 }
 
+if(robot)window.dwOpenRoboticsScouting=()=>teamTools(false);
+
 function syncDashboard(route,force=false){
  if(robot){
   const source=$('#r-app main[data-page=overview] .r-wide-metrics');
@@ -616,7 +612,9 @@ function syncDashboard(route,force=false){
 doc.addEventListener('doweo:wallet-ready',()=>{if(phone.matches&&body.classList.contains('dw-phone-ready'))syncDashboard(routePhone(),true)});
 
 let frame=0;function queue(){if(!frame)frame=requestAnimationFrame(sync)}
-function sync(){frame=0;const ready=phone.matches&&!!side()&&(robot?!!$('#r-app .r-app-shell'):!body.matches('.sq-auth-loading,.sq-auth-guest')&&!doc.documentElement.matches('.sq-auth-loading,.sq-auth-guest')&&!$('#onboarding-page:not([hidden])'));if(ready)mount();body.classList.toggle('dw-phone-ready',ready);if(header){header.hidden=!ready;dock.hidden=!ready;if(!ready)closeDrawer()}flowChrome(ready);if(!ready){for(const el of doc.querySelectorAll('dialog.fp-sheet[open],dialog.fp-dialog[open]'))el.close();clearDashboard();placePhoneSpace(false);placePhoneChat(false);delete body.dataset.phoneRoute;body.removeAttribute('data-phone-workspace-tabs');currentPhoneRoute='';return}ensureDrawerClose();const route=routePhone();updateHeader();queueMoney();
+function sync(){frame=0;
+ if(robot){const sheet=$('dialog.fp-scouting[open]');if(sheet){const store=window.dwRobotPreferences?.phoneDocuments?.();if(!store||sheet.dataset.teamId!==store.teamId||sheet.dataset.ownerId!==store.ownerId)sheet.close()}}
+ const ready=phone.matches&&!!side()&&(robot?!!$('#r-app .r-app-shell'):!body.matches('.sq-auth-loading,.sq-auth-guest')&&!doc.documentElement.matches('.sq-auth-loading,.sq-auth-guest')&&!$('#onboarding-page:not([hidden])'));if(ready)mount();body.classList.toggle('dw-phone-ready',ready);if(header){header.hidden=!ready;dock.hidden=!ready;if(!ready)closeDrawer()}flowChrome(ready);if(!ready){for(const el of doc.querySelectorAll('dialog.fp-sheet:not(.fp-scouting)[open],dialog.fp-dialog[open]'))el.close();clearDashboard();placePhoneSpace(false);placePhoneChat(false);delete body.dataset.phoneRoute;body.removeAttribute('data-phone-workspace-tabs');currentPhoneRoute='';return}ensureDrawerClose();const route=routePhone();updateHeader();queueMoney();
  const active=robot?(['overview','members','tasks'].includes(route)?route:
   ['budgets','allocations','purchases','approvals','reimbursements','dues','reports','reimbursement-approvals'].includes(route)?'primary':'more'):
   route==='bills'?'bills':body.classList.contains('friends-view')?'friends':
@@ -624,6 +622,7 @@ function sync(){frame=0;const ready=phone.matches&&!!side()&&(robot?!!$('#r-app 
  syncDashboard(route);
  for(const n of dock.querySelectorAll('[data-destination]'))if(n.dataset.destination===active)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current')
 }
+doc.addEventListener('change',event=>{if(robot&&body.classList.contains('dw-phone-drawer-open')&&event.target.matches('.r-team-switch select'))closeDrawer()});
 doc.addEventListener('click',event=>{if(!body.classList.contains('dw-phone-drawer-open'))return;const n=event.target.closest('button,a');if(n&&(side()?.contains(n)||n.closest('.dw-desktop-side-flyout,#dw-trackers-flyout'))&&!n.matches('.r-group-toggle,.dw-nav-social-trigger,[aria-haspopup=true],[aria-haspopup=menu],[aria-controls][aria-expanded]')&&!n.closest('summary')){requestAnimationFrame(()=>closeDrawer())}},true);doc.addEventListener('keydown',event=>{if(event.key==='Escape'&&body.classList.contains('dw-phone-drawer-open')){event.preventDefault();closeDrawer(true)}if(event.key==='Tab'&&body.classList.contains('dw-phone-drawer-open')){const scope=!robot&&personalDrawer&&!personalDrawer.hidden?personalDrawer.shadowRoot:side();const items=[...scope.querySelectorAll('button:not([disabled]),a[href],summary,select:not([disabled])')].filter(n=>n.getClientRects().length&&getComputedStyle(n).visibility!=='hidden');if(!items.length)return;const first=items[0],last=items[items.length-1];const focused=scope.activeElement||doc.activeElement;if(event.shiftKey&&focused===first){event.preventDefault();last.focus()}else if(!event.shiftKey&&focused===last){event.preventDefault();first.focus()}}});
 new MutationObserver(queue).observe(body,{attributes:true,attributeFilter:['class'],childList:true});if(robot&&$('#r-app'))new MutationObserver(queue).observe($('#r-app'),{childList:true});new MutationObserver(queue).observe(doc.documentElement,{attributes:true,attributeFilter:['class']});phone.addEventListener('change',queue);doc.addEventListener('doweo:uiupdated',queue);doc.addEventListener('click',()=>{queue();requestAnimationFrame(queue)},true);window.addEventListener('squareup:tracker-detail',queue);doc.addEventListener('doweo:phone-profile-updated',queue);doc.addEventListener('load',event=>{if(event.target instanceof HTMLImageElement&&event.target.closest('.r-account-tool'))queue()},true);doc.fonts?.ready.then(queueMoney);function fitKeyboard(){if(!phone.matches)return;const vv=window.visualViewport;const height=Math.round(vv?.height||innerHeight),offset=Math.max(0,Math.round(vv?.offsetTop||0));doc.documentElement.style.setProperty('--dw-phone-visual-height',height+'px');doc.documentElement.style.setProperty('--dw-phone-visual-top',offset+'px');const typing=doc.documentElement.clientHeight-height-offset>100;body.classList.toggle('dw-phone-keyboard',typing);if(robot&&typing)body.classList.remove('dw-phone-drawer-open')}window.visualViewport?.addEventListener('resize',fitKeyboard,{passive:true});window.visualViewport?.addEventListener('scroll',fitKeyboard,{passive:true});window.addEventListener('resize',fitKeyboard,{passive:true});fitKeyboard();queue();
 })();
