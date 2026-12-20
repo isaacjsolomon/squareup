@@ -120,13 +120,23 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
       const inbox=page.locator('#dw-chats:not([hidden])');
       await inbox.waitFor({state:'visible'});
       await inbox.locator('#dw-chat-list').waitFor({state:'visible'});
+      await inbox.locator('#dw-chat-rows').getByText(tracker.name,{exact:true}).click({timeout:30000});
+      const detailsPanel=inbox.locator('#dw-chat-details-v4');
+      const detailsToggle=inbox.locator('.dw-chat-info-toggle');
+      await detailsToggle.waitFor({state:'visible'});
+      if(await detailsPanel.isHidden())await detailsToggle.click();
+      await detailsPanel.waitFor({state:'visible'});
       await page.waitForFunction(()=>{
         const pane=document.getElementById('dw-chats'),brand=pane.querySelector('.dw-chat-brand'),list=pane.querySelector('#dw-chat-list'),thread=pane.querySelector('#dw-chat-thread'),empty=pane.querySelector('.dw-chat-empty');
         const conversation=thread.hidden?empty:thread;
         const a=pane.getBoundingClientRect(),b=brand.getBoundingClientRect(),c=list.getBoundingClientRect(),d=conversation.getBoundingClientRect(),s=getComputedStyle(pane);
-        return parseFloat(s.paddingTop)===0&&parseFloat(s.paddingLeft)===0&&parseFloat(s.columnGap)===0&&parseFloat(s.rowGap)===0&&parseFloat(s.borderRadius)>=16
+        const details=pane.querySelector('#dw-chat-details-v4'),detailsOpen=details&&!details.hidden;
+        const e=detailsOpen?details.getBoundingClientRect():null;
+        const docked=detailsOpen&&innerWidth>1250;
+        const detailsFit=!detailsOpen||(e.width>=Math.min(239,d.width)&&e.width<=291&&Math.abs(e.right-a.right)<=2&&Math.abs(e.top-a.top)<=2&&Math.abs(e.bottom-a.bottom)<=2&&(!docked||Math.abs(e.left-d.right)<=2));
+        return detailsFit&&parseFloat(s.paddingTop)===0&&parseFloat(s.paddingLeft)===0&&parseFloat(s.columnGap)===0&&parseFloat(s.rowGap)===0&&parseFloat(s.borderRadius)>=16
           &&Math.abs(b.left-a.left)<=2&&Math.abs(b.top-a.top)<=2&&Math.abs(c.top-b.bottom)<=2&&Math.abs(c.bottom-a.bottom)<=2
-          &&Math.abs(d.left-c.right)<=2&&Math.abs(d.top-a.top)<=2&&Math.abs(d.right-a.right)<=2&&Math.abs(d.bottom-a.bottom)<=2
+          &&Math.abs(d.left-c.right)<=2&&Math.abs(d.top-a.top)<=2&&Math.abs(d.right-(docked?e.left:a.right))<=2&&Math.abs(d.bottom-a.bottom)<=2
           &&getComputedStyle(brand).backgroundColor===getComputedStyle(list).backgroundColor;
       },{},{timeout:15000});
       assert.equal(await inbox.locator('#dw-chat-compose').isVisible(),true,'desktop composer action remains visible');
@@ -140,6 +150,15 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
       assert.equal(chatLook.canvas,'rgba(0, 0, 0, 0)','default conversation reveals selected workspace wallpaper');
       assert.ok(chatLook.listWidth>=219&&chatLook.listWidth<=291,'Robotics conversation list width');
       await page.screenshot({path:'mobile-preview-screenshots/classic-desktop-chat-'+theme+'.png'});
+      await detailsPanel.locator('.dw-detail-top button').click();
+      await detailsPanel.waitFor({state:'hidden'});
+      await page.waitForFunction(()=>{
+        const pane=document.getElementById('dw-chats'),thread=document.getElementById('dw-chat-thread');
+        return Math.abs(thread.getBoundingClientRect().right-pane.getBoundingClientRect().right)<=2;
+      });
+      await detailsToggle.click();
+      await detailsPanel.waitFor({state:'visible'});
+      assert.ok(await detailsPanel.evaluate(el=>el.getBoundingClientRect().width>=239),'reopened conversation details retain a readable width');
       await page.evaluate(()=>document.getElementById('nav-home')?.click());
       await page.locator('#dw-chats').waitFor({state:'hidden'});
     }
