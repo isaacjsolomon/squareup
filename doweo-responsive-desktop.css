@@ -2,6 +2,12 @@
    Nest the phone overrides so their important rules win inside that layer
    regardless of which declaration loads first. */
 @layer dwPhoneGeometry, dwDesktopResponsive;
+/* The inbox has its own navigation/header; the global workspace bar must not
+   cover the conversation controls in the full-height desktop inbox. */
+@layer dwPhoneGeometry.dwDesktopChat {
+@media(min-width:901px){
+html.dw-desktop-responsive:not(.dw-robotics-chat-embedded,.dw-robotics-chat-route) body.dw-chats-open:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading,.dw-phone-ready) #dw-all-topbar#dw-all-topbar{display:none!important}
+}}
 /* Personal desktop inbox matches the native Robotics inbox: same palette,
    two-pane layout and controls; the selected workspace wallpaper shows behind messages.
    Scope to Personal desktop, not mobile or the embedded Robotics inbox. */

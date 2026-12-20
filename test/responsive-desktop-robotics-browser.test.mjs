@@ -226,7 +226,7 @@ test('Robotics desktop components adapt to real phone widths',{timeout:600000},a
     // the actual page, survives navigation, and is not replaced by Home art.
     await page.evaluate(()=>{location.hash='settings'});
     await page.locator('main[data-page=settings]').getByRole('tab',{name:'Customization',exact:true}).click();
-    await page.getByRole('button',{name:'Change background',exact:true}).click();
+    await page.locator('.r-customization-background-actions button').first().click();
     await page.locator('dialog.r-bg-dialog[open] [data-preset=oceanGradient]').click();
     await page.locator('dialog.r-bg-dialog[open]').getByRole('button',{name:'Apply',exact:true}).click();
     await page.waitForFunction(uid=>localStorage.getItem('doweo-robotics-bg:'+uid)==='oceanGradient',uid);
