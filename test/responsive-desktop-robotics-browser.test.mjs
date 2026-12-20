@@ -5,6 +5,7 @@ import {readFileSync,existsSync,mkdirSync} from 'node:fs';
 import {resolve,extname} from 'node:path';
 import {chromium} from 'playwright';
 import {navigateRelease} from './release-browser-navigation.mjs';
+import {assertInputMargins} from './input-margin-geometry.mjs';
 test('Robotics desktop components adapt to real phone widths',{timeout:600000},async()=>{
  const root=resolve(process.env.DOWEO_BUILD_ROOT||new URL('..',import.meta.url).pathname);
  const server=createServer((req,res)=>{
@@ -118,6 +119,7 @@ test('Robotics desktop components adapt to real phone widths',{timeout:600000},a
     await page.locator('#dw-phone-drawer-scrim').click({position:{x:viewport.width-8,y:150}});
     await page.locator('#dw-phone-header [data-phone-action=search]').click();
     await page.locator('dialog.r-workspace-search-dialog[open]').waitFor({state:'visible'});
+      await assertInputMargins(page,"dialog.r-workspace-search-dialog[open]","Robotics search");
     await page.locator('dialog.r-workspace-search-dialog').evaluate(el=>el.close());
     await page.locator('#dw-phone-header [data-phone-action=account]').click();
     await page.locator('#r-corner-account-popup').waitFor({state:'visible'});
@@ -157,6 +159,7 @@ test('Robotics desktop components adapt to real phone widths',{timeout:600000},a
     for(const key of ['budgets','sponsors','tasks','resources','events','members','settings','teams','purchases','approvals','reimbursements','dues','allocations','reports']){
       await page.evaluate(k=>{location.hash=k},key);
       const main=page.locator('main[data-page="'+key+'"]');await main.waitFor({state:'visible'});
+      await assertInputMargins(page,'main[data-page="'+key+'"]','Robotics '+key);
       assert.ok(await main.evaluate(el=>{const b=el.getBoundingClientRect();return b.left>=0&&b.right<=innerWidth+1}),key+' fits the phone');
       assert.ok(await main.evaluate(el=>getComputedStyle(el.parentElement).backgroundImage.includes('url(')&&getComputedStyle(el).backgroundColor==='rgba(0, 0, 0, 0)'&&getComputedStyle(el).backgroundImage==='none'),key+' reveals selected workspace wallpaper');
       if(key==='sponsors'){
@@ -172,6 +175,7 @@ test('Robotics desktop components adapt to real phone widths',{timeout:600000},a
         await rail.locator('[data-sponsor-tab=summary][aria-current=page]').waitFor({state:'visible'});
         const recent=main.locator('.r-recent-sponsor-row').first();await recent.waitFor({state:'visible'});assert.match(await recent.textContent(),/Example Sponsor/);assert.ok(await recent.evaluate(el=>{const r=el.getBoundingClientRect(),status=el.querySelector('.r-tag');return r.right<=innerWidth+1&&el.scrollWidth<=el.clientWidth+2&&status&&getComputedStyle(status).whiteSpace==='nowrap'}),'recent sponsor names, amounts and statuses fit without horizontal table scrolling');
         await recent.click();const sponsorEditor=page.locator('dialog.r-sponsor-phone-editor[open]');await sponsorEditor.waitFor({state:'visible'});
+      await assertInputMargins(page,"dialog.r-sponsor-phone-editor[open]","sponsorship editor");
         await page.waitForFunction(()=>{const d=document.querySelector('dialog.r-sponsor-phone-editor[open]');return d&&d.getBoundingClientRect().width>=innerWidth-1&&d.getBoundingClientRect().height>=innerHeight-1});
         const sponsorGeometry=await sponsorEditor.evaluate(d=>{const r=d.getBoundingClientRect(),list=d.querySelector('.r-sponsor-v2-layout'),footer=d.querySelector('.r-actions');return {width:r.width,height:r.height,viewportWidth:innerWidth,viewportHeight:innerHeight,overflowY:getComputedStyle(list).overflowY,footerBottom:footer.getBoundingClientRect().bottom,scrollHeight:list.scrollHeight,clientHeight:list.clientHeight,scrollWidth:d.scrollWidth,clientWidth:d.clientWidth}});assert.ok(sponsorGeometry.width>=sponsorGeometry.viewportWidth-1&&sponsorGeometry.height>=sponsorGeometry.viewportHeight-1&&sponsorGeometry.overflowY==='auto'&&sponsorGeometry.footerBottom<=sponsorGeometry.viewportHeight+1&&sponsorGeometry.scrollHeight>sponsorGeometry.clientHeight&&sponsorGeometry.scrollWidth<=sponsorGeometry.clientWidth+2,'mobile sponsor editor occupies viewport with one scroll area and reachable actions: '+JSON.stringify(sponsorGeometry));
         await sponsorEditor.locator('[name=vendor]').fill('Updated Sponsor');
@@ -292,6 +296,7 @@ test('Robotics desktop components adapt to real phone widths',{timeout:600000},a
    mkdirSync('mobile-preview-screenshots',{recursive:true});await page.screenshot({path:'mobile-preview-screenshots/overview-art-'+theme+'-'+viewport.width+'.png'});
    await page.evaluate(()=>{location.hash='budgets'});
    const financeCanvas=page.locator('main[data-page=budgets]');await financeCanvas.waitFor({state:'visible'});
+      await assertInputMargins(page,"main[data-page=budgets]","Finance");
    assert.ok(await financeCanvas.evaluate(el=>getComputedStyle(el.parentElement).backgroundImage.includes('url(')&&getComputedStyle(el).backgroundColor==='rgba(0, 0, 0, 0)'),'desktop finance reveals selected workspace wallpaper');
    await page.evaluate(()=>{location.hash='overview'});await page.locator(card).first().waitFor({state:'visible'});
    // The independent Home background preference must also reach the content column.
@@ -318,6 +323,7 @@ test('Robotics desktop components adapt to real phone widths',{timeout:600000},a
     await page.evaluate(()=>window.scrollTo(0,0));
    }
    await page.evaluate(()=>{location.hash='settings'});await page.locator('main[data-page=settings]').waitFor();
+      await assertInputMargins(page,"main[data-page=settings]","Robotics settings");
    assert.equal(await tour.isVisible(),false,'completed Robotics tour stays closed across reloads and routes');
    await page.locator('#dw-replay-welcome-tour').click();
    await tour.waitFor({state:'visible'});

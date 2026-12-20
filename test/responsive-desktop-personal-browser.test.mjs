@@ -5,6 +5,7 @@ import {readFileSync,existsSync,mkdirSync} from 'node:fs';
 import {resolve,extname} from 'node:path';
 import {chromium} from 'playwright';
 import {navigateRelease} from './release-browser-navigation.mjs';
+import {assertInputMargins} from './input-margin-geometry.mjs';
 test('Personal uses desktop data and components at real phone widths',{timeout:600000},async()=>{
  const root=resolve(process.env.DOWEO_BUILD_ROOT||new URL('..',import.meta.url).pathname);
  const server=createServer((req,res)=>{
@@ -145,6 +146,7 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
     await page.evaluate(()=>document.getElementById('nav-analytics')?.click());
     const analyticsPage=page.locator('#analytics-page');
     await analyticsPage.locator('#analytics-stats>.analytics-stat').first().waitFor({state:'visible',timeout:30000});
+    await assertInputMargins(page,"#analytics-page","desktop Analytics");
     await analyticsPage.locator('#analytics-range').selectOption('all');
     await page.waitForFunction(()=>document.querySelector('#analytics-stats>.analytics-stat:first-child strong')?.textContent.includes('118.50'));
     const desktopAnalytics=await analyticsPage.evaluate(el=>{
@@ -282,6 +284,7 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
     await page.locator('#dw-phone-drawer-scrim').click({position:{x:viewport.width-8,y:150}});
     await page.locator('#dw-phone-header [data-phone-action=search]').click();
     await page.locator('#sq-global-search[aria-hidden=false]').waitFor({state:'visible'});
+    await assertInputMargins(page,"#sq-global-search","global search");
     await page.locator('#sq-search-close').click();
     await page.locator('#dw-phone-header [data-phone-action=account]').click();
     await page.locator('#dw-profile-popover').waitFor({state:'visible'});
@@ -292,12 +295,14 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
     await page.locator('#dw-ref-home').waitFor({state:'visible'});
     const tab=key=>page.locator('#dw-all-top-tabs:visible [data-dw-all-tab="'+key+'"],#tracker-dashboard>.sq-workspace-tabs:visible [data-sq-tab="'+key+'"]').first();
     await dock.locator('[data-destination=expenses]').click();await page.locator('#tracker-dashboard.sq-tab-expenses').waitFor({state:'visible'});
+    await assertInputMargins(page,"#tracker-dashboard","expenses");
     await page.locator('#dw-all-topbar').waitFor({state:'visible'});
     assert.equal(await page.locator('#dw-all-topbar').evaluate(n=>getComputedStyle(n).position),'fixed','workspace tabs stay directly under header');
     await tab('members').click();await page.locator('#tracker-dashboard.sq-tab-members #sq-tracker-profiles-card').waitFor({state:'visible'});
     await page.waitForFunction(()=>{const r=document.querySelector('dw-desktop-members')?.shadowRoot;return !!r?.getElementById('dw-phone-member-layout')||!!document.querySelector('dw-member-surface')});
     assert.ok(await page.locator('#sq-tracker-profiles').evaluate(n=>{const r=n.querySelector('dw-desktop-members')?.shadowRoot;if(!r)return true;const table=r.querySelector('.table').getBoundingClientRect();return [...r.querySelectorAll('.controls button,.row:not(.labels) .role,.row:not(.labels) .more')].every(n=>{const b=n.getBoundingClientRect();return b.right<=table.right+2&&b.left>=table.left-2})}),'member controls fit viewport');
     await dock.locator('[data-destination=bills]').click();await page.locator('#sq-bills-page').waitFor({state:'visible'});
+    await assertInputMargins(page,"#sq-bills-page","bills");
     await page.waitForFunction(()=>document.body.dataset.phoneRoute==='bills');
     assert.equal(await page.locator('#trackers-gallery').isVisible(),false,'tracker gallery stays off bills');
     const billGeometry=await page.locator('#sq-bills-page').evaluate(n=>{const h=n.querySelector('.sq-bills-title h2').getBoundingClientRect(),s=n.querySelector('#sq-bills-tracker').getBoundingClientRect(),m=n.querySelector('.dw-bills-stats').getBoundingClientRect();return {title:h.top,selector:s.top,gap:s.top-h.bottom,metricTop:m.top,metricGap:m.top-s.bottom}});console.log('Bills flow',JSON.stringify(billGeometry));assert.ok(billGeometry.gap>=-2&&billGeometry.gap<90&&billGeometry.metricGap<120&&billGeometry.title>=0,'billing selector and summary follow title without blank screen');
@@ -315,6 +320,7 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
     await page.locator('#dw-phone-header .dw-phone-create').click();
     await page.locator('#dw-phone-create-dialog').getByRole('button',{name:'Add expense',exact:true}).click();
     await page.locator('#sq-expense-dialog:not([hidden])').waitFor({state:'visible'});
+    await assertInputMargins(page,"#sq-expense-dialog","expense editor");
     assert.ok(await page.locator('#form').evaluate(n=>{const a=n.querySelector('#person1').getBoundingClientRect(),b=n.querySelector('#person2').getBoundingClientRect(),c=n.querySelector('#note').getBoundingClientRect();return a.width>200&&b.top>=a.bottom&&c.width>200}),'expense fields use readable full-width rows');
     await page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-'+viewport.width+'-add-expense.png'});
     await page.locator('#sq-entry-x').click();
@@ -330,6 +336,7 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
     await page.locator('#dw-phone-header .dw-phone-create').click();
     await page.locator('#dw-phone-create-dialog').getByRole('button',{name:'Quick split calculator',exact:true}).click();
     await page.locator('#sq-quick-calculator:not([hidden])').waitFor({state:'visible'});
+    await assertInputMargins(page,"#sq-quick-calculator","split calculator");
     await page.locator('#sq-calc-total').fill('24');await page.locator('#sq-calc-people').fill('3');await page.waitForFunction(()=>document.getElementById('sq-calc-result').textContent.includes('$8.00'));
     assert.ok(await page.locator('#sq-quick-calculator .dw-calc-sheet').evaluate(n=>{const r=n.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&r.width>=innerWidth*.75}),'calculator sheet fits phone instead of rendering as a side column');
     await page.locator('#sq-calc-tip').fill('18');await page.waitForFunction(()=>document.getElementById('sq-calc-explanation').textContent.includes('$28.32'));
@@ -341,6 +348,7 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
     await page.locator('#dw-chats:not([hidden]) #dw-chat-list').waitFor({state:'visible'});
     assert.equal(await page.locator('#dw-all-topbar').isVisible(),false,'workspace tabs do not cover chat');
     await page.locator('#dw-chat-compose').waitFor({state:'visible'});
+    await assertInputMargins(page,"#dw-chats","chat");
     assert.ok(await page.locator('#dw-chat-list').evaluate(el=>{const s=getComputedStyle(el);return s.backgroundColor!=='rgba(0, 0, 0, 0)'&&s.backgroundColor!=='transparent'&&el.scrollWidth<=el.clientWidth+2}),'Personal chat list remains solid and fits the phone');
     await page.waitForFunction(()=>{const pane=document.getElementById('dw-chats'),legal=document.querySelector('.sq-legal-footer'),header=document.getElementById('dw-phone-header');if(!pane||!legal||!header)return false;const r=pane.getBoundingClientRect(),h=header.getBoundingClientRect();return !!(pane.compareDocumentPosition(legal)&Node.DOCUMENT_POSITION_FOLLOWING)&&r.top>=h.bottom-1&&r.top-h.bottom<40});
 
@@ -366,6 +374,7 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
     assert.ok(await tripCard.locator('.dw-space-budget progress').evaluate(n=>n.max===2000&&n.value===480),'real planned costs populate trip progress');
     await page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-'+viewport.width+'-trips.png'});
     await tripCard.click();await page.locator('#sq-nextgen .dw-space-detail-summary').waitFor({state:'visible'});
+    await assertInputMargins(page,"#sq-nextgen","trip workspace");
     assert.ok(await page.locator('.dw-space-detail-summary').evaluate(n=>n.children.length===3&&[...n.children].every(x=>x.scrollWidth<=x.clientWidth+2)),'trip summary cards fit');
     await page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-'+viewport.width+'-trip-detail.png'});
     await page.locator('#sq-ng-workspace-back').click();await page.locator('#sq-nextgen .dw-trip-list-card').first().waitFor({state:'visible'});
@@ -391,10 +400,12 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
     await page.locator('#about-page').waitFor({state:'visible'});
     await page.evaluate(()=>document.getElementById('nav-analytics')?.click());
     await page.locator('#analytics-stats .analytics-stat').first().waitFor({state:'visible'});
+    await assertInputMargins(page,"#analytics-page","mobile Analytics");
     const analytics=await page.locator('#analytics-page').evaluate(n=>['#analytics-stats','#sq-recap-summary'].map(sel=>{const r=n.querySelector(sel),c=[...r.children].filter(x=>x.matches('.analytics-stat,.sq-recap-stat'));return {sel,columns:getComputedStyle(r).gridTemplateColumns,items:c.map(x=>({w:x.clientWidth,overflow:x.scrollWidth-x.clientWidth,top:x.getBoundingClientRect().top}))}}));console.log('Analytics card geometry',JSON.stringify(analytics));assert.ok(analytics.every(g=>g.items.length>=4&&g.items[0].w>100&&g.items[0].top===g.items[1].top&&g.items[2].top>g.items[1].top&&g.items.every(x=>x.overflow<=2)),'analytics and recap use two readable columns');
     await page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-'+viewport.width+'-analytics.png'});
     await page.evaluate(()=>document.getElementById('sqev-nav')?.click());
     await page.locator('#sqev-view:not([hidden])').waitFor({state:'visible'});
+    await assertInputMargins(page,"#sqev-view","events");
     await page.locator('#sqev-list .sqev-event-card').first().waitFor({state:'visible'});
     const eventLayout=await page.locator('#sqev-view').evaluate(n=>{const rows=[...n.querySelectorAll('#sqev-list .sqev-event-card')];return {cards:rows.map(x=>({width:x.getBoundingClientRect().width,top:x.getBoundingClientRect().top,copy:x.querySelector('.sqev-card-copy').clientWidth})),filters:[...n.querySelectorAll('.sqev-searchrow input,.sqev-searchrow select')].map(x=>x.clientWidth)}});console.log('Events layout',JSON.stringify(eventLayout));assert.ok(eventLayout.cards.length>=2&&eventLayout.cards.every(x=>x.width>220&&x.copy>130)&&eventLayout.cards[1].top>eventLayout.cards[0].top&&eventLayout.filters.every(x=>x>100),'events use full-width readable cards and filters');
     await page.screenshot({path:'mobile-preview-screenshots/personal-'+theme+'-'+viewport.width+'-events.png'});
@@ -403,6 +414,7 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
   }
   await page.evaluate(()=>document.getElementById('nav-profile')?.click());
   await page.locator('#settings-page').waitFor({state:'visible'});
+    await assertInputMargins(page,"#settings-page","account settings");
   assert.equal(await tour.isVisible(),false,'completed tour stays closed when navigating');
   await page.locator('#dw-replay-welcome-tour').click();
   await tour.waitFor({state:'visible'});

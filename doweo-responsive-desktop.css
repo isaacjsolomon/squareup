@@ -2429,3 +2429,56 @@ html body.dw-robotics dialog.r-dialog.r-sponsor-edit-dialog.r-sponsor-phone-edit
 html body.dw-robotics dialog.r-dialog.r-sponsor-edit-dialog.r-sponsor-phone-editor.r-sponsor-sidebar-editor:has(.r-sponsor-v2-layout) .r-sponsor-v2-summary[data-sponsor-style=solid]{background:color-mix(in srgb,var(--sponsor-card-tint) 25%,var(--sv-summary))!important;border-color:color-mix(in srgb,var(--sponsor-card-tint) 65%,var(--sv-line))!important}
 }
 }
+
+/* Shared form geometry: use the local page/card content box, not a fixed
+   sitewide width. Keep filter chips, compact controls and inline groups sized
+   by their existing layouts. This layer is also included in release builds. */
+@layer dwPhoneGeometry.dwPhoneScreens {
+  html body :is(input:not([type=hidden],[type=checkbox],[type=radio],[type=range],[type=color],[type=button],[type=submit],[type=reset],[type=image]),textarea,select) {
+    box-sizing:border-box!important;
+    min-inline-size:0!important;
+    max-inline-size:100%;
+  }
+  /* A fieldset's intrinsic minimum width can exceed its grid column on iOS. */
+  html body :where(form,fieldset,.r-form,.r-sponsor-fields,.sq-ng-form,.sq-bills-form,.dw-as-fields,.sq-receipt-section,.sq-receipt-item-fields,.r-logo-controls,.sq-category-row) {
+    box-sizing:border-box!important;
+    min-inline-size:0!important;
+  }
+  /* Full-width labeled fields share the same content edges as their labels.
+     Keep adjacent fields within their own grid cells instead of filling the
+     entire parent form. */
+  html body :where(.settings-field,.feature-field,.split-field,.sq-receipt-section label,#dw-poll-form label,#sq-ng-workform label,#new-form label,#onboard-form label,.r-form label,.r-sponsor-fields label):not(:has(> :is(input:not([type=hidden],[type=checkbox],[type=radio],[type=range],[type=color],[type=button],[type=submit],[type=reset],[type=image]),textarea,select) ~ :is(input:not([type=hidden],[type=checkbox],[type=radio],[type=range],[type=color],[type=button],[type=submit],[type=reset],[type=image]),textarea,select))):has(> :is(input:not([type=hidden],[type=checkbox],[type=radio],[type=range],[type=color],[type=button],[type=submit],[type=reset],[type=image]),textarea,select)) {
+    min-inline-size:0!important;
+    box-sizing:border-box!important;
+  }
+  html body :where(.settings-field,.feature-field,.split-field,.sq-receipt-section label,#dw-poll-form label,#sq-ng-workform label,#new-form label,#onboard-form label,.r-form label,.r-sponsor-fields label):not(:has(> :is(input:not([type=hidden],[type=checkbox],[type=radio],[type=range],[type=color],[type=button],[type=submit],[type=reset],[type=image]),textarea,select) ~ :is(input:not([type=hidden],[type=checkbox],[type=radio],[type=range],[type=color],[type=button],[type=submit],[type=reset],[type=image]),textarea,select))) > :is(input:not([type=hidden],[type=checkbox],[type=radio],[type=range],[type=color],[type=button],[type=submit],[type=reset],[type=image]),textarea,select),
+  html body #sq-bills-page .sq-bills-form > :where(.sq-bill-kind-field,.sq-bill-name-field,.sq-bill-amount-field,.sq-bill-date-field,.sq-bill-frequency-field) > :is(input:not([type=hidden],[type=checkbox],[type=radio],[type=range],[type=color],[type=button],[type=submit],[type=reset],[type=image]),textarea,select),
+  html body :where(#settle-form,#settings-language-panel) > :is(input:not([type=hidden],[type=checkbox],[type=radio],[type=range],[type=color],[type=button],[type=submit],[type=reset],[type=image]),textarea,select),
+  html body :where(#sq-nextgen .sq-ng-workform,#sq-ng-workform) > :is(input:not([type=hidden],[type=checkbox],[type=radio],[type=range],[type=color],[type=button],[type=submit],[type=reset],[type=image]),textarea,select) {
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    margin-inline:0!important;
+    box-sizing:border-box!important;
+  }
+  /* Shrink decorated field wrappers as one unit; leave their padding, icons,
+     password reveal controls and internal spacing as authored. */
+  html body :where(.sq-auth-field,.r-mobile-password,.r-sponsor-v3-field,.r-finance-search,.r-roster-search,.r-doc-search,.sq-bill-assign,.dw-language-preference,.sq-ng-workspace-create-form,.sq-ng-workspace-link-form) {
+    box-sizing:border-box!important;
+    min-inline-size:0!important;
+    max-inline-size:100%!important;
+  }
+  html body :where(.sq-category-row,#sq-nextgen .sq-ng-workspace-create-form,#sq-nextgen .sq-ng-workspace-link-form) > :is(input:not([type=hidden],[type=checkbox],[type=radio],[type=range],[type=color],[type=button],[type=submit],[type=reset],[type=image]),textarea,select),
+  html body.dw-robotics :where(.r-finance-toolbar,.r-op-tools,.r-ftc-filters,.r-prep-edit,.r-dues-tools,.r-roster-tools,.r-task-tools,.r-gantt-zoom) > :is(input:not([type=hidden],[type=checkbox],[type=radio],[type=range],[type=color],[type=button],[type=submit],[type=reset],[type=image]),textarea,select) {
+    min-width:0!important;
+    max-width:100%!important;
+    box-sizing:border-box!important;
+  }
+  /* Textareas may grow vertically, never wider than their allocated column. */
+  html body textarea {max-inline-size:100%!important}
+  @media(max-width:760px){
+    html body :is(input:not([type=hidden],[type=checkbox],[type=radio],[type=range],[type=color],[type=button],[type=submit],[type=reset],[type=image]),textarea,select):not([type=file]){max-inline-size:100%!important}
+    html body :where(.sq-category-row,.sq-ng-workspace-create-form,.sq-ng-workspace-link-form,.r-op-tools,.r-ftc-filters,.r-prep-edit,.r-finance-toolbar,.r-roster-tools,.r-dues-tools){min-width:0!important;max-width:100%!important}
+    html body :where(.sq-category-row,.sq-ng-workspace-create-form,.sq-ng-workspace-link-form,.r-op-tools,.r-ftc-filters,.r-prep-edit,.r-finance-toolbar,.r-roster-tools,.r-dues-tools) > :is(input:not([type=hidden],[type=checkbox],[type=radio],[type=range],[type=color],[type=button],[type=submit],[type=reset],[type=image]),textarea,select){min-width:0!important;max-width:100%!important}
+  }
+}
