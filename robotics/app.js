@@ -1489,7 +1489,7 @@ function sponsorForm(existing=null,stage='pledged',initialIds=null,initialType='
  function showEditorSection(key){
   if(!panels.has(key))return;
   currentSection=key;
-  for(const [k,p] of panels){p.hidden=!phoneEditor&&k!==key;if(phoneEditor&&k===key&&k!=='details')p.querySelector('details')?.setAttribute('open','');}
+  for(const [k,p] of panels){p.hidden=phoneEditor?k==='notes':k!==key;if(phoneEditor&&k===key&&k!=='details')p.querySelector('details')?.setAttribute('open','');}
   for(const [k,n] of buttons){
    const active=k===key;
    n.setAttribute('aria-current',active?'page':'false');
