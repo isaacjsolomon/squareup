@@ -146,6 +146,26 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
     assert.ok(desktopWallpaper.expectedSize.split(',').every(layer=>layer.trim()==='32px 32px'),'saved grid repeats at the configured spacing');
     assert.equal(desktopWallpaper.actualImage,desktopWallpaper.expectedImage,'desktop displays the exact selected wallpaper instead of the default scene');
     assert.equal(desktopWallpaper.actualSize,desktopWallpaper.expectedSize,'desktop preserves the size of every wallpaper layer');
+    // Navigate using the same desktop toolbar, including the nested Bills workspace.
+    const sharedBar=page.locator('#dw-all-topbar');
+    const desktopTabs=sharedBar.locator('#dw-all-top-tabs button[data-dw-all-tab]');
+    const railRows=page.locator('#dw-clean-personal-rail .row:visible');
+    const originalRows=await railRows.evaluateAll(rows=>rows.map(el=>el.offsetHeight));
+    for(const [section,selector] of [['expenses','#tracker-dashboard.sq-tab-expenses'],['bills','#sq-bills-page'],['members','#tracker-dashboard.sq-tab-members'],['overview','#dw-ref-home']]){
+      await sharedBar.locator('[data-dw-all-tab="'+section+'"]').click({timeout:8000});
+      await page.locator(selector).waitFor({state:'visible',timeout:12000});
+      await sharedBar.locator('[data-dw-all-tab="'+section+'"][aria-current="page"]').waitFor({state:'visible',timeout:8000});
+      assert.equal(await desktopTabs.count(),4);
+      assert.ok(await desktopTabs.evaluateAll(nodes=>nodes.every(n=>{
+        const b=n.getBoundingClientRect();
+        return b.width>0&&b.height>0&&n.contains(document.elementFromPoint(b.left+b.width/2,b.top+b.height/2));
+      })),section+' retains four accessible top bar buttons');
+      if(live){
+        assert.deepEqual(await railRows.evaluateAll(rows=>rows.map(el=>el.offsetHeight)),originalRows,'sidebar buttons retain their heights on '+section);
+        assert.ok(await page.locator('#dw-clean-personal-rail .row[aria-current="page"]').count()<=1);
+        if(section==='bills')assert.ok((await page.locator(selector).boundingBox()).y>=await sharedBar.evaluate(el=>el.getBoundingClientRect().bottom),'Bills clears the toolbar');
+      }
+    }
     if(await page.evaluate(()=>document.documentElement.classList.contains('dw-desktop-responsive'))){
       await page.evaluate(()=>document.getElementById('nav-chat')?.click());
       const inbox=page.locator('#dw-chats:not([hidden])');
