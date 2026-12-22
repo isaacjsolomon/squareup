@@ -16,6 +16,7 @@ if(embedded){
  }catch(_){}
  return;
 }
+const glassPreview=!robot&&!embedded&&/^[a-z0-9-]+\.doweo\.pages\.dev$/i.test(location.hostname);
 const $=s=>doc.querySelector(s),icons={menu:'M4 6h16M4 12h16M4 18h16',home:'M3 10l9-7 9 7v10h-6v-7H9v7H3z',stack:'M3 7l9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4',plus:'M12 5v14M5 12h14',chat:'M21 11a8 8 0 0 1-8 8H9l-5 2 1.5-5A8 8 0 1 1 21 11z',search:'M21 21l-5-5M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0z',account:'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',bell:'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4',more:'M5 12h.01M12 12h.01M19 12h.01'};
 Object.assign(icons,{expense:'M12 5v14M5 12h14',payment:'M3 7h17m-4-4 4 4-4 4M21 17H4m4-4-4 4 4 4',pay:'M3 5h18v14H3zM3 10h18M6 15h4',calculator:'M5 2h14v20H5zM8 6h8M8 11h1m3 0h1m3 0h1M8 15h1m3 0h1m3 0h1M8 19h1m3 0h5',camera:'M3 6h4l2-3h6l2 3h4v15H3zM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0',split:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M22 21v-2a4 4 0 0 0-3-4M17 3a4 4 0 0 1 0 8',close:'M6 6l12 12M18 6 6 18',chevron:'M9 5l7 7-7 7'});
 const glyph=name=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[name]+'"/></svg>';
@@ -67,6 +68,11 @@ function mount(){
   ['primary','coins','Finance',()=>robotRoute('budgets')],
   ['tasks','tasks','Tasks',()=>robotRoute('tasks')],
   ['members','split','Team',()=>robotRoute('members')]
+ ]:!glassPreview?[
+  ['overview','home','Overview',()=>workspaceTab('overview')],
+  ['expenses','pay','Expenses',()=>workspaceTab('expenses')],
+  ['bills','calendar','Bills',()=>workspaceTab('bills')],
+  ['friends','split','Friends',()=>click('#nav-friends')]
  ]:[
   ['overview','home','Home',()=>workspaceTab('overview')],
   ['groups','stack','Groups',()=>click('#nav-trackers')],
@@ -381,7 +387,7 @@ function personalSummary(state,rows,snapshot){
   head.append(period([['This month',0],['Last month',1]],offset,n=>{offset=n;draw()}));
   const values=weeklySpending(items,monthKey(selected)),total=values.reduce((a,b)=>a+b,0);
   spending.replaceChildren(head,action('fp-value',wallet,loaded?money(total):'—'));
-  if(total)spending.append(plot(values.map((v,i)=>['W'+(i+1),v]),money,true));
+  if(total)spending.append(plot(values.map((v,i)=>['W'+(i+1),v]),money,glassPreview));
   else spending.append(node('p','fp-empty',loaded?'No spending recorded':rows===false?'Wallet unavailable':'Loading wallet…'));
  }
  draw();
@@ -618,7 +624,7 @@ function sync(){frame=0;
  const ready=phone.matches&&!!side()&&(robot?!!$('#r-app .r-app-shell'):!body.matches('.sq-auth-loading,.sq-auth-guest')&&!doc.documentElement.matches('.sq-auth-loading,.sq-auth-guest')&&!$('#onboarding-page:not([hidden])'));if(ready)mount();body.classList.toggle('dw-phone-ready',ready);if(header){header.hidden=!ready;dock.hidden=!ready;if(!ready)closeDrawer()}flowChrome(ready);if(!ready){for(const el of doc.querySelectorAll('dialog.fp-sheet:not(.fp-scouting)[open],dialog.fp-dialog[open]'))el.close();clearDashboard();placePhoneSpace(false);placePhoneChat(false);delete body.dataset.phoneRoute;body.removeAttribute('data-phone-workspace-tabs');currentPhoneRoute='';return}ensureDrawerClose();const route=routePhone();updateHeader();queueMoney();
  const active=robot?(['overview','members','tasks'].includes(route)?route:
   ['budgets','allocations','purchases','approvals','reimbursements','dues','reports','reimbursement-approvals'].includes(route)?'primary':'more'):
-  route==='trackers'?'groups':
+  glassPreview&&route==='trackers'?'groups':body.classList.contains('friends-view')?'friends':route==='bills'?'bills':
   route==='workspace'?($('#tracker-dashboard')?.classList.contains('sq-tab-expenses')?'expenses':$('#tracker-dashboard')?.classList.contains('sq-tab-members')?'more':'overview'):'more';
  syncDashboard(route);
  for(const n of dock.querySelectorAll('[data-destination]'))if(n.dataset.destination===active)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current')
@@ -627,7 +633,7 @@ doc.addEventListener('change',event=>{if(robot&&body.classList.contains('dw-phon
 doc.addEventListener('click',event=>{if(!body.classList.contains('dw-phone-drawer-open'))return;const n=event.target.closest('button,a');if(n&&(side()?.contains(n)||n.closest('.dw-desktop-side-flyout,#dw-trackers-flyout'))&&!n.matches('.r-group-toggle,.dw-nav-social-trigger,[aria-haspopup=true],[aria-haspopup=menu],[aria-controls][aria-expanded]')&&!n.closest('summary')){requestAnimationFrame(()=>closeDrawer())}},true);doc.addEventListener('keydown',event=>{if(event.key==='Escape'&&body.classList.contains('dw-phone-drawer-open')){event.preventDefault();closeDrawer(true)}if(event.key==='Tab'&&body.classList.contains('dw-phone-drawer-open')){const scope=!robot&&personalDrawer&&!personalDrawer.hidden?personalDrawer.shadowRoot:side();const items=[...scope.querySelectorAll('button:not([disabled]),a[href],summary,select:not([disabled])')].filter(n=>n.getClientRects().length&&getComputedStyle(n).visibility!=='hidden');if(!items.length)return;const first=items[0],last=items[items.length-1];const focused=scope.activeElement||doc.activeElement;if(event.shiftKey&&focused===first){event.preventDefault();last.focus()}else if(!event.shiftKey&&focused===last){event.preventDefault();first.focus()}}});
 new MutationObserver(queue).observe(body,{attributes:true,attributeFilter:['class'],childList:true});if(robot&&$('#r-app'))new MutationObserver(queue).observe($('#r-app'),{childList:true});new MutationObserver(queue).observe(doc.documentElement,{attributes:true,attributeFilter:['class']});phone.addEventListener('change',queue);doc.addEventListener('doweo:uiupdated',queue);doc.addEventListener('click',()=>{queue();requestAnimationFrame(queue)},true);window.addEventListener('squareup:tracker-detail',queue);doc.addEventListener('doweo:phone-profile-updated',queue);doc.addEventListener('load',event=>{if(event.target instanceof HTMLImageElement&&event.target.closest('.r-account-tool'))queue()},true);doc.fonts?.ready.then(queueMoney);function fitKeyboard(){if(!phone.matches)return;const vv=window.visualViewport;const height=Math.round(vv?.height||innerHeight),offset=Math.max(0,Math.round(vv?.offsetTop||0));doc.documentElement.style.setProperty('--dw-phone-visual-height',height+'px');doc.documentElement.style.setProperty('--dw-phone-visual-top',offset+'px');const typing=doc.documentElement.clientHeight-height-offset>100;body.classList.toggle('dw-phone-keyboard',typing);if(!robot&&body.dataset.phoneRoute==='chat')queue();if(robot&&typing)body.classList.remove('dw-phone-drawer-open')}window.visualViewport?.addEventListener('resize',fitKeyboard,{passive:true});window.visualViewport?.addEventListener('scroll',fitKeyboard,{passive:true});window.addEventListener('resize',fitKeyboard,{passive:true});fitKeyboard();queue();
 
-// DoWeo Personal glass preview (desktop and mobile). All values and actions belong to the active workspace.
+// Personal glass preview. All values and actions belong to the active workspace.
 function glassSettle(){
  const dialog=node('dialog','dg-sheet');
  const close=()=>dialog.close();
@@ -642,7 +648,7 @@ function glassSettle(){
  }
  dialog.onclose=()=>dialog.remove();body.append(dialog);dialog.showModal();
 }
-if(!robot&&!embedded){
+if(glassPreview){
  const sheet=node('style');sheet.textContent=`
  @layer dwGlass {
  body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading){
