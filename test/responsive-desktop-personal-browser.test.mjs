@@ -110,19 +110,25 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
   await page.locator('#dw-ref-home').waitFor({state:'visible'});
 
 
+  if(viewport.width<761)assert.equal(await page.locator('.dg-pair,.dg-light,.dg-chart').count(),0,'desktop glass stays off phones');
   if(viewport.width>=901){
     await page.locator('body > aside.sidebar').waitFor({state:'visible',timeout:30000});
     assert.equal(await page.locator('#dw-phone-dock').isVisible(),false,'desktop keeps its existing navigation');
     await page.locator('#dw-all-topbar').waitFor({state:'visible'});
     assert.ok(await page.locator('#dw-all-topbar').evaluate(el=>{const outer=getComputedStyle(el),tabs=getComputedStyle(el.querySelector('#dw-all-top-tabs'));return ['borderTopLeftRadius','borderTopRightRadius','borderBottomLeftRadius','borderBottomRightRadius'].every(k=>parseFloat(outer[k])>=12)&&tabs.backgroundColor==='rgba(0, 0, 0, 0)'&&tabs.backgroundImage==='none'}),'desktop top bar has rounded corners and no rectangular tab background');
+    await page.locator('#dw-ref-home .dg-pair').waitFor({state:'visible'});
+    await page.waitForFunction(()=>document.querySelectorAll('#dw-ref-home .dg-pair .dg-pane').length===2);
     const classic=await page.locator('#dw-ref-home').evaluate(el=>{
       const rect=s=>el.querySelector(s).getBoundingClientRect();
-      const cards=['#dw-ref-stat-net','#dw-ref-stat-income','#dw-ref-stat-spend'].map(rect);
+      const cards=['#dw-ref-stat-net','#dw-ref-stat-income','#dw-ref-stat-spend','.dg-owe','.dg-owed'].map(rect);
       const activity=rect('.dw-ref-activity'),trackers=rect('#dw-ref-trackers'),bills=rect('.dw-ref-upcoming-bills'),settle=rect('.dw-ref-settle');
       return {cards:cards.map(c=>({x:c.x,y:c.y,width:c.width})),activity:{x:activity.x,y:activity.y,right:activity.right,bottom:activity.bottom},trackers:{x:trackers.x,y:trackers.y,bottom:trackers.bottom},bills:{x:bills.x,y:bills.y},settle:{x:settle.x,y:settle.y}};
     });
     console.log('Classic desktop geometry',theme,JSON.stringify(classic));
-    assert.ok(classic.cards.every(c=>Math.abs(c.y-classic.cards[0].y)<3&&Math.abs(c.width-classic.cards[0].width)<3),'three equal desktop balance cards');
+    const [hero,income,spend,owe,owed]=classic.cards;
+    assert.ok(hero.width>income.width && hero.x+hero.width<=income.x+2 && hero.y<income.y,'desktop balance spans the left side');
+    assert.ok(Math.abs(income.y-spend.y)<3 && income.x+income.width<=spend.x+2 && Math.abs(income.width-spend.width)<3,'income and spending share one row');
+    assert.ok(owe.y<income.y && owed.y<spend.y && owe.x+owe.width<=owed.x+2 && owe.x>hero.x+hero.width,'outstanding balances are above the supporting cards');
     assert.ok(classic.activity.right<=classic.trackers.x+2&&Math.abs(classic.activity.y-classic.trackers.y)<3&&Math.abs(classic.activity.bottom-classic.trackers.bottom)<3,'recent activity left and my trackers right in a shared row');
     assert.ok(classic.bills.y>=classic.activity.bottom-2&&Math.abs(classic.bills.y-classic.settle.y)<3,'bills and settlement are on the next row');
     mkdirSync('mobile-preview-screenshots',{recursive:true});
