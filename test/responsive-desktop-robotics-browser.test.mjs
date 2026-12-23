@@ -26,7 +26,7 @@ test('Robotics desktop components adapt to real phone widths',{timeout:600000},a
    const records=[{id:'department-mechanics',tracker_id:id,kind:'department',title:'Mechanics',amount:0,status:'recorded',member_ids:[],date:'2026-12-01'}];let empty=false,multi=true;const events=[],taskRows=[],taskColumns=[],documentRows=[{id:'fixture-folder',title:'Purchase Receipts',data:{folder:'Purchase Receipts',is_folder:true}},{id:'fixture-file',title:'Example receipt.pdf',data:{folder:'Purchase Receipts',file:{name:'Example receipt.pdf',size:1024}},updated_at:'2026-12-14T12:00:00Z'}],duesData={fees:[{id:'season',name:'Season participation fee',cents:55000}],payments:[],waivers:[]};let duesRevision=0;const joinRequests=[{id:'request-one',direction:'incoming',status:'pending',team_name:tracker.name,applicant_name:'Example applicant',unread:true},{id:'request-other',direction:'incoming',status:'pending',team_name:'FTC #5678 · Second Team · 2026–27',applicant_name:'Other applicant',unread:true}];const second={...tracker,id:'33333333-3333-4333-8333-333333333333',name:'FTC #5678 · Second Team · 2026–27',budget:2000};
    if(viewport.width<761)records.push({id:'mobile-sponsor',tracker_id:id,kind:'funding',title:'Example Sponsorship',vendor:'Example Sponsor',amount:500,status:'pledged',date:'2026-12-14',funding_meta:{type:'sponsor'}});
    const ctx=await browser.newContext({viewport,locale:'en-US',serviceWorkers:'block',isMobile:viewport.width<761,hasTouch:viewport.width<761,deviceScaleFactor:1,...(live&&viewport.width<761?{userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'}:{})});
-   await ctx.addInitScript(({uid,theme})=>{localStorage.setItem('doweo-theme:'+uid,theme);localStorage.setItem('doweo-theme-device',theme);if(!sessionStorage.getItem('dw-test-wallpaper-seeded')){sessionStorage.setItem('dw-test-wallpaper-seeded','1');localStorage.setItem('doweo-robotics-bg:'+uid,'forestCanopy');localStorage.setItem('doweo-lab:'+uid+':robotics:greeting-banner',JSON.stringify({kind:'solid',value:'#173653'}))}},{uid,theme});
+   await ctx.addInitScript(({uid,theme})=>{sessionStorage.setItem('squareup_instagram_invite_shown_session_v2','yes');localStorage.setItem('doweo-theme:'+uid,theme);localStorage.setItem('doweo-theme-device',theme);if(!sessionStorage.getItem('dw-test-wallpaper-seeded')){sessionStorage.setItem('dw-test-wallpaper-seeded','1');localStorage.setItem('doweo-robotics-bg:'+uid,'forestCanopy');localStorage.setItem('doweo-lab:'+uid+':robotics:greeting-banner',JSON.stringify({kind:'solid',value:'#173653'}))}},{uid,theme});
    let releaseStartup;const startupGate=new Promise(resolve=>{releaseStartup=resolve});let firstTrackers=true;
    await ctx.route('https://esm.sh/**',r=>r.fulfill({contentType:'text/javascript',body:'export function createClient(){const user={id:"'+uid+'",email:"test@example.test",email_confirmed_at:"2025-01-01",created_at:"2025-01-01",user_metadata:{doweo_experience:"both",full_name:"Test"}};let token="expired-test",signedOut=false;return {auth:{getUser:async()=>({data:{user}}),getSession:async()=>({data:{session:signedOut?null:{user,access_token:token}}}),refreshSession:async()=>{if(sessionStorage.getItem("dw-test-invalid-session"))return {data:{session:null},error:{status:400,code:"session_not_found"}};token="test";return {data:{session:{user,access_token:token}}}},onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signOut:async()=>{signedOut=true;return {error:null}}},rpc:async()=>({data:[]})}}'}));
    await ctx.route('https://photon.komoot.io/api/**',r=>r.fulfill({json:{features:[{properties:{name:'Example High School',housenumber:'100',street:'Example Avenue',city:'Brooklyn',state:'New York',postcode:'11223',country:'United States'}}]}}));
@@ -81,6 +81,20 @@ test('Robotics desktop components adapt to real phone widths',{timeout:600000},a
    // and switch back through the native team picker on both layouts.
    await page.evaluate(()=>{location.hash='teams'});
    await page.locator('main[data-page=teams] .r-manage-team-list').waitFor({state:'visible'});
+   if(viewport.width>=901){
+    const controls=page.locator('.r-top-tools :is(.r-header-search,.r-reel-notifications,.r-account-tool)');
+    assert.equal(await controls.count(),3);
+    assert.ok(await controls.evaluateAll(nodes=>nodes.every(n=>{
+     const r=n.getBoundingClientRect();
+     return r.width>=32&&r.height>=32&&r.right<=innerWidth&&r.top>=0&&r.bottom<100&&n.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+    })),'team management keeps search, notifications and profile clickable at the top');
+    await page.locator('.r-top-tools .r-header-search').click();
+    const search=page.locator('.r-workspace-search-dialog[open]');
+    await search.waitFor({state:'visible',timeout:8000});
+    assert.ok(await search.locator('.r-global-filters').evaluate(n=>n.scrollWidth<=n.clientWidth+1),'search filters fit');
+    await page.keyboard.press('Escape');
+    await search.waitFor({state:'hidden',timeout:8000});
+   }
    await page.locator('main[data-page=teams] .r-team-record').filter({hasText:'Second Team'}).locator('button.r-card').click();
    await page.waitForFunction(({id,uid})=>document.querySelector('main[data-page=overview]')&&document.querySelector('.r-team-switch select')?.value===id&&localStorage.getItem('doweo-robotics-team:'+uid)===id,{id:second.id,uid});
    if(viewport.width<761)await page.locator('#dw-phone-header [aria-label="Open menu"]').click();
