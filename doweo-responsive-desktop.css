@@ -2673,12 +2673,9 @@ html body.dw-robotics dialog.r-dialog.r-sponsor-edit-dialog.r-sponsor-phone-edit
  }
 }
 
-/* Offset the positioned frame so absolute panels also clear navigation. */
+/* The standalone inbox has its own header. Restore the workspace bar on exit. */
 @media (min-width:761px) {
-  html.dw-desktop-responsive body.dw-chats-open:not(.dw-phone-ready,.dw-robotics) section#dw-chats#dw-chats#dw-chats:not([hidden]) {
-    top:68px !important;
-    bottom:10px !important;
-    height:auto !important;
-    max-height:calc(100dvh - 78px) !important;
+  html.dw-desktop-responsive body:not(.dw-robotics):has(#dw-chats:not([hidden]) #dw-chat-list) header#dw-all-topbar#dw-all-topbar#dw-all-topbar {
+    display:none !important;
   }
 }
