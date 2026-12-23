@@ -1,4 +1,4 @@
-import {readFileSync, existsSync} from 'node:fs';
+import {readFileSync, existsSync, readdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
@@ -25,6 +25,31 @@ export function verifyPagesAssets(directory) {
  }
  return [...checked];
 }
+// Inspect every text asset, including lazy routes and source maps. Never print matches.
+export function checkPublicText(text, file) {
+ const reject = () => { throw Error('Possible private credential in '+file); };
+ if (/(?:sb_secret_|sk-(?:proj-|ant-)?|sk_live_|gh[pousr]_|github_pat_|xox[baprs]-|AIza)[\w-]{20,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|postgres(?:ql)?:\/\/[^/\s]+:[^/\s]+@/.test(text)) reject();
+ if (/(?:service_role_key|api_secret|client_secret|private_key|api[_-]?key|access_token)["']?\s*[:=]\s*["'](?!eyJ|sb_publishable_)[\w./+=-]{24,}["']/i.test(text)) reject();
+ for (const [,payload] of text.matchAll(/eyJ[\w-]+\.([\w-]+)\.[\w-]+/g)) {
+  let claims;
+  try { claims=JSON.parse(Buffer.from(payload,'base64url').toString()); }
+  catch { continue; }
+  if (claims?.role !== 'anon' || claims?.sub) reject();
+ }
+}
+export function checkPublicFiles(directory) {
+ let total=0;
+ for (const entry of readdirSync(directory,{withFileTypes:true})) {
+  const path=resolve(directory,entry.name);
+  if(entry.isDirectory()) total+=checkPublicFiles(path);
+  else if(/\.(?:html?|[cm]?js|css|json|map|svg|xml|webmanifest|txt)$/i.test(path)||['_headers','_redirects'].includes(entry.name)) {
+   checkPublicText(readFileSync(path,'utf8'),path);
+   total++;
+  }
+ }
+ return total;
+}
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href) {
+ console.log('Checked public files for credentials:',checkPublicFiles(process.argv[2]||'.pages-output'));
  console.log('Verified published assets:',verifyPagesAssets(process.argv[2]||'.pages-output').join(', '));
 }
