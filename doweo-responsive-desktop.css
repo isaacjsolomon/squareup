@@ -2673,10 +2673,12 @@ html body.dw-robotics dialog.r-dialog.r-sponsor-edit-dialog.r-sponsor-phone-edit
  }
 }
 
-/* Keep all Personal inbox columns below the fixed desktop toolbar. */
+/* Offset the positioned frame so absolute panels also clear navigation. */
 @media (min-width:761px) {
   html.dw-desktop-responsive body.dw-chats-open:not(.dw-phone-ready,.dw-robotics) section#dw-chats#dw-chats#dw-chats:not([hidden]) {
-    box-sizing: border-box !important;
-    padding-top: 68px !important;
+    top:68px !important;
+    bottom:10px !important;
+    height:auto !important;
+    max-height:calc(100dvh - 78px) !important;
   }
 }
