@@ -3852,7 +3852,16 @@ html body:not(.dw-robotics) #auth-modal #auth-tabs button.active{background:#087
 html body:not(.dw-robotics) #auth-modal #dw-google-signin:not([hidden]),html body:not(.dw-robotics) #auth-modal .sq-auth-field:not([hidden]){background:#102b40!important;border-color:#355e72!important}
 html body:not(.dw-robotics) #auth-modal #auth-form button[type=submit]{background:#79d7ce!important;color:#0a1b2e!important;-webkit-text-fill-color:#0a1b2e!important;border-color:#79d7ce!important}
 html body:not(.dw-robotics) #auth-modal #auth-form a,html body:not(.dw-robotics) #auth-modal #auth-form button:not([type=submit]){color:#79d7ce!important}
-</style></head>
+</style><style id="dw-performance-ui">
+html body #trackers-gallery .dw-gallery-skeleton{display:grid!important;grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.dw-gallery-skeleton>span{grid-column:1/-1;font-size:13px;opacity:.75}
+.dw-gallery-skeleton-card{min-width:0;min-height:160px;display:grid;gap:12px;align-content:center;padding:18px;border:1px solid var(--border,rgba(128,145,160,.23));border-radius:16px;background:rgba(127,145,160,.08)}
+.dw-gallery-skeleton-card i{height:12px;border-radius:8px;background:currentColor;opacity:.12;display:block}
+.dw-gallery-skeleton-card i:first-child{height:50px;opacity:.08}.dw-gallery-skeleton-card i:last-child{width:62%}
+.dw-pending-entry{opacity:.82;border-style:dashed!important;pointer-events:none}.dw-pending-entry .tag{white-space:normal}
+#dw-entry-saving:not([hidden]){display:block!important;font-size:13px;line-height:1.4;color:inherit;margin:0}
+</style>
+</head>
 <body>
 <div id="sq-startup-overlay" role="status" aria-live="polite" aria-label="Loading DoWeo">
   <div class="sq-startup-content"><svg class="doweo-loading-logo" data-brand-colors="mint-cyan-v8" role="presentation" viewBox="0 0 972 972" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -4067,6 +4076,7 @@ html body:not(.dw-robotics) #auth-modal #auth-form a,html body:not(.dw-robotics)
       </div>
       <div class="sq-category-row" id="sq-category-wrap"><label for="sq-category">Expense category</label><select id="sq-category"><option>Food & Dining</option><option>Groceries</option><option>Transportation</option><option>Shopping</option><option>Entertainment</option><option>Travel</option><option>Housing</option><option>Utilities</option><option>School</option><option>Other</option></select></div><select id="expense-recurring" hidden aria-hidden="true"><option value="none" selected>One-time expense</option></select>
       <details id="dw-expense-advanced"><summary>Advanced options</summary><label id="due-date-wrap" style="display:block;margin:10px 0;color:var(--muted)">Payment due date (optional) <input id="expense-due-date" type="date" style="margin-top:6px;width:100%"></label></details><div class="preview" id="preview"></div>
+      <p id="dw-entry-saving" role="status" aria-live="polite" hidden></p>
       <p id="dw-entry-error" role="alert" hidden></p>
       <button class="primary" type="submit">Save expense</button>
     </form>
@@ -4831,6 +4841,7 @@ function render() {
       '<button type="button" class="entry-pin-btn' + (e.pinned ? ' is-pinned' : '') + '" data-pin="' + e.id + '" aria-label="' + (e.pinned ? 'Unpin activity' : 'Pin activity') + '" title="' + (e.pinned ? 'Unpin activity' : 'Pin activity') + '" aria-pressed="' + (!!e.pinned) + '"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3l5 5-3 1-3 5 1 3-2 2-4-4-6 6 6-6-4-4 2-2 3 1 5-3z"/></svg></button><button class="small-btn danger" data-del="' + e.id + '">Delete</button></div>';
   }).join("");
   document.getElementById("history").innerHTML = h || '<div class="empty">Nothing yet.</div>';
+  sqPaintPendingSharedEntry();
 
   updatePreview();
   renderSmartSettle();
@@ -4854,6 +4865,21 @@ function updatePreview() {
 // When a shared tracker is open, the accounts script sets `cloud` and entries
 // are saved to the server instead of this browser.
 var cloud = null; // { add(entry), remove(id), clear() } | null
+function sqPaintPendingSharedEntry(){
+  const history=document.getElementById('history');
+  if(!history)return;
+  history.querySelector('.dw-pending-entry')?.remove();
+  const pending=window.sqPendingSharedEntry,tracker=window.sqLastOpenedTrackerDetail;
+  if(!pending||tracker?.id!==pending.trackerId||window.dwSearchAccess?.snapshot?.()?.userId!==pending.accountId){const empty=history.querySelector(':scope > .empty');if(empty)empty.hidden=false;return;}
+  const empty=history.querySelector(':scope > .empty');
+  if(empty)empty.hidden=true;
+  const row=document.createElement('div');row.className='entry dw-pending-entry';row.setAttribute('role','status');
+  const tag=document.createElement('span');tag.className='tag';tag.textContent='SAVING';
+  const text=document.createElement('div');text.className='text';
+  const title=document.createElement('b');title.textContent=(pending.entry.type==='payment'?'Recording payment':'Adding expense')+' · '+sqFormat(pending.entry.amount,pending.entry.currency||sqCurrency());
+  const note=document.createElement('div');note.className='note';note.textContent=pending.entry.from+' → '+pending.entry.to+' · Not yet saved';
+  text.append(title,note);row.append(tag,text);history.prepend(row);
+}
 function useEntries(list, cloudApi) {
   cloud = cloudApi || null;
   entries = list || loadEntries();
@@ -4899,13 +4925,18 @@ document.getElementById("form").addEventListener("submit", async function (e) {
   }
   if (!Number.isFinite(amt)||amt<.01||Math.round(amt*100)/100<.01){sqEntryError("Enter a valid amount of at least 0.01.");return;}
   var form = e.currentTarget;
+  const initialTracker=window.dwSearchAccess?.snapshot?.();
+  const originalTracker=()=>!initialTracker?.userId||(window.dwSearchAccess?.snapshot?.()?.userId===initialTracker.userId&&window.sqLastOpenedTrackerDetail?.id===initialTracker.active?.id);
   var saveButton = form.querySelector('button[type="submit"],input[type="submit"]');
   sqEntrySaveInFlight = true;
+  const savingLabel=document.getElementById('dw-entry-saving');
+  if(savingLabel&&cloud){savingLabel.textContent=(mode==='payment'?'Recording payment':'Adding expense')+' · '+sqFormat(amt,mode==='payment'?sqCurrency():document.getElementById("expense-currency").value)+' · Saving…';savingLabel.hidden=false;}
   if (saveButton) { saveButton.disabled = true; saveButton.setAttribute('aria-busy', 'true'); }
   try {
     var note=document.getElementById("note").value;
     if(mode==="debt")note="[Category: "+document.getElementById("sq-category").value+"] "+note.replace(/^\[Category: [^\]]+\]\s*/,"").trim();
     var saved = await addEntry(mode, a, b, amt, note);
+    if(!originalTracker())return;
     // A failed request must not erase the user's amount, payee, or notes.
     if (saved === false) {sqEntryError("Entry was not saved. Check the error and try again.");return;}
     window.dwNotify?.(mode === 'payment' ? 'Payment recorded.' : 'Expense saved.','success');
@@ -4916,10 +4947,12 @@ document.getElementById("form").addEventListener("submit", async function (e) {
     document.getElementById("quick-expense").setAttribute("aria-expanded", "false");
     document.getElementById("quick-payment").setAttribute("aria-expanded", "false");
   } catch (err) {
+    if(!originalTracker())return;
     sqEntryError("Could not save the entry: "+(err.message||err));
     window.dwNotify?.('Could not save the entry: ' + (err.message || err),'error');
   } finally {
     sqEntrySaveInFlight = false;
+    if(savingLabel)savingLabel.hidden=true;
     if (saveButton) { saveButton.disabled = false; saveButton.removeAttribute('aria-busy'); }
   }
 });
@@ -6107,15 +6140,38 @@ $('dw-guest-invite-login').addEventListener('click',function(){setAuthMode('logi
   if(token)showGuestInvitation();
 })();
 
+var sqReadFlights=new Map();
+var sqTrackerWriteVersion=0;
 async function api(path, method, body) {
-  try { await refreshSession(); } catch (e) {}
+  const verb=(method||'GET').toUpperCase(),owner=currentUser?.id||null;
+  if(verb!=='GET'){sqReadFlights.clear();sqTrackerWriteVersion++;}
+  const key=owner&&verb==='GET'&&!body?owner+':'+path:null;
+  if(key&&sqReadFlights.has(key)){
+    const value=await sqReadFlights.get(key);
+    if(currentUser?.id!==owner)throw Error('Account changed.');
+    return JSON.parse(JSON.stringify(value));
+  }
+  const request=apiRequest(path,verb,body,owner);
+  if(key)sqReadFlights.set(key,request);
+  try{
+    const result=await request;
+    return key?JSON.parse(JSON.stringify(result)):result;
+  }finally{
+    if(key&&sqReadFlights.get(key)===request)sqReadFlights.delete(key);
+    if(verb!=='GET'){sqReadFlights.clear();sqTrackerWriteVersion++;}
+  }
+}
+async function apiRequest(path, method, body,owner) {
+  const {data:auth}=await supabase.auth.getSession();
+  if(owner&&(currentUser?.id!==owner||auth?.session?.user?.id!==owner))throw Error('Account changed. Sign in again.');
   var res = await fetch("/api/" + path, {
-    method: method || "GET",
-    headers: await authHeaders(body ? { "Content-Type": "application/json" } : {}),
+    method,
+    headers: {...(body?{"Content-Type":"application/json"}:{}),...(auth?.session?.access_token?{Authorization:"Bearer "+auth.session.access_token}:{})},
     body: body ? JSON.stringify(body) : undefined,
     credentials: "same-origin"
   });
   var data = await res.json().catch(function () { return {}; });
+  if(owner&&currentUser?.id!==owner)throw Error('Account changed. Sign in again.');
   if (!res.ok) {
     var err = new Error(data.error || "Something went wrong. Please try again.");
     err.status = res.status;
@@ -6124,6 +6180,36 @@ async function api(path, method, body) {
   return data;
 }
 window.squareUpApi = api;
+async function sqTrackerSnapshots(list){
+  const owner=currentUser?.id;
+  if(!owner)return [];
+  const results=new Map();
+  for(let offset=0;offset<list.length;offset+=20){
+    if(currentUser?.id!==owner)throw Error('Account changed.');
+    const batch=list.slice(offset,offset+20);
+    const ids=batch.map(t=>String(t.id));
+    try{
+      const rows=await api('tracker-snapshots?ids='+encodeURIComponent(ids.join(',')));
+      if(currentUser?.id!==owner)throw Error('Account changed.');
+      if(!Array.isArray(rows)||rows.some(row=>!ids.includes(String(row?.id))||!Array.isArray(row.members)||!Array.isArray(row.entries)))throw Error('Invalid tracker snapshot.');
+      rows.forEach(row=>results.set(String(row.id),row));
+    }catch(error){
+      if(currentUser?.id!==owner)throw error;
+      if(error.status===401||error.status===403)throw error;
+      // Compatibility with older deployments or a temporarily unavailable batch.
+      for(let i=0;i<batch.length;i+=4){
+        const chunk=await Promise.all(batch.slice(i,i+4).map(async t=>{
+          try{return [String(t.id),await api('trackers/'+encodeURIComponent(t.id))]}
+          catch(err){return [String(t.id),{loadError:err.message}]}
+        }));
+        if(currentUser?.id!==owner)throw Error('Account changed.');
+        chunk.forEach(([id,row])=>results.set(id,row));
+      }
+    }
+  }
+  return list.map(t=>results.get(String(t.id))||{loadError:'Tracker unavailable'});
+}
+window.sqTrackerSnapshots=sqTrackerSnapshots;
 // Search accesses only information this authenticated user can already read.
 // Keep Supabase and the application's private module state inside this module.
 window.dwSearchAccess = {
@@ -6466,9 +6552,17 @@ function setAvatarPhoto(el, url) {
   el.style.backgroundImage = url ? 'url("' + url + '")' : "";
 }
 // Swap the letter avatars inside root for photos, for people who have one
+function sqHydrateAvatar(el){
+  const owner=currentUser?.id,uid=el.dataset.uid,version=el.dataset.v;
+  if(!owner||!uid||!el.isConnected)return;
+  avatarUrl(uid,version).then(url=>{if(url&&currentUser?.id===owner&&el.isConnected&&el.dataset.uid===uid&&el.dataset.v===version)setAvatarPhoto(el,url)});
+}
+var sqAvatarObserver=typeof IntersectionObserver==='function'?new IntersectionObserver(items=>{
+  items.forEach(item=>{if(item.isIntersecting){sqAvatarObserver.unobserve(item.target);sqHydrateAvatar(item.target)}});
+},{rootMargin:'160px'}):null;
 function hydrateAvatars(root) {
   root.querySelectorAll(".avatar[data-uid]").forEach(function (el) {
-    avatarUrl(el.dataset.uid, el.dataset.v).then(function (url) { if (url) setAvatarPhoto(el, url); });
+    if(sqAvatarObserver)sqAvatarObserver.observe(el);else sqHydrateAvatar(el);
   });
 }
 
@@ -6975,9 +7069,15 @@ async function renderTrackerGallery(){
   var oldLoader=gallery.querySelector('.sq-gallery-loading');if(oldLoader)oldLoader.remove();
   var loading=document.createElement('div');loading.className='sq-gallery-loading';
   loading.setAttribute('role','status');loading.setAttribute('aria-label','Loading trackers');
-  var startupLogo=document.querySelector('#sq-startup-overlay .doweo-loading-logo');
-  if(startupLogo){var logo=startupLogo.cloneNode(true);logo.setAttribute('aria-hidden','true');loading.append(logo);}
-  var loadingLabel=document.createElement('span');loadingLabel.textContent='Loading trackers…';loading.append(loadingLabel);
+  var loadingLabel=document.createElement('span');loadingLabel.textContent=gallery.querySelector('.tracker-tile')?'Refreshing trackers…':'Loading trackers…';loading.append(loadingLabel);
+  if(!gallery.querySelector('.tracker-tile')){
+    loading.classList.add('dw-gallery-skeleton');
+    for(let i=0;i<3;i++){
+      const skeleton=document.createElement('div');skeleton.className='dw-gallery-skeleton-card';
+      skeleton.setAttribute('aria-hidden','true');
+      skeleton.innerHTML='<i></i><i></i><i></i>';loading.append(skeleton);
+    }
+  }
   var createRow=gallery.querySelector('.sq-create-tracker-row');
   if(createRow)createRow.after(loading);else gallery.prepend(loading);
   try{
@@ -6995,7 +7095,7 @@ async function renderTrackerGallery(){
       start.addEventListener('click',function(){gallery.querySelector('#tracker-gallery-new')?.click();});
       empty.append(start);gallery.append(empty);return;
     }
-    var details=await Promise.all(list.map(async function(t){try{return await api('trackers/'+encodeURIComponent(t.id));}catch(err){return {loadError:err.message};}}));
+    var details=await sqTrackerSnapshots(list);
     if(serial!==trackerGallerySerial)return;
     sqGalleryKeepCreateRow(gallery);
     // Keep archived trackers retrievable, without modifying Supabase records.
@@ -7957,21 +8057,33 @@ var cloudApi = {
 };
 
 async function mutate(path, method, body) {
+  const accountId=sessionUserId,trackerId=current?.id;
+  const active=()=>accountId===sessionUserId&&accountId===currentUser?.id&&trackerId===current?.id;
+  const entryWrite=method==='POST'&&/\/entries$/.test(path)&&body&&['debt','payment'].includes(body.type);
+  if(entryWrite&&window.sqPendingSharedEntry)return false;
+  const pending=entryWrite?{accountId,trackerId,entry:{...body}}:null;
+  if(pending){window.sqPendingSharedEntry=pending;sqPaintPendingSharedEntry();}
   var status = $("sync-status");
   if (status) status.textContent = "Saving…";
   try {
     var savedDetail = await api(path, method, body);
+    if(pending&&window.sqPendingSharedEntry===pending){window.sqPendingSharedEntry=null;sqPaintPendingSharedEntry();}
+    if(!active())return true;
     applyDetail(savedDetail);
-    // Open the existing expense-details dialog only after a successful new expense save.
-    if (method === "POST" && /\/entries$/.test(path) && body && body.type === "debt") {
+    // Open details only for a confirmed save in the original account and tracker.
+    if (entryWrite && body.type === "debt") {
       window.dispatchEvent(new CustomEvent('squareup:expense-saved', {detail: {entry: body, tracker: savedDetail}}));
     }
     return true;
   } catch (err) {
-    if (status) status.textContent = "Not saved";
-    alert(err.message);
-    if (err.status === 404) loadTrackers();
+    if(active()){
+      if (status) status.textContent = err.status&&err.status<500?"Not saved":"Save unverified";
+      alert(err.status&&err.status<500?err.message:'Could not verify the save. Refresh the tracker before trying again to avoid adding a duplicate. '+err.message);
+      if (err.status === 404) loadTrackers();
+    }
     return false;
+  }finally{
+    if(pending&&window.sqPendingSharedEntry===pending){window.sqPendingSharedEntry=null;sqPaintPendingSharedEntry();}
   }
 }
 
@@ -8106,7 +8218,16 @@ async function joinPending() {
 async function syncTrackers(user) {
   var id = user ? user.id : null;
   if (id === sessionUserId) return;
+  const previousAccount=sessionUserId;
   sessionUserId = id;
+  sqReadFlights.clear();
+  window.sqPendingSharedEntry=null;sqPaintPendingSharedEntry();
+  if(previousAccount){
+    try{sessionStorage.removeItem(sqStartupCacheKey(previousAccount));}catch(_){}
+    Object.values(avatarCache).forEach(p=>Promise.resolve(p).then(url=>{if(url)URL.revokeObjectURL(url)}).catch(()=>{}));
+    avatarCache={};
+    sqAvatarObserver?.disconnect();
+  }
   ++trackerOpenSequence;
   ++backdropRun;
   clearInterval(pollTimer);
@@ -8152,11 +8273,14 @@ async function syncTrackers(user) {
     window.sqRefreshTrackerNow = async function () {
       if (sqRefreshBusy || !current || !current.id || !navigator.onLine || document.visibilityState !== "visible" || document.body.classList.contains('sqev-page-open')) return;
       var requestedId = current.id;
-      var requestedSequence=trackerOpenSequence,requestedAccount=sessionUserId;
+      var requestedSequence=trackerOpenSequence,requestedAccount=sessionUserId,writeVersion=sqTrackerWriteVersion;
       sqRefreshBusy = true;
       try {
         var detail = await api("trackers/" + encodeURIComponent(requestedId));
-        if (requestedSequence===trackerOpenSequence&&requestedAccount===sessionUserId&&current&&current.id===requestedId&&!document.body.classList.contains('sqev-page-open')) applyDetail(detail);
+        if (requestedSequence===trackerOpenSequence&&requestedAccount===sessionUserId&&writeVersion===sqTrackerWriteVersion&&current&&current.id===requestedId&&!document.body.classList.contains('sqev-page-open')) {
+          // Unchanged polling responses do not need to repaint the workspace.
+          if(JSON.stringify(detail)!==lastSnapshot||(detail.backdrop?.preset==='photo'&&!$("backdrop").classList.contains('photo')))applyDetail(detail);
+        }
       } catch (err) {
         if (err.status === 404 && requestedSequence===trackerOpenSequence&&requestedAccount===sessionUserId&&current&&current.id===requestedId) {
           alert("You no longer have access to this tracker.");
@@ -13237,10 +13361,11 @@ form.addEventListener('submit',async event=>{
 content.querySelectorAll('[data-delete]').forEach(b=>b.addEventListener('click',async()=>{if(!confirm('Delete this personal transaction?'))return;try{await api('finance/transactions/'+b.dataset.delete,'DELETE');await render()}catch(err){status.textContent=err.message}}));}
 async function drawWallet(){
  const trackers=await api('trackers');if(!Array.isArray(trackers))throw Error('Could not load trackers');
- const details=await Promise.all(trackers.map(async t=>{try{return {t,data:await api('trackers/'+encodeURIComponent(t.id))}}catch{return {t,data:null}}}));
+ const snapshots=await window.sqTrackerSnapshots(trackers);
+ const details=trackers.map((t,index)=>({t,data:snapshots[index]?.loadError?null:snapshots[index]}));
  const rows=[],activity=[];let unavailable=0;
  for(const {t,data} of details){if(!data){unavailable++;continue}const members=data.members||[];const me=members.find(m=>m.isYou);if(!me)continue;let net=0;const currency=data.currency||'USD';
-  for(const e of data.entries||[]){if(e.paymentStatus!=='confirmed')continue;const n=Number(e.amount)||0;if(!Number.isFinite(n)||n<0)continue;const from=members.find(m=>m.name===e.from),to=members.find(m=>m.name===e.to);if(!from||!to)continue;const sign=(to.id===me.id?1:0)-(from.id===me.id?1:0);net+=(e.type==='payment'?-1:1)*sign*n;
+  for(const e of data.entries||[]){if(e.paymentStatus!=='confirmed')continue;const n=Number(e.amount)||0;if(!Number.isFinite(n)||n<0)continue;const from=members.find(m=>(m.ledgerName||m.name)===e.from),to=members.find(m=>(m.ledgerName||m.name)===e.to);if(!from||!to)continue;const sign=(to.id===me.id?1:0)-(from.id===me.id?1:0);net+=(e.type==='payment'?-1:1)*sign*n;
    if(e.type==='payment'&&sign!==0)activity.push({tracker:t.name,id:t.id,currency,amount:n,direction:sign===1?'Received':'Sent',date:e.date||e.createdAt||e.created_at||'',description:e.description||'Settlement payment'});
   }rows.push({name:t.name,currency,net:Math.round(net*100)/100,id:t.id});
  }
