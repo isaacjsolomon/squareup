@@ -26,12 +26,12 @@ test('banner editor is above portalled tracker menu with mobile-safe scrolling',
  assert.match(html,/requestAnimationFrame\(function\(\)\{close\.focus\(\);\}\)/);
 });
 
-test('trackers render the same animated DW logo during asynchronous loads',()=>{
+test('trackers use lightweight skeletons for cold loads and retain cards during refresh',()=>{
  assert.match(html,/className='sq-gallery-loading'/);
- assert.match(html,/querySelector\('#sq-startup-overlay \.doweo-loading-logo'\)/);
- assert.match(html,/cloneNode\(true\)/);
- assert.match(html,/loadingLabel\.textContent='Loading trackers…'/);
- assert.match(css,/animation:doweo-logo-draw 3\.2s ease-in-out infinite/);
+ assert.match(html,/if\(!gallery\.querySelector\('\.tracker-tile'\)\)\{/);
+ assert.match(html,/className='dw-gallery-skeleton-card'/);
+ assert.match(html,/loadingLabel\.textContent=gallery\.querySelector\('\.tracker-tile'\)\?'Refreshing trackers…':'Loading trackers…'/);
+ assert.match(html,/skeleton\.setAttribute\('aria-hidden','true'\)/);
  assert.match(html,/if\(serial!==trackerGallerySerial\)return/);
  assert.match(html,/sqGalleryKeepCreateRow\(gallery\)/);
 });

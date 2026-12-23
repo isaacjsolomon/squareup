@@ -394,7 +394,8 @@ export async function onRequest({ request, env, params, waitUntil }) {
     method = 'GET',
     body,
     order,
-    limit
+    limit,
+    offset
   } = {}) {
     const u = new URL(URL_BASE + '/rest/v1/' + table);
 
@@ -405,6 +406,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
 
     if (order) u.searchParams.set('order', order);
     if (limit) u.searchParams.set('limit', limit);
+    if (offset) u.searchParams.set('offset', offset);
 
     const r = await fetch(u, {
       method,
@@ -2307,6 +2309,82 @@ if (
       return json({available:existing.length===0});
     }
 
+
+    // Bounded, authenticated read model for the tracker gallery and combined wallet.
+    // Only query private member/entry data for IDs the caller currently belongs to.
+    // Existing single-tracker detail remains the authoritative editing API.
+    if (parts[0] === 'tracker-snapshots' && parts.length === 1) {
+      if (method !== 'GET') return fail('Method not allowed', 405);
+      const raw = new URL(request.url).searchParams.get('ids') || '';
+      const ids = [...new Set(raw.split(',').filter(Boolean))];
+      if (!ids.length || ids.length > 20 || ids.some(id => !uuid.test(id))) {
+        return fail('Supply between 1 and 20 valid tracker IDs.', 400);
+      }
+      const inList = list => 'in.(' + list.join(',') + ')';
+      // Read all pages: PostgREST can otherwise silently truncate combined results.
+      async function pages(table, options) {
+        const result = [];
+        const size = 100;
+        for (let offset = 0; offset < 10000; offset += size) {
+          const rows = await db(table, {...options, limit: size, offset});
+          if (!Array.isArray(rows)) throw Error('Invalid tracker snapshot response');
+          result.push(...rows);
+          if (rows.length < size) return result;
+        }
+        throw Error('Tracker snapshot is too large. Open individual trackers.');
+      }
+      const [candidates, myMemberships] = await Promise.all([
+        db('trackers', {select:'id,owner_id,name,currency', filters:{id:inList(ids)}}),
+        pages('tracker_members', {select:'tracker_id,user_id', filters:{tracker_id:inList(ids),user_id:'eq.'+me.id}, order:'tracker_id.asc,user_id.asc'})
+      ]);
+      const membershipIds = new Set(myMemberships.map(row=>row.tracker_id));
+      const allowed = candidates.filter(t=>ids.includes(t.id) && (String(t.owner_id).toLowerCase()===String(me.id).toLowerCase() || membershipIds.has(t.id)));
+      if (!allowed.length) return json([]);
+      const allowedIds = allowed.map(t=>t.id);
+      const members = await pages('tracker_members', {select:'tracker_id,user_id,name,role',filters:{tracker_id:inList(allowedIds)},order:'tracker_id.asc,user_id.asc'});
+      // Recheck membership against the data actually used to build the response.
+      const stillAllowed = allowed.filter(t=>String(t.owner_id).toLowerCase()===String(me.id).toLowerCase() || members.some(r=>r.tracker_id===t.id && String(r.user_id).toLowerCase()===String(me.id).toLowerCase()));
+      const visibleIds = stillAllowed.map(t=>t.id);
+      if (!visibleIds.length) return json([]);
+      const visibleSet = new Set(visibleIds);
+      const visibleMembers = members.filter(r=>visibleSet.has(r.tracker_id));
+      const memberIds = [...new Set(visibleMembers.map(r=>r.user_id).filter(id=>uuid.test(id)))];
+      // Match the existing single-tracker GET behavior for due recurring entries.
+      // Most trackers have nothing due; only those with due schedules need sync.
+      const today = new Date().toISOString().slice(0,10);
+      try {
+        const due = await pages('squareup_recurring_expenses', {select:'id,tracker_id',filters:{tracker_id:inList(visibleIds),active:'eq.true',next_date:'lte.'+today},order:'id.asc'});
+        for (const id of [...new Set(due.map(row=>row.tracker_id))].filter(id=>visibleSet.has(id))) {
+          try { await materializeRecurring(id); }
+          catch (error) { console.error('Recurring snapshot sync failed:', error); }
+        }
+      } catch (error) {
+        // Let the client fall back to its original per-tracker reads when the
+        // due-schedule check itself fails, rather than suppressing valid work.
+        throw error;
+      }
+      const [entries, profileBatches] = await Promise.all([
+        pages('tracker_entries', {select:'id,tracker_id,type,from_name,to_name,amount,date_label,payment_status',filters:{tracker_id:inList(visibleIds)},order:'created_at.asc,id.asc'}),
+        Promise.all(Array.from({length:Math.ceil(memberIds.length/100)},(_,i)=>db('profiles',{select:'user_id,display_name',filters:{user_id:inList(memberIds.slice(i*100,i*100+100))}}).catch(()=>[])))
+      ]);
+      const profileMap = new Map(profileBatches.flat().map(p=>[p.user_id,p.display_name]));
+      const membersByTracker = new Map(visibleIds.map(id=>[id,[]]));
+      const entriesByTracker = new Map(visibleIds.map(id=>[id,[]]));
+      for (const row of visibleMembers) membersByTracker.get(row.tracker_id).push({
+        id:row.user_id,name:profileMap.get(row.user_id)||row.name,ledgerName:row.name,
+        isYou:String(row.user_id).toLowerCase()===String(me.id).toLowerCase()
+      });
+      for (const row of entries) if (visibleSet.has(row.tracker_id)) entriesByTracker.get(row.tracker_id).push({
+        id:row.id,type:row.type,from:row.from_name,to:row.to_name,amount:Number(row.amount),
+        date:row.date_label,paymentStatus:row.payment_status||'confirmed'
+      });
+      return json(stillAllowed.map(t=>({
+        id:t.id,name:t.name,currency:t.currency||'USD',
+        role:String(t.owner_id).toLowerCase()===String(me.id).toLowerCase()?'owner':'member',
+        members:membersByTracker.get(t.id),entries:entriesByTracker.get(t.id)
+      })));
+    }
+
     if (parts[0] !== 'trackers')
       return fail('Not found', 404);
 
@@ -3389,6 +3467,10 @@ async function getPermissions(userId) {
     limit: 1
   }))[0];
 
+  return resolveMemberPermissions(membership, saved);
+}
+
+function resolveMemberPermissions(membership, saved) {
   const role =
     saved?.role === 'viewer' ||
     (!saved && membership.role === 'viewer')
@@ -4037,21 +4119,20 @@ if (
     }
   });
 
-  const memberList = await Promise.all(
-    members.map(async member => {
-      const settings = await getPermissions(
-        member.user_id
-      );
-
-      return {
-        id: member.user_id,
-        name: member.name || 'Member',
-        email: member.email || '',
-        role: settings?.role || 'editor',
-        permissions: settings?.permissions || {}
-      };
-    })
-  );
+  const savedRows = await db('squareup_tracker_permissions', {
+    filters: { tracker_id: 'eq.' + id }
+  });
+  const savedMap = new Map(savedRows.map(row => [String(row.user_id).toLowerCase(), row]));
+  const memberList = members.map(member => {
+    const userId = String(member.user_id).toLowerCase();
+    const isOwner = String(trackerOwnerRecord?.owner_id).toLowerCase() === userId ||
+      (String(m?.user_id).toLowerCase() === userId && m?.role === 'owner');
+    const settings = isOwner
+      ? {role:'owner', permissions:Object.fromEntries(PERMISSION_KEYS.map(key=>[key,true]))}
+      : resolveMemberPermissions(member,savedMap.get(userId));
+    return {id:member.user_id,name:member.name||'Member',email:member.email||'',
+      role:settings.role,permissions:settings.permissions};
+  });
 
   // Include legacy owners without a membership row.
   if (
