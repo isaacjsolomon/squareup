@@ -20,6 +20,7 @@ export async function onRequest({request,env}) {
  const raw=await request.text(); if(raw.length>3500) return json({error:'Request too large'},413);
  let b;try{b=JSON.parse(raw);}catch{return json({error:'Invalid request'},400);}
  if(!b||typeof b!=='object'||Array.isArray(b)) return json({error:'Invalid request'},400);
+ if(!['13-17','18+'].includes(b.age_band)) return json({error:'Complete the eligibility check before applying.'},400);
  // Honeypot: respond as successful to silent bots without saving.
  if(b.website) return json({ok:true});
  const clean=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';
