@@ -2673,16 +2673,10 @@ html body.dw-robotics dialog.r-dialog.r-sponsor-edit-dialog.r-sponsor-phone-edit
  }
 }
 
-/* Place desktop details controls beneath the fixed account navigation. */
-@media (min-width: 761px) {
-  body:not(.dw-robotics) section#dw-chats#dw-chats #dw-chat-details-v4:not([hidden]) .dw-detail-top {
-    padding-block-start: 68px !important;
-    height: auto !important;
-    min-height: 112px !important;
+/* Keep all Personal inbox columns below the fixed desktop toolbar. */
+@media (min-width:761px) {
+  html.dw-desktop-responsive body.dw-chats-open:not(.dw-phone-ready,.dw-robotics) section#dw-chats#dw-chats#dw-chats:not([hidden]) {
     box-sizing: border-box !important;
-  }
-  body:not(.dw-robotics) section#dw-chats#dw-chats #dw-chat-details-v4:not([hidden]) .dw-detail-top button {
-    position: relative !important;
-    inset: auto !important;
+    padding-top: 68px !important;
   }
 }
