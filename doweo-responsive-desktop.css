@@ -2673,9 +2673,18 @@ html body.dw-robotics dialog.r-dialog.r-sponsor-edit-dialog.r-sponsor-phone-edit
  }
 }
 
-/* The standalone inbox has its own header. Restore the workspace bar on exit. */
+/* Keep both rightmost conversation controls below the floating account group. */
 @media (min-width:761px) {
-  html.dw-desktop-responsive body:not(.dw-robotics):has(#dw-chats:not([hidden]) #dw-chat-list) header#dw-all-topbar#dw-all-topbar#dw-all-topbar {
-    display:none !important;
+  html.dw-desktop-responsive body:not(.dw-robotics) #dw-chats #dw-chat-details-v4:not([hidden]) .dw-detail-top,
+  html.dw-desktop-responsive body:not(.dw-robotics) #dw-chats #dw-chat-thread > header {
+    padding-block-start: 68px !important;
+    height: auto !important;
+    min-height: 112px !important;
+    box-sizing: border-box !important;
+  }
+  html.dw-desktop-responsive body:not(.dw-robotics) #dw-chats #dw-chat-details-v4:not([hidden]) .dw-detail-top button,
+  html.dw-desktop-responsive body:not(.dw-robotics) #dw-chats #dw-chat-thread .dw-chat-info-toggle {
+    position: relative !important;
+    inset: auto !important;
   }
 }
