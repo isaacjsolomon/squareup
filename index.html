@@ -1935,6 +1935,14 @@ html body:not(.dw-robotics) #tracker-dashboard.sq-tab-members .sq-member-detail{
 }
 </style><style id="dw-fullscreen-loader-v2">
 @layer dwFullScreenLoader {
+.dw-wait-grid{display:grid;grid-template-columns:2fr 1fr;gap:12px;width:min(84vw,540px);margin:12px auto;pointer-events:none}
+.dw-wait-grid i,.dw-gallery-skeleton-card i{display:block;border-radius:16px;background-image:linear-gradient(105deg,#173750 25%,#355e72 50%,#173750 75%)!important;background-size:240% 100%!important;background-position:100% 0}
+.dw-wait-grid i{height:clamp(48px,11vh,100px)}
+.dw-wait-grid i:nth-child(n+3){height:24px;grid-column:1/-1}
+.dw-wait-grid i:last-child{width:70%}
+@media(prefers-reduced-motion:no-preference){.dw-wait-grid i,.dw-gallery-skeleton-card i{animation:dwWaitSweep 1.6s linear infinite}}
+@keyframes dwWaitSweep{to{background-position:-70% 0}}
+
 html body #sq-startup-overlay:not([hidden]){position:fixed!important;inset:0!important;width:100%!important;height:100%!important;display:grid!important;place-items:center!important;overflow:hidden!important;isolation:isolate!important;z-index:2147483647!important;background:#0A1B2E!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
 html body #sq-startup-overlay[hidden]{display:none!important;}
 html body #sq-startup-overlay .sq-startup-content{position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:24px!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;}
@@ -3875,7 +3883,7 @@ html body #trackers-gallery .dw-gallery-skeleton{display:grid!important;grid-col
  <path class="doweo-logo-trace doweo-logo-right" pathLength="1" d="M535 500 L669 688" stroke="url(#doweo-loader-cyan)" stroke-width="176"/>
  <path class="doweo-logo-trace doweo-logo-front" pathLength="1" d="M380 688 L535 500" stroke="url(#doweo-loader-front)" stroke-width="176"/>
  <path class="doweo-logo-trace doweo-logo-d" pathLength="1" d="M128 240 H616 C741 240 830 335 830 450 C830 549 758 652 669 700" stroke="#F3F8FC" stroke-width="130"/>
-</g></svg><strong class="dw-load-wordmark">DoWeo</strong><span class="dw-load-message">Loading your workspace…</span><div class="dw-load-progress" aria-hidden="true"><i></i></div></div>
+</g></svg><strong class="dw-load-wordmark">DoWeo</strong><span class="dw-load-message">Loading your workspace…</span><div class="dw-wait-grid" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="dw-load-progress" aria-hidden="true"><i></i></div></div>
 </div>
 <script id="dw-startup-logo-controller">
 (function(){
@@ -3894,7 +3902,7 @@ html body #trackers-gallery .dw-gallery-skeleton{display:grid!important;grid-col
    return;
   }
   if(screen.hidden){first=false;return;}
-  const minimum=reduced()?0:first?850:450;
+  const minimum=reduced()?0:first?120:90;
   const remaining=Math.max(0,minimum-(performance.now()-shownAt));
   const finish=()=>{hideTimer=null;if(!desired){screen.hidden=true;first=false;}};
   if(remaining)hideTimer=setTimeout(finish,remaining);else finish();
@@ -6684,7 +6692,7 @@ function squarePhoto(file) {
       var canvas = document.createElement("canvas");
       canvas.width = canvas.height = size;
       canvas.getContext("2d").drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, size, size);
-      canvas.toBlob(function (blob) { blob ? resolve(blob) : reject(new Error("read")); }, "image/jpeg", 0.85);
+      canvas.toBlob(function (blob) { blob ? resolve(blob) : reject(new Error("read")); }, "image/webp", 0.84);
     };
     img.onerror = function () { URL.revokeObjectURL(src); reject(new Error("read")); };
     img.src = src;
@@ -6712,7 +6720,7 @@ $("photo-file").onchange = async function (e) {
     catch (err) { throw new Error("Couldn't read that photo. Try a JPEG or PNG."); }
     try { await refreshSession(); } catch (err) {}
     var res = await fetch("/api/profile/photo", {
-      method: "PUT", headers: await authHeaders({ "Content-Type": "image/jpeg" }), body: blob, credentials: "same-origin"
+      method: "PUT", headers: await authHeaders({ "Content-Type": blob.type }), body: blob, credentials: "same-origin"
     });
     var data = await res.json().catch(function () { return {}; });
     if (!res.ok) throw new Error(data.error || "Upload failed. Please try again.");
@@ -8221,8 +8229,9 @@ async function openTracker(id, silent=false) {
   }
 }
 
-async function loadTrackers(preferId) {
-  sqSetTrackerLoading(true);
+async function loadTrackers(preferId,previewId) {
+  const refreshing=!!previewId && !preferId && current?.id===previewId;
+  sqSetTrackerLoading(!refreshing);
   try {
     var accountAtRequest = sessionUserId;
     var accessible = await api("trackers?includeBackdrop=1");
@@ -8240,7 +8249,7 @@ async function loadTrackers(preferId) {
     want = trackers.length ? trackers[0].id : "local";
   }
   current = null;
-  await openTracker(want);
+  await openTracker(want,refreshing && want===previewId);
 }
 
 async function joinPending() {
@@ -8309,7 +8318,7 @@ async function syncTrackers(user) {
   }
   var joined = await joinPending();
   if(sessionUserId!==id)return;
-  await loadTrackers(joined);
+  await loadTrackers(joined,current===cached?cached?.id:null);
   if(sessionUserId!==id)return;
   // Pick up changes made by friends; also refresh promptly on return to the app.
   // Keep the server authoritative and avoid overlapping refresh requests.
@@ -13217,7 +13226,7 @@ async function render(){
  const labels={finance:['Personal Finance Hub','Private spending and income, separate from your shared trackers.'],wallet:['Wallet & Settlements','Your balances across existing trackers, without changing any debts.'],trip:['Trips','Your existing trips stay linked to their trackers.'],home:['Households','Build shared routines around your existing trackers.'],subscriptions:['Subscription Manager','Manage recurring bills in your existing billing center.'],currencies:['Multi-Currency','Understand how currency conversion works in DoWeo.'],insights:['Smart Insights','Useful answers calculated from your saved financial records.']};
  document.getElementById('sq-ng-title').textContent=(tab==='finance'&&financeOpenSource==='cashflow'?'Analytics':(desktopSections.matches&&(tab==='finance'?'My Wallet':({insights:'Insights',trip:'Trips',home:'Households'})[tab])))||labels[tab][0];
  document.getElementById('sq-ng-subtitle').textContent=document.body.classList.contains('dw-mobile-cashflow')?'Track your income, spending, and overall cash flow.':labels[tab][1];
- status.textContent='';content.innerHTML=mobileSpace?'<section class="dw-space-loading" role="status" aria-live="polite"><h2>'+esc(labels[tab][0])+'</h2><p>Loading your saved '+(tab==='trip'?'trips':'households')+'…</p></section>':'<p>Loading your workspace…</p>';
+ status.textContent='';content.innerHTML=mobileSpace?'<section class="dw-space-loading" role="status" aria-live="polite"><h2>'+esc(labels[tab][0])+'</h2><p>Loading your saved '+(tab==='trip'?'trips':'households')+'…</p></section>' :'<section role="status" aria-label="Loading your workspace" class="dw-wait-grid"><i></i><i></i><i></i><i></i></section>';
  const stale=()=>root.hidden||ticket!==renderToken||tab!==requestedTab;
  try{
   if(tab==='finance'||tab==='insights'){
@@ -13267,6 +13276,7 @@ function drawMobileCashFlow(){
  // The shared Personal dock handles navigation on every mobile page.
  content.querySelector('.cf-nav')?.remove();
 }
+let flowRequest;
 function drawFinance(){const income=finance.filter(x=>x.kind==='income').reduce((a,x)=>a+Number(x.amount),0),spent=finance.filter(x=>x.kind==='expense').reduce((a,x)=>a+Number(x.amount),0);const byCategory=Object.create(null);finance.filter(x=>x.kind==='expense').forEach(x=>byCategory[x.category]=(byCategory[x.category]||0)+Number(x.amount));{
  const now=new Date(),months=[];
  for(let n=5;n>=0;n--){const d=new Date(now.getFullYear(),now.getMonth()-n,1);months.push({key:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),label:d.toLocaleDateString(undefined,{month:'short',year:'2-digit'}),income:0,expense:0});}
@@ -13289,6 +13299,23 @@ function drawFinance(){const income=finance.filter(x=>x.kind==='income').reduce(
  return;
 }
 if(!desktopSections.matches && tab==='finance' && financeOpenSource==='cashflow'){drawMobileCashFlow();} else if(desktopSections.matches && tab==='finance' && financeOpenSource==='cashflow') {
+ if(!window.dwCashFlowAnalyticsRender){
+  content.innerHTML='<div role="status" aria-label="Loading analytics" class="dw-wait-grid"><i></i><i></i><i></i><i></i></div>';
+  const marker=content.firstElementChild;
+  flowRequest ||= import('/doweo-cashflow-analytics.js?v=20261215-analytics-merged').then(()=>{
+   if(!window.dwCashFlowAnalyticsRender)throw Error('Analytics unavailable');
+  });
+  flowRequest.then(()=>{
+   if(marker.isConnected&&!root.hidden)drawFinance();
+  },()=>{
+   flowRequest=null;
+   if(!marker.isConnected)return;
+   const retry=document.createElement('button');
+   retry.type='button';retry.textContent='Retry loading analytics';retry.onclick=drawFinance;
+   marker.replaceWith(retry);
+  });
+  return;
+ }
  window.dwCashFlowAnalyticsRender({content,finance,money,esc,refresh:drawFinance});
 } else {
 const trendCard=`<section class="sq-ng-card dw-web-trend"><h2>Cash Flow Trend</h2><p class="sq-ng-note"><span class="dw-income-key">Income</span> · <span class="dw-spending-key">Spending</span></p><div class="dw-analytics-months" role="img" aria-label="Six-month income and spending chart">${chart}</div></section>`;
@@ -15412,19 +15439,38 @@ document.getElementById('ac-log').addEventListener('click',async function(){
   dialog.querySelector('#dw-expense-edit-error').textContent='';
   document.getElementById('sq-details-x').click();dialog.showModal();form.elements.amount.focus();
  });
- function cancel(){dialog.close();if(window.sqLastOpenedTrackerDetail?.id===trackerId)window.squareUpOpenExpenseDetails?.(returnId);}
+ function cancel(event){if(form.querySelector('[type="submit"]').disabled){event?.preventDefault();return;}dialog.close();if(window.sqLastOpenedTrackerDetail?.id===trackerId)window.squareUpOpenExpenseDetails?.(returnId);}
  document.getElementById('dw-expense-edit-cancel').addEventListener('click',cancel);
  dialog.addEventListener('cancel',event=>{event.preventDefault();cancel();});
  form.addEventListener('submit',async event=>{
   event.preventDefault();const button=form.querySelector('[type="submit"]'),id=trackerId,entryId=selected?.id;
   if(window.sqLastOpenedTrackerDetail?.id!==id){dialog.close();return;}
-  button.disabled=true;
+  if(button.disabled||!selected?.canEdit)return;
+  const oldLabel=button.textContent,account=window.dwSearchAccess?.snapshot?.()?.userId;
+  button.disabled=true;button.textContent='Saving…';button.setAttribute('aria-busy','true');
+  const status=document.createElement('p');status.setAttribute('role','status');
+  status.textContent=[form.elements.description.value.trim(),form.elements.amount.value,form.elements.date.value,'Saving…'].filter(Boolean).join(' · ');
+  const target=Array.from(document.querySelectorAll('#history [data-pin]')).find(el=>el.dataset.pin===String(entryId))?.closest('.entry')?.querySelector('.text');
+  const original=target?Array.from(target.childNodes):[];
+  const pending=status.cloneNode(true);
+  target?.replaceChildren(pending);
+  dialog.querySelector('#dw-expense-edit-error').textContent='';
+  form.querySelector('h2').after(status);
+  const inputs=Array.from(form.querySelectorAll('input'));
+  inputs.forEach(el=>el.readOnly=true);
   const prefix=String(selected.note||'').match(/^\[Category: [^\]]+\]\s*/)?.[0]||'';
   try{
    const detail=await window.squareUpApi('trackers/'+encodeURIComponent(id)+'/entries/'+encodeURIComponent(entryId),'PATCH',{amount:Number(form.elements.amount.value),note:prefix+form.elements.description.value.trim(),date:form.elements.date.value,dueDate:form.elements.dueDate.value||null});
-   if(window.sqLastOpenedTrackerDetail?.id!==id){dialog.close();return;}
-   window.squareUpApplyTrackerDetail(detail);dialog.close();window.squareUpOpenExpenseDetails(entryId);
-  }catch(error){dialog.querySelector('#dw-expense-edit-error').textContent=error.message||'Could not save expense.';}finally{button.disabled=false;}
+   if(window.sqLastOpenedTrackerDetail?.id!==id||account!==window.dwSearchAccess?.snapshot?.()?.userId)return;
+   window.squareUpApplyTrackerDetail(detail);
+   if(dialog.open&&selected?.id===entryId){dialog.close();window.squareUpOpenExpenseDetails(entryId);}
+  }catch(error){
+   if(dialog.open&&selected?.id===entryId)dialog.querySelector('#dw-expense-edit-error').textContent=error.message||'Could not save expense.';
+  }finally{
+   if(pending.isConnected)target.replaceChildren(...original);
+   status.remove();inputs.forEach(el=>el.readOnly=false);
+   button.disabled=false;button.textContent=oldLabel;button.removeAttribute('aria-busy');
+  }
  });
  desktop.addEventListener('change',()=>{if(!desktop.matches){edit.hidden=true;dialog.close();}});
 })();</script>
@@ -16719,7 +16765,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 </script>
 <script defer src="/doweo-polls-dashboard.js?v=20261122-backdrop-colors-v1"></script>
-<script defer src="/doweo-cashflow-analytics.js?v=20261215-analytics-merged"></script>
+
 <!-- Workspace controller embedded at the end of the document to keep its version in sync with popup styles. -->
 <link rel="stylesheet" href="/doweo-desktop-standalone.css?v=20261124-creation-popups-v8">
 <link rel="stylesheet" href="/doweo-polls-dashboard.css?v=20261122-backdrop-colors-v1">
