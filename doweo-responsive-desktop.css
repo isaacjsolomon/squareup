@@ -2673,8 +2673,16 @@ html body.dw-robotics dialog.r-dialog.r-sponsor-edit-dialog.r-sponsor-phone-edit
  }
 }
 
-/* Keep global account controls out of the active chat details panel. */
-html.dw-desktop-responsive:not(.dw-robotics-chat-embedded) body:has(#dw-chats:not([hidden]) #dw-chat-details-v4:not([hidden])) #dw-all-topbar#dw-all-topbar#dw-all-topbar {
-  visibility: hidden !important;
-  pointer-events: none !important;
+/* Place desktop details controls beneath the fixed account navigation. */
+@media (min-width: 761px) {
+  body:not(.dw-robotics) section#dw-chats#dw-chats #dw-chat-details-v4:not([hidden]) .dw-detail-top {
+    padding-block-start: 68px !important;
+    height: auto !important;
+    min-height: 112px !important;
+    box-sizing: border-box !important;
+  }
+  body:not(.dw-robotics) section#dw-chats#dw-chats #dw-chat-details-v4:not([hidden]) .dw-detail-top button {
+    position: relative !important;
+    inset: auto !important;
+  }
 }
