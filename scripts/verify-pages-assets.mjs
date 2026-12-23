@@ -28,7 +28,7 @@ export function verifyPagesAssets(directory) {
 // Inspect every text asset, including lazy routes and source maps. Never print matches.
 export function checkPublicText(text, file) {
  const reject = () => { throw Error('Possible private credential in '+file); };
- if (/(?:sb_secret_|sk-(?:proj-|ant-)?|sk_live_|gh[pousr]_|github_pat_|xox[baprs]-|AIza)[\w-]{20,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|postgres(?:ql)?:\/\/[^/\s]+:[^/\s]+@/.test(text)) reject();
+ if (/\b(?:sb_secret_|sk-(?:proj-|ant-)?|sk_live_|gh[pousr]_|github_pat_|xox[baprs]-|AIza)[\w-]{20,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|postgres(?:ql)?:\/\/[^/\s]+:[^/\s]+@/.test(text)) reject();
  if (/(?:service_role_key|api_secret|client_secret|private_key|api[_-]?key|access_token)["']?\s*[:=]\s*["'](?!eyJ|sb_publishable_)[\w./+=-]{24,}["']/i.test(text)) reject();
  for (const [,payload] of text.matchAll(/eyJ[\w-]+\.([\w-]+)\.[\w-]+/g)) {
   let claims;
