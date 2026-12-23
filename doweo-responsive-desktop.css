@@ -2688,3 +2688,10 @@ html body.dw-robotics dialog.r-dialog.r-sponsor-edit-dialog.r-sponsor-phone-edit
     inset: auto !important;
   }
 }
+
+@media (min-width: 761px) {
+  html.dw-desktop-responsive body:not(.dw-robotics) #dw-chats#dw-chats:not([hidden]) .dw-chat-info-toggle {
+    margin-inline-end: 158px !important;
+    flex-shrink: 0 !important;
+  }
+}
