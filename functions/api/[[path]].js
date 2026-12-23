@@ -749,9 +749,10 @@ async function member(id) {
     return d.toISOString().slice(0, 10);
   }
 
-  async function materializeRecurring(id) {
+  async function materializeRecurring(id, batchSchedules, batchMembers) {
+    let recipients=batchMembers;
     let createdAny = false;
-    const schedules = await db('squareup_recurring_expenses', {
+    const schedules = batchSchedules ?? await db('squareup_recurring_expenses', {
       filters: {
         tracker_id: 'eq.' + id,
         active: 'eq.true'
@@ -792,9 +793,10 @@ async function member(id) {
           }))[0];
           createdAny = true;
 
-          const recipient = (await db('tracker_members', {
+          recipients ??= await db('tracker_members', {
             filters: { tracker_id: 'eq.' + id }
-          })).find(
+          });
+          const recipient = recipients.find(
             m => m.name.toLowerCase() ===
               s.from_name.toLowerCase()
           );
@@ -2353,9 +2355,15 @@ if (
       // Most trackers have nothing due; only those with due schedules need sync.
       const today = new Date().toISOString().slice(0,10);
       try {
-        const due = await pages('squareup_recurring_expenses', {select:'id,tracker_id',filters:{tracker_id:inList(visibleIds),active:'eq.true',next_date:'lte.'+today},order:'id.asc'});
-        for (const id of [...new Set(due.map(row=>row.tracker_id))].filter(id=>visibleSet.has(id))) {
-          try { await materializeRecurring(id); }
+        const due = await pages('squareup_recurring_expenses', {select:'id,tracker_id,next_date,created_by,from_name,to_name,amount,note,frequency',filters:{tracker_id:inList(visibleIds),active:'eq.true',next_date:'lte.'+today},order:'id.asc'});
+        const byTracker = new Map();
+        for (const schedule of due) {
+          if (!visibleSet.has(schedule.tracker_id)) continue;
+          if (!byTracker.has(schedule.tracker_id)) byTracker.set(schedule.tracker_id, []);
+          byTracker.get(schedule.tracker_id).push(schedule);
+        }
+        for (const [id,schedules] of byTracker) {
+          try { await materializeRecurring(id,schedules,visibleMembers.filter(m=>m.tracker_id===id)); }
           catch (error) { console.error('Recurring snapshot sync failed:', error); }
         }
       } catch (error) {
