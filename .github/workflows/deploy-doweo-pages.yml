@@ -70,7 +70,7 @@ jobs:
           cp doweo-tracker-header.css doweo-tracker-header.js doweo-workspace-lab.js doweo-mobile-accent-trial.css doweo-mobile-system.css doweo-mobile-personal.css .pages-output/
           cp -R icons images beta privacy terms robotics third_party .pages-output/
           cp doweo-approved-mobile-home.js doweo-mobile-components.css .pages-output/
-          cp robots.txt sitemap.xml _headers .pages-output/
+          cp robots.txt sitemap.xml _headers privacy.html terms.html .pages-output/
           mkdir -p .pages-output/.well-known
           cp .well-known/assetlinks.json .pages-output/.well-known/
           cp beta/index.html .pages-output/beta.html
@@ -138,7 +138,7 @@ jobs:
           node --check .pages-output/doweo-i18n.js
           node --check .pages-output/doweo-global-search.js
           node scripts/verify-pages-assets.mjs .pages-output
-          node --test test/doweo-release-html.test.mjs
+          node --test test/doweo-release-html.test.mjs test/doweo-legal-readiness.test.mjs
       - name: Check shared design stylesheet
         if: steps.release.outputs.skip != 'true'
         run: |

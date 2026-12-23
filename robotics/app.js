@@ -1,5 +1,19 @@
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 const sb=createClient('https://pajrdqarszbnrlstoyly.supabase.co','sb_publishable_iyr6Jv8Xa4FjmkQNANtVUA_xaguZX5q');
+// Eligibility is a self-reported age screen, not identity or parental-consent verification.
+const LEGAL_VERSION = '2026-12-22';
+const AGE_BLOCK_KEY = 'doweo-signup-age-blocked';
+function signupAgeBlocked(){try{return sessionStorage.getItem(AGE_BLOCK_KEY)==='1'}catch{return false}}
+let ageBlockedHere=false;
+function signupEligibility(ageValue, accepted){
+ if(ageBlockedHere||signupAgeBlocked())throw Error('Registration is unavailable. Contact help@doweo.app if you need assistance.');
+ const value=String(ageValue??'').trim(),age=Number(value);
+ if(!/^\d{1,3}$/.test(value)||!Number.isInteger(age)||age<0||age>120)throw Error('Enter your age in years.');
+ if(age<13){ageBlockedHere=true;try{sessionStorage.setItem(AGE_BLOCK_KEY,'1')}catch{};throw Error('Registration is unavailable. Contact help@doweo.app if you need assistance.');}
+ if(!accepted)throw Error('Please review and accept the Terms of Service and Privacy Policy, and confirm any required guardian permission.');
+ return {doweo_age_band:age<18?'13-17':'18+',doweo_legal_version:LEGAL_VERSION,doweo_legal_accepted:true};
+}
+
 const app=document.getElementById('r-app'), loc=()=>window.DoWeoI18n?.resolve(window)||'en';
 const roboticsPublicPage=app.querySelector('#dw-robotics-public-home');
 function roboticsPublicEligible(){
@@ -2325,6 +2339,7 @@ function settingsAccount(){
  const pw=settingsLink('password-key','Change password');pw.onclick=()=>task(async()=>{const {error}=await sb.auth.resetPasswordForEmail(session.user.email,{redirectTo:location.origin+'/robotics/'});if(error)throw error;msg('Check your email.')});c.append(pw);
  if(profile?.photo){const n=settingsLink('photo-remove','Remove profile photo');n.onclick=()=>task(async()=>{await api('profile/photo','DELETE');await loadProfile()});c.append(n)}
  const out=settingsLink('logout','Log out');out.onclick=()=>task(signOutRobotics);c.append(out);
+ const remove=settingsLink('account-security','Delete account');remove.style.color='var(--danger,#c43e45)';remove.onclick=()=>task(async()=>{if(!confirm('Permanently delete your DoWeo account and account-specific data? Resolve ownership of your trackers and teams first. Some shared records may remain. This cannot be undone.'))return;if(prompt('Type DELETE to permanently delete your account:')!=='DELETE')return;remove.disabled=true;try{await api('account','DELETE',{confirmation:'DELETE'});try{await sb.auth.signOut({scope:'local'})}catch{};location.replace(location.origin+'/robotics/')}catch(err){remove.disabled=false;throw err}});c.append(remove);
  const owner=session?.user?.id;const tester=settingsLink('password-key','Test Onboarding');tester.onclick=()=>window.open('/?onboardingPreview=robotics#settings','_blank','noopener,noreferrer');
  if(owner)void api('tester/onboarding').then(result=>{if(result.allowed===true&&session?.user?.id===owner&&c.isConnected)c.append(tester)}).catch(()=>{});
  return c
@@ -2637,11 +2652,13 @@ function renderAuth(){
  const back=action('←',()=>switchView('login'),'ra26-back');back.setAttribute('aria-label',t('Back to sign in'));back.title=t('Back to sign in');back.hidden=!signup&&!reset;
  card.append(heading,subtitle);const tabs=e('div',undefined,'ra26-auth-tabs');if(!reset){for(const [view,label] of [['login','Sign in'],['signup','Create account']]){const tab=action(label,()=>switchView(view),'ra26-auth-tab');tab.setAttribute('aria-pressed',String(authView===view));tabs.append(tab)}card.append(tabs)}
  if(invited){const banner=e('div',undefined,'ra26-invite-context'),copy=e('div'),glyph=e('span',undefined,'ra26-feature-icon');glyph.append(icon('teams'));copy.append(e('strong',joining?joining.name:t('Robotics team invitation')),e('small',joining?joining.program+' #'+joining.number+' · Robotics workspace':invitationError||t('Checking invitation…')));banner.append(glyph,copy);card.insertBefore(banner,heading);if(!joining&&!invitationError)void resolveRobotInvite().then(()=>{if(root.isConnected&&!session)renderAuth()});heading.textContent=t(reset?'Reset your password':signup?'Join your team':'Sign in to join your team');subtitle.textContent=t(reset?'Enter your email to reset your password.':signup?'Create a Robotics account to accept your invitation.':'Use your existing DoWeo account to accept the invitation.');}
- const google=action('Continue with Google',()=>task(async()=>{const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:roboticsAuthRedirect()}});if(error)throw error}),'ra26-button ra26-google');
+ const google=action('Sign in with Google (existing accounts)',()=>task(async()=>{if(ageBlockedHere||signupAgeBlocked())throw Error('Registration is unavailable. Contact help@doweo.app if you need assistance.');const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:roboticsAuthRedirect()}});if(error)throw error}),'ra26-button ra26-google');
  if(invited&&!joining)google.disabled=true;
  const g=e('span',undefined,'ra26-google-icon');g.setAttribute('aria-hidden','true');g.innerHTML='<svg viewBox="0 0 48 48" width="24" height="24" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.24 5.48-4.76 7.18l7.73 6C44.42 38.04 46.98 31.94 46.98 24.55z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.28-3.13.78-4.59l-7.98-6.19A24 24 0 0 0 0 24c0 3.87.93 7.53 2.56 10.78z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.15 1.45-4.92 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';google.prepend(g);
- const divider=e('div',t('or'),'ra26-divider');if(!reset)card.append(google,divider);
+ const divider=e('div',t('or'),'ra26-divider');if(!reset&&!signup)card.append(google,divider);
  const form=e('form',undefined,'ra26-form'),credentials=e('div',undefined,'ra26-fields');
+ let legalAge=null,legalAccept=null,legalMeta=null;
+ if(signup){legalAge=field(credentials,'Age in years',input('signup-age','number',{required:true,min:0,max:120,step:1,autocomplete:'off',inputMode:'numeric'}));legalAge.onchange=()=>{if(legalAge.value!==''&&legalAge.validity.valid&&Number(legalAge.value)<13){try{signupEligibility(legalAge.value,false)}catch(err){legalAge.value='';legalAge.disabled=true;msg(err.message,true)}}};}
  const email=field(credentials,'Email',input('email','email',{required:true,autocomplete:'email',placeholder:t('Enter your email'),maxLength:254}));
  let password=null;
  if(!reset){
@@ -2657,12 +2674,12 @@ function renderAuth(){
   details=e('div',undefined,'ra26-fields ra26-details');details.hidden=true;
   name=field(details,'Display name',input('name','text',{required:true,disabled:true,maxLength:60,autocomplete:'name',placeholder:t('Enter your full name')}));
   const modeLabel=e('label',undefined,'ra26-mode-label');mode=select('experience',[['robotics','Robotics'],['personal','Personal'],['both','Both']]);mode.value='robotics';if(!invited){modeLabel.append(e('span',t('Choose your mode')),mode);details.append(modeLabel)}else details.append(e('p',t('Your account will be set up for Robotics automatically.'),'ra26-invite-mode'));
-  form.append(details);
+  const agree=e('label',undefined,'ra26-legal');legalAccept=input('legal-accept','checkbox',{required:true,disabled:true});agree.append(legalAccept,document.createTextNode(' I agree to the '),link('Terms of Service','/terms/'),document.createTextNode(' and acknowledge the '),link('Privacy Policy','/privacy/'),document.createTextNode('. If I am below the age of majority, I have my parent or guardian’s permission.'));for(const a of agree.querySelectorAll('a')){a.target='_blank';a.rel='noopener'}details.append(agree);form.append(details);
  }
  const switchRow=e('div',undefined,'ra26-switch');switchRow.append(e('span',t(signup||reset?'Already have an account?':'New to DoWeo?')),action(signup||reset?'Sign in':'Create account',()=>switchView(signup||reset?'login':'signup'),'ra26-link'));
  const legal=e('p',undefined,'ra26-legal');legal.append(document.createTextNode(t('By creating an account, you agree to DoWeo’s')+' '),link('Terms of Service','/terms/'),document.createTextNode(' '+t('and')+' '),link('Privacy Policy','/privacy/'),document.createTextNode('.'));
  function setStep(next){
-  step=next;const more=step===2;credentials.hidden=more;details.hidden=!more;name.disabled=!more;google.hidden=more;divider.hidden=more;switchRow.hidden=more;tabs.hidden=more;
+  step=next;const more=step===2;credentials.hidden=more;details.hidden=!more;name.disabled=!more;legalAccept.disabled=!more;legalAge.disabled=more||ageBlockedHere||signupAgeBlocked();google.hidden=true;divider.hidden=true;switchRow.hidden=more;tabs.hidden=more;
   heading.textContent=t(more?'Finish setting up your account':invited?'Join your team':'Create your account');subtitle.textContent=t(invited?(more?'Choose the display name your teammates will see.':'Create a Robotics account to accept your invitation.'):(more?'Choose your display name and how you want to use DoWeo.':'Join DoWeo Robotics to manage your team.'));
   submit.textContent=t('Create account');back.onclick=more?()=>{msg('');setStep(1);email.focus()}:()=>switchView('login');
   back.setAttribute('aria-label',t(more?'Back to account details':'Back to sign in'));back.title=back.getAttribute('aria-label');
@@ -2671,13 +2688,13 @@ function renderAuth(){
  form.append(submit);
  form.onsubmit=async ev=>{
   ev.preventDefault();if(submitting)return;
-  if(signup&&step===1){if(!form.reportValidity())return;msg('');setStep(2);return}
+  if(signup&&step===1){if(!form.reportValidity())return;try{legalMeta=signupEligibility(legalAge.value,true);msg('');setStep(2)}catch(err){msg(err.message,true)}return}
   if(!form.reportValidity())return;
   submitting=true;submit.disabled=true;google.disabled=true;back.disabled=true;
   const done=beginLoading();
   try{
    let response;
-   if(signup){if(!name.value.trim())throw Error(t('Enter your display name.'));if(invited&&!await resolveRobotInvite())throw Error(invitationError||'Invalid invitation');const chosen=invited?'robotics':mode.value;response=await sb.auth.signUp({email:email.value,password:password.value,options:{data:{full_name:name.value.trim(),doweo_experience:chosen},emailRedirectTo:chosen==='personal'?location.origin+'/?setup=1':roboticsAuthRedirect()}})}
+   if(signup){if(!legalMeta||!legalAccept.checked||ageBlockedHere||signupAgeBlocked())throw Error('Please complete the age and legal acceptance steps.');if(!name.value.trim())throw Error(t('Enter your display name.'));if(invited&&!await resolveRobotInvite())throw Error(invitationError||'Invalid invitation');const chosen=invited?'robotics':mode.value;response=await sb.auth.signUp({email:email.value,password:password.value,options:{data:{full_name:name.value.trim(),doweo_experience:chosen,...legalMeta},emailRedirectTo:chosen==='personal'?location.origin+'/?setup=1':roboticsAuthRedirect()}})}
    else if(reset)response=await sb.auth.resetPasswordForEmail(email.value,{redirectTo:roboticsAuthRedirect()});
    else response=await sb.auth.signInWithPassword({email:email.value,password:password.value});
    if(response.error)throw response.error;

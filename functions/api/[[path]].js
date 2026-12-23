@@ -992,95 +992,52 @@ const body = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method) &&
       ? await request.json().catch(() => ({}))
       : {};
 
-    // ACCOUNT DELETION
-    if (parts[0] === 'account' &&
-        parts.length === 1 && method === 'DELETE') {
-
-      const owned = await db('trackers', {
-        filters: { owner_id: 'eq.' + me.id }
-      });
-
-      for (const t of owned) {
-        if (t.backdrop_image)
-          await storage(
-            'tracker-backdrops',
-            t.backdrop_image,
-            'DELETE'
-          );
-
-        await db('tracker_entries', {
-          method: 'DELETE',
-          filters: { tracker_id: 'eq.' + t.id }
-        });
-
-        await db('tracker_members', {
-          method: 'DELETE',
-          filters: { tracker_id: 'eq.' + t.id }
-        });
-
-        await db('trackers', {
-          method: 'DELETE',
-          filters: { id: 'eq.' + t.id }
-        });
+    // ACCOUNT DELETION — only the authenticated caller, never a supplied user ID.
+    if (parts[0] === 'account' && parts.length === 1 && method === 'DELETE') {
+      if(body.confirmation!=='DELETE')return fail('Confirm account deletion in Settings.',400);
+      if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(me.id||''))return fail('Invalid account.',401);
+      // Do not silently destroy other members' workspaces. This check precedes every write.
+      const owned=await db('trackers',{select:'id',filters:{owner_id:'eq.'+me.id},limit:1});
+      if(owned.length)return fail('You still own a tracker or team. Delete individual workspaces or contact help@doweo.app to transfer ownership first.',409);
+      // A deployment guard: require the new transactional cleanup function before
+      // attempting any irreversible changes. The RPC grants access only to service_role.
+      const guard=await fetch(URL_BASE+'/rest/v1/rpc/doweo_account_deletion_ready',{method:'POST',headers:{...baseHeaders,'Content-Type':'application/json'},body:'{}'});
+      if(!guard.ok||(await guard.json().catch(()=>false))!==true)return fail('Account deletion is temporarily unavailable. Please contact help@doweo.app.',503);
+      const targets=new Map();
+      const uuidRx=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      function add(bucket,path,prefix,depth){
+        if(!path)return;
+        const chunks=String(path).split('/');
+        if(chunks.length!==depth||chunks[0]!==String(prefix)||!chunks.every(ch=>uuidRx.test(ch)))throw Error('A saved file needs manual review. Contact help@doweo.app.');
+        if(!targets.has(bucket))targets.set(bucket,new Set());
+        targets.get(bucket).add(path);
       }
-
-      await db('tracker_entries', {
-        method: 'DELETE',
-        filters: { created_by: 'eq.' + me.id }
-      });
-
-      await db('tracker_members', {
-        method: 'DELETE',
-        filters: { user_id: 'eq.' + me.id }
-      });
-await db('squareup_tracker_permissions', {
-  method: 'DELETE',
-  filters: {
-    user_id: 'eq.' + me.id
-  }
-});
-      
-      const p = (await db('profiles', {
-        filters: { user_id: 'eq.' + me.id }
-      }))[0];
-
-      if (p?.photo_key)
-        await storage(
-          'profile-photos',
-          p.photo_key,
-          'DELETE'
-        );
-
-await db('squareup_push_subscriptions', {
-  method: 'DELETE',
-  filters: {
-    user_id: 'eq.' + me.id
-  }
-});
-
-      await db('profiles', {
-        method: 'DELETE',
-        filters: { user_id: 'eq.' + me.id }
-      });
-
-      const authDelete = await fetch(
-        URL_BASE + '/auth/v1/admin/users/' +
-          encodeURIComponent(me.id),
-        {
-          method: 'DELETE',
-          headers: baseHeaders
-        }
-      );
-
-      if (!authDelete.ok) {
-        const info = await authDelete.json().catch(() => ({}));
-        throw Error(
-          info.msg || info.message ||
-          'Could not delete login account. Contact support.'
-        );
+      async function collect(table,select,filters){
+        const rows=await db(table,{select,filters,limit:1000});
+        if(rows.length>=1000)throw Error('There are too many saved records for automatic deletion. Contact help@doweo.app.');
+        return rows;
       }
-
-      return json({ ok: true });
+      for(const p of await collect('profiles','photo_key',{user_id:'eq.'+me.id}))add('profile-photos',p.photo_key,me.id,2);
+      for(const p of await collect('squareup_chat_photos','tracker_id,storage_path',{uploaded_by:'eq.'+me.id}))add('squareup-chat-photos',p.storage_path,p.tracker_id,2);
+      for(const p of await collect('squareup_expense_attachments','tracker_id,entry_id,storage_path',{user_id:'eq.'+me.id})){
+        if(p.storage_path?.split('/')[1]!==String(p.entry_id))throw Error('A saved attachment needs manual review. Contact help@doweo.app.');
+        add('squareup-expense-attachments',p.storage_path,p.tracker_id,3);
+      }
+      // Shared robotics records remain attributed to a deleted account rather than
+      // deleting team documents. Contact support to remove actual personal information.
+      // Delete files using Storage API, not storage.objects SQL.
+      for(const [bucket,paths] of targets){
+        const response=await fetch(URL_BASE+'/storage/v1/object/'+bucket,{
+          method:'DELETE',headers:{...baseHeaders,'Content-Type':'application/json'},
+          body:JSON.stringify({prefixes:[...paths]})
+        });
+        if(!response.ok)throw Error('Could not finish removing saved files. Please retry or contact help@doweo.app.');
+      }
+      // Auth deletion invokes the migration's BEFORE DELETE trigger and FK cascades
+      // in the same Postgres transaction. Storage operations are necessarily separate.
+      const authDelete=await fetch(URL_BASE+'/auth/v1/admin/users/'+encodeURIComponent(me.id),{method:'DELETE',headers:baseHeaders});
+      if(!authDelete.ok)return fail('Could not finish deleting your account. Retry or contact help@doweo.app.',502);
+      return json({ok:true});
     }
 
     // JOIN TRACKER — authenticated invitation onboarding, including optional department choice.

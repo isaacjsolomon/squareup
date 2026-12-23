@@ -39,17 +39,18 @@ body{background:#071722}nav a.back{background:#112733;border:1px solid #385463;b
 </section>
 <section class="panel" aria-label="Beta application form"><h2>Apply to join the beta</h2><p class="sub">Tell us a little about yourself. Applications are reviewed before acceptance.</p>
 <form id="beta-form">
+<div class="field"><label for="signup-age">Age in years *</label><input id="signup-age" type="number" min="0" max="120" step="1" required inputmode="numeric" autocomplete="off"></div>
 <div class="field"><label for="display_name">Your name *</label><input id="display_name" name="display_name" required minlength="2" maxlength="80" autocomplete="name" placeholder="John Smith"></div>
 <div class="field"><label for="email">Email address *</label><input id="email" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com"></div>
 <div class="field"><label for="device">What will you test on? *</label><select id="device" name="device" required><option value="">Select your device</option><option value="iphone">iPhone</option><option value="android">Android</option><option value="desktop">Desktop / laptop</option><option value="multiple">Multiple devices</option></select></div>
 <div class="field"><label for="use_case">What would you use DoWeo for? *</label><select id="use_case" name="use_case" required><option value="">Choose an option</option><option value="friends">Splitting expenses with friends</option><option value="trips">Trips and events</option><option value="households">Household expenses</option><option value="personal">Personal financial tracking</option><option value="other">Something else</option></select></div>
 <div class="field"><label for="note">Anything you'd like us to know? (Optional)</label><textarea id="note" maxlength="600" placeholder="What interests you most about DoWeo?"></textarea></div>
 <div class="trap" aria-hidden="true"><label for="website">Website</label><input id="website" autocomplete="off" tabindex="-1"></div>
-<label class="consent"><input id="consent" type="checkbox" required><span>I agree to be contacted by DoWeo about my beta application. My details will be used to review my application, not displayed publicly.</span></label>
+<label class="consent"><input id="consent" type="checkbox" required><span>I agree to be contacted about my beta application and acknowledge the <a href="/privacy/" target="_blank" rel="noopener">Privacy Policy</a>. If I am below the age of majority, I have my parent or guardian’s permission. My application is not displayed publicly.</span></label>
 <div id="verification"></div>
 <button type="submit" id="submit">Apply to Join →</button><div id="message" role="status" aria-live="polite"></div>
 </form></section></main>
-<div class="footer"><span>DoWeo Beta · Real website, real feedback.</span><span>Questions? <a href="mailto:help.doweo@gmail.com" style="color:#ABC6D7">help.doweo@gmail.com</a></span></div></div>
+<div class="footer"><span>DoWeo Beta · Real website, real feedback.</span><span><a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · Questions? <a href="mailto:help@doweo.app" style="color:#ABC6D7">help@doweo.app</a></span></div></div>
 <script>
 const form=document.getElementById('beta-form');
 const submitButton=document.getElementById('submit');
@@ -58,6 +59,9 @@ const field=id=>document.getElementById(id);
 let turnstileWidgetId=null;
 let captchaRequired=false;
 let ready=false;
+let blocked=false;try{blocked=sessionStorage.getItem('doweo-signup-age-blocked')==='1'}catch{}
+function ageBand(){const raw=field('signup-age').value,age=Number(raw);if(blocked||raw!==''&&Number.isInteger(age)&&age<13){blocked=true;try{sessionStorage.setItem('doweo-signup-age-blocked','1')}catch{};field('signup-age').value='';field('display_name').value='';field('email').value='';field('note').value='';throw Error('Registration is unavailable. Contact help@doweo.app if you need assistance.')}if(!/^\d{1,3}$/.test(raw)||!Number.isInteger(age)||age>120)throw Error('Enter your age in years.');return age<18?'13-17':'18+';}
+field('signup-age').addEventListener('change',()=>{if(field('signup-age').value!==''){try{ageBand()}catch(err){displayMessage(err.message,true);if(blocked)submitButton.disabled=true}}});
 function displayMessage(msg,isError){message.textContent=msg;message.className=isError?'error':'success';}
 function loadCaptcha(siteKey){
   const script=document.createElement('script');
@@ -66,7 +70,7 @@ function loadCaptcha(siteKey){
   script.onload=()=>{
     try{
       turnstileWidgetId=window.turnstile.render('#verification',{sitekey:siteKey,theme:'dark'});
-      submitButton.disabled=false;
+      submitButton.disabled=blocked;
     }catch(e){displayMessage('Verification could not load. Please refresh this page.',true)}
   };
   script.onerror=()=>displayMessage('Verification is unavailable. Please try again later.',true);
@@ -80,7 +84,7 @@ async function checkReady(){
     if(!response.ok||body.ready!==true){displayMessage(body.error||'Beta applications are temporarily unavailable. Please try again later.',true);return;}
     ready=true;captchaRequired=body.turnstile_required===true;
     if(captchaRequired)loadCaptcha(body.turnstile_site_key);
-    else submitButton.disabled=false;
+    else submitButton.disabled=blocked;
   }catch(e){displayMessage('Unable to connect to the signup service. Please try again later.',true);}
 }
 form.addEventListener('submit',async e=>{
@@ -88,6 +92,7 @@ form.addEventListener('submit',async e=>{
   if(!ready||!form.reportValidity())return;
   submitButton.disabled=true;message.className='';message.textContent='Submitting your application…';
   try{
+    const eligibility=ageBand();
     const captcha= captchaRequired ? window.turnstile?.getResponse?.(turnstileWidgetId)||'' : '';
     if(captchaRequired&&!captcha)throw new Error('Please complete the verification.');
     const response=await fetch('/api/beta-signup',{
@@ -96,7 +101,7 @@ form.addEventListener('submit',async e=>{
         display_name:field('display_name').value,email:field('email').value,
         device:field('device').value,use_case:field('use_case').value,
         note:field('note').value,website:field('website').value,
-        consent:field('consent').checked,turnstile_token:captcha
+        consent:field('consent').checked,age_band:eligibility,turnstile_token:captcha
       })
     });
     const data=await response.json().catch(()=>({}));
