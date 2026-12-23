@@ -1,0 +1,32 @@
+# DoWeo — Part C launch readiness
+Date: 2026-12-23. Reviewed production source `444ae66ee8e2a1a60a9ee8c80abfc267cb4d3d9e`; changes on the phase-C branch. PASS denotes the specific check described, not a guarantee of whole-app security. FAIL means missing, incomplete or not independently verified.
+
+| Check | Result | Evidence / action |
+| --- | --- | --- |
+| No frontend secret keys | PASS (pattern scan) | 92 public text files scanned for private credential signatures and JWT roles; no matches. Cloudflare Pages production credentials inspected by binding name/type only; service role, Resend, FTC token, and VAPID private key are secret bindings. Main separately contains a release credential scanner at `scripts/verify-pages-assets.mjs`. |
+| RLS | PASS (enablement) | Live Supabase catalog: 57/57 public tables have RLS enabled; 5/5 storage buckets private. The advisor reports 53 RLS-enabled tables with no policies (deny by default, often intentionally accessed via scoped server APIs); this does not prove all authorized access is correct. No broad policies were added. |
+| Privileged RPC access | FAIL (full verification pending) | Advisor flagged six authenticated SECURITY DEFINER RPCs: contact/directory/layout, find users, friend action, list friends. Read-only function definitions show scoped auth.uid() filters and empty search_path, so do not blindly revoke required functionality. Cross-account tests still required. |
+| HTTPS | PASS | Cloudflare doweo.app Always Use HTTPS on; SSL mode full; automatic rewrites on. Minimum TLS 1.0 remains configured; review TLS 1.2 for modern clients. |
+| Static security headers | PASS in branch (production verification pending) | `_headers:1-5` adds MIME sniffing protection, same-origin framing and referrer protection; `_headers:37-48` no-store/noindex for existing payment-request view and 404 noindex. These headers apply to static Pages assets, not Functions. No full CSP was added to avoid breaking existing inline scripts. |
+| Privacy and Terms | PASS existing published source | `privacy.html:40-57`, `terms.html:40-56` include optional receipt images, purpose, processors, contact, age rules and deletion. Existing approved legal text unchanged; scanner/photo retention needs a new review when Part A is implemented. |
+| Cookie banner if needed | PASS for observed source/config | `privacy.html:51-52` discloses required browser storage and disabled optional analytics. No known analytics scripts or document.cookie found in 92 scanned public text files; Cloudflare Web Analytics auto-install off for doweo.app. Audit third-party cookies in live browser before concluding consent obligations. |
+| 13+ gate | PASS frontend; FAIL server activation verification | `index.html:5375-5381` and `robotics/app.js:8-14`, `functions/api/beta-signup.js:23`. Live database has `doweo_before_user_created` and signup-acceptance trigger; need to confirm the Auth hook enabled in dashboard and use test accounts for rejection. |
+| Titles, descriptions, favicon and share metadata | PASS branch | `index.html:2569-2579`, `robotics/index.html:1722`, `beta/index.html:3-17`, both legal route copies at lines 6-20; private request metadata is intentionally generic and noindex at `pay/index.html:5-15`. Existing real brand image reused. |
+| Sitemap / robots | PASS branch | `sitemap.xml:3-7`; canonical public locations only. `robots.txt:1-5` blocks /api/ from indexing; robots is not access control. Private request page uses noindex itself so crawlers can observe it. |
+| Images and alt | PASS static HTML scan; FAIL rendered coverage | All real static img tags in reviewed HTML have alt; the apparent bare img in Personal is a CSS comment. Dynamic content requires browser/assistive technology testing. |
+| Contrast | PASS sampled pairs; FAIL full coverage | Existing brand colors: white/navy 13.63:1; blue-gray/navy 8.18:1; mint/dark navy 12.14:1; legal pale text/panel 11.64:1. No palette change; dynamic themes and disabled states need inspection. |
+| Keyboard navigation | FAIL full coverage | `index.html:1852`, `robotics/index.html:1318`, beta and legal focus-visible rules exist. New 404 has visible focus (`404.html:16`). Browser not available in local environment; actual tab order and modal focus still need QA. |
+| Mobile | FAIL not yet re-tested | Existing browser verification is configured in `.github/workflows/deploy-doweo-pages.yml:183-192`. Local Chromium installation did not launch; no mobile pass claimed. |
+| Custom 404 | PASS branch | `404.html`, packaged by workflow line 73. Known app navigation uses hash/query URLs; validate deep links and 404 status in preview before release. |
+| Broken links | PASS static source references; FAIL full live coverage | Reviewed literal local href/src references against repo tree (ignoring API and dynamic templates). Found existing pay route omitted from release package, fixed at workflow line 71. No guarantee for all live, dynamic or external links. |
+| Form validation | PASS targeted tests | Age/required fields + beta server validation at `functions/api/beta-signup.js:23-32`; existing tests and launch tests passed locally, 8/8. Does not cover every form. |
+| Spam protection | FAIL | Beta currently honeypot and validation with optional Turnstile at `functions/api/beta-signup.js:24,34-44`, no production Turnstile bindings. Supabase native signup CAPTCHA needs coordinated frontend and dashboard config (also sign-in/reset). Do not turn it on until client is ready. |
+| Analytics | FAIL optional RUM intentionally disabled | Existing DoWeo Web Analytics property with auto-install disabled, consistent with approved policy. Use aggregate infrastructure analytics or implement consent-controlled public-page analytics after review; do not silently track private expense/receipt links. |
+| Primary CTA | PASS for beta and new 404; FAIL full review | `beta/index.html:65` Apply to Join, `404.html:23` Back to DoWeo. Existing different product-mode links and app feature actions deliberately preserved. |
+| Leaked password protection | FAIL | Supabase security advisor reports protection off. Confirm plan/availability and enable via dashboard if available; do not upgrade billing without authorization. |
+
+## Verification
+- `node --test test/doweo-launch-readiness.test.mjs test/doweo-legal-readiness.test.mjs`: 8 passed.
+- No live account deletion, sign-up or private data access was performed.
+- All code is in the PR; no new external tracking services or UI redesign beyond custom 404.
+- Keep phases B and A separate.
