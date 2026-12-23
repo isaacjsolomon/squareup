@@ -207,6 +207,7 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
         const pane=document.getElementById('dw-chats'),thread=document.getElementById('dw-chat-thread');
         return Math.abs(thread.getBoundingClientRect().right-pane.getBoundingClientRect().right)<=2;
       });
+      console.log("Inbox layout",await detailsToggle.evaluate(el=>JSON.stringify([el,el.parentElement,el.parentElement.parentElement,document.querySelector('#dw-chats'),document.querySelector('#dw-all-topbar')].map(n=>{const s=getComputedStyle(n),r=n.getBoundingClientRect();return [n.tagName,n.id,n.className,r.x,r.y,r.width,r.height,s.marginRight,s.position,s.paddingTop,n.getAttribute('style')]}))));
       await detailsToggle.click();
       await detailsPanel.waitFor({state:'visible'});
       assert.ok(await detailsPanel.evaluate(el=>el.getBoundingClientRect().width>=239),'reopened conversation details retain a readable width');
