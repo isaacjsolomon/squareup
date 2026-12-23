@@ -2672,3 +2672,9 @@ html body.dw-robotics dialog.r-dialog.r-sponsor-edit-dialog.r-sponsor-phone-edit
    justify-self:stretch!important;
  }
 }
+
+/* Keep global account controls out of the active chat details panel. */
+html.dw-desktop-responsive:not(.dw-robotics-chat-embedded) body:has(#dw-chats:not([hidden]) #dw-chat-details-v4:not([hidden])) #dw-all-topbar#dw-all-topbar#dw-all-topbar {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
