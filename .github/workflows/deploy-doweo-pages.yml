@@ -67,7 +67,7 @@ jobs:
           set -euo pipefail
           mkdir -p .pages-output
           cp index.html doweo-personal-design.css styles.css doweo-editorial-cleanup.css doweo-interactions.js doweo-mobile-overview.css doweo-mobile-app-theme.css doweo-page-repairs.css doweo-i18n.js doweo-translations.js manifest.webmanifest sw.js squareup-events.js beta-feedback.js weo-mascot.js weo-mascot.css weo-actions.js weo-actions.css weo-history.js doweo-localize-ui.js doweo-ui-catalog.mjs doweo-core-locales.mjs doweo-bills-mobile-dashboard.js doweo-bills-mobile-dashboard.css doweo-finance-planning.js doweo-trips-activity.js doweo-paylinks-currency.js doweo-trackers-tabs.css doweo-home-add-menu.js doweo-home-add-menu.css doweo-desktop-polish.css doweo-mobile-more-pages.js doweo-mobile-more-pages.css doweo-mobile-home-navy-cards.css doweo-mint-dashboard.css doweo-reference-home.css doweo-global-search.js doweo-reference-home.js doweo-desktop-standalone.css doweo-desktop-standalone.js doweo-cashflow-analytics.js doweo-polls-dashboard.js doweo-polls-dashboard.css doweo-unified-shell.css doweo-unified-shell.js doweo-unified-localize.js doweo-unified-locales.mjs doweo-beta-nudge.css doweo-beta-nudge.js doweo-first-run.js doweo-first-run.css doweo-split-bill-modal.css doweo-split-bill-modal.js doweo-backdrop-images.js doweo-backdrop-catalog.js doweo-backdrop-catalog.css doweo-web-chat.css doweo-ocean-welcome.css doweo-tracker-settings-hub.css .pages-output/
-          cp doweo-tracker-header.css doweo-tracker-header.js doweo-workspace-lab.js doweo-mobile-accent-trial.css doweo-mobile-system.css doweo-mobile-personal.css .pages-output/
+          cp doweo-directory-reference.js doweo-tracker-header.css doweo-tracker-header.js doweo-workspace-lab.js doweo-mobile-accent-trial.css doweo-mobile-system.css doweo-mobile-personal.css .pages-output/
           cp -R icons images beta privacy terms robotics third_party .pages-output/
           cp doweo-approved-mobile-home.js doweo-mobile-components.css .pages-output/
           cp robots.txt sitemap.xml _headers privacy.html terms.html .pages-output/
@@ -133,6 +133,7 @@ jobs:
           node --check .pages-output/doweo-interactions.js
           node --check .pages-output/doweo-reference-home.js
           node --check .pages-output/doweo-workspace-lab.js
+          node --check .pages-output/doweo-directory-reference.js
           node --check .pages-output/doweo-localize-ui.js
           node --check .pages-output/doweo-unified-shell.js
           node --check .pages-output/doweo-i18n.js
@@ -166,7 +167,7 @@ jobs:
           node --test test/polls-api.test.mjs test/recent-expense-api.test.mjs test/tracker-loading-performance.test.mjs
           node --test test/doweo-universal-search-quality.test.mjs
           node --test test/doweo-account-layout-translation.test.mjs test/settings-language-location.test.mjs test/doweo-approved-mobile-overview.test.mjs test/doweo-personal-mobile-shared.test.mjs test/doweo-mobile-system.test.mjs
-          node --test test/approved-mobile-composition.test.mjs
+          node --test test/approved-mobile-composition.test.mjs test/retired-tracker-category-nav.test.mjs
           node scripts/verify-backdrop-presets.mjs .pages-output
           grep -Fq 'dw-overview-grid-alignment' .pages-output/index.html
           grep -Fq 'dw-fullscreen-loader-v2' .pages-output/index.html
@@ -189,7 +190,7 @@ jobs:
         if: steps.release.outputs.skip != 'true'
         env:
           DOWEO_BUILD_ROOT: .pages-output
-        run: node --test test/responsive-desktop-robotics-browser.test.mjs test/responsive-desktop-personal-browser.test.mjs
+        run: node --test test/responsive-desktop-robotics-browser.test.mjs test/responsive-desktop-personal-browser.test.mjs test/directory-reference-browser.test.mjs
       - name: Promote tested nightly release to main
         if: github.event_name == 'schedule' && steps.release.outputs.skip != 'true'
         run: |

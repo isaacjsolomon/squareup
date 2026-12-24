@@ -3,6 +3,8 @@
 <head>
 <!-- Release builder converts this source viewport to real device width and supplies the responsive shell. -->
 <meta name="viewport" content="width=1440, viewport-fit=cover">
+<style>@layer dwDirectoryReference;</style>
+<link rel="stylesheet" href="/doweo-trackers-tabs.css?v=directory-reference-20261224">
 <link rel="stylesheet" href="/doweo-mobile-components.css">
 <link rel="stylesheet" href="/doweo-mobile-system.css?v=20261216-1">
 
@@ -7164,7 +7166,7 @@ async function renderTrackerGallery(){
     list.forEach(function(t,i){
       var d=details[i];
       var card=document.createElement('article');card.className='tracker-tile';
-      card.dataset.trackerId=String(t.id);
+      card.dataset.trackerId=String(t.id);card.dataset.dwDirectoryRole=t.role||'';
       var isArchived=archivedIds.includes(String(t.id));
       // Favorite state is scoped to the signed-in account and survives refreshes.
       var favKey='sq-favorites-'+String(currentUser&&currentUser.id||'local');
@@ -13102,6 +13104,7 @@ document.addEventListener('keydown',event=>{
 
 
 
+<script src="/doweo-directory-reference.js?v=20261224"></script>
 <script id="sq-nextgen-script">
 (()=>{
 const root=document.getElementById('sq-nextgen'), content=document.getElementById('sq-ng-content'), status=document.getElementById('sq-ng-status');let tab='finance', finance=[], renderToken=0;const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const money=(v,c='USD')=>{try{return new Intl.NumberFormat(undefined,{style:'currency',currency:c}).format(v)}catch{return String(v)}};const api=(path,method='GET',body)=>window.squareUpApi(path,method,body);
@@ -13470,14 +13473,14 @@ function bindTripSwipe(card,onSettings,onDelete,kind='trip',onPin=null,pinned=fa
  const actions=document.createElement('div');actions.className='dw-trip-swipe-actions';
  let opened=false,gesture=null,suppressClick=false;
  const mobile=()=>window.innerWidth<=900;
- function setOpen(value){opened=value&&mobile();row.classList.toggle('dw-trip-swipe-open',opened);row.style.removeProperty('--dw-trip-drag');actions.setAttribute('aria-hidden',String(!opened));for(const b of actions.children)b.tabIndex=opened?0:-1;}
+ function setOpen(value){opened=value&&(mobile()||kind==='trip'||kind==='household');row.classList.toggle('dw-trip-swipe-open',opened);row.style.removeProperty('--dw-trip-drag');actions.setAttribute('aria-hidden',String(!opened));row.querySelector('.dw-space-row-menu')?.setAttribute('aria-expanded',String(opened));for(const b of actions.children)b.tabIndex=opened?0:-1;}
  function closeOthers(){row.parentElement?.querySelectorAll('.dw-trip-swipe-open').forEach(other=>{if(other!==row)other._dwCloseTripSwipe?.()});}
  row._dwCloseTripSwipe=()=>setOpen(false);
  const button=(label,kind,path,fn)=>{const b=document.createElement('button');b.type='button';b.className='dw-trip-swipe-'+kind;b.setAttribute('aria-label',label);b.tabIndex=-1;b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg><span>'+label+'</span>';b.onclick=e=>{e.stopPropagation();setOpen(false);fn();};return b;};
  const gear=button('Settings','settings','<circle cx="12" cy="12" r="3"/><path d="M10 2h4l1 3 3 1 3-1 2 4-2 2v2l2 2-2 4-3-1-3 1-1 3h-4l-1-3-3-1-3 1-2-4 2-2v-2L1 9l2-4 3 1 3-1Z"/>',onSettings);
  const trash=button('Delete','delete','<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>',onDelete);
  if(onPin){row.classList.add('dw-swipe-with-pin');actions.append(button(pinned?'Unpin':'Pin','pin','<path d="M16 3l5 5-4 1-3 5v3l-3 1-5-5 1-3h3l5-3 1-4ZM9 15l-6 6"/>',onPin));}
- actions.append(gear,trash);row.append(actions,card);setOpen(false);if(kind==='trip'||kind==='household'){const menu=document.createElement('button');menu.type='button';menu.className='dw-space-row-menu';menu.textContent='⋯';menu.setAttribute('aria-label',kind+' options');menu.onclick=e=>{e.stopPropagation();closeOthers();setOpen(!opened);if(opened)gear.focus();};row.append(menu);}
+ actions.append(gear,trash);row.append(actions,card);setOpen(false);if(kind==='trip'||kind==='household'){const menu=document.createElement('button');menu.type='button';menu.className='dw-space-row-menu';menu.textContent='⋯';menu.setAttribute('aria-label',kind+' options');menu.setAttribute('aria-expanded','false');menu.onclick=e=>{e.stopPropagation();closeOthers();setOpen(!opened);menu.setAttribute('aria-expanded',String(opened));if(opened)gear.focus();};row.append(menu);row.addEventListener('focusout',()=>queueMicrotask(()=>{if(!mobile()&&!row.contains(document.activeElement))setOpen(false)}));}
  card.setAttribute('aria-keyshortcuts','ArrowLeft ArrowRight Escape');card.title='Swipe left for '+kind+' settings and delete'+(onPin?' or pin':'');
  card.addEventListener('pointerdown',e=>{if(!mobile()||!e.isPrimary||e.button!==0)return;suppressClick=false;gesture={id:e.pointerId,x:e.clientX,y:e.clientY,base:opened?-actions.offsetWidth:0,horizontal:false};});
  card.addEventListener('pointermove',e=>{
@@ -13490,7 +13493,7 @@ function bindTripSwipe(card,onSettings,onDelete,kind='trip',onPin=null,pinned=fa
  card.addEventListener('pointerup',e=>finish(e));card.addEventListener('pointercancel',e=>finish(e,true));
  card.addEventListener('click',e=>{if(suppressClick||opened){e.preventDefault();e.stopImmediatePropagation();if(!suppressClick)setOpen(false);}},true);
  card.addEventListener('keydown',e=>{if(!mobile())return;if(e.key==='ArrowLeft'){e.preventDefault();closeOthers();setOpen(true);gear.focus();}else if(e.key==='ArrowRight'||e.key==='Escape'){e.preventDefault();setOpen(false);}});
- actions.addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='ArrowRight'){e.preventDefault();setOpen(false);card.focus();}});
+ actions.addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='ArrowRight'){e.preventDefault();setOpen(false);(mobile()?card:row.querySelector('.dw-space-row-menu')||card).focus();}});
  return row;
 }
 
@@ -13698,11 +13701,12 @@ async function drawWorkspace(stale=()=>false){
       form.querySelectorAll('input[type=file]').forEach(input=>input.addEventListener('change',()=>{choosePhoto(input.files[0]);input.value=''}));
       removePhoto.onclick=()=>{photoRequest++;tripPhoto='';preview.removeAttribute('src');preview.hidden=true;removePhoto.hidden=true};
       const controls=document.createElement('div');controls.className='dw-trip-controls';
-      controls.innerHTML='<nav aria-label="Trip filters"><button type="button" data-trip-filter="all" aria-pressed="true">All Trips</button><button type="button" data-trip-filter="mine" aria-pressed="false">My Trips</button><button type="button" data-trip-filter="going" aria-pressed="false">Going</button><button type="button" data-trip-filter="past" aria-pressed="false">Past</button></nav><div class="dw-trip-search"><input type="search" aria-label="Search trips" placeholder="Search trips…"><select aria-label="Filter by tracker"><option value="">All trackers</option></select></div><div class="dw-trip-calendar"><button type="button" aria-expanded="false">▦ View Calendar</button><label hidden>Show trips in month<input type="month"></label></div>';
+      controls.innerHTML='<nav aria-label="Trip filters"><button type="button" data-trip-filter="all" aria-pressed="true">All Trips</button><button type="button" data-trip-filter="mine" aria-pressed="false">My Trips</button><button type="button" data-trip-filter="going" aria-pressed="false">Going</button><button type="button" data-trip-filter="past" aria-pressed="false">Past</button></nav><div class="dw-trip-search"><label class="dw-directory-search-field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input type="search" aria-label="Search trips" placeholder="Search trips…"></label><button type="button" class="dw-directory-filter-button" aria-label="More trip filters" aria-expanded="false" aria-controls="dw-directory-trip-filters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 5h7m4 0h7M3 12h13m4 0h1M3 19h3m4 0h11"/><circle cx="12" cy="5" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="8" cy="19" r="2"/></svg></button><div id="dw-directory-trip-filters" class="dw-directory-filter-panel" hidden><label>Tracker<select aria-label="Filter by tracker"><option value="">All trackers</option></select></label><div class="dw-trip-calendar"><button type="button" aria-expanded="false">View Calendar</button><label hidden>Show trips in month<input type="month"></label></div><button type="button" class="dw-directory-clear-filters">Clear filters</button></div></div>';
       directory.querySelector('#sq-ng-workspace-link-form').after(controls);
       const oldGrid=directory.querySelector('.sq-ng-workspace-directory-grid,.sq-ng-workspace-empty');
       const result=document.createElement('div');result.className='dw-trip-results';oldGrid.replaceWith(result);
       const search=controls.querySelector('input[type=search]'),trackerFilter=controls.querySelector('select'),month=controls.querySelector('input[type=month]'),calendarButton=controls.querySelector('.dw-trip-calendar button');
+      const filterToggle=controls.querySelector('.dw-directory-filter-button'),filterPanel=controls.querySelector('.dw-directory-filter-panel');function setFilterPanel(value){filterPanel.hidden=!value;filterToggle.setAttribute('aria-expanded',String(value));}filterToggle.onclick=()=>{setFilterPanel(filterPanel.hidden);if(!filterPanel.hidden)trackerFilter.focus();};controls.addEventListener('keydown',e=>{if(e.key==='Escape'&&!filterPanel.hidden){setFilterPanel(false);filterToggle.focus();}});controls.addEventListener('focusout',()=>queueMicrotask(()=>{if(!controls.contains(document.activeElement))setFilterPanel(false)}));controls.querySelector('.dw-directory-clear-filters').onclick=()=>{trackerFilter.value='';month.value='';month.parentElement.hidden=true;calendarButton.setAttribute('aria-expanded','false');renderTripCards();setFilterPanel(false);filterToggle.focus();};
       for(const t of ordered){const opt=document.createElement('option');opt.value=t.id;opt.textContent=t.name||'Untitled tracker';trackerFilter.append(opt)}
       let filter='all';
       const stillHere=()=>!root.hidden&&tab==='trip'&&directory.isConnected;
@@ -13732,7 +13736,7 @@ async function drawWorkspace(stale=()=>false){
           const m=tripMetadata(t.id),past=Boolean((m.end||m.start)&&(m.end||m.start)<localDay);
           const startMonth=(m.start||'').slice(0,7),endMonth=(m.end||m.start||'').slice(0,7);
           return (!trackerFilter.value||t.id===trackerFilter.value)&&(!q||[t.name,m.city,m.country,m.trip_type].join(' ').toLowerCase().includes(q))&&
-            (filter!=='mine'||t.role==='owner')&&(filter!=='going'||(!past&&t.role!=='owner'))&&(filter!=='past'||past)&&(!monthKey||(startMonth&&startMonth<=monthKey&&endMonth>=monthKey));
+            (filter!=='mine'||t.role==='owner')&&(filter!=='going'||(!past&&Boolean(m.start)))&&(filter!=='past'||past)&&(!monthKey||(startMonth&&startMonth<=monthKey&&endMonth>=monthKey));
         }).sort((a,b)=>(tripMetadata(a.id).start||'9999').localeCompare(tripMetadata(b.id).start||'9999'));
         result.replaceChildren();
         const groups=[['Upcoming Trips',shown.filter(t=>{const m=tripMetadata(t.id);return m.start&&(m.end||m.start)>=localDay})],['Dates not set',shown.filter(t=>!tripMetadata(t.id).start)],['Past Trips',shown.filter(t=>{const m=tripMetadata(t.id);return m.start&&(m.end||m.start)<localDay})]];
@@ -13744,7 +13748,9 @@ async function drawWorkspace(stale=()=>false){
             const cover=document.createElement('span');cover.className='dw-trip-list-cover';const photo=localTripPhoto(t.id);
             if(photo){const img=document.createElement('img');img.src=photo;img.alt='';cover.append(img)}else{cover.textContent='✈'}
             const body=document.createElement('span');body.className='dw-trip-list-body';const title=document.createElement('strong');title.textContent=t.name||'Untitled tracker';body.append(title);
-            for(const line of [[m.city,m.country].filter(Boolean).join(', '),m.start?[tripDate(m.start),tripDate(m.end)].filter(Boolean).join(' – '):'Dates not set',(m.travelers||t.memberCount||1)+' '+(m.travelers?'travelers':'members')]){
+            const dateLabel=m.start?[tripDate(m.start),tripDate(m.end)].filter(Boolean).join(' – '):'Dates not set';
+            const travelerCount=m.travelers||t.memberCount||1;
+            for(const line of [[m.city,m.country].filter(Boolean).join(', '),dateLabel,travelerCount+' '+(m.travelers?'travelers':'members')]){
               if(line){const small=document.createElement('small');small.textContent=line;body.append(small)}
             }
             const budgetItems=items.filter(x=>x.tracker_id===t.id&&x.item_type==='Trip budget');
@@ -13754,9 +13760,11 @@ async function drawWorkspace(stale=()=>false){
             const badge=document.createElement('small');badge.className='dw-space-status';badge.textContent=!m.start?'Planning':(m.end||m.start)<localDay?'Past':m.start<=localDay?'Going':'Upcoming';body.append(badge);
             if(budget>0){const budgetLine=document.createElement('span');budgetLine.className='dw-space-budget';const copy=document.createElement('small');copy.textContent=money(planned,currency)+' planned / '+money(budget,currency);const meter=document.createElement('progress');meter.max=budget;meter.value=Math.min(planned,budget);meter.setAttribute('aria-label','Planned costs compared with trip budget');budgetLine.append(copy,meter);body.append(budgetLine)}
             const arrow=document.createElement('span');arrow.textContent='›';arrow.setAttribute('aria-hidden','true');card.append(cover,body,arrow);result.append(bindTripSwipe(card,()=>tripSettings(t),()=>deleteTrip(t)));
+            window.dwDirectoryReference?.decorateCard(card,'trip',dateLabel,travelerCount);
           }
         }
         if(!shown.length){const empty=document.createElement('p');empty.className='dw-trip-empty';empty.textContent=ordered.length?'No trips match these filters.':'No trips yet. Create a trip or link an existing tracker to get started.';result.append(empty)}
+        window.dwDirectoryReference?.addCreateTile(result,'Trip',()=>directory.querySelector('#sq-ng-workspace-new')?.click());
       }
       controls.querySelectorAll('[data-trip-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.tripFilter;controls.querySelectorAll('[data-trip-filter]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderTripCards()});
       [search,trackerFilter,month].forEach(el=>el.addEventListener(el===search?'input':'change',renderTripCards));
@@ -13835,8 +13843,8 @@ async function drawWorkspace(stale=()=>false){
     const visualCopy=visualHead.querySelector('div:first-of-type');
     const svgIcon=(kind)=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+({home:'<path d="m3 11 9-8 9 8M5 10v11h5v-7h4v7h5V10"/>',trip:'<rect x="5" y="6" width="14" height="16" rx="3"/><path d="M9 6V4a3 3 0 0 1 6 0v2M9 10v8m6-8v8"/>',link:'<path d="m10 13 4-4m-7 6-2 2a4 4 0 0 0 6 6l4-4a4 4 0 0 0 0-6M9 11a4 4 0 0 1 0-6l4-4a4 4 0 0 1 6 6l-2 2" transform="translate(1 0) scale(.9)"/>',bulb:'<path d="M9 18h6m-5 3h4M8 15a6 6 0 1 1 8 0l-1 2H9zM12 1v2M2 10h2m16 0h2M4 3l2 2m12 0 2-2"/>'}[kind]||'')+'</svg>';
     const intro=document.createElement('div');intro.className='dw-visual-intro';
-    intro.innerHTML='<span>YOUR DOWEO SPACES</span><h2>'+(isTrip?'Trips':'Households')+'</h2><p>'+(isTrip?'Manage shared travel plans and spending with your group.':'Manage shared spaces for your home, family, and more.')+'</p>';
-    visualCopy.classList.add('dw-visual-original-copy');visualHead.prepend(intro);const mark=document.createElement('span');mark.className='dw-space-heading-icon';mark.innerHTML=svgIcon(isTrip?'trip':'home');intro.prepend(mark);
+    intro.innerHTML='<span>YOUR DOWEO SPACES</span><h2>'+(isTrip?'Trips':'Households')+'</h2><p>'+(isTrip?'Plan, track, and split expenses for your next trip.':'Manage shared expenses for your home and household.')+'</p>';
+    visualCopy.classList.add('dw-visual-original-copy');visualHead.prepend(intro);const mark=document.createElement('span');mark.className='dw-space-heading-icon';mark.innerHTML=window.dwDirectoryReference?.icon(isTrip?'plane':'home')||svgIcon(isTrip?'trip':'home');intro.prepend(mark);
     const art=document.createElement('div');art.className='dw-visual-art';art.setAttribute('aria-hidden','true');
     const landscape='<circle cx="190" cy="48" r="41" fill="#355E72"/><path d="M0 132 53 72 86 96 141 39 206 111 238 72 280 132Z" fill="#204158"/><path d="m105 76 36-37 36 40-24-10-12 5-12-9z" fill="#ABC6D7" opacity=".65"/><path d="M0 137Q85 98 143 128T280 113V180H0Z" fill="#173750"/><path d="M0 154Q65 129 130 144T280 137V180H0Z" fill="#355E72"/><path d="M0 166Q80 145 164 164T280 151V180H0Z" fill="#60F1AD" opacity=".32"/>';
     const homeArt='<path d="M180 83 229 122H133Z" fill="#0A1B2E"/><path d="M143 119h76v49h-76z" fill="#ABC6D7"/><path d="M170 132h20v36h-20z" fill="#173750"/><path d="M150 132h14v16h-14zm47 0h14v16h-14z" fill="#60F1AD"/><path d="M207 99V87h9v19z" fill="#355E72"/><path d="M117 167v-21m-10 6 10-37 10 37zm124 15v-23m-12 8 12-43 12 43z" fill="#60F1AD" stroke="#204158" stroke-width="2"/>';
@@ -13845,10 +13853,10 @@ async function drawWorkspace(stale=()=>false){
     intro.append(art);
     const quick=visualHead.querySelector('.sq-ng-workspace-directory-actions');
     const quickTitle=document.createElement('h3');quickTitle.className='dw-visual-quick-title';quickTitle.textContent='Quick actions';quick.prepend(quickTitle);
-    for(const [id,label,kind] of [['sq-ng-workspace-new','Create '+workspaceName,isTrip?'trip':'home'],['sq-ng-workspace-link','Link tracker','link']]){
+    for(const [id,label,kind] of [['sq-ng-workspace-new','Create '+(isTrip?'Trip':'Household'),isTrip?'trip':'home'],['sq-ng-workspace-link','Link tracker','link']]){
       const b=quick.querySelector('#'+id);const existing=b.textContent; b.replaceChildren();
       const original=document.createElement('span');original.className='dw-visual-action-original';original.textContent=existing;
-      const mobile=document.createElement('span');mobile.className='dw-visual-action-copy';mobile.innerHTML='<span class="dw-visual-action-icon">'+svgIcon(kind)+'</span><span>'+label+'</span>';b.append(original,mobile);
+      const mobile=document.createElement('span');mobile.className='dw-visual-action-copy';mobile.innerHTML='<span class="dw-visual-action-icon">'+(window.dwDirectoryReference?.icon(kind==='link'?'link':'plus')||svgIcon(kind))+'</span><span>'+label.replace(/^Create /,'Create ').replace('Link tracker','Link Tracker')+'</span>';b.append(original,mobile);
     }
     const list=visualDirectory.querySelector('.dw-trip-results,.sq-ng-workspace-directory-grid,.sq-ng-workspace-empty');
     const listPanel=document.createElement('section');listPanel.className='dw-visual-list-panel';list.before(listPanel);
@@ -13867,9 +13875,10 @@ async function drawWorkspace(stale=()=>false){
     if(!isTrip)for(const card of list.querySelectorAll('.sq-ng-workspace-directory-card')){
       const cover=card.querySelector('.sq-ng-workspace-cover');const small=cover.querySelector('small');const icon=document.createElement('span');icon.className='dw-visual-home-icon';icon.innerHTML=svgIcon('home');cover.append(icon);
       const meta=card.querySelector('.sq-ng-workspace-card-meta');const trackerText=document.createElement('span');trackerText.className='dw-visual-tracker-count';trackerText.textContent='1 tracker';meta.append(trackerText);
-      const t=ordered.find(x=>x.id===card.querySelector('[data-ng-workspace-open]').dataset.ngWorkspaceOpen);
-      if(t){const m=householdMetadata(t.id),photo=localHouseholdPhoto(t.id);if(photo){const img=document.createElement('img');img.src=photo;img.alt='';img.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:10px';icon.replaceChildren(img)}else if(m.icon&&m.icon!=='home'){icon.textContent=({building:'▥',people:'♟',key:'⚿'})[m.icon]||'⌂'}if(m.household_type){const badge=document.createElement('span');badge.textContent=m.household_type;meta.append(badge)}const placeholder=document.createComment('household swipe');card.before(placeholder);const swipe=bindTripSwipe(card,()=>householdSettings(t),()=>deleteHousehold(t),'household');swipe.classList.add('dw-household-swipe-row');placeholder.replaceWith(swipe);}
+      const t=ordered.find(x=>String(x.id)===card.querySelector('[data-ng-workspace-open]').dataset.ngWorkspaceOpen);
+      if(t){const m=householdMetadata(t.id),photo=localHouseholdPhoto(t.id);if(photo){const img=document.createElement('img');img.src=photo;img.alt='';img.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:10px';icon.replaceChildren(img)}else if(m.icon&&m.icon!=='home'){icon.textContent=({building:'▥',people:'♟',key:'⚿'})[m.icon]||'⌂'}if(m.household_type){const badge=document.createElement('span');badge.textContent=m.household_type;meta.append(badge)}const placeholder=document.createComment('household swipe');card.before(placeholder);const swipe=bindTripSwipe(card,()=>householdSettings(t),()=>deleteHousehold(t),'household');swipe.classList.add('dw-household-swipe-row');swipe.dataset.dwDirectoryRole=t.role||'';placeholder.replaceWith(swipe);window.dwDirectoryReference?.decorateCard(card,'home',m.household_type||'Household',t.memberCount||1);}
     }
+    if(!isTrip)window.dwDirectoryReference?.householdDirectory(visualDirectory,listPanel,list);
     if(isTrip){
       const controls=visualDirectory.querySelector('.dw-trip-controls');const filterButton=document.createElement('button');filterButton.type='button';filterButton.className='dw-visual-filter-toggle';filterButton.textContent='Search & filters';filterButton.setAttribute('aria-expanded','false');controls.before(filterButton);filterButton.onclick=()=>{const opened=controls.classList.toggle('dw-visual-filters-open');filterButton.setAttribute('aria-expanded',String(opened));};
     }
@@ -20595,6 +20604,7 @@ html body.analytics-view #analytics-page#analytics-page [hidden]{display:none!im
   queued=false;
   const rail=document.querySelector('aside.sidebar'),bar=document.getElementById('dw-all-topbar');
   const enabled=mq.matches&&rail&&!body.matches('.dw-robotics,.sq-auth-guest,.sq-auth-loading,.sq-bills-open,.dw-chats-open,.dw-standalone-active');
+  if(body.classList.contains('dw-directory-reference')){for(const node of [...saved.keys()])restore(node);return;}
   const hub=document.getElementById('sq-nextgen');
   const space=body.classList.contains('sq-finance-open')&&['trip','home'].includes(hub?.dataset.section)&&!hub.hidden;
   const route=enabled?(space?['sq-finance-open','sq-nextgen']:body.classList.contains('sq-finance-open')?null:routes.find(([cl])=>body.classList.contains(cl))):null;

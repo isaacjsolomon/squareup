@@ -1,0 +1,163 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {readFileSync,existsSync,mkdirSync} from 'node:fs';
+import {resolve,extname} from 'node:path';
+import {chromium} from 'playwright';
+import {navigateRelease} from './release-browser-navigation.mjs';
+import {assertInputMargins} from './input-margin-geometry.mjs';
+test('Reference tracker directories keep real navigation, filters and create/link actions',{timeout:600000},async()=>{
+ const root=resolve(process.env.DOWEO_BUILD_ROOT||new URL('..',import.meta.url).pathname);
+ const server=createServer((req,res)=>{
+  const path=resolve(root,'.'+new URL(req.url,'http://localhost').pathname.replace(/\/$/,'/index.html'));
+  if(!path.startsWith(root+'/')||!existsSync(path)){res.writeHead(404);res.end();return}
+  const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.png':'image/png'};
+  res.setHeader('Content-Type',types[extname(path)]||'application/octet-stream');
+  const bytes=readFileSync(path);
+  if(path.endsWith('/index.html')&&!process.env.DOWEO_BUILD_ROOT){
+    const html=bytes.toString('utf8')
+      .replace('</head>','<link rel="stylesheet" href="/doweo-mobile-more-pages.css"></head>')
+      .replace('</body>','<script defer src="/doweo-mobile-more-pages.js"></script><script defer src="/doweo-approved-mobile-home.js"></script></body>');
+    res.end(html);
+  }else res.end(bytes);
+ });
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ const origin=process.env.DOWEO_LIVE_ORIGIN||'http://127.0.0.1:'+server.address().port;
+ const live=Boolean(process.env.DOWEO_LIVE_ORIGIN);
+ const browser=await chromium.launch({headless:true});
+ const uid='22222222-2222-4222-8222-222222222222',tid='11111111-1111-4111-8111-111111111111';
+ const tracker={id:tid,name:'Test expenses',role:'owner',memberCount:2,members:[{id:uid,name:'Alex',isYou:true},{id:'33333333-3333-4333-8333-333333333333',name:'Jordan'}],entries:Array.from({length:6},(_,i)=>({id:'fixture-entry-'+i,type:'debt',from:'Jordan',to:'Alex',amount:17.25+i,note:'Example shared expense '+(i+1),date:'2026-12-'+String(10+i).padStart(2,'0')})),currency:'USD'};
+ const other={...tracker,id:'55555555-5555-4555-8555-555555555555',name:'An exceptionally long shared workspace title for layout verification',entries:[]};
+ try{
+  for(const {theme,viewport} of [{theme:'dark',viewport:{width:1554,height:1012}},{theme:'light',viewport:{width:390,height:844}}]){const ctx=await browser.newContext({viewport,serviceWorkers:'block',isMobile:viewport.width<901,hasTouch:viewport.width<901,deviceScaleFactor:1,...(viewport.width<901?{userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'}:{})});
+  await ctx.addInitScript(({uid,theme})=>{localStorage.setItem('doweo-theme:'+uid,theme);localStorage.setItem('doweo-theme-device',theme)},{uid,theme});
+  await ctx.addInitScript(uid=>localStorage.setItem('doweo-personal-background:'+uid,'grid'),uid);
+  await ctx.addInitScript(()=>sessionStorage.setItem('squareup_instagram_invite_shown_session_v2','yes'));
+  await ctx.route('https://esm.sh/**',route=>route.fulfill({contentType:'text/javascript',body:'export function createClient(){const user={id:"'+uid+'",email:"alex@example.test",email_confirmed_at:"2025-01-01",created_at:"2025-01-01",user_metadata:{full_name:"Alex"},app_metadata:{provider:"email"}};return {auth:{getUser:async()=>({data:{user}}),getSession:async()=>({data:{session:{user,access_token:"test"}}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},rpc:async(name)=>({data:name==="sq_list_friends"?[{user_id:"friend-fixture",display_name:"Example Friend With a Long Display Name",username:"example_friend",status:"accepted"},{user_id:"pending-fixture",display_name:"Pending Example Friend",username:"pending_example",status:"pending",direction:"received"}]:[]})}}'}));
+  await ctx.route(origin+'/api/**',async route=>{
+   let path=new URL(route.request().url()).pathname.slice(5),data=[];
+   if(path==='trackers')data=[tracker,{...tracker,id:'44444444-4444-4444-8444-444444444444',name:'FTC #18657 · Example Robotics Team · 2026–27'},other];
+   else if(path==='trackers/'+tid)data=tracker;
+   else if(path==='trackers/'+other.id)data=other;
+   else if(path==='trackers/'+tid+'/bills')data=[
+     {id:'layout-bill',name:'Gas bill with a longer description',amount:14,frequency:'monthly',due:'2027-01-14',kind:'bill',recurring_enabled:true,active:true},
+     {id:'layout-bill-2',name:'Water bill',amount:48,frequency:'monthly',due:'2027-01-12',kind:'bill',recurring_enabled:true,active:true}
+   ];
+   else if(path==='events')data=[{id:'event-fixture-1',title:'Regional robotics competition',location:'Competition venue',tracker_id:tid,tracker_name:tracker.name,starts_at:new Date(Date.now()+86400000*20).toISOString(),ends_at:new Date(Date.now()+86400000*21).toISOString(),created_by:uid,going_count:2},{id:'event-fixture-2',title:'Team planning session',location:'Meeting room',tracker_id:tid,tracker_name:tracker.name,starts_at:new Date(Date.now()+86400000*22).toISOString(),ends_at:new Date(Date.now()+86400000*23).toISOString(),created_by:uid,going_count:1}];
+   else if(path==='finance/workspace-links')data=[{tracker_id:tid}];
+   else if(path==='finance/workspace'){
+     const trip=new URL(route.request().url()).searchParams.get('type')==='trip';
+     data=trip?[{id:'trip-profile-fixture',tracker_id:tid,item_type:'Trip details',title:'Trip profile',notes:JSON.stringify({city:'Tokyo',country:'Japan',start:'2027-01-29',end:'2027-02-12',travelers:2})},{id:'trip-budget-fixture',tracker_id:tid,item_type:'Trip budget',title:'Budget',amount:2000},{id:'trip-plan-fixture',tracker_id:tid,item_type:'Reservation',title:'Hotel',amount:480}]:[{id:'home-profile-fixture',tracker_id:tid,item_type:'Household details',title:'Household profile',notes:JSON.stringify({household_type:'Apartment',household_size:2})},{id:'home-budget-fixture',tracker_id:tid,item_type:'Household budget',title:'Budget',amount:1500}];
+   }
+   else if(path==='profile')data={id:uid,username:'alex_test',displayName:'Alex'};
+   else if(path==='finance-plus/budgets')data={budgets:[{category:'Food',limit_amount:200,spent:80}]};
+   else if(path==='finance/transactions')data=[{id:'income-fixture',kind:'income',amount:427.71,occurred_on:'2026-12-16'},{id:'spending-fixture',kind:'expense',amount:421.31,occurred_on:'2026-12-16'}];
+   await route.fulfill({json:data});
+  });
+  await ctx.route('https://**',route=>{
+    const url=new URL(route.request().url());
+    return url.origin===origin||url.hostname==='esm.sh'?route.fallback():route.abort();
+  });
+  if(live){
+    // All authentication and data requests are intercepted. No test records reach production.
+    await ctx.route('**/*',route=>{const url=new URL(route.request().url());return url.origin===origin||url.hostname==='esm.sh'?route.fallback():route.abort()});
+    if(viewport.width===430)await ctx.addInitScript(()=>Object.defineProperty(navigator,'standalone',{get:()=>true,configurable:true}));
+   }
+   // Exercise the layer order that the production-only interaction script
+   // prepends, including when checking a build on localhost.
+   if(!live&&viewport.width<761)await ctx.addInitScript(()=>{
+    document.addEventListener('DOMContentLoaded',()=>{
+      const style=document.createElement('style');
+      style.textContent='@layer dwPhoneGeometry, dwDesktopResponsive;';
+      document.head.prepend(style);
+    },{once:true});
+   });
+   const page=await ctx.newPage();
+  await navigateRelease(page,origin,live);
+  if(live)assert.ok(await page.locator('meta[name=doweo-release]').getAttribute('content'),'published release marker missing');
+  await page.waitForFunction(()=>typeof window.squareUpApi==='function');
+  await page.locator('#auth-modal.open').waitFor({state:'hidden',timeout:30000});
+  await page.evaluate(()=>document.getElementById('nav-home')?.click());
+  await page.locator('#dw-ref-home').waitFor({state:'visible',timeout:30000});
+  const tour=page.locator('#dw-welcome-tour-host #dw-welcome-tour');
+  await tour.waitFor({state:'visible',timeout:30000});
+  assert.equal(await tour.locator('h2').textContent(),'Welcome to DoWeo');
+  assert.ok(await tour.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1}),'tour fits the visible screen');
+  await tour.getByRole('button',{name:'Next',exact:true}).click();
+  assert.equal(await tour.locator('h2').textContent(),'Trackers');
+  await tour.getByRole('button',{name:'Back',exact:true}).click();
+  assert.equal(await tour.locator('h2').textContent(),'Welcome to DoWeo');
+  if(theme==='dark'&&viewport.width===390){for(let i=0;i<10;i++)await tour.getByRole('button',{name:'Next',exact:true}).click();await tour.getByRole('button',{name:'Get started',exact:true}).click()}else await tour.getByRole('button',{name:'Skip tour',exact:true}).click();
+  await tour.waitFor({state:'hidden'});
+  assert.equal(await page.evaluate(uid=>localStorage.getItem('doweo-lab:'+uid+':personal:welcome-tour-v1'),uid),'done');
+
+  // All Trackers: select native gallery using existing navigation.
+  await page.evaluate(()=>document.getElementById('nav-trackers')?.click());
+  await page.locator('#trackers-page').waitFor({state:'visible'});
+  await page.locator('#trackers-gallery [data-tracker-id="'+tid+'"]').waitFor({state:'visible'});
+  const trackers=page.locator('#trackers-page');
+  const tabs=trackers.locator('nav.dw-section-tabs[aria-label="Tracker sections"]');
+  await tabs.waitFor({state:'visible'});
+  assert.equal(await tabs.locator('[aria-current=page]').textContent(),'All Trackers');
+  if(viewport.width>=901){
+    await page.locator('body.dw-directory-reference[data-dw-directory=trackers]').waitFor();
+    await page.locator('#dw-trackers-search').fill('Test expenses');
+    await page.waitForFunction(()=>document.querySelectorAll('#trackers-gallery>.tracker-tile:not(.dw-directory-filtered)').length===1);
+    await page.locator('#dw-trackers-search').fill('');
+    await page.waitForFunction(()=>document.querySelectorAll('#trackers-gallery>.tracker-tile:not(.dw-directory-filtered)').length===3);
+    await page.locator('#dw-trackers-toolbar .dw-directory-tracker-filters [data-directory-filter=favorites]').click();
+    await page.locator('.dw-directory-tracker-empty').waitFor({state:'visible'});
+    await page.locator('#dw-trackers-toolbar .dw-directory-tracker-filters [data-directory-filter=all]').click();
+    mkdirSync('mobile-preview-screenshots',{recursive:true});await page.screenshot({path:'mobile-preview-screenshots/directory-trackers-'+theme+'.png'});
+    await page.locator('#dw-trackers-new').click();
+    await page.locator('#tracker-start-choice').waitFor({state:'visible'});
+    await page.locator('#tracker-start-choice').evaluate(d=>d.close());
+  }
+  await tabs.getByRole('button',{name:'Trips'}).click();
+  const hub=page.locator('#sq-nextgen');
+  await hub.locator('[data-ng-workspace-open="'+tid+'"]').waitFor({state:'visible'});
+  const spaceTabs=hub.locator('nav.dw-section-tabs[aria-label="Tracker sections"]');
+  await spaceTabs.waitFor({state:'visible'});
+  assert.equal(await spaceTabs.locator('[aria-current=page]').textContent(),'Trips');
+  if(viewport.width>=901){
+   await page.locator('body.dw-directory-reference[data-dw-directory=trip]').waitFor();
+   const card=hub.locator('.dw-trip-list-card').first(),cover=card.locator('.dw-trip-list-cover');
+   const g=await card.evaluate(e=>({width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height,cover:e.querySelector('.dw-trip-list-cover').getBoundingClientRect().height,radius:getComputedStyle(e).borderTopLeftRadius}));
+   assert.ok(g.width>250&&g.cover>110&&parseFloat(g.radius)>=20,JSON.stringify(g));
+   await hub.locator('.dw-trip-search input[type=search]').fill('does not exist');
+   await hub.locator('.dw-trip-empty').waitFor({state:'visible'});
+   await hub.locator('.dw-trip-search input[type=search]').fill('');
+   await card.waitFor({state:'visible'});
+   await hub.locator('.dw-directory-filter-button').click();
+   await hub.locator('.dw-directory-filter-panel').waitFor({state:'visible'});
+   await hub.locator('.dw-directory-clear-filters').click();
+   assert.equal(await hub.locator('.dw-directory-filter-panel').isHidden(),true);
+   await page.screenshot({path:'directory-trips-'+theme+'.png'});
+   await hub.locator('.dw-directory-create-tile button').click();
+   await hub.locator('#dw-trip-create-dialog').waitFor({state:'visible'});
+   await hub.locator('#sq-ng-workspace-cancel').click();
+   await hub.locator('#sq-ng-workspace-link').click();
+   await hub.locator('#sq-ng-workspace-link-form').waitFor({state:'visible'});
+   await hub.locator('#sq-ng-workspace-link-cancel').click();
+  }
+  await spaceTabs.getByRole('button',{name:'Households'}).click();
+  await hub.locator('.sq-ng-workspace-directory-card').first().waitFor({state:'visible'});
+  assert.equal(await spaceTabs.locator('[aria-current=page]').textContent(),'Households');
+  if(viewport.width>=901){
+   await hub.locator('.dw-directory-house-controls input').fill('nothing here');
+   await hub.locator('.dw-directory-empty').waitFor({state:'visible'});
+   await hub.locator('.dw-directory-house-controls input').fill('');
+   await hub.locator('.sq-ng-workspace-directory-card').first().waitFor({state:'visible'});
+   await page.screenshot({path:'directory-households-'+theme+'.png'});
+   await hub.locator('.dw-directory-create-tile button').click();
+   await hub.locator('#dw-household-create-dialog').waitFor({state:'visible'});
+   await hub.locator('#sq-ng-workspace-cancel').click();
+  }
+  await spaceTabs.getByRole('button',{name:'All Trackers'}).click();
+  await trackers.waitFor({state:'visible'});
+  await page.locator('#trackers-gallery [data-tracker-id="'+other.id+'"] .tile-open').click({timeout:15000});
+  await page.waitForFunction(id=>window.sqLastOpenedTrackerDetail?.id===id,other.id);
+  await ctx.close();
+ }
+ }finally{await browser.close();server.close()}
+});

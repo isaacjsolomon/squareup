@@ -3,12 +3,6 @@
 (function(){
  'use strict';
  const desktop=window.matchMedia('(min-width:901px)');
- const retiredNavSelector='#trackers-page > nav.dw-section-tabs[aria-label="Tracker sections"]';
- function removeRetiredNav(){
-  if(desktop.matches)document.querySelector(retiredNavSelector)?.remove();
- }
- removeRetiredNav();
- desktop.addEventListener('change',removeRetiredNav);
 
  let installed=false,observer;
  function install(){
@@ -133,7 +127,7 @@
   window.addEventListener('scroll',event=>{
    if(!menu.hidden&&!menu.contains(event.target))close();
   },true);
-  desktop.addEventListener('change',()=>{close();removeRetiredNav()});
+  desktop.addEventListener('change',()=>close());
   installed=true;
   return true;
  }
@@ -142,7 +136,6 @@
   if(install())return;
   if(observer)return;
   observer=new MutationObserver(()=>{
-   removeRetiredNav();
    if(install()){observer.disconnect();observer=null}
   });
   observer.observe(document.body,{childList:true,subtree:true});
