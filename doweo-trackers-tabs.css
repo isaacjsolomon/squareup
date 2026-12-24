@@ -336,3 +336,21 @@
     #sq-nextgen[data-dw-visual-directory="home"] .dw-household-swipe-row[hidden],#sq-nextgen .dw-directory-empty[hidden]{display:none!important}
   }
 }
+
+@layer dwDirectoryReference {
+ @media (width >= 901px) {
+  body.dw-directory-reference{--dir-rail-solid:#1a3548}
+  html.dw-personal-light body.dw-directory-reference,body.dw-directory-reference:is(.dw-personal-light,[data-personal-theme=light]){--dir-rail-solid:#eef5f6}
+  html body.dw-directory-reference>aside.sidebar{min-width:clamp(204px,15.2vw,236px)!important}
+  html body.dw-directory-reference.side-collapsed>aside.sidebar{min-width:66px!important}
+  html body.dw-directory-reference #dw-all-topbar#dw-all-topbar{display:none!important;visibility:hidden!important}
+  html body.dw-directory-reference :is(.sq-legal-footer,#dw-global-back){display:none!important}
+  html body.dw-directory-reference #dw-trackers-toolbar{row-gap:34px!important}
+  html body.dw-directory-reference #dw-trackers-toolbar #dw-trackers-search#dw-trackers-search{background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;-webkit-text-fill-color:var(--dir-ink)!important}
+  html body.dw-directory-reference :is(.dw-directory-create-tile,.sq-create-tracker-row)>button{color:var(--dir-ink)!important;-webkit-text-fill-color:var(--dir-ink)!important}
+  html body.dw-directory-reference :is(.dw-directory-create-tile,.sq-create-tracker-row)>button .dw-directory-plus{color:var(--dir-accent)!important;-webkit-text-fill-color:var(--dir-accent)!important}
+  html body.dw-directory-reference :is(#trackers-gallery,.dw-trip-results,.sq-ng-workspace-directory-grid){align-items:stretch!important}
+  html body.dw-directory-reference #trackers-gallery>.tracker-tile{height:100%!important}
+  html body.dw-directory-reference #trackers-gallery .tracker-tile-body{flex:1!important}
+ }
+}

@@ -132,7 +132,7 @@ test('Reference tracker directories keep real navigation, filters and create/lin
    await hub.locator('.dw-directory-filter-panel').waitFor({state:'visible'});
    await hub.locator('.dw-directory-clear-filters').click();
    assert.equal(await hub.locator('.dw-directory-filter-panel').isHidden(),true);
-   await page.screenshot({path:'directory-trips-'+theme+'.png'});
+   await page.screenshot({path:'mobile-preview-screenshots/directory-trips-'+theme+'.png'});
    await hub.locator('.dw-directory-create-tile button').click();
    await hub.locator('#dw-trip-create-dialog').waitFor({state:'visible'});
    await hub.locator('#sq-ng-workspace-cancel').click();
@@ -148,7 +148,7 @@ test('Reference tracker directories keep real navigation, filters and create/lin
    await hub.locator('.dw-directory-empty').waitFor({state:'visible'});
    await hub.locator('.dw-directory-house-controls input').fill('');
    await hub.locator('.sq-ng-workspace-directory-card').first().waitFor({state:'visible'});
-   await page.screenshot({path:'directory-households-'+theme+'.png'});
+   await page.screenshot({path:'mobile-preview-screenshots/directory-households-'+theme+'.png'});
    await hub.locator('.dw-directory-create-tile button').click();
    await hub.locator('#dw-household-create-dialog').waitFor({state:'visible'});
    await hub.locator('#sq-ng-workspace-cancel').click();
