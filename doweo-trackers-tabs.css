@@ -204,7 +204,7 @@
     html body.dw-directory-reference .dw-directory-card-meta .dw-directory-count{
       padding:5px 12px!important;border-radius:999px!important;background:rgba(12,41,58,.20)!important;border:1px solid var(--dir-line)!important;color:var(--dir-ink)!important;
     }
-    html body.dw-directory-reference :is(.dw-trip-list-card>span:last-child,.dw-trip-list-body>small,.dw-trip-list-body>.dw-space-budget,.sq-ng-workspace-cover>span:not(.dw-visual-home-icon,.dw-card-cover-icon),.sq-ng-workspace-cover>small,.sq-ng-workspace-card-meta,.dw-trackers-icon,.tracker-tile-icon,.tracker-sub,.tracker-stats,.tracker-tile-members,.sq-tile-last,.sq-gallery-member-count,.tracker-tile-actions,.dw-trackers-meta){
+    html body.dw-directory-reference :is(.dw-trip-list-card>span:last-child,.dw-trip-list-body>small,.dw-trip-list-body>.dw-space-budget,.sq-ng-workspace-cover>span:not(.dw-visual-home-icon,.dw-card-cover-icon),.sq-ng-workspace-cover>small,.sq-ng-workspace-card-meta,.dw-trackers-icon,.tracker-tile-icon,.tracker-sub,.tracker-stats,.tracker-tile-members,.sq-tile-last,.sq-gallery-member-count,.dw-trackers-meta){
       display:none!important;
     }
     html body.dw-directory-reference .tracker-tile .sq-favorite-toggle{position:absolute!important;top:-43px!important;left:auto!important;right:58px!important;width:auto!important;min-width:0!important;min-height:32px!important;padding:5px 10px!important;border:1px solid var(--dir-line)!important;border-radius:999px!important;background:rgba(13,43,61,.80)!important;color:#f3f8fc!important;font-size:12px!important}
@@ -293,10 +293,10 @@
     html body.dw-directory-reference #trackers-gallery .tracker-tile.dw-directory-filtered{display:none!important}
     html body.dw-directory-reference .dw-directory-tracker-empty[hidden]{display:none!important}
     html body.dw-directory-reference .tracker-tile-body{overflow:visible!important}
-    html body.dw-directory-reference .tracker-tile-actions{display:contents!important}
+    html body.dw-directory-reference .tracker-tile .tracker-tile-actions{display:contents!important;visibility:visible!important}
     html body.dw-directory-reference .tracker-tile-actions :is(.tile-backdrop,.tile-share){display:none!important}
     html body.dw-directory-reference .tracker-tile .tile-open{
-      display:flex!important;position:absolute!important;inset:0!important;width:100%!important;min-width:0!important;height:100%!important;min-height:0!important;z-index:1!important;
+      display:flex!important;visibility:visible!important;position:absolute!important;inset:0!important;width:100%!important;min-width:0!important;height:100%!important;min-height:0!important;z-index:1!important;
       opacity:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
     }
     html body.dw-directory-reference .tracker-tile .tile-open:focus-visible{opacity:1!important;inset:auto 12px 12px auto!important;width:auto!important;height:auto!important;min-height:38px!important;padding:8px 12px!important;border-radius:10px!important;background:var(--dir-accent)!important;color:var(--dir-on)!important}
