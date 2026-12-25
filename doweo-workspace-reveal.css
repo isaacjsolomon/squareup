@@ -1,0 +1,133 @@
+/* Approved Workspace Reveal. Live responsive layout, not a GIF.
+   The existing startup controllers retain ownership of hidden and aria-live. */
+@layer dwDirectoryDesktop {
+.dw-reveal-shell,.dw-reveal-mark,.dw-reveal-dots{display:none}
+html body :is(#sq-startup-overlay,#r-loading.r-loading-startup)[data-dw-reveal]{
+ --reveal-bg:#0b1c2c;--reveal-surface:#173143;--reveal-edge:#2c4d5e;--reveal-bar:#35566a;
+ --reveal-ink:#f1f9fc;--reveal-mint:#6cefc0;
+ position:fixed!important;inset:0!important;width:100%!important;height:100%!important;
+ background:var(--reveal-bg)!important;isolation:isolate!important;overflow:hidden!important;
+ z-index:2147483647!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important
+}
+html body :is(#sq-startup-overlay,#r-loading.r-loading-startup)[data-dw-reveal]:not([hidden]){
+ display:grid!important;place-items:center!important;opacity:1!important
+}
+html body :is(#sq-startup-overlay,#r-loading.r-loading-startup)[data-dw-reveal][hidden]{
+ display:none!important;opacity:0!important;pointer-events:none!important
+}
+html body :is(#sq-startup-overlay,#r-loading.r-loading-startup)[data-dw-reveal]>.dw-reveal-shell{
+ box-sizing:border-box!important;position:absolute!important;display:grid!important;
+ inset:max(20px,env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) max(20px,env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px))!important;
+ grid-template-columns:clamp(148px,17vw,230px) minmax(0,1fr)!important;gap:clamp(13px,1.8vw,24px)!important;
+ z-index:0!important;pointer-events:none!important;overflow:hidden!important;
+ animation:dwRevealShell .9s cubic-bezier(.2,.7,.25,1) both!important
+}
+.dw-reveal-shell *{box-sizing:border-box}
+.dw-reveal-shell :is(.dw-reveal-rail,.dw-reveal-top,.dw-reveal-card,.dw-reveal-chart,.dw-reveal-dock){
+ background:var(--reveal-surface);border:1px solid var(--reveal-edge);border-radius:18px
+}
+.dw-reveal-shell :is(i,b):not(.dw-reveal-brand b){display:block;min-width:0;background:var(--reveal-bar);border-radius:5px;font-size:0}
+.dw-reveal-shell .dw-reveal-rail{display:flex;flex-direction:column;gap:18px;padding:20px;min-height:0}
+.dw-reveal-brand{display:flex;align-items:center;gap:9px;min-width:0;color:var(--reveal-ink);font:650 18px/1.15 Inter,system-ui,sans-serif}
+html body :is(#sq-startup-overlay,#r-loading.r-loading-startup)[data-dw-reveal] .dw-reveal-brand img{display:block!important;flex:none!important;width:28px!important;height:28px!important;border-radius:7px!important;animation:none!important}
+.dw-reveal-brand b{font:inherit}
+.dw-reveal-shell .dw-reveal-action{height:32px;flex:none;background:#347471;border-radius:9px}
+.dw-reveal-nav{display:grid;gap:clamp(8px,2vh,18px)}
+.dw-reveal-nav-row{display:flex;align-items:center;gap:10px;min-width:0}
+.dw-reveal-nav-row i{width:13px;height:13px;flex:none}
+.dw-reveal-nav-row b{height:9px;width:63%}
+.dw-reveal-nav-row:nth-child(2n) b{width:49%}
+.dw-reveal-rail-footer{margin-top:auto;display:flex;align-items:center;gap:10px;border-top:1px solid var(--reveal-edge);padding-top:15px}
+.dw-reveal-rail-footer i{width:25px;height:25px;border-radius:50%!important;flex:none}
+.dw-reveal-rail-footer b{width:65%;height:10px}
+.dw-reveal-main{display:grid;min-height:0;min-width:0;grid-template-rows:clamp(42px,6.5vh,58px) clamp(40px,7vh,56px) minmax(100px,1.45fr) minmax(62px,.66fr) minmax(62px,.66fr);gap:clamp(10px,2vh,20px)}
+.dw-reveal-top{display:flex;align-items:center;justify-content:space-between;padding:0 16px;gap:12px}
+.dw-reveal-top-bars{display:flex;align-items:center;gap:18px}
+.dw-reveal-top-bars i{height:9px;width:clamp(35px,7vw,90px)}
+.dw-reveal-top-bars i:nth-child(2){width:clamp(28px,5vw,65px)}
+.dw-reveal-shell .dw-reveal-profile{width:26px;height:26px;border-radius:50%;flex:none}
+.dw-reveal-greeting{display:flex;flex-direction:column;justify-content:center;gap:10px}
+.dw-reveal-greeting i{height:17px;width:min(230px,70%)}
+.dw-reveal-greeting b{height:9px;width:min(146px,50%)}
+.dw-reveal-grid{display:grid;grid-template-columns:1.55fr 1fr 1fr;grid-template-rows:repeat(2,minmax(0,1fr));gap:12px;min-width:0;min-height:0}
+.dw-reveal-card{display:flex;flex-direction:column;justify-content:space-between;padding:clamp(11px,1.5vw,20px);min-width:0;min-height:0;gap:9px}
+.dw-reveal-card i{height:9px;width:min(92px,70%);flex:none}
+.dw-reveal-card b{height:clamp(12px,2vh,20px);width:min(112px,83%);flex:none}
+.dw-reveal-shell .dw-reveal-net{grid-row:span 2;background:#1c3a4b}
+.dw-reveal-shell .dw-reveal-net b{height:clamp(20px,4vh,36px);width:min(190px,86%)}
+.dw-reveal-chart{display:flex;flex-direction:column;justify-content:space-between;gap:10px;padding:14px 16px}
+.dw-reveal-chart i{width:min(144px,65%);height:9px}
+.dw-reveal-chart b{height:5px;width:100%;border-radius:5px}
+.dw-reveal-lists{display:grid;grid-template-columns:1.5fr 1fr;gap:12px;min-height:0}
+.dw-reveal-lists .dw-reveal-card b{height:7px;width:87%}
+.dw-reveal-dock{display:none}
+html body :is(#sq-startup-overlay,#r-loading.r-loading-startup)[data-dw-reveal]>:is(.sq-startup-content,.r-loading-content){
+ box-sizing:border-box!important;position:relative!important;inset:auto!important;transform:none!important;
+ z-index:2!important;display:flex!important;align-items:center!important;justify-content:center!important;flex-direction:column!important;
+ gap:12px!important;width:min(280px,calc(100% - 44px))!important;max-width:280px!important;min-width:0!important;
+ height:auto!important;min-height:166px!important;padding:22px 16px!important;margin:0!important;
+ border:1px solid #385767!important;border-radius:21px!important;background:#0b1c2cf5!important;
+ box-shadow:0 8px 36px #06111c38!important;color:var(--reveal-ink)!important;animation:dwRevealCard .28s ease-out both!important
+}
+html body :is(#sq-startup-overlay,#r-loading.r-loading-startup)[data-dw-reveal] :is(.dw-wait-grid,.dw-load-wordmark,.dw-load-progress,.dw-load-waves,.r-minimal-progress,.doweo-loading-logo),
+html body #r-loading.r-loading-startup[data-dw-reveal] .r-loading-content>img:not(.dw-reveal-mark){display:none!important}
+html body :is(#sq-startup-overlay,#r-loading.r-loading-startup)[data-dw-reveal] .dw-reveal-mark{
+ display:block!important;width:56px!important;height:56px!important;min-width:56px!important;min-height:56px!important;
+ flex:none!important;object-fit:contain!important;order:1!important;border-radius:13px!important;animation:none!important;filter:none!important
+}
+html body :is(#sq-startup-overlay,#r-loading.r-loading-startup)[data-dw-reveal] :is(.dw-load-message,#r-loading-label){
+ display:block!important;position:static!important;inset:auto!important;clip-path:none!important;overflow:visible!important;
+ width:auto!important;height:auto!important;max-width:100%!important;order:2!important;margin:0!important;
+ color:var(--reveal-ink)!important;-webkit-text-fill-color:currentColor!important;white-space:normal!important;overflow-wrap:anywhere!important;
+ font:600 14px/1.4 Inter,system-ui,sans-serif!important;text-align:center!important
+}
+html body :is(#sq-startup-overlay,#r-loading.r-loading-startup)[data-dw-reveal] .dw-reveal-dots{
+ display:flex!important;justify-content:center!important;align-items:center!important;gap:6px!important;order:3!important;height:12px!important
+}
+.dw-reveal-dots i{width:6px;height:6px;display:block;border-radius:50%;background:var(--reveal-mint);animation:dwRevealDot 1.2s ease-in-out infinite}
+.dw-reveal-dots i:nth-child(2){animation-delay:.15s}
+.dw-reveal-dots i:nth-child(3){animation-delay:.3s}
+.dw-reveal-shell :is(.dw-reveal-card,.dw-reveal-greeting,.dw-reveal-nav) :is(i,b){animation:dwRevealBar 2.6s ease-in-out infinite alternate}
+.dw-reveal-shell .dw-reveal-card:nth-child(2n) :is(i,b){animation-delay:.28s}
+#r-loading:not(.r-loading-startup) :is(.dw-reveal-shell,.dw-reveal-mark,.dw-reveal-dots){display:none!important}
+@keyframes dwRevealShell{from{opacity:.20}to{opacity:.83}}
+@keyframes dwRevealCard{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes dwRevealDot{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
+@keyframes dwRevealBar{from{opacity:.60}to{opacity:1}}
+@supports (transition-behavior:allow-discrete){
+ html body :is(#sq-startup-overlay,#r-loading.r-loading-startup)[data-dw-reveal]{transition:opacity .15s ease,display .15s allow-discrete!important}
+}
+@media(width <= 760px){
+ html body :is(#sq-startup-overlay,#r-loading.r-loading-startup)[data-dw-reveal]>.dw-reveal-shell{
+  inset:max(12px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))!important;
+  grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) 58px!important;gap:12px!important
+ }
+ .dw-reveal-shell .dw-reveal-rail{display:none!important}
+ .dw-reveal-main{grid-template-rows:46px 42px minmax(138px,2fr) minmax(44px,.5fr) minmax(50px,.6fr);gap:10px}
+ .dw-reveal-top{border-radius:15px!important;padding:0 12px}
+ .dw-reveal-top-bars{gap:10px}
+ .dw-reveal-top-bars i{width:44px}
+ .dw-reveal-top-bars i:nth-child(2){width:30px}
+ .dw-reveal-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1.4fr 1fr 1fr;gap:8px}
+ .dw-reveal-card,.dw-reveal-chart{border-radius:14px!important;padding:12px;gap:7px}
+ .dw-reveal-card b{height:12px}
+ .dw-reveal-shell .dw-reveal-net{grid-column:1/-1;grid-row:auto}
+ .dw-reveal-shell .dw-reveal-net b{height:22px}
+ .dw-reveal-lists{grid-template-columns:1fr 1fr;gap:8px}
+ .dw-reveal-shell .dw-reveal-dock{display:flex;align-items:center;justify-content:space-around;border-radius:18px;padding-inline:5px}
+ .dw-reveal-dock i{width:18px;height:18px;border-radius:6px}
+ .dw-reveal-shell .dw-reveal-dock i:nth-child(3){width:34px;height:34px;border-radius:50%;background:#347471}
+ html body :is(#sq-startup-overlay,#r-loading.r-loading-startup)[data-dw-reveal]>:is(.sq-startup-content,.r-loading-content){max-width:240px!important;min-height:152px!important;padding:18px 14px!important}
+}
+@media(max-height:400px){
+ .dw-reveal-shell .dw-reveal-lists{display:none}
+ .dw-reveal-main{grid-template-rows:38px 28px minmax(65px,1fr) 44px}
+ html body :is(#sq-startup-overlay,#r-loading.r-loading-startup)[data-dw-reveal]>:is(.sq-startup-content,.r-loading-content){min-height:120px!important;gap:8px!important;padding:12px!important}
+ html body :is(#sq-startup-overlay,#r-loading.r-loading-startup)[data-dw-reveal] .dw-reveal-mark{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ html body :is(#sq-startup-overlay,#r-loading.r-loading-startup)[data-dw-reveal],
+ html body :is(#sq-startup-overlay,#r-loading.r-loading-startup)[data-dw-reveal] *{animation:none!important;transition:none!important;transform:none!important}
+ html body :is(#sq-startup-overlay,#r-loading.r-loading-startup)[data-dw-reveal]>.dw-reveal-shell{opacity:.83!important}
+}
+}
