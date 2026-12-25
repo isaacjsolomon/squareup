@@ -1,7 +1,7 @@
 /* The live site prepends a declaration of dwPhoneGeometry before this sheet.
    Nest the phone overrides so their important rules win inside that layer
    regardless of which declaration loads first. */
-@layer dwPhoneGeometry, dwDesktopResponsive;
+@layer dwDirectoryDesktop, dwPhoneGeometry, dwDesktopResponsive;
 
 /* Mobile Personal page contracts. Shared real controls, one responsive route at a time. */
 @layer dwPhoneGeometry.dwPersonalPhoneRepair {
@@ -555,7 +555,7 @@ dialog.fp-dialog #dw-planning-pane [hidden]{display:none!important}
 }}
 /* Final phone geometry shares the desktop design tokens and real controls.
    Named areas prevent legacy three-column desktop rules from shrinking cards. */
-@layer dwPhoneGeometry, dwDesktopResponsive;
+@layer dwDirectoryDesktop, dwPhoneGeometry, dwDesktopResponsive;
 @layer dwPhoneGeometry {
 @media(max-width:760px){
 html.dw-desktop-responsive{

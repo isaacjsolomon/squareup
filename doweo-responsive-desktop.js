@@ -647,6 +647,7 @@ let disposeGlass;
 function startGlass(){
  const abort=new AbortController(),signal=abort.signal;
  const sheet=node('style');sheet.textContent=`
+ @layer dwDirectoryDesktop;
  @layer dwGlass {
  body:not(.sq-auth-guest,.sq-auth-loading){
  --dg-a:var(--rp-link,var(--mc-link,var(--dw-surface-tint,#087b76)));--dg-p:var(--rp-panel,var(--dw-slate-panel,var(--mc-raised,#f3f8fc)));--dg-ink:var(--rp-ink,var(--dw-slate-ink,var(--mc-text,#102b40)));
