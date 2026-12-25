@@ -99,6 +99,11 @@ test('Reference tracker directories keep real navigation, filters and create/lin
   await page.evaluate(()=>document.getElementById('nav-home')?.click());
   await page.locator('#dw-ref-home').waitFor({state:'visible',timeout:30000});
   const tour=page.locator('#dw-welcome-tour-host #dw-welcome-tour');
+  // The seasonal Yearly Wrapped invitation starts on Dec 25 and can
+  // legitimately precede onboarding. Dismiss it through its actual UI.
+  const annualInvite=page.locator('#dw-wrapped-invite[data-yearly][open]');
+  await Promise.race([tour.waitFor({state:'visible',timeout:30000}),annualInvite.waitFor({state:'visible',timeout:30000})]);
+  if(!await tour.isVisible()&&await annualInvite.isVisible())await annualInvite.getByRole('button',{name:'Dismiss Yearly Wrapped',exact:true}).click();
   try{await tour.waitFor({state:'visible',timeout:30000});}catch(error){
     console.error('Welcome tour diagnostic:',JSON.stringify(await page.evaluate(()=>{
       const ss=window.dwSearchAccess?.snapshot?.(),root=document.getElementById('dw-welcome-tour-host')?.shadowRoot,tour=root?.getElementById('dw-welcome-tour');

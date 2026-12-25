@@ -80,6 +80,11 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
   await page.evaluate(()=>document.getElementById('nav-home')?.click());
   await page.locator('#dw-ref-home').waitFor({state:'visible',timeout:30000});
   const tour=page.locator('#dw-welcome-tour-host #dw-welcome-tour');
+  // The seasonal Yearly Wrapped invitation starts on Dec 25 and can
+  // legitimately precede onboarding. Dismiss it through its actual UI.
+  const annualInvite=page.locator('#dw-wrapped-invite[data-yearly][open]');
+  await Promise.race([tour.waitFor({state:'visible',timeout:30000}),annualInvite.waitFor({state:'visible',timeout:30000})]);
+  if(!await tour.isVisible()&&await annualInvite.isVisible())await annualInvite.getByRole('button',{name:'Dismiss Yearly Wrapped',exact:true}).click();
   await tour.waitFor({state:'visible',timeout:30000});
   assert.equal(await tour.locator('h2').textContent(),'Welcome to DoWeo');
   assert.ok(await tour.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1}),'tour fits the visible screen');
