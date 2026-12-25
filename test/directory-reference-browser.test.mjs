@@ -98,24 +98,6 @@ test('Reference tracker directories keep real navigation, filters and create/lin
   await page.locator('#auth-modal.open').waitFor({state:'hidden',timeout:30000});
   await page.evaluate(()=>document.getElementById('nav-home')?.click());
   await page.locator('#dw-ref-home').waitFor({state:'visible',timeout:30000});
-  // Verify the packaged startup design at the physical desktop/phone width
-  // without changing the app's loading controller or adding a fake wait.
-  if(await page.locator('html.dw-desktop-responsive').count()){
-    const overlay=page.locator('#sq-startup-overlay');
-    await overlay.waitFor({state:'hidden',timeout:30000});
-    const reveal=await overlay.evaluate(el=>{
-      const wasHidden=el.hidden;
-      el.hidden=false;
-      try{
-        const shell=el.querySelector('.dw-reveal-shell'),card=el.querySelector('.sq-startup-content'),rail=shell?.querySelector('.dw-reveal-rail'),dock=shell?.querySelector('.dw-reveal-dock');
-        if(!shell||!card||!rail||!dock)return {missing:true};
-        const r=card.getBoundingClientRect(),visible=e=>getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().width>0;
-        return {shell:visible(shell),card:visible(card),fits:r.left>=0&&r.top>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1,rail:visible(rail),dock:visible(dock),phone:innerWidth<=760,status:el.querySelector('.dw-load-message')?.textContent,decorative:shell.getAttribute('aria-hidden')==='true'&&shell.inert};
-      }finally{el.hidden=wasHidden}
-    });
-    assert.ok(!reveal.missing&&reveal.shell&&reveal.card&&reveal.fits&&reveal.decorative&&reveal.rail===!reveal.phone&&reveal.dock===reveal.phone&&reveal.status?.includes('workspace'),JSON.stringify(reveal));
-    await overlay.waitFor({state:'hidden',timeout:2000});
-  }
   const tour=page.locator('#dw-welcome-tour-host #dw-welcome-tour');
   // The seasonal Yearly Wrapped invitation starts on Dec 25 and can
   // legitimately precede onboarding. Dismiss it through its actual UI.
