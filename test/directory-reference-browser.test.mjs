@@ -91,6 +91,7 @@ test('Reference tracker directories keep real navigation, filters and create/lin
     },{once:true});
    });
    const page=await ctx.newPage();
+  page.on('pageerror',error=>console.error('Directory browser error:',error.message));
   await navigateRelease(page,origin,live);
   if(live)assert.ok(await page.locator('meta[name=doweo-release]').getAttribute('content'),'published release marker missing');
   await page.waitForFunction(()=>typeof window.squareUpApi==='function');
@@ -98,7 +99,12 @@ test('Reference tracker directories keep real navigation, filters and create/lin
   await page.evaluate(()=>document.getElementById('nav-home')?.click());
   await page.locator('#dw-ref-home').waitFor({state:'visible',timeout:30000});
   const tour=page.locator('#dw-welcome-tour-host #dw-welcome-tour');
-  await tour.waitFor({state:'visible',timeout:30000});
+  try{await tour.waitFor({state:'visible',timeout:30000});}catch(error){
+    console.error('Welcome tour diagnostic:',JSON.stringify(await page.evaluate(()=>{
+      const ss=window.dwSearchAccess?.snapshot?.(),root=document.getElementById('dw-welcome-tour-host')?.shadowRoot,tour=root?.getElementById('dw-welcome-tour');
+      return {body:document.body.className,html:document.documentElement.className,tourReady:ss?.tourReady,account:!!ss?.userId,visibility:document.visibilityState,tourExists:!!tour,tourOpen:!!tour?.open,readyState:document.readyState,blockers:[...document.querySelectorAll('dialog[open],#auth-modal.open,#onboarding-page:not([hidden]),#sq-startup-overlay:not([hidden]),#r-loading:not([hidden]),[role="dialog"][aria-modal="true"]')].filter(e=>!e.hidden&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden').map(e=>({id:e.id,className:e.className,tag:e.tagName,display:getComputedStyle(e).display}))};
+    })));throw error;
+  }
   assert.equal(await tour.locator('h2').textContent(),'Welcome to DoWeo');
   assert.ok(await tour.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1}),'tour fits the visible screen');
   await tour.getByRole('button',{name:'Next',exact:true}).click();
