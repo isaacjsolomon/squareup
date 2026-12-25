@@ -123,11 +123,13 @@ test('Reference tracker directories keep real navigation, filters and create/lin
   // The wallpaper paint source must be unchanged as these routes swap.
   const wallpaper=()=>page.evaluate(()=>{
     const phone=document.body.classList.contains('dw-phone-ready')&&innerWidth<=760;
-    const source=phone?getComputedStyle(document.querySelector('#backdrop'),'::after'):getComputedStyle(document.body);
-    return {image:source.backgroundImage,color:source.backgroundColor,size:source.backgroundSize,position:source.backgroundPosition};
+    const backdrop=document.querySelector('#backdrop'),body=getComputedStyle(document.body);
+    const source=phone?getComputedStyle(backdrop,'::after'):body;
+    return {image:source.backgroundImage,color:source.backgroundColor,size:source.backgroundSize,position:source.backgroundPosition,oneVisibleLayer:phone?getComputedStyle(backdrop).visibility==='visible'&&Number(getComputedStyle(backdrop).opacity)>0&&body.backgroundImage==='none':getComputedStyle(backdrop).visibility==='hidden'||Number(getComputedStyle(backdrop).opacity)===0};
   });
   const selectedWallpaper=await wallpaper();
   assert.notEqual(selectedWallpaper.image,'none','Saved grid wallpaper remains visible');
+  assert.ok(selectedWallpaper.oneVisibleLayer,'Exactly one wallpaper layer is visible');
   async function assertSharedWallpaper(selector){
     await page.waitForFunction(sel=>{
       const active=document.querySelector(sel);

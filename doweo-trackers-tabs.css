@@ -273,8 +273,6 @@
 }
 @layer dwDirectoryDesktop {
   @media (width >= 901px) {
-    html body.dw-directory-reference{background-image:linear-gradient(180deg,rgba(9,37,54,.66),rgba(6,30,44,.78)),var(--dw-wall-art,url("/images/onboarding-ocean.jpg"))!important;background-size:cover,var(--dw-wall-size,cover)!important}
-    html.dw-personal-light body.dw-directory-reference,html body.dw-directory-reference:is(.dw-personal-light,[data-personal-theme=light]){background-image:linear-gradient(180deg,rgba(238,247,249,.82),rgba(238,247,249,.70)),var(--dw-wall-art,url("/images/onboarding-ocean.jpg"))!important}
     html body.dw-directory-reference #dw-all-topbar#dw-all-topbar{visibility:hidden!important;pointer-events:none!important}
     html body.dw-directory-reference #dw-directory-tools{
       position:fixed!important;top:10px!important;right:12px!important;z-index:10030!important;display:flex!important;align-items:center!important;gap:12px!important;
@@ -448,12 +446,12 @@ html.dw-desktop-responsive:not(.dw-robotics-chat-embedded,.dw-robotics-chat-rout
  }
  html.dw-desktop-responsive:not(.dw-robotics-chat-embedded,.dw-robotics-chat-route,.sq-auth-guest,.sq-auth-loading) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) .dg-light{display:none!important}
  html.dw-desktop-responsive:not(.dw-robotics-chat-embedded,.dw-robotics-chat-route,.sq-auth-guest,.sq-auth-loading) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) > .wrap::before{background:none!important;background-image:none!important}
- @media(min-width:761px){
+ @media(width > 760px){
   html.dw-desktop-responsive:not(.dw-robotics-chat-embedded,.dw-robotics-chat-route,.sq-auth-guest,.sq-auth-loading) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #backdrop#backdrop{
    visibility:hidden!important;opacity:0!important;background:none!important;pointer-events:none!important;
   }
  }
- @media(max-width:760px){
+ @media(width <= 760px){
   html.dw-desktop-responsive:not(.dw-robotics-chat-embedded,.dw-robotics-chat-route,.sq-auth-guest,.sq-auth-loading) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading).dw-phone-ready.dw-phone-ready{background-image:none!important}
   html.dw-desktop-responsive:not(.dw-robotics-chat-embedded,.dw-robotics-chat-route,.sq-auth-guest,.sq-auth-loading) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading).dw-phone-ready.dw-phone-ready #backdrop#backdrop{
    visibility:visible!important;opacity:1!important;background:none!important;
