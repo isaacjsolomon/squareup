@@ -67,6 +67,8 @@
  }
  function householdDirectory(directory,listPanel,list){
   if(directory.querySelector('.dw-directory-house-controls'))return;
+  const guidance=list.matches('.sq-ng-workspace-empty')?list.querySelector('p'):null;
+  if(guidance?.textContent.includes('Link existing tracker above'))guidance.textContent='Create a household or link an existing tracker to get started.';
   const controls=doc.createElement('div');controls.className='dw-directory-house-controls';
   const nav=doc.createElement('nav');nav.setAttribute('aria-label','Household filters');
   const {field,input}=searchField('Search households…');
@@ -136,8 +138,13 @@
   }
  }
  const shadowStyle=`
+ :host(:not([data-dw-directory-reference])) .rail{overflow-y:auto!important;scrollbar-width:thin!important}
+ :host(:not([data-dw-directory-reference])) .brand .label{display:flex;align-items:center;gap:8px}
+ :host(:not([data-dw-directory-reference]):not([data-collapsed])) .brand .label:before{content:"";display:block;width:28px;height:28px;flex:none;border-radius:7px;background:url("/icons/icon-192.png") center/cover}
+ :host(:not([data-dw-directory-reference])[data-collapsed]) .brand .label{display:none!important}
+ @media(max-height:850px){:host(:not([data-dw-directory-reference])) .rail{gap:3px!important;padding:10px!important}:host(:not([data-dw-directory-reference])) .row{height:32px!important}:host(:not([data-dw-directory-reference])) .context{min-height:44px!important;margin:4px 0!important}:host(:not([data-dw-directory-reference])) .account{min-height:45px!important;margin-top:5px!important;padding-top:6px!important}}
  :host([data-dw-directory-reference]){background:var(--dir-rail-solid,#1a3548)!important;border-radius:29px!important;overflow:hidden!important;color:var(--dir-ink)!important;z-index:100!important}
- :host([data-dw-directory-reference]) .rail{padding:12px!important;gap:4px!important}
+ :host([data-dw-directory-reference]) .rail{padding:12px!important;gap:4px!important;overflow-y:auto!important;scrollbar-width:thin!important}
  :host([data-dw-directory-reference]) .brand{height:42px!important;font-size:22px!important;gap:8px!important;justify-content:flex-start!important;padding:0 4px!important}
  :host([data-dw-directory-reference]) .brand .label{display:flex!important;align-items:center;gap:8px;font-weight:750!important;letter-spacing:-.03em!important}
  :host([data-dw-directory-reference]) .brand .label:before{content:"";display:block;width:31px;height:31px;flex:none;border-radius:8px;background:url('/icons/icon-192.png') center/cover}

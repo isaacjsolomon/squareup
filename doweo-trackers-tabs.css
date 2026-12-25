@@ -8,14 +8,10 @@
       --dir-line:rgba(171,198,215,.32);--dir-ink:#f3f8fc;--dir-muted:#c6d9e3;
       --dir-accent:#73eac2;--dir-on:#082820;--dir-selected:rgba(161,142,187,.30);
       --dir-gap:clamp(14px,1.2vw,20px);--dir-pad:clamp(18px,1.5vw,24px);
-      background:#102d3d!important;
-      background-image:linear-gradient(180deg,rgba(9,37,54,.80),rgba(6,30,44,.84)),url("/images/onboarding-ocean.jpg")!important;
-      background-size:cover!important;background-position:center!important;background-attachment:fixed!important;
     }
     html.dw-personal-light body.dw-directory-reference,body.dw-directory-reference:is(.dw-personal-light,[data-personal-theme=light]){
       --dir-bg:#eef5f6;--dir-panel:rgba(255,255,255,.82);--dir-surface:rgba(238,247,249,.95);--dir-line:rgba(28,77,96,.24);
       --dir-ink:#102b40;--dir-muted:#476575;--dir-accent:#75e3c0;--dir-on:#092b23;--dir-selected:rgba(83,126,143,.15);
-      background:#eaf4f5!important;background-image:linear-gradient(180deg,rgba(238,247,249,.85),rgba(238,247,249,.72)),url("/images/onboarding-ocean.jpg")!important;
     }
     html body.dw-directory-reference #backdrop,html body.dw-directory-reference #backdrop>*{
       background:transparent!important;background-image:none!important;visibility:hidden!important;pointer-events:none!important;
@@ -40,7 +36,7 @@
       box-sizing:border-box!important;position:fixed!important;inset:var(--dw-directory-top,64px) 12px 12px var(--dw-directory-left,244px)!important;
       width:auto!important;height:auto!important;max-width:none!important;min-width:0!important;min-height:0!important;max-height:none!important;
       margin:0!important;padding:var(--dir-pad)!important;transform:none!important;translate:none!important;
-      background:linear-gradient(165deg,rgba(92,129,148,.13),rgba(9,43,60,.18))!important;
+      background:transparent!important;
       border:1px solid var(--dir-line)!important;border-radius:22px!important;box-shadow:none!important;
       overflow-x:hidden!important;overflow-y:auto!important;color:var(--dir-ink)!important;z-index:10010!important;
     }
@@ -415,5 +411,88 @@
   html body.dw-directory-reference :is(#trackers-page,#sq-nextgen) nav.dw-section-tabs{margin-bottom:12px!important}
   html body.dw-directory-reference :is(#dw-trackers-toolbar,.sq-ng-workspace-directory-head){margin-bottom:13px!important}
   html body.dw-directory-reference :is(.dw-trip-controls,.dw-directory-house-controls){margin-bottom:14px!important}
+ }
+}
+
+/* Site-wide Personal wallpaper. The account setting is the only artwork source;
+   Original uses the ocean design. Never paint the same photo into route panels. */
+@layer dwDirectoryDesktop {
+ html.dw-desktop-responsive:not(.dw-robotics-chat-embedded,.dw-robotics-chat-route,.sq-auth-guest,.sq-auth-loading) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading){
+  --dw-site-wall-base:var(--dw-wall-base,#102d3d);
+  --dw-site-wall-art:var(--dw-wall-art,linear-gradient(180deg,rgba(9,37,54,.72),rgba(6,30,44,.84)),url("/images/onboarding-ocean.jpg"));
+  --dw-site-wall-size:var(--dw-wall-size,cover);
+  --dw-site-label:#c6d9e3;
+  --dw-site-rail:#1a3548;
+  --dw-site-ink:#f3f8fc;
+  --dw-site-border:rgba(171,198,215,.32);
+  --reel-scene:var(--dw-site-wall-art)!important;
+  --reel-page-bg:var(--dw-site-wall-art)!important;
+  background-color:var(--dw-site-wall-base)!important;
+  background-image:var(--dw-site-wall-art)!important;
+  background-size:var(--dw-site-wall-size)!important;
+  background-position:center!important;
+  background-repeat:repeat!important;
+  background-attachment:fixed!important;
+ }
+ html.dw-desktop-responsive.dw-personal-light:not(.dw-robotics-chat-embedded,.dw-robotics-chat-route,.sq-auth-guest,.sq-auth-loading) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading),
+html.dw-desktop-responsive:not(.dw-robotics-chat-embedded,.dw-robotics-chat-route,.sq-auth-guest,.sq-auth-loading) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading):is(.dw-personal-light,[data-personal-theme=light]){
+  --dw-site-wall-base:var(--dw-wall-base,#eaf4f5);
+  --dw-site-wall-art:var(--dw-wall-art,linear-gradient(180deg,rgba(238,247,249,.85),rgba(238,247,249,.72)),url("/images/onboarding-ocean.jpg"));
+  --dw-site-label:#476575;--dw-site-rail:#eef5f6;--dw-site-ink:#102b40;--dw-site-border:rgba(28,77,96,.24);
+ }
+ html.dw-desktop-responsive:not(.dw-robotics-chat-embedded,.dw-robotics-chat-route,.sq-auth-guest,.sq-auth-loading) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) :is(.wrap,#tracker-dashboard,#dw-ref-home,#dw-expense-workspace,#trackers-page,#sq-bills-page,#sq-billsview,#sq-nextgen,#sqev-view,#dw-polls-page,#analytics-page,#settings-page,#notifications-page,#friends-page,#about-page,#dw-chats,#split-page,#dw-desktop-overview-shade,#dw-mobile-spotify-shade,#dw-bills-backdrop-shade){
+  background-color:transparent!important;background-image:none!important;
+ }
+ html.dw-desktop-responsive:not(.dw-robotics-chat-embedded,.dw-robotics-chat-route,.sq-auth-guest,.sq-auth-loading) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #sq-nextgen :is(.sq-ng-shell,#sq-ng-content,.sq-ng-workspace-directory,.dw-visual-list-panel){
+  background-color:transparent!important;background-image:none!important;
+ }
+ html.dw-desktop-responsive:not(.dw-robotics-chat-embedded,.dw-robotics-chat-route,.sq-auth-guest,.sq-auth-loading) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) .dg-light{display:none!important}
+ html.dw-desktop-responsive:not(.dw-robotics-chat-embedded,.dw-robotics-chat-route,.sq-auth-guest,.sq-auth-loading) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) > .wrap::before{background:none!important;background-image:none!important}
+ @media(min-width:761px){
+  html.dw-desktop-responsive:not(.dw-robotics-chat-embedded,.dw-robotics-chat-route,.sq-auth-guest,.sq-auth-loading) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #backdrop#backdrop{
+   visibility:hidden!important;opacity:0!important;background:none!important;pointer-events:none!important;
+  }
+ }
+ @media(max-width:760px){
+  html.dw-desktop-responsive:not(.dw-robotics-chat-embedded,.dw-robotics-chat-route,.sq-auth-guest,.sq-auth-loading) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading).dw-phone-ready.dw-phone-ready{background-image:none!important}
+  html.dw-desktop-responsive:not(.dw-robotics-chat-embedded,.dw-robotics-chat-route,.sq-auth-guest,.sq-auth-loading) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading).dw-phone-ready.dw-phone-ready #backdrop#backdrop{
+   visibility:visible!important;opacity:1!important;background:none!important;
+  }
+  html.dw-desktop-responsive:not(.dw-robotics-chat-embedded,.dw-robotics-chat-route,.sq-auth-guest,.sq-auth-loading) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading).dw-phone-ready.dw-phone-ready #backdrop#backdrop::after{
+   content:""!important;display:block!important;position:absolute!important;inset:0!important;pointer-events:none!important;z-index:1!important;
+   opacity:1!important;visibility:visible!important;filter:none!important;transform:none!important;
+   background-color:var(--dw-site-wall-base)!important;
+   background-image:var(--dw-site-wall-art)!important;background-size:var(--dw-site-wall-size)!important;
+   background-position:center!important;background-repeat:repeat!important;background-blend-mode:normal!important;
+  }
+ }
+ /* Month labels use a readable foreground instead of inheriting the chart stroke. */
+ html.dw-desktop-responsive:not(.dw-robotics-chat-embedded,.dw-robotics-chat-route,.sq-auth-guest,.sq-auth-loading) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-ref-home .dg-chart footer,
+ html.dw-desktop-responsive:not(.dw-robotics-chat-embedded,.dw-robotics-chat-route,.sq-auth-guest,.sq-auth-loading) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-ref-home .dg-chart footer span{
+  color:var(--dw-site-label)!important;-webkit-text-fill-color:var(--dw-site-label)!important;opacity:1!important;
+ }
+ html.dw-desktop-responsive:not(.dw-robotics-chat-embedded,.dw-robotics-chat-route,.sq-auth-guest,.sq-auth-loading) body:not(.dw-robotics,.sq-auth-guest,.sq-auth-loading) #dw-ref-home .dg-chart footer{
+  display:flex!important;justify-content:space-between!important;align-items:center!important;gap:4px!important;
+  padding-top:8px!important;font:500 12px/1.4 Inter,system-ui,sans-serif!important;
+ }
+ @media (width >= 901px){
+  /* Equal header start and spacing across the three directory tabs. */
+  html body.dw-directory-reference #sq-nextgen .sq-ng-workspace-directory-head{
+   min-height:0!important;height:auto!important;margin-top:0!important;padding-top:0!important;align-content:start!important;
+  }
+  html body.dw-directory-reference #sq-nextgen .dw-visual-intro{min-height:0!important;align-content:start!important}
+  html body.dw-directory-reference #sq-nextgen .dw-visual-list-panel>.sq-ng-workspace-empty:not([hidden]){
+   margin-bottom:var(--dir-gap)!important;
+  }
+  html body.dw-directory-reference #sq-nextgen :is(.sq-ng-workspace-empty,.dw-trip-empty,.dw-directory-empty) p{
+   max-width:65ch!important;margin:6px auto 0!important;font-size:14px!important;line-height:1.5!important;text-wrap:pretty;
+  }
+  html body.dw-directory-reference #sq-nextgen .sq-ng-workspace-empty h3{
+   margin:0!important;line-height:1.4!important;color:var(--dir-ink)!important;
+  }
+  html body.dw-directory-reference .sq-archive-toggle{
+   min-height:36px!important;padding:7px 12px!important;background:var(--dir-surface)!important;
+   border:1px solid var(--dir-line)!important;border-radius:12px!important;color:var(--dir-muted)!important;
+  }
  }
 }

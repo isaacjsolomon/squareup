@@ -217,7 +217,7 @@
   const iconWrap=document.createElement('span');iconWrap.className='dw-ref-stat-icon';iconWrap.setAttribute('aria-hidden','true');iconWrap.innerHTML=icon;
   const valueRow=document.createElement('div');valueRow.className='dw-ref-stat-value';valueRow.append(amount,iconWrap);
   article.append(top,valueRow);
-  if(detail){article.title=detail;const info=document.createElement('small');info.className='dw-ref-stat-detail';info.textContent=detail;article.append(info);}
+  if(detail){if(id!=='dw-ref-stat-net')article.title=detail;const info=document.createElement('small');info.className='dw-ref-stat-detail';info.textContent=detail;article.append(info);}
   statGrid.append(article);return amount;
  }
  const netAmount=stat('dw-ref-stat-net','Net Balance',

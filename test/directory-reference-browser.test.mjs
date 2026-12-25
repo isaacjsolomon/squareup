@@ -120,10 +120,30 @@ test('Reference tracker directories keep real navigation, filters and create/lin
   await tour.waitFor({state:'hidden'});
   assert.equal(await page.evaluate(uid=>localStorage.getItem('doweo-lab:'+uid+':personal:welcome-tour-v1'),uid),'done');
 
+  // The wallpaper paint source must be unchanged as these routes swap.
+  const wallpaper=()=>page.evaluate(()=>{
+    const phone=document.body.classList.contains('dw-phone-ready')&&innerWidth<=760;
+    const source=phone?getComputedStyle(document.querySelector('#backdrop'),'::after'):getComputedStyle(document.body);
+    return {image:source.backgroundImage,color:source.backgroundColor,size:source.backgroundSize,position:source.backgroundPosition};
+  });
+  const selectedWallpaper=await wallpaper();
+  assert.notEqual(selectedWallpaper.image,'none','Saved grid wallpaper remains visible');
+  async function assertSharedWallpaper(selector){
+    await page.waitForFunction(sel=>{
+      const active=document.querySelector(sel);
+      if(!active)return false;
+      const style=getComputedStyle(active);
+      return style.backgroundImage==='none'&&style.backgroundColor==='rgba(0, 0, 0, 0)';
+    },selector);
+    assert.deepEqual(await wallpaper(),selectedWallpaper,'Route must use the same selected account wallpaper');
+  }
+  await assertSharedWallpaper('#dw-ref-home');
+
   // All Trackers: select native gallery using existing navigation.
   await page.evaluate(()=>document.getElementById('nav-trackers')?.click());
   await page.locator('#trackers-page').waitFor({state:'visible'});
   await page.locator('#trackers-gallery [data-tracker-id="'+tid+'"]').waitFor({state:'visible'});
+  await assertSharedWallpaper('#trackers-page');
   const trackers=page.locator('#trackers-page');
   const tabs=trackers.locator('nav.dw-section-tabs[aria-label="Tracker sections"]');
   await tabs.waitFor({state:'visible'});
@@ -149,6 +169,7 @@ test('Reference tracker directories keep real navigation, filters and create/lin
   const spaceTabs=hub.locator('nav.dw-section-tabs[aria-label="Tracker sections"]');
   await spaceTabs.waitFor({state:'visible'});
   assert.equal(await spaceTabs.locator('[aria-current=page]').textContent(),'Trips');
+  await assertSharedWallpaper('#sq-nextgen');
   if(viewport.width>=901){
    await page.locator('body.dw-directory-reference[data-dw-directory=trip]').waitFor();
    const card=hub.locator('.dw-trip-list-card').first(),cover=card.locator('.dw-trip-list-cover');
@@ -174,6 +195,7 @@ test('Reference tracker directories keep real navigation, filters and create/lin
   await spaceTabs.getByRole('button',{name:'Households'}).click();
   await hub.locator('.sq-ng-workspace-directory-card').first().waitFor({state:'visible'});
   assert.equal(await spaceTabs.locator('[aria-current=page]').textContent(),'Households');
+  await assertSharedWallpaper('#sq-nextgen');
   if(viewport.width>=901){
    await hub.locator('.dw-directory-house-controls input').fill('nothing here');
    await hub.locator('.dw-directory-empty').waitFor({state:'visible'});
