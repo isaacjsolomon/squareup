@@ -2235,7 +2235,7 @@ html.dw-desktop-responsive body.dw-robotics:not(.r-bg-selected) #r-app .r-app-sh
  background-image:linear-gradient(180deg,rgba(9,37,54,.72),rgba(6,30,44,.84)),url("/images/onboarding-ocean.jpg")!important;
  background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;background-attachment:fixed!important;
 }
-html.dw-desktop-responsive body.dw-robotics.r-theme-light:not(.r-bg-selected) #r-app .r-app-shell>.r-content{
+html.dw-desktop-responsive body.dw-robotics:not(.r-theme-dark,.r-bg-selected) #r-app .r-app-shell>.r-content{
  background-color:#eaf4f5!important;
  background-image:linear-gradient(180deg,rgba(238,247,249,.85),rgba(238,247,249,.72)),url("/images/onboarding-ocean.jpg")!important;
 }
