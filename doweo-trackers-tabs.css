@@ -410,7 +410,8 @@
   html body.dw-directory-reference .dw-directory-house-controls .dw-directory-search-field{flex:1 1 100%!important}
  }
  @media (width >= 901px) and (height < 800px) {
-  html body.dw-directory-reference :is(.tracker-tile-banner,.dw-trip-list-cover,.sq-ng-workspace-cover){height:clamp(96px,15vh,116px)!important}
+  body.dw-directory-reference{--dir-gap:14px;--dir-pad:18px}
+  html body.dw-directory-reference :is(.tracker-tile-banner,.dw-trip-list-cover,.sq-ng-workspace-cover){height:clamp(96px,13vh,104px)!important}
   html body.dw-directory-reference :is(#trackers-page,#sq-nextgen) nav.dw-section-tabs{margin-bottom:12px!important}
   html body.dw-directory-reference :is(#dw-trackers-toolbar,.sq-ng-workspace-directory-head){margin-bottom:13px!important}
   html body.dw-directory-reference :is(.dw-trip-controls,.dw-directory-house-controls){margin-bottom:14px!important}
