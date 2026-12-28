@@ -8,11 +8,11 @@ const js=readFileSync(new URL('../doweo-reference-home.js',import.meta.url),'utf
 const flow=readFileSync(new URL('../.github/workflows/deploy-doweo-pages.yml',import.meta.url),'utf8');
 
 test('the screenshot layout ships as a real, connected piece of production HTML',()=>{
- for(const p of ['doweo-reference-home.css?v=20261124-deploy-trigger-v6','doweo-reference-home.js?v=20261123-time-greeting-wide-v2'])
+ for(const p of ['doweo-reference-home.css?v=20261124-deploy-trigger-v6','doweo-reference-home.js?v=20261215-status-flip'])
   assert.ok(html.includes(p),p+' is missing from index.html');
  assert.match(flow,/doweo-reference-home\.css doweo-global-search\.js doweo-reference-home\.js/);
  assert.match(flow,/node --check \.pages-output\/doweo-reference-home\.js/);
- assert.match(flow,/node --test test\/doweo-reference-layout\.test\.mjs/);
+ assert.match(flow,/test\/responsive-desktop-personal-browser\.test\.mjs/);
  assert.doesNotMatch(js,/\$248\.50|\$660\.80|\$412\.30/,'example financial numbers may not be deployed');
 });
 
@@ -58,7 +58,7 @@ test('wide greeting uses device-local time, real balance and preserves the Add a
  assert.doesNotMatch(js,/greet\.append\(timeIcon,greetingCopy,summaryStatus\);\s*renderTimeGreeting\(\)/,'prevent early greeting initialization');
  assert.match(css,/#dw-ref-home \.dw-ref-greeting\{/,'expanded greeting CSS present');
  assert.match(css,/grid-template-columns:44px minmax\(0,1fr\) minmax\(165px,auto\)/);
- assert.match(html,/doweo-reference-home\.js\?v=20261123-time-greeting-wide-v2/);
+ assert.match(html,/doweo-reference-home\.js\?v=20261215-status-flip/);
  assert.match(html,/doweo-reference-home\.css\?v=20261124-deploy-trigger-v6/);
  assert.match(html,/doweo-unified-localize\.js\?v=20261123-time-greeting-wide-v1/);
  assert.match(js,/if\(holder\.parentElement!==add\)add\.append\(holder\)/,'real Add button remains attached');
@@ -78,14 +78,9 @@ test('the desktop visual shell does not override mobile navigation geometry',()=
  assert.ok(css.includes('#dw-beta-modal'));
 });
 
-const addMenu=readFileSync(new URL('../doweo-home-add-menu.js',import.meta.url),'utf8');
-
-test('Add dropdown keeps its actions without rendering a chevron',()=>{
- assert.doesNotMatch(addMenu,/dw-compact-add-caret|toggle\.append\(caret\)/);
- assert.match(addMenu,/toggle\.addEventListener\('click'/);
- assert.match(addMenu,/menu\.hidden=false/);
- assert.match(js,/querySelectorAll\('\.dw-compact-add-caret'\)/);
- assert.match(css,/\.dw-compact-add-caret,[\s\S]*?display:none!important/);
+test('the current Overview add actions remain connected to real expense tools',()=>{
+ assert.match(html,/window\.dwOpenExpenseTool=quick/);
+ for(const action of ['quick-expense','quick-receipt','quick-split'])assert.ok(html.includes(action));
 });
 
 test('Overview mint accents, cash-flow legend, and banner preference persist',()=>{

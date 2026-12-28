@@ -6,7 +6,7 @@ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const css=readFileSync(new URL('../styles.css',import.meta.url),'utf8');
 const source=html.match(/<script id="sq-nextgen-script">([\s\S]*?)<\/script>/)[1];
 const start=source.indexOf('function drawTripWorkspace(');
-const end=source.indexOf('function trackerLinks(',start);
+const end=source.indexOf('window.squareUpOpenFinanceHub=open;',start);
 assert.ok(start>=0&&end>start);
 const renderer=source.slice(start,end);
 test('Trip workspace shows title first, no cover box, one progress visual, dark budget and independent plans',async()=>{

@@ -269,18 +269,10 @@ async function load(){const owner=session?.user?.id;await refreshTeams();if(!own
 async function refresh(){if(team)await loadTeam(team.id,false);else{await refreshTeams();render()}}
 const financeRoutes=['budgets','allocations','purchases','approvals','reimbursements','reimbursement-approvals','dues','reports'],managementRoutes=['members','chat'];
 const expandedGroups=new Set();
-function navGroup(key,title,children){
- const group=e('div',undefined,'r-nav-group'),toggle=e('button',undefined,'r-nav-item r-group-toggle'),panel=e('div',undefined,'r-group-links');
- toggle.type='button';toggle.append(icon(key),e('span',t(title)),e('span','⌄','r-group-chevron'));
- for(const child of children)panel.append(navButton(child));
- let open=expandedGroups.has(title)||children.includes(page);
- const paint=()=>{toggle.setAttribute('aria-expanded',String(open));panel.hidden=!open;};
- toggle.onclick=()=>{open=!open;if(open)expandedGroups.add(title);else expandedGroups.delete(title);paint()};
- paint();group.append(toggle,panel);return group;
-}
+
 function financeNav(){const n=e('button',undefined,'r-nav-item r-finance-nav');n.type='button';n.append(icon('budgets'),e('span',t('Finance & Budgeting')));if(financeRoutes.includes(page))n.setAttribute('aria-current','page');n.onclick=()=>go('budgets');return n}
 function sidebarSection(title,items){const group=e('section',undefined,'r-sidebar-section');group.setAttribute('aria-label',t(title));group.append(e('div',t(title),'r-sidebar-caption'),...items);for(const n of items){const label=n.querySelector('span')?.textContent||'';n.title=label;n.setAttribute('aria-label',label)}return group}
-function sidebarSubLink(route,label,glyph,active){const n=e('button',undefined,'r-nav-item r-nav-subitem');n.type='button';n.append(icon(glyph),e('span',t(label)));n.title=t(label);n.setAttribute('aria-label',t(label));if(active)n.setAttribute('aria-current','page');n.onclick=()=>go(route);return n}
+
 function simplifiedNav(nav){const directory=e('button',undefined,'r-nav-item');directory.type='button';directory.append(icon('sidebar-directory'),e('span','Directory'));directory.onclick=openFtcDirectory;const teamNav=navButton('members');teamNav.querySelector('span').textContent=t('Team');if(teamRoutes.includes(page)&&page!=='resources')teamNav.setAttribute('aria-current','page');const events=navButton('events'),tasksNav=navButton('tasks');const documents=navButton('resources'),scouting=e('button',undefined,'r-nav-item');scouting.type='button';const scoutIcon=icon('more');scoutIcon.firstChild.setAttribute('d','M4 20v-8m8 8V4m8 16V8');scouting.append(scoutIcon,e('span','Scouting'));scouting.onclick=()=>window.dwOpenRoboticsScouting?.();nav.append(sidebarSection('Workspace',[navButton('overview'),financeNav(),navButton('sponsors'),tasksNav,teamNav,...(team?[documents,scouting]:[]),directory,events,sidebarChatNav()]),sidebarSection('Updates',[notificationNav()]))}
 function sidebarKey(){return 'doweo-robotics-sidebar:'+String(session?.user?.id||'')}
 function sidebarCollapsed(){try{return localStorage.getItem(sidebarKey())==='collapsed'}catch{return false}}
@@ -807,12 +799,7 @@ function renderImpact(main){
  const panel=e('div',undefined,'r-op-report');panel.append(e('p','Loading outreach records…'));main.append(panel);
  void operationsEvents(panel,events=>{const m=outreachMetrics(events),grid=e('div',undefined,'r-grid r-op-metrics');grid.append(metric('Completed outreach events',String(m.finished.length)),metric('People reached',String(m.people),true),metric('Volunteer hours',String(m.hours)),metric('Partner organizations',String(m.partners.size)));const c=homeSection('Completed outreach');for(const r of m.finished){const i=r.robotics_options?.impact||{},row=e('div',undefined,'r-op-tile');row.append(e('strong',r.title),e('small',scheduleDate(r)+' · '+(i.people||0)+' people · '+(i.hours||0)+' hours'));row.append(b('View event',()=>scheduleDetails(r,true)));c.append(row)}if(!m.finished.length)c.append(e('p','Complete outreach events and record their impact to build this report.'));if(m.partners.size)c.append(e('p','Partners: '+[...m.partners].join(', ')));panel.replaceChildren(grid,c)});
 }
-function committedBudgetCard(){
- const s=stats(),c=homeSection('Budget allocation');c.classList.add('r-op-budget');c.append(e('strong',money(s.budget),'r-value'));const bar=e('div',undefined,'r-op-budget-bar');const parts=[['Recorded expenses',s.spent,'spent'],['Committed purchases',s.committed,'committed'],['Available to spend',s.available,'available']],den=Math.max(0,s.budget||0,s.spent+s.committed);
- for(const [label,value,key] of parts){const fill=e('span');fill.dataset.segment=key;fill.style.width=(den?100*Math.max(0,value||0)/den:0)+'%';bar.append(fill)}c.append(bar);
- for(const [label,value,key] of parts){const line=e('div',undefined,'r-op-budget-line'),dot=e('i');dot.dataset.segment=key;line.append(dot,e('span',label),e('strong',money(value)));c.append(line)}if(s.available!==null&&s.available<0)c.append(e('p','Approved commitments exceed the available budget.','r-error'));
- const deps=e('div',undefined,'r-op-dep-progress');deps.append(e('h3','Department spending'));for(const d of departments()){const spent=depSpent(d.title),committed=total('request',r=>r.department===d.title&&r.status==='approved'),allocation=Number(d.amount)||0,line=e('div',undefined,'r-op-budget-line'),pct=allocation?Math.round((spent+committed)/allocation*100):null,p=e('div',undefined,'r-op-progress'),fill=e('div');line.append(e('span',d.title),e('strong',pct===null?'No allocation':pct+'% used or committed'));fill.style.width=Math.min(100,pct||0)+'%';p.append(fill);deps.append(line,p)}if(!departments().length)deps.append(e('p','Add a department allocation to see its progress.','r-note'));c.append(deps);return c;
-}
+
 const studioFields={budget:'Season budget',spent:'Recorded expenses',committed:'Committed purchases',available:'Available budget',funding:'Funding received',savings:'Cost savings',people:'People reached',hours:'Volunteer hours',events:'Outreach events',partners:'Partner organizations',members:'Team members'};
 const studioTopics={season:'Season impact',outreach:'Community impact',finance:'Season finances',fundraising:'Funding & sponsorships',team:'Team at a glance'};
 const studioPresets={season:['people','hours','events','partners','budget','spent'],outreach:['people','hours','events','partners'],finance:['budget','spent','committed','available'],fundraising:['funding','budget','savings'],team:['members','events','people','hours']};
@@ -994,20 +981,13 @@ function homeHero(main){
  hero.append(copy,actions);main.append(hero);
 }
 function homeSection(title,action,fn){const c=e('section',undefined,'r-card r-home-section'),head=e('div',undefined,'r-home-section-head');head.append(e('h2',t(title)));if(action){const link=b(action,fn);link.className='r-text-link';head.append(link)}c.append(head);return c}
-function homeMetric(key,value,route,primary=false){
- const c=e('button',undefined,'r-card r-home-stat'+(primary?' r-home-stat-primary':''));c.type='button';const cap=e('small',t(key)),body=e('div',undefined,'r-stat-body'),val=e('strong',value,primary?'r-hero-metric':'r-value'),badge=e('span',undefined,'r-stat-icon');badge.append(icon(route));if(primary&&team&&stats().remaining<0)val.classList.add('r-over');body.append(val,badge);c.append(cap,body);c.onclick=()=>team?go(route):createTeam();return c
-}
+
 function homeTeamRail(){
  const c=homeSection('teams','View all',()=>go('teams')),rail=e('div',undefined,'r-team-rail');if(!teams.length)c.append(e('p',t('emptyHint'),'r-note'));
  for(const x of teams){const i=parse(x.name),tile=e('button',undefined,'r-team-tile');tile.type='button';if(x.id===team?.id)tile.setAttribute('aria-current','true');const symbol=e('span',undefined,'r-team-icon');symbol.append(icon('teams'));const text=e('div');text.append(e('strong',i.name),e('small',i.program+' #'+i.number+' · '+i.season));tile.append(symbol,text);tile.onclick=()=>task(()=>loadTeam(x.id));rail.append(tile)}
  const create=e('button',undefined,'r-team-tile r-team-create');create.type='button';create.append(e('span','+','r-team-icon'),e('strong',t('create')));create.onclick=createTeam;const join=e('button',undefined,'r-team-tile r-team-create');join.type='button';const joinIcon=e('span',undefined,'r-team-icon');joinIcon.append(icon('teams'));join.append(joinIcon,e('strong',t('Join team')));join.onclick=joinTeamForm;rail.append(create,join);c.append(rail);return c
 }
-function homeQuickActions(){
- const c=homeSection('Quick Actions'),grid=e('div',undefined,'r-home-actions');
- for(const [key,kind,label] of [['purchases','purchase','Log purchase'],['approvals','request','Request approval'],['sponsors','funding','Add sponsorship'],['reimbursements','reimbursement','Request reimbursement']]){
-  const n=e('button',undefined,'r-quick-action');n.type='button';const symbol=e('span',undefined,'r-quick-icon');symbol.append(icon(key));n.append(symbol,e('span',t(label)));n.onclick=()=>{if(!team){if(teams.length)go('teams');else createTeam();return}if(kind==='funding'?manage():add())recordForm(kind);else go(key)};grid.append(n)
- }if(team&&add()){const n=e('button',undefined,'r-quick-action');n.type='button';const symbol=e('span',undefined,'r-quick-icon');symbol.append(icon('events'));n.append(symbol,e('span',t('Create Event')));n.onclick=()=>scheduleForm(false);grid.append(n)}if(team&&allowed('manage_members')){const n=e('button',undefined,'r-quick-action');n.type='button';const symbol=e('span',undefined,'r-quick-icon');symbol.append(icon('members'));n.append(symbol,e('span',t('invite')));n.onclick=()=>task(invite);grid.append(n)}c.append(grid);return c
-}
+
 function homeCashFlow(){
  const c=homeSection('Cash Flow','View all',()=>go('reports'));const months=[],today=new Date();for(let offset=5;offset>=0;offset--){const d=new Date(today.getFullYear(),today.getMonth()-offset,1),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');months.push({key,label:new Intl.DateTimeFormat(loc(),{month:'short'}).format(d),income:0,spent:0})}
  for(const r of records){const m=months.find(x=>String(r.date||'').startsWith(x.key));if(!m)continue;const amount=Math.round(Number(r.amount)*100)/100;if(!Number.isFinite(amount))continue;if(r.kind==='funding'&&r.status==='received')m.income+=amount;if(r.kind==='purchase'||r.kind==='request'&&r.status==='completed')m.spent+=amount}
@@ -1023,12 +1003,7 @@ function homeRecent(){
  for(const r of rows){const route=kindRoute[r.kind]||'reports',n=e('button',undefined,'r-home-activity'),symbol=e('span',undefined,'r-quick-icon');symbol.append(icon(route));const text=e('div');text.append(e('strong',r.title),e('small',[r.department?t(r.department):t(labels[route]),r.date].filter(Boolean).join(' · ')));const sign=r.kind==='funding'&&r.status==='received'?'+':r.kind==='purchase'||(r.kind==='request'&&r.status==='completed')?'−':'';n.append(symbol,text,e('strong',sign+money(Number(r.amount)),r.kind==='funding'&&r.status==='received'?'r-positive':''));n.type='button';n.onclick=()=>go(route);c.append(n)}
  return c
 }
-function attentionCard(){
- const c=homeSection('Needs attention');
- for(const [key,label,count] of [['approvals','Pending requests',records.filter(r=>r.kind==='request'&&r.status==='pending').length],['reimbursements','Outstanding reimbursements',records.filter(r=>r.kind==='reimbursement'&&['pending','approved'].includes(r.status)).length],['sponsors','Pending sponsorships',records.filter(r=>r.kind==='funding'&&r.status==='pledged').length]]){
-  const button=e('button',undefined,'r-attention-row');button.type='button';button.append(icon(key),e('span',t(label)),e('strong',String(count)),e('span','›'));button.onclick=()=>go(key);c.append(button);
- }return c;
-}
+
 
 function wideSection(c,key){const heading=c.querySelector('.r-home-section-head h2');if(heading)heading.prepend(icon(key));return c}
 function wideMetric(label,value,route,kind){const n=e('button',undefined,'r-card r-wide-metric r-wide-'+kind);n.type='button';const symbol=e('span',undefined,'r-wide-metric-icon');symbol.append(icon(route));const text=e('div',undefined,'r-wide-metric-copy');text.append(e('small',t(label)),e('strong',value,kind==='remaining'?'r-hero-metric':'r-value'));n.append(symbol,text);if(kind==='budget')n.append(e('span','›','r-wide-metric-arrow'));if(kind==='remaining'&&stats().remaining<0)text.lastChild.classList.add('r-over');n.onclick=()=>go(route);return n}
@@ -1111,21 +1086,14 @@ function smartUnread(){const read=smartRead();return smartKey===workspaceKey()?s
 async function fetchWorkspace(){const key=workspaceKey(),id=team?.id;if(!key)return null;if(smartInFlight?.key===key)return smartInFlight.promise;const serial=++smartRequest;const promise=(async()=>{const {data:auth}=await sb.auth.getSession();if(!auth.session||auth.session.user.id!==session?.user?.id)return null;const res=await fetch('/api/'+operationPath('workspace',id),{headers:{Authorization:'Bearer '+auth.session.access_token},cache:'no-store'});if(!res.ok)throw Error('Team activity is temporarily unavailable.');const data=await res.json();if(key!==workspaceKey()||serial!==smartRequest)return null;if(!Array.isArray(data?.alerts)||!Array.isArray(data?.tasks))return null;smartRows=data.alerts;smartKey=key;paintNotificationBadge();return data})();smartInFlight={key,promise};try{return await promise}finally{if(smartInFlight?.promise===promise)smartInFlight=null}}
 function workLink(title,detail,route){const n=e('button',undefined,'r-work-row');n.type='button';const copy=e('span');copy.append(e('strong',title),e('small',detail));n.append(icon(route),copy,e('span','›'));n.onclick=()=>go(route);return n}
 function renderMyWork(main){main.classList.add('r-my-work-page');heading(main,'My Work',b('Team overview',()=>go('overview')),b('Refresh',()=>render()));const id=team.id,who=session.user.id,host=e('div',undefined,'r-work-layout');host.append(e('p','Loading your responsibilities…','r-note'));main.append(host);void(async()=>{try{const data=await fetchWorkspace();if(!host.isConnected||team?.id!==id||session?.user?.id!==who)return;if(!data)throw Error('Your workspace is temporarily unavailable.');const tasks=data.tasks.filter(r=>r.data?.status!=='done'),today=date(),overdue=tasks.filter(r=>r.data?.due&&r.data.due<today),grid=e('div',undefined,'r-work-metrics');for(const [label,value,route] of [['Open tasks',tasks.length,'tasks'],['Overdue',overdue.length,'tasks'],['Upcoming events',data.events.length,'events']])grid.append(financeMetric(label,String(value),route));host.replaceChildren(grid);const cols=e('div',undefined,'r-work-columns'),taskCard=homeSection('My tasks','Open tasks',()=>go('tasks')),eventCard=homeSection('Upcoming meetings & events','Calendar',()=>go('events')),announceCard=homeSection('Announcements','View all',()=>go('announcements'));taskCard.append(e('p',data.departments.length?'Departments: '+data.departments.join(', '):'No department assigned','r-note'));for(const r of tasks.sort((a,b)=>(a.data?.due||'9999').localeCompare(b.data?.due||'9999')))taskCard.append(workLink(r.title,[r.data?.department,r.data?.due?'Due '+r.data.due:'No deadline'].filter(Boolean).join(' · '),'tasks'));if(!tasks.length)taskCard.append(e('p','No open assigned tasks.','r-note'));for(const r of data.events.slice(0,8))eventCard.append(workLink(r.title,new Date(r.starts_at).toLocaleString(loc(),{dateStyle:'medium',timeStyle:'short'}),'events'));if(!data.events.length)eventCard.append(e('p','No upcoming events.','r-note'));for(const r of data.announcements.slice(0,8))announceCard.append(workLink(r.title,r.data?.department||'Entire team','announcements'));if(!data.announcements.length)announceCard.append(e('p','No recent announcements.','r-note'));const side=e('div',undefined,'r-work-side');side.append(eventCard,announceCard);cols.append(taskCard,side);host.append(cols)}catch(err){if(host.isConnected)host.replaceChildren(e('p',err.message,'r-error'),b('Retry',()=>render()))}})()}
-function renderSmartNotifications(main){if(!team)return;const panel=homeSection('Team activity','Mark activity read',()=>{markSmart(smartRows.map(x=>x.key));draw()}),status=e('p','Loading team activity…','r-note'),list=e('div',undefined,'r-work-alert-list');panel.append(status,list);main.append(panel);function draw(){list.replaceChildren();if(smartKey!==workspaceKey()){status.textContent='No activity loaded.';return}status.textContent=smartRows.length?'':'No current reminders.';const read=smartRead();for(const r of smartRows){const n=workLink(r.title,r.detail,r.route);n.dataset.unread=String(!read.has(r.key));n.onclick=()=>{markSmart([r.key]);go(r.route)};list.append(n)}}void fetchWorkspace().then(()=>{if(panel.isConnected)draw()}).catch(err=>{if(panel.isConnected)status.textContent=err.message})}
 
 
-function overviewActionCenter(){
- const id=team.id,who=session.user.id,panel=homeSection('Needs your attention','View notifications',()=>go('notifications')),list=e('div',undefined,'r-overview-action-list'),status=e('p',t('Loading team activity…'),'r-note');panel.classList.add('r-overview-action-center');panel.append(status,list);
- 
- const valid=()=>panel.isConnected&&team?.id===id&&session?.user?.id===who;
- void fetchWorkspace().then(data=>{if(!valid())return;if(!data)throw Error('Team activity is unavailable.');status.textContent='';const alerts=data.alerts.filter(x=>['tasks','sponsors','approvals','reimbursements','events'].includes(x.route));const rank=x=>/Overdue/i.test(x.detail)?0:/Awaiting approval/i.test(x.detail)?1:/Due soon|follow-up|deadline/i.test(x.detail)?2:3;alerts.sort((x,y)=>rank(x)-rank(y));if(!alerts.length)status.textContent=t('Nothing needs your attention right now.');for(const r of alerts.slice(0,4))list.append(workLink(r.title,r.detail,r.route));if(alerts.length>4)list.append(b('View all '+alerts.length+' items',()=>go('notifications')));
- const progressRows=Array.isArray(data.departmentProgress)?data.departmentProgress:[];if(progressRows.length){const details=e('details',undefined,'r-overview-department-progress'),summary=e('summary',t('Department progress'));details.append(summary);for(const r of progressRows){const line=e('div',undefined,'r-overview-progress-row'),label=e('div');label.append(e('strong',r.name),e('small',r.done+' / '+r.total+' '+t('tasks completed')));line.append(label);const track=e('div',undefined,'r-track'),fill=e('div',undefined,'r-fill');fill.style.width=(r.total?Math.round(r.done/r.total*100):0)+'%';track.append(fill);line.append(track);details.append(line)}panel.append(details)}
- }).catch(()=>{if(valid())status.textContent=t('Activity unavailable. Open Notifications to retry.')});return panel;
-}
+
+
 // Reference component structure. These factories bind only live records and existing actions.
 function refMark(route){const mark=e('span',undefined,'dw-ref-mark');mark.append(icon(route));return mark}
 function refBalance(label,value,route){const n=e('button',undefined,'dw-ref-card dw-ref-balance');n.type='button';const copy=e('div');copy.append(e('small',t(label)),e('strong',value));const arrow=icon('more');arrow.firstChild.setAttribute('d','M9 6l6 6-6 6');n.append(copy,arrow);n.onclick=()=>go(route);return n}
-function refTile(route,label,meta){const n=e('button',undefined,'r-approved-phone-tile dw-ref-tile');n.type='button';n.append(icon(route),e('strong',t(label)),e('small',meta));n.onclick=()=>go(route);return n}
+
 function refAction(label,fn,primary=false,route=null){const n=b(label,fn,primary);n.className='r-button '+(primary?'r-primary dw-ref-primary':'dw-ref-secondary');if(route)n.prepend(icon(route));return n}
 function refHead(label,fn){const head=e('div',undefined,'dw-ref-head');head.append(e('h2',t(label)));if(fn){const n=b('View all ›',fn);n.className='r-text-link';head.append(n)}return head}
 function refRow(route,label,detail,amount,fn){const n=e('button',undefined,'dw-ref-row');n.type='button';const copy=e('span',undefined,'dw-ref-copy');copy.append(e('strong',label),e('small',detail));n.append(refMark(route),copy,e('span',amount||'›','dw-ref-amount'));n.onclick=fn||(()=>go(route));return n}
@@ -1741,12 +1709,7 @@ function departmentForm(existing=null){
  search.oninput=draw;draw();members.append(head,search,list,e('small',t('Members become selectable after joining the team.')));layout.append(details,members);f.append(layout);
  formActions(f,d,async()=>{const body={kind:'department',title:name.value.trim(),amount:Number(amount.value),notes:notes.value,member_ids:[...selected],department_icon:iconPicker.value,date:existing?.date||date()};if(!body.title)throw Error('Enter a department name.');if(!existing&&departments().some(r=>r.title.toLowerCase()===body.title.toLowerCase()))throw Error('A department with that name already exists.');await api(endpoint('robotics'+(existing?'/'+existing.id:'')),existing?'PATCH':'POST',body);await refresh()});
 }
-function departmentAllocations(){
- const list=homeSection('Department allocations');list.classList.add('r-department-allocations','r-finance-panel');
- if(!departments().length){list.append(financeEmpty('operations','No departments yet','Create departments to allocate your budget and track spending.','Add allocation',manage()?()=>departmentForm():null));return list}
- for(const r of departments()){const item=e('div',undefined,'r-dept-allocation'),copy=e('div'),ids=new Set(r.funding_meta?.member_ids||r.member_ids||[]),assigned=(team.members||[]).filter(m=>ids.has(m.id));copy.append(e('strong',r.title),e('small',money(Number(r.amount))+' · '+assigned.length+' '+t('Members')));if(r.notes)copy.append(e('small',r.notes));const people=e('div',undefined,'r-dept-people');for(const m of assigned)people.append(e('span',m.name,'r-tag'));copy.append(people);const iconBadge=e('span',undefined,'r-dept-allocation-icon');iconBadge.append(departmentSymbol(departmentIconKey(r)));const info=e('div',undefined,'r-dept-allocation-info');info.append(iconBadge,copy);item.append(info);if(manage()){const actions=e('div',undefined,'r-actions');actions.append(b('Edit department',()=>departmentForm(r)),b('Delete',()=>task(async()=>{if(!confirm(t('Delete')+'?'))return;await api(endpoint('robotics/'+r.id),'DELETE');await refresh()})));item.append(actions)}list.append(item)}
- return list;
-}
+
 function departments(){return records.filter(r=>r.kind==='department')}
 function departmentNames(){return [...new Set(departments().map(x=>x.title).filter(Boolean))]}
 function spendingDepartmentNames(){return [...new Set([...departmentNames(),...records.filter(r=>r.kind==='purchase'||(r.kind==='request'&&r.status==='completed')).map(r=>r.department).filter(Boolean)])]}
@@ -2233,7 +2196,7 @@ async function invite(importMode=false){
  if(team.role==='owner'){const panel=card('Invite DoWeo friends'),q=input('friend-search','search',{placeholder:t('Search friends')});q.setAttribute('aria-label',t('Search friends'));const list=e('div',undefined,'r-friend-invite-list');list.textContent=t('loading');panel.append(q,list);panel.classList.add('r-wide');f.insertBefore(panel,close);try{const {data,error}=await sb.rpc('sq_list_friends');if(error)throw error;if(!d.open||team?.id!==id||session?.user?.id!==who)return;const friends=(data||[]).filter(x=>x.status==='accepted'&&!team.members.some(m=>m.id===x.user_id));const sent=new Set();let imported=null;const draw=()=>{list.replaceChildren();for(const x of friends.filter(x=>(!imported||imported.has(String(x.username||'').toLowerCase()))&&[x.display_name,x.username].join(' ').toLowerCase().includes(q.value.toLowerCase()))){const row=e('div',undefined,'r-roster-head'),copy=e('div');copy.append(e('strong',x.display_name||x.username),e('small',x.username?'@'+x.username:''));const send=b(sent.has(x.user_id)?'Invited':'Invite',async()=>{send.disabled=true;try{await api('social/invitations','POST',{trackerId:id,recipientId:x.user_id});sent.add(x.user_id);send.textContent=t('Invited')}catch(err){status.textContent=err.message;send.disabled=false}},true);send.disabled=sent.has(x.user_id);row.append(memberAvatar({name:x.display_name||x.username}),copy,send);list.append(row)}if(!list.children.length)list.append(e('p',t('No available friends. Share an invite link instead.')))};q.oninput=draw;if(importMode===true){const file=input('invite-import','file',{accept:'.csv,.txt,text/csv,text/plain'}),caption=e('p',t('Import a list of DoWeo usernames (one per line). Review matching friends and invite them individually.'));panel.insertBefore(caption,q);panel.insertBefore(file,q);file.onchange=async()=>{const selected=file.files?.[0];if(!selected)return;if(selected.size>1024*1024){status.textContent=t('Choose a file smaller than 1 MB.');return}try{const value=await selected.text();imported=new Set(value.split(/[,;\r\n]+/).map(x=>x.trim().replace(/^"|"$/g,'').replace(/^@/,'').toLowerCase()).filter(x=>x&&x!=='username'));q.value='';draw();status.textContent=friends.filter(x=>imported.has(String(x.username||'').toLowerCase())).length+' '+t('matching friends')}catch(err){status.textContent=err.message}}}draw()}catch(err){list.textContent=err.message}}
 }
 
-async function loadChat(){if(!team)return;const id=team.id;try{const rows=await api(endpoint('chat'));if(team?.id===id&&page==='chat'){chatRows=rows;render()}}catch(err){msg(err.message,true)}}
+
 function fitRoboticsMobileChat(){
  const shell=app.querySelector('.r-native-chat-shell');if(!shell)return;
  const mobile=matchMedia('(max-width:760px)').matches;
@@ -2330,10 +2293,8 @@ function openBackgroundPicker(){
 function languageCard(){
  const c=settingsSection('Language','Choose your preferred DoWeo language.','language-globe'),f=e('div',undefined,'r-form r-as-fields');field(f,'Language',lang(),true);c.append(f);return c
 }
-function roboticsAppearance(){
- const current=roboticsBg(),section=e('div',undefined,'r-bg-setting'),preview=e('div',undefined,'r-bg-current-preview'),copy=e('div');preview.style.backgroundImage=current?.preview||current?.css||'linear-gradient(135deg,#0A1B2E,#173750)';copy.append(e('strong',t(current?.label||'Default')),e('small',t('Choose a background for your Robotics workspace.')));section.append(preview,copy,b('Change background',openBackgroundPicker));const wrap=e('div',undefined,'r-appearance-controls');wrap.append(e('h3',t('Background')),section,backgroundCredits(current),themeSetting());return wrap
-}
-function settingsPreferences(){return languageCard()}
+
+
 function settingsCustomization(){
  const grid=e('div',undefined,'r-as-two r-customization-grid');
  const theme=settingsSection('Theme','Choose how DoWeo looks in your workspace.','settings');theme.classList.add('r-customization-theme');
@@ -2799,13 +2760,7 @@ function ftcSearchBox(choose){
  q.addEventListener('input',()=>{version++;clearTimeout(timer);timer=setTimeout(()=>search(),350)});q.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();clearTimeout(timer);search(true)}});
  return panel;
 }
-function attachFtcAutocomplete(f,name,number,program){
- const panel=e('div',undefined,'r-ftc-autocomplete r-wide'),status=e('small','Search official FTC teams by name or number.','r-ftc-status'),list=e('div',undefined,'r-ftc-list');status.setAttribute('role','status');panel.append(status,list,ftcAttribution());f.append(panel);let version=0,timer;
- const selectItem=item=>{name.value=item.name.slice(0,name.maxLength>0?name.maxLength:160);number.value=String(item.team_number);version++;list.replaceChildren();status.textContent='Selected official FTC team #'+item.team_number+'.'};
- async function run(field,live=false){const id=++version,q=field.value.trim();list.replaceChildren();if(program.value!=='FTC'||q.length<2)return;status.textContent='Searching FTC teams…';try{const data=await ftcRequest({mode:'search',q,live:live?'1':'0'});if(id!==version||!panel.isConnected)return;status.textContent=data.teams.length?'Select your team to fill in its name and number.':'No indexed matches. You can still enter your team manually.';for(const item of data.teams)list.append(ftcTeamRow(item,selectItem));if(field===number&&/^[1-9][0-9]{0,4}$/.test(q)&&!data.teams.some(x=>String(x.team_number)===q))list.append(b('Look up exact number',()=>run(number,true)));}catch(err){if(id===version)status.textContent=err.message+' Manual entry is still available.'}}
- for(const field of [name,number])field.addEventListener('input',()=>{version++;clearTimeout(timer);timer=setTimeout(()=>run(field),350)});
- program.addEventListener('change',()=>{version++;clearTimeout(timer);panel.hidden=program.value!=='FTC';list.replaceChildren()});
-}
+
 
 function publicTeamStyles(){
  if(document.getElementById('r-public-team-style'))return;
@@ -2979,9 +2934,7 @@ async function openOnboardingTeamAction(item){
 function openFtcDirectory(){
  const {d,f}=modal('FTC Team Directory');d.classList.add('r-polished-dialog');const box=ftcSearchBox(ftcTeamDetails);box.classList.add('r-wide');f.append(box);const actions=e('div',undefined,'r-actions r-wide');actions.append(b('Close',()=>d.close()));f.append(actions);
 }
-function openFtcCompetitions(){
- const {d,f}=modal('FTC Competitions');d.classList.add('r-polished-dialog');const info=team?parse(team.name):null,tabs=e('div',undefined,'r-ftc-filters r-wide'),host=e('div',undefined,'r-wide');function show(number){host.replaceChildren(ftcEventsPanel(number))}tabs.append(b('All competitions',()=>show('')));if(info?.program==='FTC'&&/^[1-9][0-9]{0,4}$/.test(String(info.number)))tabs.append(b('My team',()=>show(String(info.number))));f.append(tabs,host);show('');const actions=e('div',undefined,'r-actions r-wide');actions.append(b('Close',()=>d.close()));f.append(actions);
-}
+
 
 function renderTeamSetup(main){
  heading(main,'Team setup',b('Team overview',()=>go('overview')));if(!manage()){main.append(e('p','Team manager access required.'));return}

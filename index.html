@@ -5081,8 +5081,9 @@ function splitMembers() {
 }
 function splitLabel(person) {
   var members=typeof window.squareUpSplitMembers === "function" ? window.squareUpSplitMembers() : [];
-  var mine=members.find(function(m){return m.isYou && norm(m.name)===norm(person);});
-  return mine ? "You ("+person+")" : person;
+  var member=members.find(function(m){return norm(m.name)===norm(person);});
+  var label=member?.displayName || person;
+  return member?.isYou ? "You ("+label+")" : label;
 }
 function openSplitPage() {
   document.getElementById("dw-calc-split-review").hidden=true;
@@ -5354,6 +5355,7 @@ render();
 
 </script>
 <script src="/doweo-backdrop-catalog.js?v=20261124-60-presets-v2"></script>
+<script defer src="/doweo-backdrop-images.js?v=20261228"></script>
 <script type="module">
 // ============ ACCOUNTS (Netlify Identity) ============
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -6572,7 +6574,7 @@ window.squareUpSendReminder = function (fromKey, toKey, shownAmount) {
 };
 window.squareUpSplitMembers = function () {
   return current && Array.isArray(current.members) ? current.members.map(function(m) {
-    return {name: String(m.ledgerName || m.name || m.email || "").trim(), isYou: !!m.isYou};
+    return {name: String(m.ledgerName || m.name || m.email || "").trim(), displayName: String(m.name || m.ledgerName || m.email || "").trim(), isYou: !!m.isYou};
   }) : [];
 };
 window.squareUpSplitSave = async function (entry) {
@@ -9931,12 +9933,7 @@ setInterval(function(){if(current && document.visibilityState === "visible")refr
 
 // DoWeo analytics: calculations use only the currently selected tracker.
 function squareUpMoney(n){return sqFormat(n);}
-function squareUpBarList(target,values){
- var el=document.getElementById(target);if(!el)return;var rows=Object.entries(values).sort((a,b)=>b[1]-a[1]);
- if(!rows.length){el.innerHTML='<p class="feature-muted">No expense data yet.</p>';return;}
- var max=Math.max(...rows.map(r=>r[1]),1);
- el.innerHTML=rows.map(([name,value])=>'<div class="analytics-bar"><span class="analytics-bar-label" title="'+esc(name)+'">'+esc(name)+'</span><div class="analytics-bar-track"><div class="analytics-bar-fill" style="width:'+Math.max(1,value/max*100).toFixed(1)+'%"></div></div><strong class="analytics-bar-value">'+squareUpMoney(value)+'</strong></div>').join('');
-}
+
 function squareUpEntries(){return Array.isArray(current?.entries)?current.entries:[];}
 function squareUpConfirmedExpense(e){return e.type==='debt'&&(!e.paymentStatus||e.paymentStatus==='confirmed');}
 // Stage 1: read-only monthly recap, derived from existing tracker entries.
@@ -11728,12 +11725,7 @@ share.addEventListener('click',async()=>{if(!selected)return;const tracker=selec
    inner.append(icon,title,caption);
    button.append(inner);
  }
- function unstack(button){
-   const inner=button.querySelector(':scope > .sq-action-stack');
-   if(!inner)return;
-   while(inner.firstChild)button.insertBefore(inner.firstChild,inner);
-   inner.remove();
- }
+
  const desktop=window.matchMedia('(min-width:901px)');
  function updatePlacement(){
    if(desktop.matches){
@@ -14186,8 +14178,8 @@ function drawTripWorkspace({activeId,activeTracker,visibleItems,metadata,photo,t
   root.scrollTop=0;root.querySelector('.sq-ng-shell').scrollTop=0;
 }
 
-function trackerLinks(trackers){return trackers.length?trackers.map(t=>`<div class="sq-ng-item"><div><b>${esc(t.name)}</b></div><button type="button" data-open-tracker="${esc(t.id)}">Open tracker</button></div>`).join(''):'<div class="sq-ng-empty">Create a tracker first to link your records.</div>'}
-function bindTrackerLinks(){content.querySelectorAll('[data-open-tracker]').forEach(b=>b.onclick=()=>{const id=b.dataset.openTracker;close();document.getElementById('nav-trackers')?.click();if(typeof window.openTracker==='function'){window.openTracker(id)}else{const el=[...document.querySelectorAll('[data-tracker-id]')].find(e=>e.dataset.trackerId===id);el?.click()}})}
+
+
 
 window.squareUpOpenFinanceHub=open;
 window.dwOpenSelectedTrackerWorkspace=(kind,id)=>open(kind==='household'?'home':'trip','wallet',id);

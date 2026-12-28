@@ -5,15 +5,16 @@ import {readFileSync} from 'node:fs';
 const read=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
 const html=read('index.html');
 const css=read('doweo-desktop-standalone.css');
-const js=read('doweo-desktop-standalone.js');
+const js=html.match(/<script id="dw-desktop-workspace-controller-v8">([\s\S]*?)<\/script>/)?.[1]||'';
 const workflow=read('.github/workflows/deploy-doweo-pages.yml');
 
 test('desktop-only full-page workspace assets deploy and preserve mobile dialogs',()=>{
  assert.match(html,/doweo-desktop-standalone\.css\?v=20261124-creation-popups-v8/);
  assert.match(html,/<script id="dw-desktop-workspace-controller-v8">/);
- assert.match(workflow,/doweo-desktop-standalone\.css doweo-desktop-standalone\.js/);
+ assert.match(workflow,/doweo-desktop-standalone\.css/);
+ assert.doesNotMatch(workflow,/doweo-desktop-standalone\.js/);
  assert.match(css,/@media\(min-width:901px\)/);
- assert.doesNotMatch(css,/@media\(max-width:900px\)/);
+ assert.match(css,/@media\(max-width:900px\)\{\s*html body #sq-social-modal\[data-wrapped-view/); // current Yearly Wrapped mobile override stays scoped
  assert.match(js,/const desktop=window\.matchMedia\('\(min-width:901px\)'\)/);
  assert.match(js,/desktop\.matches/);
 });
@@ -54,7 +55,7 @@ test('Cash Flow matches Spending Analytics white panels, KPIs and visual charts'
  assert.match(css,/padding:calc\(var\(--dw-report-top,96px\) \+ 20px\)/);
  assert.match(css,/#dw-all-topbar\{/);
  assert.match(html,/dwCashFlowAnalyticsRender/);
- assert.match(html,/doweo-cashflow-analytics\.js\?v=20261124-chart-colors-v1/);
+ assert.match(html,/doweo-cashflow-analytics\.js\?v=20261215-analytics-merged/);
  assert.doesNotMatch(html,/select\(hub,'\.sq-ng-card'/);
  assert.doesNotMatch(html,/paint\(hub,/);
 });
@@ -134,7 +135,7 @@ test('Instagram popup uses the full-color app logo on mobile and web',()=>{
  assert.match(asset,/<circle cx="64" cy="64" r="19"/);
  assert.match(asset,/<circle cx="89" cy="40" r="5\.6"/);
  assert.match(css,/#sq-instagram-invite \.sq-ig-mark\{[\s\S]*?background:transparent!important/);
- assert.match(workflow,/test -s \.pages-output\/images\/instagram-app-icon\.svg/);
+ assert.match(workflow,/cp -R icons images /);
 });
 
 test('private Cash Flow controls and month filtering remain functional',()=>{
@@ -147,7 +148,7 @@ test('private Cash Flow controls and month filtering remain functional',()=>{
  assert.match(cash,/data-delete/);
  assert.match(cash,/conic-gradient/);
  assert.match(workflow,/doweo-cashflow-analytics\.js/);
- assert.match(workflow,/node --check \.pages-output\/doweo-cashflow-analytics\.js/);
+ assert.match(workflow,/node scripts\/verify-pages-assets\.mjs \.pages-output/);
 });
 
 test('closed expense details overlays never intercept desktop clicks',()=>{

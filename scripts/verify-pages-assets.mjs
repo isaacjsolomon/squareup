@@ -2,25 +2,48 @@ import {readFileSync, existsSync, readdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
-// Check the deploy directory, not the source tree: Pages returns index.html for
-// missing assets, which can make a successful upload ship a broken application.
-export function verifyPagesAssets(directory) {
- const root=resolve(directory), queue=['index.html'], checked=new Set();
+// Check the deploy directory, not the source tree: Pages may return the
+// site's HTML for a missing static file. Walk all actual public entry points,
+// static and lazy imports, literal script URLs, CSS URLs, and manifest icons.
+export const PUBLIC_ENTRYPOINTS=['index.html','robotics/index.html','beta/index.html',
+ 'beta.html','privacy/index.html','privacy.html','terms/index.html','terms.html','pay/index.html'];
+const assetExt=/\.(?:css|m?js|webmanifest|png|jpe?g|webp|svg|ico|gif|woff2?|ttf|otf)$/i;
+function references(file,source){
+ const refs=[];
+ const add=(r)=>refs.push(r);
+ if(file.endsWith('.html')){
+  for(const m of source.matchAll(/<(?:script|link|img|source)\b[^>]*?\b(?:src|href)\s*=\s*["']([^"']+)["']/gi))add(m[1]);
+ }
+ if(file.endsWith('.webmanifest')){
+  const manifest=JSON.parse(source);
+  for(const icon of [...(manifest.icons||[]),...(manifest.screenshots||[]),...(manifest.shortcuts||[]).flatMap(s=>s.icons||[])])if(icon.src)add(icon.src);
+ }
+ if(/\.(?:html|m?js|css)$/.test(file)){
+  for(const m of source.matchAll(/\b(?:import|export)\s+(?:[^;\n]{0,250}?\sfrom\s*)?["']([^"']+)["']|\bimport\s*\(\s*["']([^"']+)["']/g))add(m[1]||m[2]);
+  for(const m of source.matchAll(/\b(?:src|href)\s*=\s*["']([^"']+)["']|\burl\(\s*(?:"([^"]+)"|'([^']+)'|([^\s)]+))\s*\)/gi))add(m[1]||m[2]||m[3]||m[4]);
+  // Literal root-relative URLs used by dynamic script creation, image converters,
+  // service-worker caches and registration. Ignore computed paths and external URLs.
+  for(const m of source.matchAll(/(["'])((?:\/|\.\.?\/)[A-Za-z0-9_./-]+\.(?:m?js|css|webmanifest|png|jpe?g|webp|svg|ico|gif|woff2?|ttf|otf)(?:\?[^"'\s<>\\]*)?)\1/gi))add(m[2]);
+ }
+ return refs;
+}
+export function verifyPagesAssets(directory,{entrypoints=['index.html']}={}) {
+ const root=resolve(directory), queue=[...entrypoints], checked=new Set();
  while(queue.length) {
   const file=queue.shift();
   if(checked.has(file))continue;
   checked.add(file);
   const path=resolve(root,file);
   if(!path.startsWith(root+'/')||!existsSync(path))throw Error('Missing published asset: '+file);
+  if(!/\.(?:html|css|m?js|webmanifest)$/i.test(file))continue;
   const source=readFileSync(path,'utf8');
-  if(/\.(?:css|m?js)$/.test(file)&&/^\s*(?:<!doctype|<html)/i.test(source))throw Error('HTML returned for asset: '+file);
-  const refs=file.endsWith('.html')
-   ? [...source.matchAll(/<(?:script|link)\b[^>]*(?:src|href)=["']([^"']+)["']/gi)].map(m=>m[1])
-   : [...source.matchAll(/import\s*(?:\(\s*)?["'](\/[^"']+)["']/g)].map(m=>m[1]);
-  for(const ref of refs) {
-   if(/^(?:https?:|\/\/|data:)/.test(ref))continue;
-   const name=ref.split(/[?#]/)[0].replace(/^\//,'');
-   if(/\.(?:css|m?js|webmanifest)$/.test(name))queue.push(name);
+  if(/\.(?:css|m?js|webmanifest)$/.test(file)&&/^\s*(?:<!doctype|<html)/i.test(source))throw Error('HTML returned for asset: '+file);
+  for(const ref of references(file,source)) {
+   if(!ref||/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(ref)||/[{}<>\\\s]/.test(ref))continue;
+   const url=new URL(ref,'https://assets.invalid/'+file);
+   if(url.origin!=='https://assets.invalid'||!assetExt.test(url.pathname))continue;
+   const name=decodeURIComponent(url.pathname).replace(/^\//,'');
+   if(!checked.has(name))queue.push(name);
   }
  }
  return [...checked];
@@ -51,5 +74,5 @@ export function checkPublicFiles(directory) {
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href) {
  console.log('Checked public files for credentials:',checkPublicFiles(process.argv[2]||'.pages-output'));
- console.log('Verified published assets:',verifyPagesAssets(process.argv[2]||'.pages-output').join(', '));
+ console.log('Verified published assets:',verifyPagesAssets(process.argv[2]||'.pages-output',{entrypoints:PUBLIC_ENTRYPOINTS}).join(', '));
 }
