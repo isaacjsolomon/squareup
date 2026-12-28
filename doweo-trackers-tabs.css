@@ -494,3 +494,84 @@ html.dw-desktop-responsive:not(.dw-robotics-chat-embedded,.dw-robotics-chat-rout
   }
  }
 }
+
+
+/* Directory fidelity: one layout rhythm, not three inherited legacy shells.
+   Empty status is still announced whenever the native controller has a message. */
+@layer dwDirectoryDesktop {
+ @media (width >= 901px) {
+  html body.dw-directory-reference #sq-nextgen #sq-ng-status:empty{display:none!important;margin:0!important;padding:0!important;min-height:0!important}
+  html body.dw-directory-reference #sq-nextgen #sq-ng-status:not(:empty){margin:0 0 12px!important;min-height:0!important}
+  html body.dw-directory-reference #dw-trackers-toolbar .dw-trackers-title{align-items:center!important}
+  html body.dw-directory-reference :is(#dw-trackers-toolbar,.sq-ng-workspace-directory-head){margin-bottom:18px!important}
+  html body.dw-directory-reference :is(.dw-trip-controls,.dw-directory-house-controls){margin-bottom:18px!important}
+  html body.dw-directory-reference :is(#trackers-gallery,.dw-trip-results,.sq-ng-workspace-directory-grid){align-items:stretch!important}
+  html body.dw-directory-reference :is(.dw-trip-swipe-row,.dw-household-swipe-row) :is(.dw-trip-list-card,.sq-ng-workspace-directory-card){height:100%!important;box-sizing:border-box!important}
+  html body.dw-directory-reference :is(.tracker-tile-body,.dw-trip-list-body,.sq-ng-workspace-card-body){justify-content:flex-start!important;gap:8px!important}
+  html body.dw-directory-reference :is(.tracker-tile-head h3,.dw-trip-list-body>strong,.sq-ng-workspace-card-body h3){
+    font-size:clamp(17px,1.4vw,22px)!important;line-height:1.25!important;word-break:normal!important;overflow-wrap:anywhere!important;
+  }
+  html body.dw-directory-reference :is(.tracker-tile-body,.dw-trip-list-body,.sq-ng-workspace-card-body)>.dw-directory-card-meta{margin-top:auto!important}
+  html body.dw-directory-reference .dw-directory-card-meta{flex-wrap:nowrap!important}
+  html body.dw-directory-reference .dw-directory-card-meta>span:first-child{flex:1 1 auto!important;min-width:0!important}
+  html body.dw-directory-reference .dw-directory-count{flex:0 0 auto!important}
+  /* Preserve the user's chosen artwork; compact tracker banners reduce blank space. */
+  html body.dw-directory-reference #trackers-gallery .tracker-tile-banner{height:clamp(96px,11vh,124px)!important}
+  html body.dw-directory-reference .tracker-tile:has(.tracker-tile-menu[open]){overflow:visible!important;z-index:12!important}
+  html body.dw-directory-reference :is(.dw-space-row-menu,.tracker-tile-menu>summary){min-width:36px!important;min-height:36px!important;width:36px!important;height:36px!important}
+  html body.dw-directory-reference .tracker-tile .sq-favorite-toggle{
+    width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;top:-43px!important;right:10px!important;
+    padding:0!important;display:grid!important;place-items:center!important;font-size:0!important;line-height:1!important;
+  }
+  html body.dw-directory-reference .tracker-tile .sq-favorite-toggle::after{content:'☆'!important;display:block!important;font-size:23px!important;line-height:1!important;color:#f3f8fc!important}
+  html body.dw-directory-reference .tracker-tile .sq-favorite-toggle[aria-pressed=true]::after{content:'★'!important;color:var(--dir-accent)!important}
+  html body.dw-directory-reference .tracker-tile .sq-favorite-toggle::before{content:none!important;display:none!important}
+  html body.dw-directory-reference .dw-space-row-menu{opacity:1!important}
+  html body.dw-directory-reference :is(.dw-directory-create-tile,.sq-create-tracker-row)>button{
+    min-height:clamp(128px,17vh,190px)!important;border-radius:22px!important;background:var(--dir-surface)!important;
+  }
+  html body.dw-directory-reference :is(.dw-trip-empty,.sq-ng-workspace-empty,.dw-directory-empty){min-height:0!important;max-width:none!important;text-wrap:pretty}
+  html body.dw-directory-reference :is(#trackers-page#trackers-page,#sq-nextgen#sq-nextgen):not([hidden]){scrollbar-gutter:stable;overscroll-behavior:contain}
+ }
+ /* At the approved reference's proportions, retain the three large photo cards.
+    Four compact tracker columns are only useful on genuinely short laptops. */
+ @media (width >= 1120px) {
+  html body.dw-directory-reference :is(.dw-trip-results,.sq-ng-workspace-directory-grid){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ }
+ @media (width >= 1120px) and (height >= 800px) {
+  body.dw-directory-reference{--dir-gap:clamp(16px,1.45vw,24px);--dir-pad:clamp(20px,1.8vw,28px)}
+  html body.dw-directory-reference #trackers-gallery,html body.dw-directory-reference .sq-archived-wrap{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  html body.dw-directory-reference>aside.sidebar{width:clamp(195px,15vw,236px)!important;min-width:clamp(195px,15vw,236px)!important}
+  html body.dw-directory-reference.side-collapsed>aside.sidebar{width:66px!important;min-width:66px!important}
+  html body.dw-directory-reference :is(#trackers-page#trackers-page,#sq-nextgen#sq-nextgen):not([hidden]){padding:18px var(--dir-pad) var(--dir-pad)!important}
+  html body.dw-directory-reference :is(#trackers-page,#sq-nextgen) nav.dw-section-tabs{margin-bottom:24px!important;padding-bottom:10px!important}
+  html body.dw-directory-reference :is(#trackers-page,#sq-nextgen) nav.dw-section-tabs>button{min-height:42px!important;font-size:15px!important}
+  html body.dw-directory-reference :is(.dw-visual-intro,.dw-directory-title-copy) h2{font-size:clamp(30px,2.5vw,39px)!important;line-height:1.15!important}
+  html body.dw-directory-reference :is(.dw-visual-intro,.dw-directory-title-copy) p{font-size:15px!important}
+  html body.dw-directory-reference :is(#dw-trackers-new,#sq-ng-workspace-new,#sq-ng-workspace-link){min-height:49px!important;font-size:15px!important}
+  html body.dw-directory-reference :is(.dw-trip-controls>nav,.dw-directory-house-controls>nav,.dw-trackers-collection-heading>div)>button{min-height:40px!important;font-size:14px!important}
+  html body.dw-directory-reference :is(.dw-directory-search-field,.dw-trackers-search-field){min-height:51px!important;height:51px!important}
+  html body.dw-directory-reference .dw-directory-filter-button{min-height:51px!important;min-width:51px!important}
+  html body.dw-directory-reference :is(.dw-trip-list-cover,.sq-ng-workspace-cover){height:clamp(145px,12.2vw,190px)!important}
+  html body.dw-directory-reference :is(.tracker-tile-body,.dw-trip-list-body,.sq-ng-workspace-card-body){padding:14px 16px!important}
+  html body.dw-directory-reference .dw-directory-card-meta{font-size:14px!important}
+ }
+ /* Physical phone width is deliberately not rewritten by the release packager.
+    Do not interfere with native swipe actions, account settings or detail sheets. */
+ @media (width <= 760px) {
+  html.dw-desktop-responsive body.dw-phone-ready #sq-nextgen[data-dw-visual-directory] #sq-ng-status:empty{display:none!important;margin:0!important;min-height:0!important;padding:0!important}
+  html.dw-desktop-responsive body.dw-phone-ready #sq-nextgen[data-dw-visual-directory] :is(.dw-trip-controls,.dw-directory-house-controls){display:flex!important;flex-direction:column!important;gap:8px!important;width:100%!important;min-width:0!important;margin:0 0 12px!important}
+  html.dw-desktop-responsive body.dw-phone-ready #sq-nextgen[data-dw-visual-directory] .dw-trip-search{grid-template-columns:minmax(0,1fr) 44px!important;width:100%!important;min-width:0!important}
+  html.dw-desktop-responsive body.dw-phone-ready #sq-nextgen[data-dw-visual-directory] .dw-directory-search-field{display:flex!important;align-items:center!important;gap:8px!important;width:100%!important;min-width:0!important;box-sizing:border-box!important;min-height:44px!important;padding:0 10px!important}
+  html.dw-desktop-responsive body.dw-phone-ready #sq-nextgen[data-dw-visual-directory] .dw-directory-search-field input{flex:1 1 0!important;min-width:0!important;width:0!important;min-height:42px!important;font-size:16px!important;border:0!important;background:transparent!important;padding:0!important}
+  html.dw-desktop-responsive body.dw-phone-ready #sq-nextgen[data-dw-visual-directory] :is(.dw-trip-controls,.dw-directory-house-controls) nav button{min-height:44px!important;white-space:normal!important;line-height:1.2!important;text-align:center!important}
+  html.dw-desktop-responsive body.dw-phone-ready #sq-nextgen[data-dw-visual-directory] .dw-directory-house-controls{display:flex!important}
+  html.dw-desktop-responsive body.dw-phone-ready #sq-nextgen[data-dw-visual-directory] .dw-directory-house-controls nav{display:flex!important;width:100%!important;min-width:0!important}
+  html.dw-desktop-responsive body.dw-phone-ready #sq-nextgen[data-dw-visual-directory] .dw-space-row-menu{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}
+  html.dw-desktop-responsive body.dw-phone-ready #sq-nextgen[data-dw-visual-directory] :is(.dw-trip-list-card,.sq-ng-workspace-directory-card){grid-template-columns:72px minmax(0,1fr) 38px!important;gap:9px!important;min-height:102px!important;box-sizing:border-box!important}
+  html.dw-desktop-responsive body.dw-phone-ready #sq-nextgen[data-dw-visual-directory] :is(.dw-trip-list-cover,.sq-ng-workspace-cover){width:72px!important;min-width:72px!important;height:80px!important;min-height:80px!important;max-height:80px!important}
+  html.dw-desktop-responsive body.dw-phone-ready #trackers-page #trackers-gallery .tracker-tile-menu>summary{min-width:44px!important;min-height:44px!important}
+  html.dw-desktop-responsive body.dw-phone-ready #trackers-page #trackers-gallery .tracker-tile-head h3{overflow-wrap:anywhere!important;word-break:normal!important}
+  html.dw-desktop-responsive body.dw-phone-ready #trackers-page #trackers-gallery .sq-favorite-toggle{min-height:44px!important}
+ }
+}

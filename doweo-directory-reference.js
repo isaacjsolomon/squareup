@@ -202,7 +202,7 @@
   const tools=topTools();if(tools.hidden===enabled)tools.hidden=!enabled;sidebar(enabled);
   if(enabled){
    const rail=doc.querySelector('body>aside.sidebar');const rect=rail?.getBoundingClientRect();
-   const left=Math.ceil(rect?.right||230)+12,top=Math.max(60,Math.ceil(tools.getBoundingClientRect().bottom)+10);
+   const left=Math.ceil(rect?.right||230)+12,top=Math.max(60,Math.ceil(tools.getBoundingClientRect().bottom)+(window.innerHeight>=800?24:10));
    for(const [key,value] of [['--dw-directory-left',left+'px'],['--dw-directory-top',top+'px']])if(body.style.getPropertyValue(key)!==value)body.style.setProperty(key,value);
   }
   if(authenticated&&(route==='trackers'||!desktop()))trackerDirectory();
@@ -215,3 +215,4 @@
  new MutationObserver(queue).observe(doc.documentElement,{attributes:true,attributeFilter:['class']});
  window.addEventListener('resize',queue,{passive:true});window.addEventListener('pageshow',queue);doc.addEventListener('DOMContentLoaded',queue);queue();
 })();
+

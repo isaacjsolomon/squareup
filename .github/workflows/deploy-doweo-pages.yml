@@ -113,9 +113,9 @@ jobs:
           fingerprint='app.'+release+'.js'
           module.with_name(fingerprint).write_bytes(module.read_bytes())
           rh=re.sub(r'(/robotics/)app[.]js(?:[?]v=[^"\']+)?(?=["\'])',lambda m:m[1]+fingerprint,rh)
-          # Give mobile styles their own release-specific URLs. Keep original paths
+          # Give mobile and directory assets their own release-specific URLs. Keep original paths
           # for old open tabs and backwards compatibility.
-          mobile_files=['doweo-mobile-components.css','doweo-mobile-system.css','doweo-mobile-accent-trial.css','doweo-mobile-personal.css','doweo-mobile-more-pages.css','doweo-mobile-more-pages.js','doweo-approved-mobile-home.js']
+          mobile_files=['doweo-mobile-components.css','doweo-mobile-system.css','doweo-mobile-accent-trial.css','doweo-mobile-personal.css','doweo-mobile-more-pages.css','doweo-mobile-more-pages.js','doweo-approved-mobile-home.js','doweo-trackers-tabs.css','doweo-directory-reference.js']
           for name in mobile_files:
               asset=Path('.pages-output')/name
               fingerprint=asset.stem+'.'+release+asset.suffix
@@ -259,6 +259,10 @@ jobs:
             cmp /tmp/immutable-release.json .pages-output/release.json
             curl -fsSL --retry 3 --max-time 20 "$url/?v=$RELEASE_SHA" -o /tmp/immutable-index.html
             node scripts/verify-release-html.mjs /tmp/immutable-index.html .pages-output/index.html
+            for asset in doweo-trackers-tabs.$RELEASE_SHA.css doweo-directory-reference.$RELEASE_SHA.js; do
+              curl -fsSL --retry 3 --max-time 20 "$url/$asset" -o /tmp/immutable-directory-asset
+              cmp /tmp/immutable-directory-asset ".pages-output/$asset"
+            done
           done
       - name: Verify exact release and API on deployed sites
         if: steps.release.outputs.skip != 'true' && steps.current.outputs.superseded != 'true'
@@ -301,7 +305,7 @@ jobs:
               failures=1
             fi
             node scripts/verify-release-html.mjs /tmp/prod.html .pages-output/index.html || { echo "::error::Published HTML differs from tested release at $url"; failures=1; }
-            for asset in doweo-responsive-desktop.$RELEASE_SHA.css doweo-responsive-desktop.$RELEASE_SHA.js doweo-mobile-components.$RELEASE_SHA.css doweo-approved-mobile-home.$RELEASE_SHA.js doweo-mobile-system.$RELEASE_SHA.css doweo-mobile-accent-trial.$RELEASE_SHA.css doweo-mobile-personal.$RELEASE_SHA.css doweo-mobile-more-pages.$RELEASE_SHA.css doweo-mobile-more-pages.$RELEASE_SHA.js doweo-i18n.js doweo-personal-design.css doweo-editorial-cleanup.css doweo-interactions.js doweo-reference-home.js doweo-localize-ui.js doweo-unified-shell.js doweo-workspace-lab.js styles.css robotics/app.$RELEASE_SHA.js robotics/app.css robotics/dark-theme.css; do
+            for asset in doweo-responsive-desktop.$RELEASE_SHA.css doweo-responsive-desktop.$RELEASE_SHA.js doweo-mobile-components.$RELEASE_SHA.css doweo-approved-mobile-home.$RELEASE_SHA.js doweo-mobile-system.$RELEASE_SHA.css doweo-mobile-accent-trial.$RELEASE_SHA.css doweo-mobile-personal.$RELEASE_SHA.css doweo-mobile-more-pages.$RELEASE_SHA.css doweo-mobile-more-pages.$RELEASE_SHA.js doweo-trackers-tabs.$RELEASE_SHA.css doweo-directory-reference.$RELEASE_SHA.js doweo-i18n.js doweo-personal-design.css doweo-editorial-cleanup.css doweo-interactions.js doweo-reference-home.js doweo-localize-ui.js doweo-unified-shell.js doweo-workspace-lab.js styles.css robotics/app.$RELEASE_SHA.js robotics/app.css robotics/dark-theme.css; do
               matched=0
               for asset_attempt in 1 2 3 4 5; do
                 if curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "$url/$asset?v=$RELEASE_SHA&check=$asset_attempt" -o /tmp/prod.asset && cmp -s /tmp/prod.asset ".pages-output/$asset"; then matched=1; break; fi
@@ -338,7 +342,7 @@ jobs:
           if ! node -e "require.resolve('playwright')"; then npm install --no-save --package-lock=false playwright@1.65.0; fi
           npx playwright install chromium
           # Run live suites sequentially to reduce concurrent cold-cache requests.
-          node --test --test-concurrency=1 test/responsive-desktop-robotics-browser.test.mjs test/responsive-desktop-personal-browser.test.mjs
+          node --test --test-concurrency=1 test/responsive-desktop-robotics-browser.test.mjs test/responsive-desktop-personal-browser.test.mjs test/directory-reference-browser.test.mjs
       - name: Validate native Cloudflare build and switch production ownership
         if: success() && github.ref_name == 'main' && env.PAGES_NATIVE != 'true' && steps.release.outputs.skip != 'true' && steps.current.outputs.superseded != 'true' && (inputs.native_migration || contains(github.event.head_commit.message, '[native-cutover]'))
         env:
@@ -371,3 +375,4 @@ jobs:
               echo '- Live release manifest, assets and API checks passed.'
             fi
           } >> "$GITHUB_STEP_SUMMARY"
+
