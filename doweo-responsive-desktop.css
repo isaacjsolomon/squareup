@@ -72,7 +72,17 @@
      expanding section, status, and edit/confirmation handler. */
   html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #sq-details-overlay .sq-details-hero {
     grid-template-columns:44px minmax(0,1fr)!important;
+    gap:12px!important;
     padding-inline-end:38px!important;
+  }
+  html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #sq-details-overlay .dw-ed-icon {
+    width:44px!important;
+    height:44px!important;
+    min-width:44px!important;
+  }
+  html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #sq-details-overlay .dw-ed-icon svg {
+    width:23px!important;
+    height:23px!important;
   }
   html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #sq-details-overlay .dw-ed-amount-wrap {
     display:grid!important;
