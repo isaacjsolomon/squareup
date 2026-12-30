@@ -3,6 +3,144 @@
    regardless of which declaration loads first. */
 @layer dwDirectoryDesktop, dwPhoneGeometry, dwDesktopResponsive;
 
+/* Step 1 — visual hierarchy in the physical-phone release shell.
+   The build copies this stylesheet without remapping its width queries. */
+@layer dwPhoneGeometry.dwMobileHierarchy {
+@media (max-width:760px) {
+  html.dw-desktop-responsive body.dw-phone-ready {
+    --dw-hierarchy-primary:#8cf2cc;
+    --dw-hierarchy-primary-ink:#0a1b2e;
+  }
+  html.dw-desktop-responsive.dw-personal-light body.dw-phone-ready:not(.dw-robotics),
+  html.dw-desktop-responsive body.dw-phone-ready:is(.dw-personal-light,[data-personal-theme=light]):not(.dw-robotics),
+  html.dw-desktop-responsive body.dw-phone-ready.dw-robotics:not(.r-theme-dark) {
+    --dw-hierarchy-primary:#087b76;
+    --dw-hierarchy-primary-ink:#ffffff;
+  }
+
+  /* One prominent, real amount on each financial screen. */
+  html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #tracker-dashboard.sq-tab-overview #dw-ref-home #dw-ref-stat-net .dw-ref-stat-amount,
+  html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #tracker-dashboard.sq-tab-overview #sq-return-summary #sq-clean-net,
+  html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #sq-details-overlay #sq-details-amount,
+  html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #sq-nextgen[data-dw-trip-detail] .dw-space-detail-summary > div:first-child > strong,
+  html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app main[data-page=overview] .r-wide-remaining .r-hero-metric,
+  html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app main[data-page=budgets] .r-finance-four > .r-finance-metric:last-child .r-value {
+    font-size:clamp(48px,14vw,56px)!important;
+    font-weight:800!important;
+    line-height:1.08!important;
+    letter-spacing:-.055em!important;
+    font-variant-numeric:tabular-nums lining-nums!important;
+    white-space:normal!important;
+    overflow-wrap:anywhere!important;
+    word-break:normal!important;
+    min-width:0!important;
+    max-width:100%!important;
+  }
+  html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #dw-ref-home #dw-ref-stat-net {
+    height:auto!important;
+    max-height:none!important;
+  }
+  html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #dw-ref-home #dw-ref-stat-net .dw-ref-stat-value {
+    min-width:0!important;
+  }
+  html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #dw-ref-home #dw-ref-stat-net .dw-ref-stat-amount {
+    flex:1 1 auto!important;
+  }
+  html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #dw-ref-home .dw-ref-stat:not(#dw-ref-stat-net) .dw-ref-stat-label {
+    color:var(--dw-phone-muted,#abc6d7)!important;
+  }
+  html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #dw-ref-home .dw-ref-stat:not(#dw-ref-stat-net) .dw-ref-stat-amount {
+    font-size:clamp(15px,4.5vw,20px)!important;
+    font-variant-numeric:tabular-nums!important;
+  }
+
+  /* Group planning: planned costs are the main figure; members and progress
+     retain their original values and follow on the next row. */
+  html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #sq-nextgen[data-dw-trip-detail] .dw-space-detail-summary {
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+  html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #sq-nextgen[data-dw-trip-detail] .dw-space-detail-summary > div:first-child {
+    grid-column:1/-1!important;
+    padding:16px!important;
+  }
+  html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #sq-nextgen[data-dw-trip-detail] .dw-space-detail-summary small {
+    font-size:13px!important;
+    color:var(--dw-phone-muted,#abc6d7)!important;
+  }
+
+  /* A readable amount line in the existing detail dialog; preserve every
+     expanding section, status, and edit/confirmation handler. */
+  html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #sq-details-overlay .sq-details-hero {
+    grid-template-columns:44px minmax(0,1fr)!important;
+    padding-inline-end:38px!important;
+  }
+  html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #sq-details-overlay .dw-ed-amount-wrap {
+    display:grid!important;
+    grid-column:1/-1!important;
+    justify-items:start!important;
+    text-align:start!important;
+    gap:4px!important;
+    min-width:0!important;
+    max-width:100%!important;
+  }
+  html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #sq-details-overlay .sq-details-description {
+    font-size:20px!important;
+  }
+  html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #sq-details-overlay .sq-details-parties {
+    font-size:13px!important;
+  }
+
+  /* Robotics: remaining budget on Summary; spendable budget on Finance.
+     Keep the other original metrics and the existing budget controls. */
+  html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app main[data-page=overview] .r-wide-remaining {
+    min-height:112px!important;
+    height:auto!important;
+    max-height:none!important;
+  }
+  html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app main[data-page=overview] .r-wide-remaining .r-wide-metric-copy {
+    min-width:0!important;
+    flex:1 1 auto!important;
+  }
+  html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app main[data-page=overview] .r-wide-remaining small,
+  html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app main[data-page=budgets] .r-finance-four small {
+    color:var(--dw-phone-muted,#abc6d7)!important;
+    font-size:13px!important;
+  }
+  html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app main[data-page=budgets] .r-finance-four > .r-finance-metric:last-child {
+    order:-1!important;
+    grid-column:1/-1!important;
+    min-height:112px!important;
+    height:auto!important;
+  }
+
+  /* Use each screen's existing primary action. The plus stays in its current
+     dock geometry until Step 12; no payment actions or routes are introduced. */
+  html.dw-desktop-responsive body.dw-phone-ready #dw-phone-dock > button.dw-phone-create,
+  html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #sq-nextgen[data-dw-trip-detail] .dw-trip-detail-actions > button[data-ng-trip-action=expense],
+  html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #sq-details-overlay #dw-expense-edit:not([hidden]),
+  html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #sq-details-overlay:not(:has(#dw-expense-edit:not([hidden]))) #sq-details-close,
+  html.dw-desktop-responsive body.dw-phone-ready.dw-robotics #r-app main[data-page=budgets] .r-titlebar .r-actions .r-primary {
+    background:var(--dw-hierarchy-primary,#8cf2cc)!important;
+    background-image:none!important;
+    color:var(--dw-hierarchy-primary-ink,#0a1b2e)!important;
+    -webkit-text-fill-color:currentColor!important;
+    border-color:transparent!important;
+    font-weight:700!important;
+  }
+  html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #sq-nextgen[data-dw-trip-detail] .dw-trip-detail-actions > button:not([data-ng-trip-action=expense]),
+  html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #sq-nextgen[data-dw-trip-detail] #dw-trip-plan-add,
+  html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #sq-details-overlay:has(#dw-expense-edit:not([hidden])) #sq-details-close,
+  html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #sq-details-overlay #sq-details-comment-send {
+    background:var(--dw-phone-panel,#102b40)!important;
+    background-image:none!important;
+    color:var(--dw-phone-ink,#f3f8fc)!important;
+    -webkit-text-fill-color:currentColor!important;
+    border:1px solid var(--dw-phone-line,#355e72)!important;
+  }
+}
+}
+
+
 /* Mobile Personal page contracts. Shared real controls, one responsive route at a time. */
 @layer dwPhoneGeometry.dwPersonalPhoneRepair {
 @media(max-width:760px){
@@ -2750,7 +2888,7 @@ html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #dw-phone-dock>
 html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #dw-phone-dock>button[aria-current=page]:not(.dw-phone-create){color:var(--native-accent)!important;background:none!important;font-weight:680!important;}
 html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #dw-phone-dock#dw-phone-dock>button.dw-phone-create {
  width:47px!important;height:47px!important;min-height:47px!important;max-width:47px!important;justify-self:center!important;border-radius:16px!important;
- background:var(--dw-phone-action,#087b76)!important;color:var(--dw-phone-on,#fff)!important;
+ background:var(--dw-hierarchy-primary,#8cf2cc)!important;color:var(--dw-hierarchy-primary-ink,#0a1b2e)!important;
 }
 html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #tracker-dashboard.sq-tab-overview #dw-ref-home.dw-native-app-overview {
  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:auto!important;grid-auto-flow:row!important;align-items:stretch!important;gap:14px 8px!important;
@@ -2766,7 +2904,9 @@ html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #dw-ref-home.dw
 html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #dw-ref-home.dw-native-app-overview #dw-ref-stat-net .dw-ref-stat-heading {min-height:0!important;margin:0!important;padding:0!important;}
 html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #dw-ref-home.dw-native-app-overview #dw-ref-stat-net .dw-ref-stat-label {color:#c9dbe6!important;font-size:13px!important;font-weight:550!important;}
 html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #dw-ref-home.dw-native-app-overview #dw-ref-stat-net .dw-ref-stat-value {display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;padding:0!important;margin:0!important;}
-html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #dw-ref-home.dw-native-app-overview #dw-ref-stat-net .dw-ref-stat-amount {font-size:var(--dw-money-font,32px)!important;line-height:1.18!important;font-weight:760!important;letter-spacing:-.025em!important;color:#fff!important;-webkit-text-fill-color:currentColor!important;font-variant-numeric:tabular-nums!important;}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #dw-ref-home.dw-native-app-overview #dw-ref-stat-net .dw-ref-stat-amount {font-size:clamp(48px,14vw,56px)!important;line-height:1.08!important;font-weight:800!important;letter-spacing:-.055em!important;color:#f3f8fc!important;-webkit-text-fill-color:currentColor!important;font-variant-numeric:tabular-nums lining-nums!important;white-space:normal!important;overflow-wrap:anywhere!important;min-width:0!important;max-width:100%!important;}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #dw-ref-home.dw-native-app-overview:has(#dw-ref-balance-pill[data-state=positive]) #dw-ref-stat-net .dw-ref-stat-amount{color:#60f1ad!important}
+html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #dw-ref-home.dw-native-app-overview:has(#dw-ref-balance-pill[data-state=negative]) #dw-ref-stat-net .dw-ref-stat-amount{color:#ffb4c1!important}
 html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #dw-ref-home.dw-native-app-overview #dw-ref-stat-net .dw-ref-stat-icon {width:36px!important;height:36px!important;border-radius:11px!important;background:#284d60!important;color:#e5f6f9!important;}
 html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #dw-ref-home.dw-native-app-overview #dw-ref-stat-net .dw-ref-stat-detail {display:block!important;color:#c7d9e3!important;font-size:11px!important;margin:0!important;}
 html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #dw-ref-home.dw-native-app-overview .dw-native-balance-breakdown {
