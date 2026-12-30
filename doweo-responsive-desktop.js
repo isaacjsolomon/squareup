@@ -776,12 +776,6 @@ function startGlass(){
  .dw-ref-stats:has(.dg-pair)>:is(#dw-ref-stat-income,#dw-ref-stat-spend){grid-area:auto!important}
  }
  @media(prefers-reduced-motion:no-preference){
- @keyframes dwLocalEnter{from{opacity:.65;translate:0 7px}to{opacity:1;translate:0 0}}
- @keyframes dwLocalDrift{to{transform:translate(2%,1.5%)}}
- .dw-motion-local .dg-light{animation:dwLocalDrift 28s ease-in-out infinite alternate!important}
- .dw-motion-local :is(.dw-ref-stat,.dw-ref-paper,.dg-pane,.tracker-tile,.sq-ng-card,.r-wide-metric,.r-card,.r-finance-metric,.r-sponsor-tile,.r-roster-card,.sqev-event-card,.r-dialog[open],.dg-sheet[open],#tracker-dashboard .card){animation:dwLocalEnter .26s ease-out!important}
- [data-dg-amount]{position:relative!important;-webkit-text-fill-color:transparent!important}
- [data-dg-amount]::after{content:attr(data-dg-amount);position:absolute;inset:0;-webkit-text-fill-color:var(--dg-ink);pointer-events:none}
  :is(.dg-pane,.dw-ref-paper,.dw-ref-stat,.tracker-tile,.fp-box,.r-wide-metric,.r-sponsor-tile){transition:translate .2s,border-color .2s,box-shadow .2s}
  @media(hover:hover){:is(.dg-pane,.dw-ref-paper,.dw-ref-stat,.tracker-tile,.fp-box,.r-wide-metric,.r-sponsor-tile):hover{translate:0 -2px;border-color:var(--dg-a)!important}
  :is(#dw-ref-home,.dg-sheet,#r-app) button:hover{box-shadow:0 4px 18px color-mix(in srgb,var(--dg-a) 24%,transparent)!important}}
@@ -922,126 +916,70 @@ function startGlass(){
  }
 
 
+ // Animate the destination, never try to match unrelated cards by index.
+ // A stable route key survives refreshes, live updates and shell reconstruction.
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
- const panels=robot?'.r-wide-metric,.r-card,.r-finance-metric,.r-roster-card,.r-fund-card,.r-sponsor-tile,.r-doc-folder-tile,.r-task-card,.r-kanban-tile,.r-dialog,dialog,#r-app main > section'
- :'.dw-ref-stat,.dw-ref-paper,.dg-pane,.tracker-tile,.sq-ng-card,#tracker-dashboard .card,.dg-sheet,dialog,.dw-ref-tracker-tile,.sq-friend-card,.sq-bill-card,.dw-chat-thread';
- const figures=robot?'.r-wide-metric .r-value,.r-finance-metric .r-value':'.dw-ref-stat-amount,.dg-pair strong';
- const lines='.dg-chart polyline,.r-chart polyline,.r-chart path[fill="none"]';
- const targets=panels+','+figures+','+lines;
- const navigation='.sidebar button,.sq-workspace-tabs button,#dw-all-top-tabs button,.dw-section-tabs button,.r-sidebar button,.r-side button,#r-app [data-page-link],#r-app [data-route],[role=tab]';
- const seen=new WeakSet(),counted=new WeakSet(),visible=new Set(),active=new Set();
- let gs,Flip,frame=0,prior,expiry,drift,io,mo,loading=false;
- function track(t){
-  active.add(t);const done=()=>active.delete(t);
-  for(const key of ['onComplete','onInterrupt']){const prev=t.eventCallback(key);t.eventCallback(key,function(){done();prev?.call(this)})}return t;
- }
- function count(el){
-    const final=el.textContent,m=final.match(/^([^0-9]*)([0-9,]+(?:\.\d{2})?)([^0-9]*)$/);
-    if(counted.has(el)||!m||!/^\d{1,3}(,\d{3})*(\.\d{2})?$|^\d+(\.\d{2})?$/.test(m[2]))return;
-    counted.add(el);if(!Number(m[2].replaceAll(",","")))return;
-    const obj={v:0},end=Number(m[2].replaceAll(',','')),digits=m[2].includes('.')?2:0;
-    let last=final;
-    const restore=()=>{delete el.dataset.dgAmount};
-    track(gs.to(obj,{v:end,duration:.42,ease:'power2.out',onUpdate(){
-     if(el.textContent!==final){this.kill();return}
-     last=m[1]+obj.v.toFixed(digits)+m[3];el.dataset.dgAmount=last;
-    },onComplete:restore,onInterrupt:restore}));
-
- }
- function enter(entries){
-  if(signal.aborted||reduce.matches)return;
-  const fresh=[];
-  for(const entry of entries){
-   const el=entry.target;
-   if(!entry.isIntersecting||!el.isConnected||!entry.boundingClientRect.width){visible.delete(el);continue}
-   if(el.matches(figures)){count(el);continue}
-   if(el.matches(lines)){
-    if(!seen.has(el)){
-     seen.add(el);const length=el.getTotalLength();
-     if(length)track(gs.fromTo(el,{strokeDasharray:length,strokeDashoffset:length},{strokeDashoffset:0,duration:.5,clearProps:'strokeDasharray,strokeDashoffset'}));
-    }
-    continue;
-   }
-   if(el.parentElement?.closest(panels))continue;
-   visible.add(el);
-   if(!seen.has(el)){seen.add(el);fresh.push(el)}
+ const routeFamilies=robot?[
+  ['overview','tasks','directory'],['budgets','allocations','purchases','approvals','reimbursements','reimbursement-approvals','dues'],['members','resources']
+ ]:[['home','tracker:expenses','tracker:members','bills']];
+ let frame=0,routeFrame=0,routeObserver,previousRoute=null,routeMotion=null;
+ function routeSnapshot(){
+  if(body.matches('.sq-auth-guest,.sq-auth-loading'))return null;
+  if(robot){
+   const el=$('#r-app .r-content>main.r-main[data-page]');
+   return el?{el,key:el.dataset.page}:null;
   }
-  if(prior){
-   const next=Array.from(visible).filter(n=>n.isConnected).slice(0,6);
-   if(next.length&&next.some((n,i)=>prior.nodes[i]!==n)){
-    const state=prior.state;prior=null;
-    next.forEach((n,i)=>n.dataset.flipId='dwPane'+i);
-    track(Flip.from(state,{targets:next,scale:true,simple:true,duration:.32,stagger:.016,ease:'power3.out',prune:true,overwrite:'auto'}));
-    return;
-   }
+  const el=$('[data-reel-page-active]:not([hidden])'),route=body.dataset.reelRoute;
+  if(!el||!route)return null;
+  const key=route==='tracker'?route+':'+(el.className.match(/sq-tab-(overview|expenses|members)/)?.[1]||'expenses'):route;
+  return {el,key};
+ }
+ function cancelRouteMotion(){routeMotion?.cancel();routeMotion=null}
+ function syncRoute(){
+  routeFrame=0;
+  const current=routeSnapshot();
+  if(!current){
+   if(body.matches('.sq-auth-guest,.sq-auth-loading')){previousRoute=null;cancelRouteMotion()}
+   return;
   }
-  if(fresh.length&&!document.hidden)track(gs.from(fresh.slice(0,10),{opacity:.55,y:9,duration:.26,stagger:.018,ease:'power2.out',clearProps:'opacity,transform',overwrite:'auto'}));
+  const previous=previousRoute;previousRoute=current;
+  if(!previous||previous.key===current.key){
+   if(previous&&previous.el!==current.el)cancelRouteMotion();
+   return;
+  }
+  cancelRouteMotion();
+  if(reduce.matches||doc.hidden||!current.el.isConnected||typeof current.el.animate!=='function')return;
+  // Adjacent tabs have a natural direction. Independent destinations simply
+  // settle into place; reading/chat views do not slide their scroll surfaces.
+  const family=routeFamilies.find(group=>group.includes(previous.key)&&group.includes(current.key));
+  const direction=family?Math.sign(family.indexOf(current.key)-family.indexOf(previous.key))*(doc.documentElement.dir==='rtl'?-1:1):0;
+  const reading=['chat','notifications'].includes(current.key);
+  const offset=reading?'0 0':direction?(direction*12)+'px 0':'0 6px';
+  const anim=current.el.animate([{opacity:.86,translate:offset},{opacity:1,translate:'0 0'}],{
+   duration:reading?140:direction?210:175,easing:'cubic-bezier(.2,.75,.3,1)',fill:'none'
+  });
+  routeMotion=anim;
+  anim.onfinish=anim.oncancel=()=>{if(routeMotion===anim)routeMotion=null};
  }
- function scan(root){
-  if(root.nodeType!==1)return;
-  if(root.matches(targets))io.observe(root);
-  for(const n of root.querySelectorAll(targets))io.observe(n);
- }
- function sync(){
-  frame=0;refreshGlass();
-  
- }
+ function scheduleRoute(){if(!routeFrame)routeFrame=requestAnimationFrame(syncRoute)}
+ function sync(){frame=0;refreshGlass()}
  function schedule(){if(!frame)frame=requestAnimationFrame(sync)}
  function stop(){
+  routeObserver?.disconnect();routeObserver=null;
+  cancelAnimationFrame(routeFrame);routeFrame=0;previousRoute=null;cancelRouteMotion();
   body.classList.remove('dw-motion-local');
-  io?.disconnect();mo?.disconnect();io=mo=null;
-  visible.clear();prior=null;clearTimeout(expiry);
-  for(const t of active)t.revert();active.clear();drift?.revert();drift=null;
  }
  function motion(){
   if(signal.aborted)return;
   if(reduce.matches){stop();return}
-  if(!window.gsap||!window.Flip){
-   if(loading)return;loading=true;
-   const load=name=>new Promise((resolve,reject)=>{
-    if(window[name])return resolve();
-    const script=doc.createElement('script');script.src='https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/'+name+'.min.js';
-    script.onload=resolve;script.onerror=reject;doc.head.append(script);
-   });
-   const fallback=()=>{
-    if(signal.aborted||reduce.matches||io)return;
-    body.classList.add('dw-motion-local');
-   };
-   const wait=setTimeout(fallback,1800);
-   load('gsap').then(()=>load('Flip')).then(()=>{
-    clearTimeout(wait);
-    if(!window.gsap||!window.Flip){fallback();return}
-    if(signal.aborted)return;
-    body.classList.remove('dw-motion-local');motion();
-   }).catch(()=>{clearTimeout(wait);loading=false;fallback()});
-   return;
-  }
-  if(io)return;
-  gs=window.gsap;Flip=window.Flip;gs.registerPlugin(Flip);
-  io=new IntersectionObserver(enter,{threshold:0});
-  scan(body);
-  mo=new MutationObserver(records=>{
-   for(const r of records){
-    if(r.target.nodeType===1&&r.target.matches(figures)&&!counted.has(r.target))count(r.target);
-    for(const n of r.addedNodes)if(n.nodeType===1)scan(n);
-    for(const n of r.removedNodes)if(n.nodeType===1){
-     io.unobserve(n);visible.delete(n);
-     if(n.isConnected){scan(n);continue}for(const c of n.querySelectorAll(targets)){io.unobserve(c);visible.delete(c)}
-    }
-   }
-  });
-  mo.observe(body,{childList:true,subtree:true});
-  drift=gs.to(light,{xPercent:2,yPercent:1.5,duration:28,ease:'sine.inOut',repeat:-1,yoyo:true});
+  if(routeObserver)return;
+  previousRoute=routeSnapshot();
+  routeObserver=new MutationObserver(scheduleRoute);
+  routeObserver.observe(body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','data-page','data-reel-route','data-reel-page-active']});
+  scheduleRoute();
  }
- doc.addEventListener('click',e=>{
-  if(!io||!e.target.closest(navigation))return;
-  const nodes=Array.from(visible).filter(n=>n.isConnected).slice(0,6);
-  if(!nodes.length)return;
-  clearTimeout(expiry);prior=null;
-  nodes.forEach((n,i)=>n.dataset.flipId='dwPane'+i);
-  prior={nodes,state:Flip.getState(nodes,{simple:true})};
-  expiry=setTimeout(()=>{prior=null},360);
- },{capture:true,signal});
+ window.addEventListener('hashchange',scheduleRoute,{signal});
+ window.addEventListener('popstate',scheduleRoute,{signal});
  for(const event of ['doweo:uiupdated','doweo:wallet-ready','doweo:finance-saved'])doc.addEventListener(event,schedule,{signal});
  window.addEventListener('squareup:tracker-detail',schedule,{signal});
  reduce.addEventListener('change',motion,{signal});

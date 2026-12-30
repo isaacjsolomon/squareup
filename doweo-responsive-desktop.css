@@ -2974,3 +2974,56 @@ html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics) #dw-ref-home.dw
  }
 }
 }
+
+/* Robotics web: one global utility toolbar, one contextual action row.
+   Keep phone/tablet controls intact, including their accessible notifications. */
+@layer dwDirectoryDesktop {
+ @media (min-width:901px) {
+  html body.dw-robotics #r-app .r-app-shell:not(.r-native-chat-shell)>.r-content>.r-top>.r-top-tools {
+   display:flex!important;align-items:center!important;justify-content:flex-end!important;
+   gap:4px!important;padding:4px 6px!important;flex:0 0 auto!important;width:auto!important;
+   background:color-mix(in srgb,var(--rp-panel) 92%,transparent)!important;
+   border:1px solid var(--rp-line)!important;border-radius:14px!important;box-shadow:none!important;
+  }
+  html body.dw-robotics #r-app .r-top>.r-top-tools>:is(.r-header-search,.r-reel-notifications,.r-account-tool) {
+   box-sizing:border-box!important;display:grid!important;place-items:center!important;
+   flex:0 0 36px!important;width:36px!important;height:36px!important;min-width:36px!important;max-width:36px!important;
+   min-height:36px!important;max-height:36px!important;margin:0!important;
+  }
+  html body.dw-robotics #r-app .r-top>.r-top-tools>:is(.r-header-search,.r-reel-notifications)>svg {
+   width:20px!important;height:20px!important;min-width:20px!important;max-width:20px!important;
+  }
+  /* The global bell already opens the same notifications page and carries its unread badge. */
+  html body.dw-robotics #r-app .r-content:has(>.r-top .r-reel-notifications)>main[data-page=overview] .r-greeting-context {
+   display:none!important;
+  }
+  /* Team number belongs with the team name, not with global account actions. */
+  html body.dw-robotics #r-app main.r-editorial-desktop.r-overview-has-team[data-page=overview] .r-wide-hero .r-wide-team-tag {
+   display:block!important;justify-self:start!important;max-width:100%!important;
+   color:var(--rp-muted)!important;background:transparent!important;border:0!important;
+   border-radius:0!important;padding:0!important;font-size:12px!important;line-height:1.35!important;
+   font-weight:650!important;letter-spacing:.02em!important;white-space:normal!important;
+  }
+  html body.dw-robotics #r-app .r-content:has(>main.r-editorial-desktop[data-page=overview]) {
+   --r-overview-toolbar-inset:clamp(18px,2vw,28px);
+  }
+  html body.dw-robotics #r-app .r-content:has(>main.r-editorial-desktop[data-page=overview])>.r-top,
+  html body.dw-robotics #r-app .r-content>main.r-editorial-desktop[data-page=overview] {
+   padding-inline:var(--r-overview-toolbar-inset)!important;
+  }
+  html body.dw-robotics #r-app main.r-editorial-desktop[data-page=overview] .r-wide-hero>.r-actions {
+   align-self:center!important;display:flex!important;flex-direction:row!important;
+   align-items:center!important;justify-content:flex-end!important;gap:8px!important;
+   flex:0 0 auto!important;flex-wrap:wrap!important;margin:0!important;
+  }
+  html body.dw-robotics #r-app main.r-editorial-desktop[data-page=overview] .r-wide-hero>.r-actions>.r-button {
+   height:36px!important;min-height:36px!important;max-height:36px!important;
+   border-radius:10px!important;font-size:13px!important;padding:0 13px!important;
+   box-shadow:none!important;white-space:nowrap!important;
+  }
+  html body.dw-robotics #r-app main.r-editorial-desktop.r-overview-has-team[data-page=overview] .r-wide-hero>.r-actions>.r-button:not(.r-primary) {
+   width:36px!important;min-width:36px!important;max-width:36px!important;padding:0!important;
+   display:grid!important;place-items:center!important;font-size:19px!important;
+  }
+ }
+}
