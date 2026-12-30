@@ -56,7 +56,14 @@ boundary = 'if [ "$GITHUB_EVENT_NAME" = schedule ]; then'
 if command.count(boundary) != 1:
     raise RuntimeError("Cannot separate the GitHub-only branch checks")
 run(name, command.split(boundary, 1)[0])
-for name in ("Install mobile browser verifier",
-             "Verify desktop and responsive phone workspaces before publication"):
-    run(name, step(name))
+# Cloudflare's managed build image does not permit sudo. Download Chromium
+# using the build user's cache; keep the exact browser suite as a mandatory gate.
+name = "Install mobile browser verifier"
+command = step(name)
+installer = "npx playwright install --with-deps chromium"
+if command.count(installer) != 1:
+    raise RuntimeError("Unexpected browser install command")
+run(name, command.replace(installer, "npx playwright install chromium"))
+name = "Verify desktop and responsive phone workspaces before publication"
+run(name, step(name))
 print("Cloudflare native package and all pre-publication gates passed:", sha, flush=True)
