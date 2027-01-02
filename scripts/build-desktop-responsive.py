@@ -31,6 +31,70 @@ def layout_query(query):
             branches.append((residual + ' and ' if residual else '') + '(max-width:760px)')
     return ', '.join(branches)
 
+def prune_impossible_phone_media(text):
+    """Remove only complete rules which layout_query makes impossible.
+
+    For an original max-width <= 760 branch, the adapter adds min-width:761
+    and cannot emit the reference-width phone branch. Keep mixed queries,
+    strings, comments, and all unscoped CSS intact. Do not run on inline JS,
+    auth, or the dedicated physical-width phone stylesheet.
+    """
+    ranges = []
+    i = 0
+    n = len(text)
+
+    def skip_literal(pos):
+        if text.startswith('/*', pos):
+            end = text.find('*/', pos + 2)
+            return n if end < 0 else end + 2
+        if text[pos] in ("'", '"'):
+            quote = text[pos]
+            pos += 1
+            while pos < n:
+                if text[pos] == '\\':
+                    pos += 2
+                elif text[pos] == quote:
+                    return pos + 1
+                else:
+                    pos += 1
+            return n
+        return pos
+
+    while i < n:
+        end = skip_literal(i)
+        if end != i:
+            i = end
+            continue
+        if text.startswith('@media', i):
+            match = media.match(text, i)
+            if match and all(
+                not re.search(r'\b(?:not|or)\b', branch, re.I)
+                and any(m[1].lower() == 'max' and int(m[2]) <= cutoff
+                        for m in width.finditer(branch))
+                for branch in match[1].split(',')
+            ):
+                depth, j = 1, match.end()
+                while j < n and depth:
+                    end = skip_literal(j)
+                    if end != j:
+                        j = end
+                        continue
+                    if text[j] == '{':
+                        depth += 1
+                    elif text[j] == '}':
+                        depth -= 1
+                    j += 1
+                if depth:
+                    raise ValueError('Unbalanced legacy media rule')
+                if not re.search(r'@layer\b', text[match.end():j]):
+                    ranges.append((i, j))
+                i = j
+                continue
+        i += 1
+    for a, b in reversed(ranges):
+        text = text[:a] + text[b:]
+    return text, len(ranges), sum(b-a for a,b in ranges)
+
 def css(text):
     return media.sub(lambda m: '@media ' + layout_query(m[1]) + '{' if width.search(m[1]) else m[0], text)
 
@@ -62,10 +126,15 @@ for name in ('doweo-responsive-desktop.css', 'doweo-responsive-desktop.js'):
     names[name] = fingerprint
     with (root / '_headers').open('a') as headers:
         headers.write('\n/' + fingerprint + '\n  Cache-Control: no-store, no-transform\n')
+removed_blocks = removed_chars = 0
 for path in [*root.glob('*.css'), *root.glob('robotics/*.css')]:
     if path.name in names.values() or path.name == 'auth-20261210.css':
         continue
-    path.write_text(css(path.read_text()))
+    cleaned, blocks, chars = prune_impossible_phone_media(path.read_text())
+    removed_blocks += blocks
+    removed_chars += chars
+    path.write_text(css(cleaned))
+print('Pruned impossible legacy media rules:', removed_blocks, 'blocks;', removed_chars, 'characters')
 for path in [*root.glob('*.js'), *root.glob('robotics/*.js')]:
     if path.name in names.values() or path.name == 'sw.js':
         continue

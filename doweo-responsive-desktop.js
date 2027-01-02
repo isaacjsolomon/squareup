@@ -461,40 +461,7 @@ function tabsFor(items,current,run){
  }
  return bar;
 }
-function personalTasks(){
- const owner=window.dwSearchAccess?.snapshot?.()?.userId;if(!owner)return;
- const key='doweo:'+owner+':phone-tasks-v1',{d,main}=phoneSheet('Tasks');
- const status=node('p','fp-note');status.setAttribute('role','status');
- const read=()=>JSON.parse(localStorage.getItem(key)||'[]');
- function save(fn){
-  if(owner!==window.dwSearchAccess?.snapshot?.()?.userId){d.close();return}
-  try{const all=read();fn(all);localStorage.setItem(key,JSON.stringify(all));draw()}
-  catch{status.textContent='Unable to save. Check device storage and try again.'}
- }
- let tab='My tasks';
- function draw(){
-  main.replaceChildren(tabsFor(['My tasks','Completed'],tab,t=>{tab=t;draw()}),node('p','fp-note','Saved on this device for this account.'),status);
-  let list;try{list=read()}catch{status.textContent='Unable to open tasks on this device.';return}
-  const form=node('form'),title=fieldFor(form,'Task','text'),date=fieldFor(form,'Due date','date','',false);
-  if(tab==='My tasks'){
-   const submit=node('button','fp-save','Add task');submit.type='submit';form.append(submit);
-   form.onsubmit=e=>{e.preventDefault();if(!title.value.trim())return;save(all=>all.push({id:crypto.randomUUID(),title:title.value.trim(),due:date.value,done:false}))};
-   main.append(form);
-  }
-  const today=new Date(),tomorrow=new Date();tomorrow.setDate(today.getDate()+1);
-  const day=d=>monthKey(d)+'-'+String(d.getDate()).padStart(2,'0');
-  let section='';
-  for(const task of list.filter(t=>t.done===(tab==='Completed')).sort((a,b)=>(a.due||'z').localeCompare(b.due||'z'))){
-   const group=!task.due?'No date':task.due<day(today)?'Overdue':task.due===day(today)?'Today':task.due===day(tomorrow)?'Tomorrow':'Later';
-   if(group!==section){section=group;main.append(node('h3','',group))}
-   const row=action('fp-item',()=>save(all=>{const item=all.find(t=>t.id===task.id);if(item)item.done=!task.done}));
-   row.append(node('strong','',(task.done?'☑ ':'☐ ')+task.title),node('small','',task.due||''));
-   row.setAttribute('aria-pressed',String(task.done));main.append(row);
-  }
-  if(!section)main.append(node('p','fp-note',tab==='Completed'?'No completed tasks.':'No open tasks.'));
- }
- draw();
-}
+
 function teamTools(projects){
  const store=window.dwRobotPreferences?.phoneDocuments?.();if(!store)return;
  const open=doc.querySelector('dialog.fp-scouting[open]');if(open)return;
@@ -683,9 +650,6 @@ function syncNativePersonalOverview(active){
    const n=breakdown.children[i]?.querySelector('strong'),v=sources[i]?.textContent?.trim()||'—';
    if(n&&n.textContent!==v)n.textContent=v;
   }
-  const selected=root.querySelector('#dw-ref-trackers [aria-current=true] .dw-mc-tracker-balance');
-  const value=$('#sq-clean-net')?.textContent?.trim();
-  if(selected&&value&&selected.textContent!==value)selected.textContent=value;
   if(phone.matches&&body.classList.contains('dw-phone-ready')&&body.dataset.phoneRoute==='workspace')nativeTrackerBalances(root);
  };
  if(nativeBalanceSources.some((n,i)=>n!==sources[i])||nativeBalanceSources.length!==sources.length||nativeCardRoot!==root){

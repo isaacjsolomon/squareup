@@ -18,8 +18,8 @@ test('the existing Backdrop flow uses the converter and keeps the server JPEG co
 test('the deployment bundles both local decoders, and conversion runs before upload',()=>{
  for(const path of ['doweo-backdrop-images.js','third_party/UTIF.js','third_party/heic2any.min.js'])
   assert.ok(existsSync(resolve(root,path)),path+' must exist');
- assert.match(workflow,/\.pages-output\/third_party/);
- assert.match(workflow,/\/doweo-backdrop-images\.js\?v=/);
+ assert.match(workflow,/cp -R [^\n]*third_party \.pages-output\//);
+ assert.match(app,/\/doweo-backdrop-images\.js\?v=/);
  assert.match(converter,/toJpeg\(canvas,quality\)/);
  assert.match(converter,/MAX_JPEG_BYTES/);
 });
@@ -114,9 +114,7 @@ test('existing Backdrop picker converts uploaded GIF to JPEG before saving to th
   if(!path.startsWith(root+'/')||!existsSync(path)){res.writeHead(404);res.end();return}
   res.setHeader('Content-Type',({'.html':'text/html','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript'})[extname(path)]||'application/octet-stream');
   const raw=readFileSync(path);
-  if(path.endsWith('/index.html')){
-   res.end(raw.toString('utf8').replace('</body>','<script defer src="/doweo-backdrop-images.js"></script></body>'));
-  }else res.end(raw);
+  res.end(raw);
  });
  await new Promise(done=>server.listen(0,'127.0.0.1',done));
  const origin='http://127.0.0.1:'+server.address().port;

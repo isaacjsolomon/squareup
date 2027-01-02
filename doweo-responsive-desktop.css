@@ -2864,6 +2864,11 @@ html body.dw-robotics dialog.r-dialog.r-sponsor-edit-dialog.r-sponsor-phone-edit
 }
 @media(max-width:760px){
 html.dw-desktop-responsive body.dw-phone-ready:not(.dw-robotics){
+/* Keep the monthly dashboard invitation above the dock at physical phone widths. */
+& #dw-wrapped-invite[open]:not([data-yearly]) {
+ inset:auto 12px calc(100px + env(safe-area-inset-bottom,0px)) auto!important;
+ max-height:calc(100dvh - 120px - env(safe-area-inset-bottom,0px))!important;
+}
  --native-surface:#102b40;--native-tile:#112b3d;--native-chrome:#091d2b;--native-line:#2c4558;
  --native-text:#f3f8fc;--native-muted:#b4c7d5;--native-accent:var(--mc-link,#76e2d8);--native-pos:#79e7da;--native-neg:#ffb6c4;
 }
