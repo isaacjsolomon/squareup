@@ -114,7 +114,7 @@
   if(search&&!search.dataset.dwDirectoryBound){search.dataset.dwDirectoryBound='true';search.addEventListener('input',queue);}
   if(!toolbar.querySelector('.dw-directory-tracker-filters')){
    const box=doc.createElement('div');box.className='dw-trackers-collection-heading dw-directory-tracker-filters';const nav=doc.createElement('div');nav.setAttribute('role','group');nav.setAttribute('aria-label','Filter trackers');box.append(nav);toolbar.append(box);
-   filterButtons(nav,[['all','All Trackers','grid'],['mine','My Trackers','layers'],['shared','Shared','users'],['favorites','Favorites','star']],id=>{activeFilter=id;queue()});
+   filterButtons(nav,[['all','All Trackers','grid'],['mine','My Trackers','layers'],['shared','Shared','users'],['favorites','Favorites','star']],id=>{activeFilter=id;trackerDirectory();queue()});
   }
   const searchText=search?.value.trim().toLowerCase()||'';let shown=0,total=0;
   for(const card of gallery.querySelectorAll('.tracker-tile')){

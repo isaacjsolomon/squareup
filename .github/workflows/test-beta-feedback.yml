@@ -13,8 +13,7 @@ permissions:
 
 jobs:
   verify-cleanup-release:
-    # The cleanup branch exercises the actual production build and all existing
-    # publication gates without deployment credentials or remote writes.
+    # Keep verification credential-free. Only the named branch gets a separate preview alias.
     if: startsWith(github.ref_name, 'cleanup/')
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -27,6 +26,19 @@ jobs:
         env:
           CF_PAGES_COMMIT_SHA: ${{ github.sha }}
         run: python3 scripts/cloudflare-pages-build.py
+      - name: Check the isolated PR preview destination
+        if: github.event_name == 'push' && github.ref == 'refs/heads/cleanup/unused-code-20261228'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: python3 scripts/verify-cleanup-preview.py
+      - name: Publish verified PR package to the preview-only alias
+        if: github.event_name == 'push' && github.ref == 'refs/heads/cleanup/unused-code-20261228'
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy .pages-output --project-name=squareupwithfriends --branch=pr-315-verified --commit-hash=${{ github.sha }}
       - name: Upload current workspace screenshots and package manifest
         if: always()
         uses: actions/upload-artifact@v4

@@ -5067,6 +5067,7 @@ document.getElementById('sq-approvals-list').addEventListener('click',async func
  catch(err){alert('Could not '+action+' expense: '+err.message);btn.disabled=false;}
 });
 // ============ SPLIT A BILL (separate view, same existing tracker) ============
+var splitReceiptScanVersion=0;
 var splitState = { people:[], payer:"", selected:{}, custom:{}, percent:{}, shares:{}, method:"equal", saving:false };
 function splitMoney(cents) { return "$" + (cents/100).toFixed(2); }
 function splitMembers() {
@@ -10096,7 +10097,7 @@ document.getElementById('sq-recap-export').addEventListener('click',function(){
 });
 
 // Browser-based receipt recognition is provided as an assistive first pass, not a guaranteed extraction.
-var squareUpScannedLines=[],splitReceiptScanVersion=0;
+var squareUpScannedLines=[];
 document.getElementById('split-receipt-file').addEventListener('change',async function(){
  var file=this.files?.[0],status=document.getElementById('split-receipt-status');if(!file)return;
  const ticket=++splitReceiptScanVersion,trackerId=current?.id;this.value='';
@@ -12078,10 +12079,17 @@ function syncAnnualInvitation(now){
  return true;
 }
 
+function onSecondaryPage(){
+ return document.body.matches('.dw-phone-drawer-open,.dw-standalone-active,.dw-all-secondary-view,.sq-finance-open,.sq-bills-open,.trackers-view,.settings-view,.dw-chats-open,.sqev-page-open,.dw-polls-open,.analytics-view,.friends-view,.notifications-view,.about-view,.split-view,.chat-view');
+}
+// Close the dashboard invitation before it can block a dialog on another page.
+new MutationObserver(()=>{
+ if(invite.open&&onSecondaryPage())closeWrappedInvite();
+}).observe(document.body,{attributes:true,attributeFilter:['class']});
 function syncHomeInvite(){
  const dashboard=document.querySelector('#tracker-dashboard.sq-tab-overview:not([hidden])');
  const blocked=document.querySelector('dialog[open]:not(#dw-wrapped-invite),.modal-bg.open,#sq-details-overlay.open');
- const secondary=document.body.matches('.dw-standalone-active,.dw-all-secondary-view,.sq-finance-open,.sq-bills-open,.trackers-view,.settings-view,.dw-chats-open,.sqev-page-open,.dw-polls-open,.analytics-view,.friends-view,.notifications-view,.about-view,.split-view,.chat-view');
+ const secondary=onSecondaryPage();
  annualTabSync();
  if(!modal.hidden||blocked||secondary||!dashboard?.getClientRects().length||!inviteAuthenticated()){
   if(invite.open)closeWrappedInvite();

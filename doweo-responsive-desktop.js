@@ -650,9 +650,6 @@ function syncNativePersonalOverview(active){
    const n=breakdown.children[i]?.querySelector('strong'),v=sources[i]?.textContent?.trim()||'—';
    if(n&&n.textContent!==v)n.textContent=v;
   }
-  const selected=root.querySelector('#dw-ref-trackers [aria-current=true] .dw-mc-tracker-balance');
-  const value=$('#sq-clean-net')?.textContent?.trim();
-  if(selected&&value&&selected.textContent!==value)selected.textContent=value;
   if(phone.matches&&body.classList.contains('dw-phone-ready')&&body.dataset.phoneRoute==='workspace')nativeTrackerBalances(root);
  };
  if(nativeBalanceSources.some((n,i)=>n!==sources[i])||nativeBalanceSources.length!==sources.length||nativeCardRoot!==root){

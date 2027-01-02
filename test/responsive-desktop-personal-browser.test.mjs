@@ -68,7 +68,7 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
    if(!live&&viewport.width<761)await ctx.addInitScript(()=>{
     document.addEventListener('DOMContentLoaded',()=>{
       const style=document.createElement('style');
-      style.textContent='@layer dwPhoneGeometry, dwDesktopResponsive;';
+      style.textContent='@layer dwDirectoryDesktop, dwPhoneGeometry, dwDesktopResponsive;';
       document.head.prepend(style);
     },{once:true});
    });
@@ -318,6 +318,8 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
     assert.equal(await page.locator('#dw-all-topbar').isVisible(),false,'overview uses the dock without duplicate navigation');
     assert.equal(await page.locator('#dw-ref-greeting').isVisible(),false,'overview title replaces the large repeated greeting');
     assert.equal(await dock.evaluate(n=>getComputedStyle(n).position),'fixed','bottom navigation stays pinned');
+    // Planning controls below the fold can leave the page scrolled after dialog focus returns.
+    await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
     const pinnedTop=await page.locator('#dw-phone-header').evaluate(n=>n.getBoundingClientRect().top);
     await page.evaluate(()=>window.scrollTo(0,400));
     await page.waitForFunction(top=>window.scrollY>50&&document.getElementById('dw-phone-header').getBoundingClientRect().top<top-40,pinnedTop);
@@ -357,6 +359,8 @@ test('Personal uses desktop data and components at real phone widths',{timeout:6
     assert.deepEqual(await drawer.locator('.section-title span').allTextContents(),['Workspace','Utilities','Account'],'approved navigation grouping');
     assert.equal(await drawer.locator('[data-route=overview]').getAttribute('aria-current'),'page','active workspace route');
     assert.ok(await drawer.evaluate(n=>{const r=n.getBoundingClientRect(),p=n.shadowRoot.querySelector('.drawer'),b=p.getBoundingClientRect();return r.left>=-1&&r.right<innerWidth-20&&b.width<=r.width+1&&p.scrollWidth<=p.clientWidth+1}),'drawer fits phone and leaves a dismissible backdrop');
+    // The preceding Friends navigation can leave Social expanded. Start the toggle check closed.
+    if(await drawer.locator("[data-route=friends]").isVisible())await drawer.locator("[data-route=social]").click();
     await drawer.locator('[data-route=social]').click();
     await drawer.locator('[data-route=friends]').waitFor({state:'visible'});
     await drawer.locator('[data-route=social]').click();

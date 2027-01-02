@@ -558,7 +558,7 @@ let host,dialog,shadow,activeKey=null,index=0,steps=[],timer=null,returnFocus=nu
 function completed(k){if(seen.has(k))return true;try{return localStorage.getItem(k)==='done'}catch{return false}}
 function remember(k){if(!k)return;seen.add(k);try{localStorage.setItem(k,'done')}catch{}}
 function visible(n){return !!n&&!n.hidden&&n.getClientRects().length>0&&getComputedStyle(n).visibility!=='hidden'}
-function blocked(){return [...d.querySelectorAll('dialog[open],#auth-modal.open,#onboarding-page:not([hidden]),#sq-startup-overlay:not([hidden]),#r-loading:not([hidden]),[role="dialog"][aria-modal="true"]')].some(visible)}
+function blocked(){return body.classList.contains('split-view')||[...d.querySelectorAll('dialog[open],#auth-modal.open,#onboarding-page:not([hidden]),#sq-startup-overlay:not([hidden]),#r-loading:not([hidden]),[role="dialog"][aria-modal="true"]')].some(visible)}
 function ready(){if(!key()||d.visibilityState==='hidden'||body.matches('.sq-auth-guest,.sq-auth-loading')||d.documentElement.matches('.sq-auth-guest,.sq-auth-loading'))return false;if(robot())return !!d.querySelector('#r-app .r-app-shell main[data-page]');return window.dwSearchAccess?.snapshot?.()?.tourReady===true&&!!d.querySelector('#tracker-dashboard')}
 function setup(){
  if(host)return;
